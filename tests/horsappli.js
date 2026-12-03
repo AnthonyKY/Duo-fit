@@ -14,7 +14,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1
 const b=await BR.launch();
 for(const dev of BR.device?[BR.device]:['iPhone SE','iPhone 16 Plus']){
 const ctx=await b.newContext({...BR.dev(dev),locale:'fr-FR',timezoneId:'Europe/Paris'});await ctx.addInitScript(IOS);
-const p=await ctx.newPage();p.setDefaultTimeout(8000);const errs=[];p.on('pageerror',e=>BR.noise(e.message)||errs.push(e.message));
+const p=await ctx.newPage();p.setDefaultTimeout(8000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const T0=new Date(2026,11,3,19,0).getTime();await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);
 await p.goto(url);await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
 const E=(f,a)=>p.evaluate(f,a),txt=async()=>(await p.textContent('#v')).replace(/[  ]/g,' ');
