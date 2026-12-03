@@ -1,4 +1,5 @@
-// v2026-12-03b — asked by Invictus: pick 4, 3, 2 or 1 workouts for the week and let the programme adapt (Lui only).
+// v2026-12-03b — asked by Invictus: pick 4, 3, 2 or 1 workouts for the week and let the programme adapt (Lui only),
+// and choose in Profile between his usual A/B/C and Upper / Lower / Upper (H1 · B · H2, + H3 at 4 sessions).
 // The app asks on Sunday for the week after, or he sets it any day: the days left in the week limit the choice.
 // Days are free: each day the app suggests the workout that least repeats the muscles of yesterday and today, and the
 // week shows the muscles worked each day (workouts done without the app included). 3 = his usual A/B/C, 4 adds D
@@ -81,12 +82,12 @@ ok(tag+'5. 1 refused (2 already done)',await E(()=>D().wf['2026-11-30'])===2);
 await E(()=>{setWf('2026-12-14',3);setWf('2026-11-23',3)});
 ok(tag+'5. Only this week and next week can be set',await E(()=>JSON.stringify(Object.keys(D().wf)))==='["2026-11-30"]');
 
-// ======================================================================= 6. the 4 programmes fit his 60 minutes, at any length
-const fitAll=await E(()=>{const out=[],t0=D().pf.time;for(const tm of [30,45,60,75,90]){D().pf.time=tm;for(const w of ['D','X','Y','Z']){const e=eff(w);if(e.unavailable||!e.ex.length||e.dur>tm)out.push(w+tm+':'+e.dur)}}D().pf.time=t0;return out});
-ok(tag+'6. D, X, Y, Z: never "too long", from 30 to 90 min',!fitAll.length,fitAll.join(' '));
+// ======================================================================= 6. the new programmes fit his 60 minutes, at any length
+const fitAll=await E(()=>{const out=[],t0=D().pf.time;for(const tm of [30,45,60,75,90]){D().pf.time=tm;for(const w of ['D','X','Y','Z','U','L','V','E']){const e=eff(w);if(e.unavailable||!e.ex.length||e.dur>tm)out.push(w+tm+':'+e.dur)}}D().pf.time=t0;return out});
+ok(tag+'6. D, X, Y, Z and Upper/Lower/Upper (U, L, V, E): never "too long", from 30 to 90 min',!fitAll.length,fitAll.join(' '));
 const groups=await E(()=>Object.fromEntries(['D','X','Y','Z'].map(w=>[w,[...new Set(eff(w).ex.map(e=>GR[e[0]]))].sort().join(',')])));
 ok(tag+'6. D = back, chest, arms (+ rear delts); X, Y, Z = whole body',groups.D.includes('bk')&&groups.D.includes('ch')&&groups.D.includes('ar')&&['X','Y','Z'].every(w=>['ch','bk','sh','lg'].every(g=>groups[w].includes(g))),JSON.stringify(groups));
-ok(tag+'6. Nothing that loads the lower back drawn in D, X, Y, Z',await E(()=>['D','X','Y','Z'].every(w=>eff(w).ex.every(e=>!AX.includes(e[0])))));
+ok(tag+'6. Nothing that loads the lower back drawn in any of them',await E(()=>['D','X','Y','Z','U','L','V','E'].every(w=>eff(w).ex.every(e=>!AX.includes(e[0])))));
 ok(tag+'6. D starts with the back check-in (2 back exercises), like B',await E(()=>{begin('D');const r=U.chk==='D';U.chk=null;go();return r}));
 
 // ======================================================================= 7. behind schedule: Sunday, only A done → the week shrinks to a full body
@@ -141,6 +142,38 @@ ok(tag+'12. English',tx.includes('My week · 0/1')&&tx.includes('Suggested worko
 await E(()=>{S.lg='fr';save();navigate('plan')});
 await tap(p.locator('#v > button',{hasText:'Revenir aux jours fixes'}));
 ok(tag+'12. Back to fixed days from Plan, the weekly numbers kept for later',await E(()=>D().pf.flex===0&&Object.keys(D().wf).length===3)&&await p.locator('#v select').count()===7);
+
+// ======================================================================= 13. Profile: his A/B/C or Upper / Lower / Upper, his choice
+await E(()=>{navigate('set')});
+ok(tag+'13. Profile: "Programme à 3 séances", his A/B/C marked current',await p.locator('#splitc').count()===1&&(await p.locator('#splitc .sg button.on').textContent())==='A / B / C'&&(await p.locator('.spo.on').getAttribute('data-sp'))==='abc');
+ok(tag+'13. Both compared honestly: back 6 vs 12, shoulders 16 vs 12, arms 9 vs 12',(await p.locator('.spo[data-sp="abc"]').textContent()).includes('Dos 6')&&(await p.locator('.spo[data-sp="abc"]').textContent()).includes('Épaules 16')&&(await p.locator('.spo[data-sp="ulu"]').textContent()).includes('Dos 12')&&(await p.locator('.spo[data-sp="ulu"]').textContent()).includes('Épaules 12')&&(await p.locator('.spo[data-sp="ulu"]').textContent()).includes('Bras 12'));
+ok(tag+'13. Fits the screen',await fits());
+const loadA=await E(()=>sug('idp',['idp',3,8,12,120,2,2],'A').w);
+await tap(p.locator('#splitc .sg button',{hasText:'Haut / Bas / Haut'}));
+ok(tag+'13. Switched: saved, said',await E(()=>D().pf.split)==='ulu'&&(await p.textContent('#notice')).includes('Programme à 3 séances : Haut / Bas / Haut'));
+ok(tag+'13. Fixed days follow (Mon A → H1, Wed B → B, Fri C → H2)',await E(()=>JSON.stringify(D().sched))==='{"1":"U","3":"L","5":"V"}');
+await E(()=>{navigate('today')});
+ok(tag+'13. Today: H1 B H2',JSON.stringify(await p.locator('#v .r button').evaluateAll(b=>b.map(x=>x.textContent).filter(x=>/^(H\d|B|[A-Z])$/.test(x))))==='["H1","B","H2"]');
+ok(tag+'13. Loads carry over: the incline press in H1 starts from the A log',await E(()=>sug('idp',['idp',3,8,12,120,2,2],'U').w)===loadA&&loadA>0,loadA);
+await E(()=>{navigate('plan')});
+ok(tag+'13. Plan (fixed days): "H1 — Haut : Pecs & Dos" in the choices',(await p.locator('#v select').first().textContent()).includes('H1 — Haut : Pecs & Dos'));
+await p.clock.pauseAt(at(21,8));await E(()=>{D().pf.flex=1;D().wf['2026-12-21']=3;save();navigate('today')});
+let tu=await txt();
+ok(tag+'13. Weekly mode, 3: suggested H1, left H1 · B · H2',tu.includes('Séance proposée : H1 — Haut : Pecs & Dos')&&tu.includes('Reste : H1 Haut : Pecs & Dos · B Bas : Jambes & Abdos'));
+await E(()=>{D().wf['2026-12-21']=4;save();go()});
+ok(tag+'13. 4: H3 "Haut : Épaules, Pecs & Bras" instead of D',JSON.stringify(await p.locator('#v .r button').evaluateAll(b=>b.map(x=>x.textContent).filter(x=>/^(H\d|B|[A-Z])$/.test(x))))==='["H1","B","H2","H3"]'&&(await txt()).includes('Haut : Épaules, Pecs & Bras'));
+await E(()=>{navigate('plan')});
+ok(tag+'13. Plan: the Upper/Lower/Upper programmes and their sets',(await p.locator('.wft[data-n="3"]').textContent()).includes('H1 Haut : Pecs & Dos')&&(await p.locator('.wft[data-n="3"]').textContent()).includes('Dos 12')&&(await p.locator('.wft[data-n="4"]').textContent()).includes('H3 Haut : Épaules, Pecs & Bras'));
+await E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));x.d.F.pf.split='ulu';localStorage.setItem('duofit',JSON.stringify(x))});await p.reload();await E(()=>{go()});
+ok(tag+'13. Reopened: kept for Lui, never for Elle',await E(()=>S.d.M.pf.split==='ulu'&&S.d.F.pf.split===undefined));
+await E(()=>{S.p='F';save();navigate('set')});
+ok(tag+'13. Elle: no programme switch',!(await p.locator('#splitc').count()));
+await E(()=>{S.p='M';save();navigate('set')});
+await tap(p.locator('#splitc .sg button',{hasText:'A / B / C'}));
+ok(tag+'13. Back to his A/B/C any time (fixed days back too)',await E(()=>D().pf.split===undefined&&JSON.stringify(D().sched))==='{"1":"A","3":"B","5":"C"}');
+await E(()=>{S.lg='en';save();go()});
+ok(tag+'13. English',(await txt()).includes('3-session programme')&&(await txt()).includes('Upper / Lower / Upper'));
+await E(()=>{S.lg='fr';save();go()});
 ok(tag+'No errors, no native dialogs',!errs.length&&await E(()=>window.__nd.length===0),errs.join(' | '));
 await ctx.close();
 }
