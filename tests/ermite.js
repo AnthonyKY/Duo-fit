@@ -128,8 +128,9 @@ await E(()=>{D().logs=D().logs.filter(l=>!(l.date>=Date.now()-1000));save()});
 ok(tag+'3. Off: the usual targets come back',await E(()=>{D().pf.erm=false;const r=!sug('fdp',['fdp',3,8,12,120,2],'A').t.includes('Reconquête');D().pf.erm=true;save();return r}));
 // the reference goes into the right workout
 await E(()=>{navigate('today');U.pick='A';go()});
-const prev=await E(()=>rqApply('A',eff('A')).ex.map(e=>e[0]));
-ok(tag+'3. Chest day: the flat dumbbell press takes the place of the chest accessory (same length of workout)',prev.includes('fdp')&&prev.length===await E(()=>eff('A').ex.length)&&!(await E(()=>eff('A').ex.map(e=>e[0]))).includes('fdp'),JSON.stringify(prev));
+// v2026-12-03b: Mode Ermite is part of the plan itself (so the time budget counts it): compared with the plan without it
+const prev=await E(()=>eff('A').ex.map(e=>e[0])),base3=await E(()=>{D().pf.erm=false;const x=eff('A').ex.map(e=>e[0]);D().pf.erm=true;return x});
+ok(tag+'3. Chest day: the flat dumbbell press takes the place of the chest accessory (same length of workout)',prev.includes('fdp')&&prev.length===base3.length&&!base3.includes('fdp'),JSON.stringify({prev,base3}));
 ok(tag+'3. Today shows it before the start',(await txt()).includes('Développé couché haltères'));
 await E(()=>{start('A');go()});
 const pl=await E(()=>cx().map((e,i)=>({id:sid(i),rest:e[4],lo:e[2],hi:e[3],w:cur().ex[i][0].w})));

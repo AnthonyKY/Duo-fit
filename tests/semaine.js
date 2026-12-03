@@ -95,7 +95,8 @@ await p.clock.pauseAt(at(6,10));
 await E(()=>{D().logs=D().logs.filter(l=>!l.off);D().logs[0].date=new Date(2026,10,30,18).getTime();D().wf={'2026-11-30':3};save();go()});
 tx=await txt();
 ok(tag+'7. Sunday, 1/3, 1 day left: "Plus que 1 jour : ta semaine passe à 2 séances"',tx.includes('Ma semaine · 1/3')&&tx.includes('Plus que 1 jour : ta semaine passe à 2 séances'));
-ok(tag+'7. Suggested: X — Corps entier 1 (back and legs not trained yet)',tx.includes('Séance proposée : X — Corps entier 1'));
+// A (shoulders + chest) stands for one of the two full-body workouts: the other one is suggested, with back and legs
+ok(tag+'7. Suggested: the other full body (back and legs not trained yet)',/Séance proposée : [XY] — Corps entier [12]/.test(tx)&&await E(()=>{const w=wkPlan().next;return['X','Y'].includes(w)&&['bk','lg'].every(g=>prog()[w].ex.some(e=>GR[e[0]]===g))}));
 
 // ======================================================================= 8. Sunday: the question for next week
 ok(tag+'8. Sunday: "Semaine prochaine : combien de séances ?", 1 to 4',tx.includes('Semaine prochaine : combien de séances ?')&&await p.locator('.wfq .wfb button:not([disabled])').count()===4&&await E(()=>document.querySelector('.wfq .wfb').dataset.wf)==='2026-12-07');
@@ -149,7 +150,11 @@ const oldOK=()=>E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));return
 await E(()=>{D().logs=D().logs.filter(l=>l.wk==='A');D().pf.flex=0;save();navigate('set')});
 ok(tag+'13. Profile: "Programme à 3 séances", his A/B/C marked current',await p.locator('#splitc').count()===1&&(await p.locator('#splitc .sg button.on').textContent())==='A / B / C'&&(await p.locator('.spo.on').getAttribute('data-sp'))==='abc');
 const spo=x=>p.locator(`.spo[data-sp="${x}"]`).textContent();
-ok(tag+'13. Both compared honestly at his 60 min: back 6 vs 12, shoulders 16 vs 12, arms 9 vs 12',(await spo('abc')).includes('séries par semaine avec tes séances de 60 min')&&(await spo('abc')).includes('Dos 6')&&(await spo('abc')).includes('Épaules 16')&&(await spo('ulu')).includes('Dos 12')&&(await spo('ulu')).includes('Épaules 12')&&(await spo('ulu')).includes('Bras 12'),await spo('ulu'));
+// the volumes shown are the ones planned (they depend on the exercises drawn for this block): same numbers as eff()
+const planned=ws=>E(ws=>{const s={};for(const w of ws)for(const e of eff(w).ex){const g=GR[e[0]];s[g]=(s[g]||0)+e[1]}return s},ws);
+const vA=await planned(['A','B','C']),vU=await planned(['U','L','V']),line=v=>`Pectoraux ${v.ch||0} · Dos ${v.bk||0} · Épaules ${v.sh||0} · Bras ${v.ar||0} · Jambes ${v.lg||0}`;
+ok(tag+'13. Both compared at his 60 min, with the sets actually planned',(await spo('abc')).includes('séries par semaine avec tes séances de 60 min')&&(await spo('abc')).includes(line(vA))&&(await spo('ulu')).includes(line(vU)),JSON.stringify({vA,vU}));
+ok(tag+'13. Honest: Upper/Lower/Upper about doubles the back (≥ 10 vs ≤ 6), keeps arms and legs at least as high',vU.bk>=10&&vA.bk<=6&&vU.ar>=vA.ar&&vU.lg>=vA.lg,JSON.stringify({vA,vU}));
 ok(tag+'13. Fits the screen',await fits());
 // review: at 30 and 45 min the time budget drops arm work — the volumes shown are the ones actually planned
 for(const tm of [30,45]){
@@ -187,7 +192,7 @@ ok(tag+'13. Weekly mode, 3: suggested H1, left H1 · B · H2',tu.includes('Séan
 await E(()=>{D().wf['2026-12-21']=4;save();go()});
 ok(tag+'13. 4: H3 "Haut : Épaules, Pecs & Bras" instead of D',JSON.stringify(await p.locator('#v .r button').evaluateAll(b=>b.map(x=>x.textContent).filter(x=>/^(H\d|B|[A-Z])$/.test(x))))==='["H1","B","H2","H3"]'&&(await txt()).includes('Haut : Épaules, Pecs & Bras'));
 await E(()=>{navigate('plan')});
-ok(tag+'13. Plan: the Upper/Lower/Upper programmes, their sets at 60 min, the compatibility note',(await p.locator('.wft[data-n="3"]').textContent()).includes('H1 Haut : Pecs & Dos')&&(await p.locator('.wft[data-n="3"]').textContent()).includes('séances de 60 min')&&(await p.locator('.wft[data-n="3"]').textContent()).includes('Dos 12')&&(await p.locator('.wft[data-n="4"]').textContent()).includes('H3 Haut : Épaules, Pecs & Bras')&&(await txt()).includes('ne sont lisibles que par cette version'));
+ok(tag+'13. Plan: the Upper/Lower/Upper programmes, their sets at 60 min, the compatibility note',(await p.locator('.wft[data-n="3"]').textContent()).includes('H1 Haut : Pecs & Dos')&&(await p.locator('.wft[data-n="3"]').textContent()).includes('séances de 60 min')&&(await p.locator('.wft[data-n="3"]').textContent()).includes(`Dos ${(await planned(['U','L','V'])).bk} `)&&(await p.locator('.wft[data-n="4"]').textContent()).includes('H3 Haut : Épaules, Pecs & Bras')&&(await txt()).includes('ne sont lisibles que par cette version'));
 await E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));x.d.F.pf.split='ulu';x.d.M.sched={'1':'U','3':'L','5':'V'};localStorage.setItem('duofit',JSON.stringify(x))});await p.reload();await E(()=>{go()});
 ok(tag+'13. Reopened: kept for Lui, never for Elle',await E(()=>S.d.M.pf.split==='ulu'&&S.d.F.pf.split===undefined));
 ok(tag+'13. Fixed days saved by the first build of this PR (U/L/V) read back as A/B/C',await E(()=>JSON.stringify(D().sched))==='{"1":"A","3":"B","5":"C"}');

@@ -67,7 +67,7 @@ ok('5. 🎲 changes accessories, keeps main lifts',before[0]===after[0]&&before[
 ok('5. Notice shown',(await p.textContent('#notice')).includes('Nouveaux exercices'));
 
 // ===== 6. Not in my gym (during a session) =====
-await E(()=>{U.pick='A';go();begin('A')});const lat=await E(()=>sid(2));
+await E(()=>{U.pick='A';go();begin('A');if(U.chk)start('A',0)});const lat=await E(()=>sid(2));
 await tap(p.locator('#v .c:not(.wuc):not(.prec)').nth(2).locator('button[aria-label^="Remplacer"]'));
 await tap(p.locator('#v .swp button:has-text("Pas dans ma salle")'));
 const lat2=await E(()=>sid(2));
@@ -83,7 +83,7 @@ ok('6. Library: exclude from the exercise card',await E(()=>S.d.M.pf.no.includes
 await tap(p.locator('#ll .c').filter({hasText:'Élévation latérale machine'}).locator('button:has-text("Réautoriser")'));ok('6. Library: allow again',await E(()=>!S.d.M.pf.no.includes('mlr')));
 
 // ===== 7. Pin =====
-await E(()=>{U.tab='today';U.pick='A';go();begin('A')});const pinned=await E(()=>sid(3));
+await E(()=>{U.tab='today';U.pick='A';go();begin('A');if(U.chk)start('A',0)});const pinned=await E(()=>sid(3));
 await tap(p.locator('#v .c:not(.wuc):not(.prec)').nth(3).locator('button[aria-label^="Remplacer"]'));await tap(p.locator('#v .swp button:has-text("Garder à chaque fois")'));
 ok('7. 📌 keeps the exercise in its slot',await E(id=>S.d.M.sub.A3===id,pinned));
 await doSession2();async function doSession2(){await E(()=>{cx().forEach((e,i)=>{setv(i,0,'w',isBW(sid(i))?'':'20');setv(i,0,'r',String(e[2]));done(i,0)})});await E(()=>fin());await accept();await E(()=>{U.sum=null;go()})}
@@ -115,7 +115,7 @@ ok('9. 75 min → bonus noted on Today',tx.includes('bonus')&&tx.includes('exerc
 await nav(5);await tap(p.locator('.sg button',{hasText:'60 min'}));
 
 // ===== 10. Warm-up in the session =====
-await E(()=>{U.tab='today';U.pick='A';go();begin('A')});
+await E(()=>{U.tab='today';U.pick='A';go();begin('A');if(U.chk)start('A',0)});
 const wc=await E(()=>({n:document.querySelectorAll('.wur').length,d:cur().wd.d,g:cur().wd.g}));
 ok('10. Session opens with the warm-up checklist (cardio + 3 drills at 60 min)',wc.n===4,JSON.stringify(wc));
 ok('10. Him (sensitive back): bird dog in every upper-body warm-up',wc.d.includes('bdg'));
@@ -132,7 +132,7 @@ await E(()=>{U.pick='C';go();begin('C');if(U.chk)start('C',0)});
 ok('10. Leg day for Him: McGill big 3 (curl-up, side plank, bird dog) in the warm-up',await E(()=>['cup','spw','bdg'].every(x=>cur().wd.d.includes(x))),await E(()=>cur().wd.d.join(',')));
 await tap(p.locator('#v >> text=Abandonner'));await accept();
 // guided mode shows it too
-await E(()=>{S.gm=true;U.pick='A';go();begin('A')});ok('10. Guided mode shows the warm-up card',(await p.locator('.wuc').count())===1);
+await E(()=>{S.gm=true;U.pick='A';go();begin('A');if(U.chk)start('A',0)});ok('10. Guided mode shows the warm-up card',(await p.locator('.wuc').count())===1);
 await tap(p.locator('#v >> text=Abandonner'));await accept();await E(()=>{S.gm=false;save()});
 
 // ===== 11. Timed and per-side exercises =====
@@ -157,7 +157,7 @@ const imp=await E(()=>{const raw=JSON.parse(JSON.stringify(S));raw.d.M.draw.A={s
 ok('13. Corrupted draw / variety settings are repaired on load',imp.draw&&imp.var==='bal'&&JSON.stringify(imp.no)==='["clr"]',JSON.stringify(imp));
 const legacy=await E(()=>{const raw={p:'M',d:{M:{logs:[],sched:{1:'A'},hd:[],ms:[],sub:{},cur:null},F:{logs:[],sched:{},hd:[],ms:[],sub:{},cur:null}}};const st=readState(JSON.stringify(raw));return st.d.M.pf.var+'|'+JSON.stringify(st.d.M.draw)});
 ok('13. Old backups load with variety on and an empty draw',legacy==='bal|{}',legacy);
-ok('13. A session started before this update (no warm-up data) still renders',await E(()=>{U.pick='A';go();begin('A');delete cur().wd;go();const okk=document.getElementById('v').textContent.includes('Développé');return okk}));
+ok('13. A session started before this update (no warm-up data) still renders',await E(()=>{U.pick='A';go();begin('A');if(U.chk)start('A',0);delete cur().wd;go();const okk=document.getElementById('v').textContent.includes('Développé');return okk}));
 await tap(p.locator('#v >> text=Abandonner'));await accept();
 
 // ===== 14. English + layout =====
@@ -173,7 +173,7 @@ for(const dev of ['iPhone SE','iPhone 13']){const c=await b.newContext({...devic
       await q.evaluate(()=>{writeSessionEnd(null);clearView();go()})}
     await q.evaluate(()=>{U.tab='set';go()});if(await q.evaluate(()=>document.documentElement.scrollWidth>innerWidth))ov.push(pf+'profile')}
   if(dev==='iPhone SE'&&process.env.SHOT_DIR){await q.evaluate(()=>{S.p='M';U.tab='today';U.pick='A';go()});await q.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/var_home_se.png':'/dev/null',fullPage:true});
-    await q.evaluate(()=>{begin('A');go()});await q.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/var_session_se.png':'/dev/null',fullPage:false});
+    await q.evaluate(()=>{begin('A');if(U.chk)start('A',0);go()});await q.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/var_session_se.png':'/dev/null',fullPage:false});
     await q.evaluate(()=>{writeSessionEnd(null);U.tab='set';go()});const y=await q.evaluate(()=>document.getElementById('varc').getBoundingClientRect().top+scrollY-80);await q.evaluate(y=>scrollTo(0,y),y);await q.screenshot({path:process.env.SHOT_DIR?process.env.SHOT_DIR+'/var_profile_se.png':'/dev/null'})}
   ok(`14. ${dev}: no horizontal overflow (home, session, ⇄ panel, profile at 90 min)`,!ov.length,ov.join(','));await c.close()}
 
@@ -187,7 +187,7 @@ await tap(p.locator('#v button',{hasText:'Fermer'}));ok('15. Close → back to T
 await E(()=>{begin('B')});await tap(p.locator('.bkx',{hasText:'Douleur'}));await tap(p.locator('.bkx',{hasText:'Non'}));
 ok('15. "Non" → adapted workout (pain level, −20 %)',await E(()=>!!cur()&&cur().back===2));
 await tap(p.locator('#v >> text=Abandonner'));await accept();
-await E(()=>{U.pick='A';go();begin('A')});await tap(p.locator('.bkbtn'));await tap(p.locator('.bkp button',{hasText:'Douleur'}));await tap(p.locator('.bkx',{hasText:'Oui'}));
+await E(()=>{U.pick='A';go();begin('A');if(U.chk)start('A',0)});await tap(p.locator('.bkbtn'));await tap(p.locator('.bkp button',{hasText:'Douleur'}));await tap(p.locator('.bkx',{hasText:'Oui'}));
 ok('15. Same red-flag question during a workout, with "finish now (keeps what you did)"',(await txt()).includes('Terminer la séance maintenant'));
 await tap(p.locator('#v button',{hasText:'Annuler'}));
 // replace after logging: nothing lost
@@ -201,7 +201,7 @@ await E(()=>{const n=cx().length;for(let i=0;i<n;i++){const id=sid(i);if(!cur().
 await E(()=>fin());await accept();const lg15=await E(()=>D().logs.at(-1).ex);
 ok('15. Saved workout has both exercises with their own sets',lg15[before15.id]?.length===2&&lg15[alt15]?.length>=1,JSON.stringify(Object.keys(lg15)));
 await E(()=>{U.sum=null;go()});
-await E(()=>{U.pick='A';go();begin('A');for(let j=0;j<cur().ex[0].length;j++){setv(0,j,'w','40');setv(0,j,'r','10');done(0,j)}});
+await E(()=>{U.pick='A';go();begin('A');if(U.chk)start('A',0);for(let j=0;j<cur().ex[0].length;j++){setv(0,j,'w','40');setv(0,j,'r','10');done(0,j)}});
 await E(()=>swapTo(0,'dsp',0));ok('15. All sets already entered → nothing replaced, explained',await E(()=>sid(0)==='ms')&&(await p.textContent('#notice')).includes('rien à remplacer'));
 // units follow the exercise
 await E(()=>{const i=cx().findIndex((e,k)=>GR[sid(k)]==='co');swapTo(i,'pl',0)});

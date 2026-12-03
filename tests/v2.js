@@ -39,7 +39,10 @@ ok('E. Gym card visible in Profile with back option',(await txt()).includes('Ta 
 await nav(0);await tap(p.locator('button:text-is("A")'));
 ok('H. Home shows today\'s target weight (55 kg)',(await txt()).includes('Développé épaules machine 3×8–12 · 55 kg'),(await txt()).match(/Développé épaules machine[^D]*/)?.[0]);
 await tap(p.locator('text=Commencer la séance'));
-ok('B. Workout A (not a back workout) starts without any back question',await E(()=>!!cur()&&cur().back==null)&&!(await txt()).includes('comment va ton dos'));
+// v2026-12-03b (Astra's review): with "dos sensible", the back question comes before every workout, A included
+ok('B. Workout A asks the back question first (dos sensible: every workout)',(await txt()).includes('comment va ton dos aujourd\'hui')&&await E(()=>!cur()&&U.chk==='A'));
+await tap(p.locator('#v button.bkx',{hasText:'Ça va'}));
+ok('B. "Ça va": the workout starts as planned',await E(()=>!!cur()&&cur().back===0));
 await tap(p.locator('.bkbtn'));await tap(p.locator('.bkp button',{hasText:'Gêne légère'}));
 let tx=await txt();
 ok('B. Mild discomfort: banner + RIR 3 instead of 2',tx.includes('gêne légère')&&tx.includes('RIR 3'),tx.slice(0,300));
@@ -90,14 +93,14 @@ let log=await E(()=>S.d.M.logs.at(-1));
 ok('B. Back level saved in the log, warm-up not counted',log.back===1&&log.ex.ms.length===3&&log.sets>=3);
 await tap(p.locator('button',{hasText:"Voir l’historique"}));ok('B. History shows "Dos 😐"',(await txt()).includes('Dos 😐'));
 // next session: today-replacement forgotten, settings remembered
-await nav(0);await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Commencer la séance'));
+await nav(0);await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Commencer la séance'));await tap(p.locator('#v button.bkx',{hasText:'Ça va'}));
 ok('G. Next session: original lateral raise is back (today-only swap)',await E(()=>cx().some((e,i)=>sid(i)==='clr')&&!cx().some((e,i)=>sid(i)==='dlr')));
 ok('D. Settings remembered next session',(await txt()).includes('siège 4, dossier 2'));
 ok('F. Guided choice remembered for the next session',await p.isVisible('.gd'));
 ok('B. No back adjustment unless asked → no banner, normal RIR 2',!(await txt()).includes('gêne légère')&&(await txt()).includes('RIR 2'));
 await tap(p.locator('#v >> text=Abandonner'));await accept();
 // pain → −20 %, safest variants, no cardio
-await E(()=>{S.d.M.pf.goal='loss';save()});await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Commencer la séance'));await tap(p.locator('.bkbtn'));await tap(p.locator('.bkp button',{hasText:'Douleur'}));ok('B. Pain asks the leg red-flag question first',(await txt()).includes('descend-elle dans la jambe'));await tap(p.locator('.bkx',{hasText:'Non'}));
+await E(()=>{S.d.M.pf.goal='loss';save()});await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Commencer la séance'));await tap(p.locator('#v button.bkx',{hasText:'Ça va'}));await tap(p.locator('.bkbtn'));await tap(p.locator('.bkp button',{hasText:'Douleur'}));ok('B. Pain asks the leg red-flag question first',(await txt()).includes('descend-elle dans la jambe'));await tap(p.locator('.bkx',{hasText:'Non'}));
 tx=await txt();const ids=await E(()=>cx().map((e,i)=>sid(i)));
 ok('B. Pain: banner tells when to stop',tx.includes('descend dans la jambe'));
 ok('B. Pain: no loaded spinal flexion or axial exercise (Pallof press instead of cable crunch), no cardio',ids.includes('pal')&&!ids.some(x=>['cc','dsp','ssq','hsq','rdl'].includes(x))&&await E(()=>!cur().cm),ids.join(','));
@@ -117,9 +120,10 @@ await q.locator('#v .c').filter({has:q.locator('h2')}).first().locator('.hb >> t
 ok('Migration: no errors',!e2.length,e2.join('|'));await c2.close();
 // ===== EN, layout, dialogs, errors =====
 await tap(p.locator('.pf >> text=Lui'));await tap(p.locator('button:text-is("B")'));await tap(p.locator('text=Commencer la séance'));
-ok('B. Workout B (Back & Arms) asks the back check-in',(await txt()).includes('comment va ton dos'));await tap(p.locator('button',{hasText:'Ça va'}));ok('B. "Fine" recorded, no banner, no extra button',await E(()=>cur().back===0)&&!(await p.isVisible('.bkbtn'))&&!(await p.isVisible('.bkb')));await tap(p.locator('#v >> text=Abandonner'));await accept();
-await tap(p.locator('button:text-is("C")'));await tap(p.locator('text=Commencer la séance'));ok('B. Workout C (legs) starts without any back question',await E(()=>!!cur()&&cur().wk==='C'));await tap(p.locator('#v >> text=Abandonner'));await accept();
-await tap(p.locator('.pf >> text=EN'));await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Start workout'));
+ok('B. Workout B (Back & Arms) asks the back check-in',(await txt()).includes('comment va ton dos'));await tap(p.locator('button',{hasText:'Ça va'}));// v2026-12-03b: after "Ça va" the "back sensitive today?" button stays, for pain that starts during the workout
+ok('B. "Fine" recorded, no banner; the button for pain that starts later stays',await E(()=>cur().back===0)&&await p.isVisible('.bkbtn')&&!(await p.isVisible('.bkb')));await tap(p.locator('#v >> text=Abandonner'));await accept();
+await tap(p.locator('button:text-is("C")'));await tap(p.locator('text=Commencer la séance'));ok('B. Workout C (legs, the leg press loads the spine) asks the back question too',(await txt()).includes('comment va ton dos')&&await E(()=>!cur()));await tap(p.locator('#v button.bkx',{hasText:'Ça va'}));ok('B. …then starts',await E(()=>!!cur()&&cur().wk==='C'));await tap(p.locator('#v >> text=Abandonner'));await accept();
+await tap(p.locator('.pf >> text=EN'));await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Start workout'));await tap(p.locator('#v button.bkx',{hasText:'Fine'}));
 const enScreens=[];enScreens.push(await txt());await tap(p.locator('.bkbtn'));enScreens.push(await txt());await tap(p.locator('.bkp button',{hasText:'Mild discomfort'}));enScreens.push(await txt());
 await tap(p.locator('.tools button',{hasText:'Replace'}));enScreens.push(await txt());await tap(p.locator('button',{hasText:'I only have'}));enScreens.push(await txt());
 await tap(p.locator('.nlink').first());enScreens.push(await txt());await nav(5);enScreens.push(await txt());
