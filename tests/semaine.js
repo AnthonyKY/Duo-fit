@@ -1,0 +1,149 @@
+// v2026-12-03b — asked by Invictus: pick 4, 3, 2 or 1 workouts for the week and let the programme adapt (Lui only).
+// The app asks on Sunday for the week after, or he sets it any day: the days left in the week limit the choice.
+// Days are free: each day the app suggests the workout that least repeats the muscles of yesterday and today, and the
+// week shows the muscles worked each day (workouts done without the app included). 3 = his usual A/B/C, 4 adds D
+// (back, chest, arms), 2 = two full-body (X, Y), 1 = one full-body (Z). Behind schedule, the week shrinks on its own.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const BR=require('./browser.js');const IOS=require('./iosinit.js');
+const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const R=[];let fails=0;const ok=(n,c,x='')=>{const l=(c?'PASS ':'FAIL ')+n+(x?' — '+String(x).slice(0,300):'');R.push(l);console.log(l);if(!c)fails++};
+(async()=>{
+const server=http.createServer((req,res)=>{const route=new URL(req.url,'http://x').pathname,name=route===base?'index.html':route.slice(base.length);
+  if(!route.startsWith(base)||!FILES.includes(name)){res.writeHead(404);return res.end()}
+  res.setHeader('Content-Type',name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'application/javascript':name.endsWith('png')?'image/png':'application/manifest+json');
+  res.end(fs.readFileSync(path.join(root,name)))});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+base;
+const b=await BR.launch();
+for(const dev of BR.device?[BR.device]:['iPhone SE','iPhone 16 Plus']){
+const ctx=await b.newContext({...BR.dev(dev),locale:'fr-FR',timezoneId:'Europe/Paris'});await ctx.addInitScript(IOS);
+const p=await ctx.newPage();p.setDefaultTimeout(8000);const errs=[];p.on('pageerror',e=>BR.noise(e.message)||errs.push(e.message));
+// Thursday 3 December 2026, 19:00 (the week started on Monday 30 November)
+const at=(d,h=19)=>new Date(2026,11,d,h,0).getTime(),T0=at(3);await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);
+await p.goto(url);await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+const E=(f,a)=>p.evaluate(f,a),txt=async()=>(await p.textContent('#v')).replace(/[  ]/g,' ');
+const tap=loc=>loc.evaluate(el=>el.click()),tag=`[${dev}] `;
+const fits=()=>E(()=>document.documentElement.scrollWidth<=innerWidth);
+// a saved workout on a given day: in the app (exercises) or without it (muscle groups)
+const addLog=(day,wk,ex,mg)=>E(([ms,wk,ex,mg])=>{const log={pr:[],date:ms,wk,dur:55,ex:ex||{},note:'',...workoutTotals(ex||{}),tg:{},nx:{}};if(mg){log.off=1;log.mg=mg}
+  D().logs.push(log);D().logs.sort((a,b)=>a.date-b.date);save();go()},[day,wk,ex,mg]);
+const A_EX={ms:[{w:40,r:10},{w:40,r:10}],idp:[{w:30,r:10}],clr:[{w:7.5,r:15}],rpd:[{w:25,r:12}]};
+await E(()=>{for(const k of['M','F']){const d=S.d[k];d.logs=[];d.cur=null;delete d.wf;delete d.pf.flex}S.p='M';S.lg='fr';U.tab='today';U.pick=null;save();go()});
+
+// ======================================================================= 1. the offer, fixed days kept on request
+let tx=await txt();
+ok(tag+'1. Lui, Today: the offer and the question "Combien de séances cette semaine ?"',tx.includes('Choisis chaque semaine ton nombre de séances')&&tx.includes('Combien de séances cette semaine ?'));
+ok(tag+'1. Thursday, nothing done: 4 days left, 1 to 4 all possible',tx.includes('Il reste 4 jours (aujourd\'hui compris)')&&await p.locator('.wfq .wfb button:not([disabled])').count()===4);
+ok(tag+'1. What each number gives is said',tx.includes('4 : A, B, C + D (dos, pecs et bras en plus)')&&tx.includes('2 : deux corps entier'));
+await tap(p.locator('.wfq button',{hasText:'Garder mes jours fixes'}));
+tx=await txt();
+ok(tag+'1. "Garder mes jours fixes": the question goes, Today as before (fixed days)',await E(()=>D().pf.flex)===0&&!(await p.locator('.wfq').count())&&tx.includes('Jour de récupération')&&tx.includes('séances sur les 7 derniers jours'));
+await E(()=>{navigate('plan')});
+ok(tag+'1. Plan: the fixed days, plus the way back to the weekly number',await p.locator('#v select').count()===7&&await p.locator('.wfon').count()===1);
+await tap(p.locator('.wfon button',{hasText:'Choisir 1 à 4 séances par semaine'}));
+ok(tag+'1. Turned on from Plan: back on Today with the question (no offer text this time)',await E(()=>D().pf.flex===1&&U.tab==='today')&&await p.locator('.wfq').count()===1&&!(await txt()).includes('🆕 Choisis'));
+
+// ======================================================================= 2. 3 workouts: his usual A, B, C
+await tap(p.locator('.wfq .wfb button',{hasText:'3'}));
+tx=await txt();
+ok(tag+'2. Saved for this week (Monday 30 Nov)',await E(()=>JSON.stringify(D().wf))==='{"2026-11-30":3}');
+ok(tag+'2. Message, question gone',(await p.textContent('#notice')).includes('3 séances cette semaine : programme adapté')&&!(await p.locator('.wfq').count()));
+ok(tag+'2. "Ma semaine · 0/3", suggested: A — Épaules & Pecs, choices A B C',tx.includes('Ma semaine · 0/3')&&tx.includes('Séance proposée : A — Épaules & Pecs')&&JSON.stringify(await p.locator('#v .r button').evaluateAll(b=>b.map(x=>x.textContent).filter(x=>/^[A-Z]$/.test(x))))==='["A","B","C"]');
+ok(tag+'2. The 7 days, today outlined',await p.locator('.wdp').count()===7&&(await p.locator('.wdp.td').textContent()).includes('Jeu'));
+ok(tag+'2. Bottom line: 0/3 this week',tx.includes('0/3 séances cette semaine'));
+
+// ======================================================================= 3. yesterday's muscles are remembered, today's suggestion spares them
+await addLog(at(2,18),'A',A_EX);
+tx=await txt();
+ok(tag+'3. Wednesday ticked, with the muscles worked that day',(await p.locator('.wdp.ok').textContent()).includes('Mer')&&tx.includes('Mer Épaules, Pectoraux, Bras'));
+ok(tag+'3. Left: B and C; suggested today: C (legs, the freshest after shoulders + chest)',tx.includes('Reste : B Dos & Bras · C Jambes & Épaules')&&tx.includes('Séance proposée : C — Jambes & Épaules')&&(await p.locator('.wnx').textContent()).startsWith('C'));
+ok(tag+'3. The reason is said',tx.includes('Épaules, Pectoraux, Bras travaillés hier ou aujourd\'hui : cette séance les sollicite le moins'));
+ok(tag+'3. Fits the screen',await fits());
+
+// ======================================================================= 4. a workout done without the app counts, its muscles too
+await E(()=>{offOpen()});
+await tap(p.locator('.offg button',{hasText:/^Dos$/}));await tap(p.locator('.offg button',{hasText:'Bras'}));
+await tap(p.locator('#off button',{hasText:'Enregistrer la séance'}));
+ok(tag+'4. Off-app back + arms stands for B (this week\'s own workout)',await E(()=>D().logs.at(-1).off===1&&D().logs.at(-1).wk==='B'));
+await E(()=>{navigate('today')});tx=await txt();
+ok(tag+'4. 2/3, today ticked "hors appli" with its muscles',tx.includes('Ma semaine · 2/3')&&tx.includes('Jeu Dos, Bras hors appli')&&await p.locator('.wdp.ok').count()===2);
+ok(tag+'4. Done today: "Séance du jour faite ✓ · prochaine : C", only C left',tx.includes('Séance du jour faite ✓ · prochaine : C — Jambes & Épaules')&&tx.includes('Reste : C Jambes & Épaules')&&!tx.includes('Reste : B'));
+
+// ======================================================================= 5. changed mid-week
+await tap(p.locator('.wkc button',{hasText:'✎ 3 séances'}));
+const btn=n=>p.locator('.wkc .wfb').first().locator('button',{hasText:String(n)});
+ok(tag+'5. ✎: this week and next week; below 2 (already done) not possible',await p.locator('.wkc .wfb').count()===2&&await btn(1).isDisabled()&&!(await btn(2).isDisabled())&&!(await btn(4).isDisabled()));
+await tap(btn(4));tx=await txt();
+ok(tag+'5. 4 → D added: left C and D, choices A B C D',tx.includes('Ma semaine · 2/4')&&tx.includes('Reste : C Jambes & Épaules · D Haut : Dos, Pecs & Bras')&&JSON.stringify(await p.locator('#v .r button').evaluateAll(b=>b.map(x=>x.textContent).filter(x=>/^[A-Z]$/.test(x))))==='["A","B","C","D"]');
+await E(()=>{setWf('2026-11-30',2)});tx=await txt();
+ok(tag+'5. 2 → goal reached (2/2), one more still possible',tx.includes('Objectif de la semaine atteint ✓ (2/2)')&&!tx.includes('Reste :'));
+await E(()=>{setWf('2026-11-30',1)});
+ok(tag+'5. 1 refused (2 already done)',await E(()=>D().wf['2026-11-30'])===2);
+await E(()=>{setWf('2026-12-14',3);setWf('2026-11-23',3)});
+ok(tag+'5. Only this week and next week can be set',await E(()=>JSON.stringify(Object.keys(D().wf)))==='["2026-11-30"]');
+
+// ======================================================================= 6. the 4 programmes fit his 60 minutes, at any length
+const fitAll=await E(()=>{const out=[],t0=D().pf.time;for(const tm of [30,45,60,75,90]){D().pf.time=tm;for(const w of ['D','X','Y','Z']){const e=eff(w);if(e.unavailable||!e.ex.length||e.dur>tm)out.push(w+tm+':'+e.dur)}}D().pf.time=t0;return out});
+ok(tag+'6. D, X, Y, Z: never "too long", from 30 to 90 min',!fitAll.length,fitAll.join(' '));
+const groups=await E(()=>Object.fromEntries(['D','X','Y','Z'].map(w=>[w,[...new Set(eff(w).ex.map(e=>GR[e[0]]))].sort().join(',')])));
+ok(tag+'6. D = back, chest, arms (+ rear delts); X, Y, Z = whole body',groups.D.includes('bk')&&groups.D.includes('ch')&&groups.D.includes('ar')&&['X','Y','Z'].every(w=>['ch','bk','sh','lg'].every(g=>groups[w].includes(g))),JSON.stringify(groups));
+ok(tag+'6. Nothing that loads the lower back drawn in D, X, Y, Z',await E(()=>['D','X','Y','Z'].every(w=>eff(w).ex.every(e=>!AX.includes(e[0])))));
+ok(tag+'6. D starts with the back check-in (2 back exercises), like B',await E(()=>{begin('D');const r=U.chk==='D';U.chk=null;go();return r}));
+
+// ======================================================================= 7. behind schedule: Sunday, only A done → the week shrinks to a full body
+await p.clock.pauseAt(at(6,10));
+await E(()=>{D().logs=D().logs.filter(l=>!l.off);D().logs[0].date=new Date(2026,10,30,18).getTime();D().wf={'2026-11-30':3};save();go()});
+tx=await txt();
+ok(tag+'7. Sunday, 1/3, 1 day left: "Plus que 1 jour : ta semaine passe à 2 séances"',tx.includes('Ma semaine · 1/3')&&tx.includes('Plus que 1 jour : ta semaine passe à 2 séances'));
+ok(tag+'7. Suggested: X — Corps entier 1 (back and legs not trained yet)',tx.includes('Séance proposée : X — Corps entier 1'));
+
+// ======================================================================= 8. Sunday: the question for next week
+ok(tag+'8. Sunday: "Semaine prochaine : combien de séances ?", 1 to 4',tx.includes('Semaine prochaine : combien de séances ?')&&await p.locator('.wfq .wfb button:not([disabled])').count()===4&&await E(()=>document.querySelector('.wfq .wfb').dataset.wf)==='2026-12-07');
+await tap(p.locator('.wfq .wfb button',{hasText:'2'}));tx=await txt();
+ok(tag+'8. Saved for Monday 7 Dec, question gone, reminder in the week',await E(()=>D().wf['2026-12-07'])===2&&(await p.textContent('#notice')).includes('la semaine prochaine')&&!(await p.locator('.wfq').count())&&tx.includes('Semaine prochaine : 2 séances'));
+
+// ======================================================================= 9. Monday: 2 workouts = two full-body
+await p.clock.pauseAt(at(7,8));await E(()=>{go()});tx=await txt();
+ok(tag+'9. Monday: 0/2, no question, suggested X; choices X Y',tx.includes('Ma semaine · 0/2')&&!(await p.locator('.wfq').count())&&tx.includes('Séance proposée : X — Corps entier 1')&&JSON.stringify(await p.locator('#v .r button').evaluateAll(b=>b.map(x=>x.textContent).filter(x=>/^[A-Z]$/.test(x))))==='["X","Y"]');
+ok(tag+'9. X previewed and startable',(await txt()).includes('Corps entier 1')&&await p.locator('#v button',{hasText:'Commencer la séance'}).count()===1);
+await addLog(at(7,18),'X',{idp:[{w:30,r:10}],lpd:[{w:60,r:10}],lp:[{w:120,r:10}]});
+await E(()=>{navigate('hist')});
+ok(tag+'9. History names it "Corps entier 1"',(await txt()).includes('Corps entier 1'));
+await E(()=>{navigate('prg')});
+ok(tag+'9. Progress: "objectif 2 cette semaine"',(await txt()).includes('objectif 2 cette semaine'));
+await E(()=>{navigate('today')});
+
+// ======================================================================= 10. not answered: last choice by default, and the days left limit it
+await p.clock.pauseAt(at(15,9));await E(()=>{go()});tx=await txt();
+ok(tag+'10. Week of 14 Dec not answered: asked, last choice (2) used meanwhile',tx.includes('Combien de séances cette semaine ?')&&tx.includes('Ma semaine · 0/2')&&tx.includes('Séance proposée : X'));
+await p.clock.pauseAt(at(19,9));await E(()=>{go()});tx=await txt();
+ok(tag+'10. Saturday, nothing done: 3 and 4 no longer possible, said',await p.locator('.wfq .wfb button[disabled]').count()===2&&tx.includes('Au-delà de 2, ça ne tient plus dans les jours restants'));
+await tap(p.locator('.wfq .wfb button',{hasText:'1'}));tx=await txt();
+ok(tag+'10. 1 → Z — Corps entier : l\'essentiel',tx.includes('Séance proposée : Z — Corps entier : l\'essentiel')&&tx.includes('Ma semaine · 0/1'));
+
+// ======================================================================= 11. Plan: the number and what each one gives, honestly
+await E(()=>{navigate('plan')});tx=await txt();
+ok(tag+'11. Plan: this week and next week, the 4 programmes with their sessions',await p.locator('.wfp .wfb').count()===2&&await p.locator('.wft').count()===4&&tx.includes('D Haut : Dos, Pecs & Bras')&&tx.includes('Z Corps entier : l\'essentiel'));
+ok(tag+'11. Sets per week shown (3 sessions: back 6; 4 sessions: back 12)',(await p.locator('.wft[data-n="3"]').textContent()).includes('Dos 6')&&(await p.locator('.wft[data-n="4"]').textContent()).includes('Dos 12'));
+ok(tag+'11. This week\'s number outlined',(await p.locator('.wft.on').getAttribute('data-n'))==='1');
+ok(tag+'11. Fits the screen',await fits());
+
+// ======================================================================= 12. kept, cleaned, Elle untouched, English
+await E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));x.d.M.wf={...x.d.M.wf,'2026-12-16':3,'2026-12-21':9,'bad':2};x.d.F.pf.flex=1;x.d.F.wf={'2026-12-14':2};localStorage.setItem('duofit',JSON.stringify(x))});
+await p.reload();await E(()=>{go()});
+ok(tag+'12. Reopened: kept; a day that is not a Monday, a number outside 1-4 removed',await E(()=>D().pf.flex===1&&JSON.stringify(D().wf))==='{"2026-11-30":3,"2026-12-07":2,"2026-12-14":1}');
+ok(tag+'12. Elle: nothing of this (no flag, no weekly number kept)',await E(()=>S.d.F.pf.flex===undefined&&S.d.F.wf===undefined));
+await E(()=>{S.p='F';save();navigate('today')});tx=await txt();
+ok(tag+'12. Elle: no question, her fixed days as before',!(await p.locator('.wfq,.wkc').count())&&tx.includes('séances sur les 7 derniers jours'));
+await E(()=>{navigate('plan')});
+ok(tag+'12. Elle\'s Plan: fixed days only',await p.locator('#v select').count()===7&&!(await p.locator('.wfon,.wfp').count()));
+await E(()=>{S.p='M';S.lg='en';save();navigate('today')});tx=await txt();
+ok(tag+'12. English',tx.includes('My week · 0/1')&&tx.includes('Suggested workout : Z — Full body: the essentials'));
+await E(()=>{S.lg='fr';save();navigate('plan')});
+await tap(p.locator('#v > button',{hasText:'Revenir aux jours fixes'}));
+ok(tag+'12. Back to fixed days from Plan, the weekly numbers kept for later',await E(()=>D().pf.flex===0&&Object.keys(D().wf).length===3)&&await p.locator('#v select').count()===7);
+ok(tag+'No errors, no native dialogs',!errs.length&&await E(()=>window.__nd.length===0),errs.join(' | '));
+await ctx.close();
+}
+console.log(`\n${R.length-fails}/${R.length} passed`);
+await b.close();server.close();process.exit(fails?1:0);
+})().catch(e=>{console.log('CRASH '+(e.stack||e));process.exit(1)});
