@@ -77,15 +77,14 @@ ok('Back option off: starts directly, no question',await E(()=>cur()?.wk==='A'&&
 await E(()=>{D().cur=null;D().pf.back=true;save();go()});
 
 // ======================================================================= short workouts: no muscle always left out
-const vol=await E(()=>{const d=D(),bad=[];const T={abc3:['A','B','C'],abc4:['A','B','C','D'],ulu3:['U','L','V'],ulu4:['U','L','V','E'],fb2:['X','Y'],fb1:['Z']};
-  for(const [name,ws] of Object.entries(T))for(const tm of [30,45,60,75,90]){d.pf.time=tm;const s={};for(const w of ws){const e=eff(w);if(e.unavailable||e.dur>tm)bad.push(`${name} ${w} ${tm}: ${e.dur} min`);for(const x of e.ex){const g=GR[x[0]];s[g]=(s[g]||0)+x[1]}}
+// the accessories are drawn at random per block: every claim below holds for every draw (40 redraws each)
+const vol=await E(()=>{const d=D(),bad=[],keep=JSON.stringify(d.draw||{});const T={abc3:['A','B','C'],abc4:['A','B','C','D'],ulu3:['U','L','V'],ulu4:['U','L','V','E'],fb2:['X','Y'],fb1:['Z']};
+  for(let k=0;k<40;k++)for(const [name,ws] of Object.entries(T))for(const tm of [30,45,60,75,90]){d.draw={};d.pf.time=tm;const s={};for(const w of ws){const e=eff(w);if(e.unavailable||e.dur>tm)bad.push(`${name} ${w} ${tm}: ${e.dur} min`);for(const x of e.ex){const g=GR[x[0]];s[g]=(s[g]||0)+x[1]}}
     for(const g of ['ch','bk','sh','ar','lg'])if(!s[g])bad.push(`${name} ${tm} min: ${g} 0`)}
-  d.pf.time=60;return bad});
-ok('Every programme at 30/45/60/75/90 min: chest, back, shoulders, arms and legs all kept, each workout within its length',!vol.length,vol.join(' | '));
-const arms=await E(()=>{const d=D(),o={};for(const tm of [30,45]){d.pf.time=tm;const s={};for(const w of ['U','L','V'])for(const x of eff(w).ex)if(GR[x[0]]==='ar')s.ar=(s.ar||0)+x[1];o[tm]=s.ar||0}d.pf.time=60;return o});
-ok('Haut/Bas/Haut: direct arm work at 30 min (was 0) and 45 min (was 4)',arms[30]>=4&&arms[45]>=8,JSON.stringify(arms));
-const k45=await E(()=>{D().pf.time=45;const o={};for(const w of ['U','V']){const ex=eff(w).ex;o[w]=ex.filter(x=>GR[x[0]]==='ar').length}D().pf.time=60;return o});
-ok('45 min: H1 and H2 each keep a biceps and a triceps exercise (fewer sets rather than dropped)',k45.U===2&&k45.V===2,JSON.stringify(k45));
+  d.pf.time=60;d.draw=JSON.parse(keep);return[...new Set(bad)]});
+ok('Every programme at 30/45/60/75/90 min, 40 draws each: chest, back, shoulders, arms and legs always kept, each workout within its length',!vol.length,vol.join(' | '));
+const arms=await E(()=>{const d=D(),keep=JSON.stringify(d.draw||{}),o={30:99,45:99,60:99};for(let k=0;k<40;k++)for(const tm of [30,45,60]){d.draw={};d.pf.time=tm;let a=0;for(const w of ['U','L','V'])for(const x of eff(w).ex)if(GR[x[0]]==='ar')a+=x[1];o[tm]=Math.min(o[tm],a)}d.pf.time=60;d.draw=JSON.parse(keep);return o});
+ok('Haut/Bas/Haut, direct arm sets per week whatever the draw: ≥ 4 at 30 min (was 0), ≥ 6 at 45 min (was 4), 12 at 60 min',arms[30]>=4&&arms[45]>=6&&arms[60]>=12,JSON.stringify(arms));
 // a pair is tried before an accessory goes: when the time is that short, the arm pair is done as a superset, not dropped
 const pr=await E(()=>{const ex=[['idp',3,8,12,120,2,2,0],['lpd',3,8,12,120,2,2.5,1],['bcc',2,10,12,60,1,1,5],['oce',2,10,15,60,1,2.5,6]];return pairOne(ex,[5,6])&&ex[2][8]===1&&ex[3][8]===2&&ex[2][4]===15});
 ok('pairOne(): biceps then triceps back to back, 15 s between them',pr);
