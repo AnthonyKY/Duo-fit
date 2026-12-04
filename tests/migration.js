@@ -1,5 +1,6 @@
 // v2026-12-04c — Migration (Astra, priority): backups and phone data of EVERY earlier version opened by this one.
-// Fixtures: tests/fixtures/v<version>.json, one per data format DUOFIT has had (2026-11-13g → 2026-11-25a), each written by
+// Fixtures: tests/fixtures/v<version>.json, one per data format DUOFIT has had (2026-11-13g → 2026-11-25a) and the version on
+// main since PRs #12–#14 (2026-12-04e: same format as this one, but it is what the phone holds today), each written by
 // that version itself (tests/fixtures/make-old-fixture.js; all values made up). A backup file of those versions is the same
 // text as what they store on the phone, so each fixture is both.
 // For each version: A. update in place — that version first shows the data, then this one: everything kept field by field
@@ -8,18 +9,19 @@
 // changes nothing, old loads stay "Machine non précisée" even once a machine exists; B. its backup restored on a phone that
 // already has data: replaced, with a copy of the replaced data to go back to; C. export → restore → reopen: identical.
 // Then: D. linking old history to a machine (preview, confirmation, only what was ticked, undo); E. invalid files refused,
-// nothing overwritten; F. the version in use (2026-11-25a) reads what this one writes and gives it back intact;
-// G. the oldest body-weight list format still read.
+// nothing overwritten; F. 2026-11-25a (on main before PRs #12–#14) reads what this one writes and gives it back intact;
+// G. the oldest body-weight list format still read; H. no room for the copy; I. small iPhone; J. the version on main now
+// (2026-12-04e), data as it stores it on the phone (internal mark), both ways, with his new B (trunk block).
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFileSync}=require('node:child_process');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
 const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 // the commit of each earlier version on main (to open its data with the version itself)
-const COMMIT={'2026-11-13g':'a5d2a33','2026-11-13h':'7b42182','2026-11-14a':'f85503e','2026-11-14d':'1d6114c','2026-11-14q':'31ed95d','2026-11-16b':'d2846ec','2026-11-25a':'d457fb3'};
+const COMMIT={'2026-11-13g':'a5d2a33','2026-11-13h':'7b42182','2026-11-14a':'f85503e','2026-11-14d':'1d6114c','2026-11-14q':'31ed95d','2026-11-16b':'d2846ec','2026-11-25a':'d457fb3','2026-12-04e':'ff60a60'};
 const R=[];let fails=0;const ok=(n,c,x='')=>{const l=(c?'PASS ':'FAIL ')+n+(x&&!c?' — '+String(x).replace(/\s+/g,' ').slice(0,400):'');R.push(l);console.log(l);if(!c)fails++};
 (async()=>{
 const fx=Object.keys(COMMIT).map(v=>{const raw=fs.readFileSync(path.join(__dirname,'fixtures',`v${v}.json`),'utf8');return{v,raw:JSON.stringify(JSON.parse(raw)),F0:JSON.parse(raw)}});
 const old={};for(const v of Object.keys(COMMIT))try{old[v]=execFileSync('git',['show',COMMIT[v]+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:1<<26})}catch{}
-ok('Setup: the 7 earlier versions are available to open their own data (CI needs fetch-depth: 0)',Object.keys(COMMIT).every(v=>(old[v]||'').includes(`const VER="${v}"`)),Object.keys(COMMIT).filter(v=>!old[v]).join(' '));
+ok(`Setup: the ${Object.keys(COMMIT).length} earlier versions are available to open their own data (CI needs fetch-depth: 0)`,Object.keys(COMMIT).every(v=>(old[v]||'').includes(`const VER="${v}"`)),Object.keys(COMMIT).filter(v=>!old[v]).join(' '));
 // earlier versions are served on the same address (so they share the phone's storage) at /Duo-fit-old/<version>/
 const server=http.createServer((req,res)=>{const route=new URL(req.url,'http://x').pathname,mo=/^\/Duo-fit-old\/([0-9a-z-]+)\/$/.exec(route);
   if(mo&&old[mo[1]]){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(old[mo[1]])}
@@ -146,22 +148,22 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   ok('E. No error',!p.errs.length,p.errs.join(' | '));await ctx.close()}
 
 // ======================================================================= F. the version in use reads what this one writes
-{const {raw}=fx.find(x=>x.v==='2026-11-25a');const ctx=await fresh(),p=await page(ctx);await p.goto(url);await E(p,r=>{localStorage.setItem('duofit',r)},raw);await p.reload();
+{const {raw,F0:F25}=fx.find(x=>x.v==='2026-11-25a');const ctx=await fresh(),p=await page(ctx);await p.goto(url);await E(p,r=>{localStorage.setItem('duofit',r)},raw);await p.reload();
   await E(p,()=>{const d=D();d.cur=null;d.gyms=[{id:'g1',n:'Salle test'}];d.gym='g1';d.mach={m1:{ex:'ms',n:'Rouge',g:'g1',set:'siège 3',inc:2.5,as:0},m2:{ex:'ms',n:'Bleue',g:'g1',set:'',inc:5,as:0}};d.lm={'g1|ms':'m1'};save();
     start('A',0);const i=cx().findIndex((e,k)=>sid(k)==='ms'),a=cur().ex[i];a[0].w=30;a[0].r='10';a[0].touchedR=true;done(i,0);mPick(i,'m2');
     for(const j of [1,2]){a[j].w=35;a[j].r='9';a[j].touchedR=true;done(i,j)}cx().forEach((e,k)=>{if(k!==i)cur().ex[k].forEach((q,j)=>{q.w=q.w||10;q.r='10';q.touchedR=true;done(k,j)})});fin()});await accept(p);
   const n=await E(p,()=>D().logs.length),po=await page(ctx,T+7200e3);await po.goto(oldUrl('2026-11-25a'));
   const ov=await E(po,()=>{const w=!$('storage-warning').hidden;mergeH([{d:'2026-11-18',w:81.2,st:null,hr:null,sl:null}]);save();return{w,n:S.d.M.logs.length,last:S.d.M.logs.at(-1).ex.ms.map(q=>q.w),F:S.d.F.logs.length}});
-  ok('F. The version in use (2026-11-25a) opens what this one wrote (two machines, set by set): no warning, the workout with its loads, Elle too',!ov.w&&ov.n===n&&same(ov.last,[30,35,35])&&ov.F===fx.at(-1).F0.d.F.logs.length&&!po.errs.length,JSON.stringify(ov)+po.errs.join(' | '));
+  ok('F. 2026-11-25a (on main before PRs #12–#14) opens what this one wrote (two machines, set by set): no warning, the workout with its loads, Elle too',!ov.w&&ov.n===n&&same(ov.last,[30,35,35])&&ov.F===F25.d.F.logs.length&&!po.errs.length,JSON.stringify(ov)+po.errs.join(' | '));
   await po.close();await p.reload();
   const ag=await E(p,()=>{const d=D(),l=d.logs.at(-1);return{ms:l.ms?.ms,m1:setsOn(l,'ms','m1').map(q=>q.w),m2:setsOn(l,'ms','m2').map(q=>q.w),mach:Object.keys(d.mach||{}).length,set:d.mach?.m1?.set,hd:d.hd.length,warn:!$('storage-warning').hidden}});
   ok('F. …and after it saved, this version gets every machine, setting and machine of each set back, plus the weigh-in made meanwhile',
-    same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===2&&ag.set==='siège 3'&&ag.hd===fx.at(-1).F0.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
+    same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===2&&ag.set==='siège 3'&&ag.hd===F25.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
   // the announced limit: a workout this version added (assisted pull-up on a counterweight machine) cannot be read there
   await E(p,()=>{const d=D(),ex={apu:[{w:30,r:8}]};d.logs.push({pr:[],date:Date.now(),wk:'B',dur:20,ex,note:'',sets:1,vol:0,bw:80,tg:{},nx:{}});save()});
   const withNew=await E(p,()=>localStorage.getItem('duofit')),po3=await page(ctx,T+9000e3);await po3.goto(oldUrl('2026-11-25a'));
   const lim=await E(po3,()=>{const w=!$('storage-warning').hidden,txt=$('storage-warning').textContent;try{D().hd.push({d:'2026-11-19',w:80});save()}catch{}return{w,txt}});
-  ok('F. Limit (announced in the app): data holding an exercise added by this version is not read by the version in use — it says so and writes nothing',lim.w&&await E(po3,()=>localStorage.getItem('duofit'))===withNew,JSON.stringify(lim));
+  ok('F. Limit (announced in the app): data holding an exercise added since (assisted pull-up) is not read by 2026-11-25a — it says so and writes nothing',lim.w&&await E(po3,()=>localStorage.getItem('duofit'))===withNew,JSON.stringify(lim));
   await po3.close();await p.reload();ok('F. …and this version still has everything',await E(p,()=>$('storage-warning').hidden&&D().logs.at(-1).ex.apu?.[0]?.w===30));
   ok('F. No error',!p.errs.length,p.errs.join(' | '));await ctx.close()}
 
@@ -186,6 +188,33 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   const sumOk=await E(p,()=>{const s=document.querySelector('#bkc summary');s.scrollIntoView({block:'center'});const r=s.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!e&&(e===s||s.contains(e))});
   ok('I. iPhone SE, wider font: the copies and the linking panel fit (no sideways overflow, nothing covering "Copier / coller en texte")',o1.doc<=0&&!o1.rows&&o2.doc<=0&&!o2.rows&&sumOk,JSON.stringify({o1,o2,sumOk}));
   await ctx.close()}
+// ======================================================================= J. the version on main now (2026-12-04e) ↔ this one
+{const {raw,F0}=fx.find(x=>x.v==='2026-12-04e');const ctx=await fresh();let po=await page(ctx);await po.goto(oldUrl('2026-12-04e'));
+  await E(po,r=>{localStorage.setItem('duofit',r)},raw);await po.reload();
+  // that version writes as it does on the phone: with its internal mark
+  await E(po,()=>{mergeH([{d:'2026-11-18',w:81.3,st:null,hr:null,sl:null}]);save()});const phone=await E(po,()=>localStorage.getItem('duofit'));
+  ok('J. Setup: 2026-12-04e stored the data with its own internal mark (as on the phone today)',phone.includes('"_w"')&&!po.errs.length,po.errs.join(' | '));await po.close();
+  let p=await page(ctx,T+3600e3);await p.goto(url);
+  const j1=await E(p,()=>({w:!$('storage-warning').hidden,cp:copyOf('maj'),hd:D().hd.length,cur:cx().map((e,i)=>sid(i))}));
+  ok('J. Opened by this version: no warning, the weigh-in it just added, the workout in progress (its A) carries on, a copy kept "from 2026-12-04e"',
+    !j1.w&&j1.hd===F0.d.M.hd.length+1&&same(j1.cur,F0.d.M.cur.pl.map(e=>e[0]))&&j1.cp?.raw===phone&&j1.cp.from==='2026-12-04e'&&j1.cp.to===await E(p,()=>VER),JSON.stringify({...j1,cp:j1.cp&&{from:j1.cp.from,to:j1.cp.to,same:j1.cp.raw===phone}}));
+  // (the rest that was running in the workout in progress has ended in the meantime: an hour later)
+  const sj=await E(p,()=>{const x=JSON.parse(JSON.stringify(S));x.d.M.hd=x.d.M.hd.filter(h=>h.d!=='2026-11-18');return x});sj.d.M.cur.rest=F0.d.M.cur.rest;
+  let d=kept(sj,F0);ok('J. …everything 2026-12-04e had, field by field (besides that weigh-in), the workout in progress included',!d.length,d.slice(0,6).join(' | '));
+  // his new B (with the trunk block) done here, then read by 2026-12-04e
+  const nb=await E(p,()=>{const d=D();d.cur=null;start('B',0);const ids=cx().map((e,i)=>sid(i));
+    cx().forEach((e,k)=>cur().ex[k].forEach((q,j)=>{q.w=q.w||10;q.r='10';q.touchedR=true;done(k,j)}));fin();return ids});await accept(p);
+  const mine=await E(p,()=>({n:D().logs.length,last:D().logs.at(-1)}));
+  ok('J. His new B (2 back, biceps, triceps, trunk block…) saved here',mine.last.wk==='B'&&nb.length===7&&nb.some(id=>['pl','dbg','pal','sp'].includes(id))&&Object.keys(mine.last.ex).length===7,JSON.stringify(nb));
+  await p.close();po=await page(ctx,T+7200e3);await po.goto(oldUrl('2026-12-04e'));
+  const j2=await E(po,()=>{const w=!$('storage-warning').hidden,l=S.d.M.logs.at(-1);mergeH([{d:'2026-11-19',w:81.1,st:null,hr:null,sl:null}]);save();
+    return{w,n:S.d.M.logs.length,wk:l.wk,ex:Object.keys(l.ex).length,F:S.d.F.logs.length}});
+  ok('J. 2026-12-04e (back on main, or a tab left open) opens it: no warning, the new B with its 7 exercises, Elle too — and writes a weigh-in',
+    !j2.w&&j2.n===mine.n&&j2.wk==='B'&&j2.ex===7&&j2.F===F0.d.F.logs.length&&!po.errs.length,JSON.stringify(j2)+po.errs.join(' | '));
+  await po.close();p=await page(ctx,T+9000e3);await p.goto(url);
+  const j3=await E(p,()=>({w:!$('storage-warning').hidden,last:D().logs.at(-1),hd:D().hd.length}));
+  ok('J. …and this version gets the B back set for set, plus the weigh-in made there',!j3.w&&same(j3.last,mine.last)&&j3.hd===F0.d.M.hd.length+2,JSON.stringify({w:j3.w,hd:j3.hd,same:same(j3.last,mine.last)}));
+  ok('J. No error',!p.errs.length,p.errs.join(' | '));await ctx.close()}
 console.log(`\n${R.length-fails}/${R.length} passed`);
 await b.close();server.close();process.exit(fails?1:0);
 })().catch(e=>{console.log('CRASH '+(e.stack||e));process.exit(1)});

@@ -10,13 +10,18 @@ const near=(a,b,e=0.051)=>Math.abs(a-b)<e;
 const b=await BR.launch();
 const ctx=await b.newContext({...BR.dev('iPhone 13'),locale:'fr-FR',timezoneId:'Europe/Paris'});await ctx.addInitScript(IOS);
 const p=await ctx.newPage();
-const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()=='error')errs.push('CONSOLE '+m.text())});
+// WebKit's test driver reports the app's background update check (index.html?nocache=…) to this simple local server as
+// "access control checks" when the simulated clock fires it — set aside, as in stabilite.js; update checks are covered by pages.js
+const updMsg=m=>/\?nocache=\d+ due to access control checks/.test(m);
+const errs=[];p.on('pageerror',e=>{if(!updMsg(e.message))errs.push('PAGEERR '+e.message)});p.on('console',m=>{if(m.type()=='error')errs.push('CONSOLE '+m.text())});
 p.on('dialog',d=>d.accept());
 // Monday 2 Nov 2026 18:00 Paris
 const day=(n,h=18,mi=0)=>new Date(2026,10,2+n,h,mi).getTime();
 await p.clock.setFixedTime(day(0));
 await p.goto(URL);await p.waitForTimeout(200);
-await p.evaluate(()=>{S.gm=false;for(const k of ['M','F']){S.d[k].pf.back=false;S.d[k].pf.inc={DB:2,M:2.5,C:1.25,SM:2.5};S.d[k].pf.var='fix';S.d[k].pf.noOverhead=false}save();go()}); // legacy list mode for this suite (V2 has its own tests)
+await p.evaluate(()=>{S.gm=false;for(const k of ['M','F']){S.d[k].pf.back=false;S.d[k].pf.inc={DB:2,M:2.5,C:1.25,SM:2.5};S.d[k].pf.var='fix';S.d[k].pf.noOverhead=false}S.d.M.sub={B5:'clr',C5:'pl'};save();go()}); // legacy list
+// v2026-12-04f: Him's A/B/C now end with biceps / a 2nd back exercise / triceps; the mechanics below (one exercise in two
+// workouts, a timed plank) are tested on the exercises they were written for, pinned in those slots (the user's own pins) mode for this suite (V2 has its own tests)
 
 ok('Home shows Monday workout A',(await p.textContent('#v')).includes("Aujourd'hui : A"));
 

@@ -89,6 +89,20 @@ ok('Haut/Bas/Haut, direct arm sets per week whatever the draw: ≥ 4 at 30 min (
 const pr=await E(()=>{const ex=[['idp',3,8,12,120,2,2,0],['lpd',3,8,12,120,2,2.5,1],['bcc',2,10,12,60,1,1,5],['oce',2,10,15,60,1,2.5,6]];return pairOne(ex,[5,6])&&ex[2][8]===1&&ex[3][8]===2&&ex[2][4]===15});
 ok('pairOne(): biceps then triceps back to back, 15 s between them',pr);
 
+// v2026-12-04f — every planned workout within its time: every programme (his A/B/C/D, Upper/Lower/Upper with E, X/Y/Z, her
+// A/B/C), every level, back-sensitive or not, hermit mode with references or not, 20 to 90 min, 4 draws each
+const sweep=await E(()=>{const over=[],armsCut=[],core60=[];let n=0;const keep=JSON.stringify(S);
+  for(const k of ['M','F']){S.p=k;const pf=D().pf;for(const split of (k==='M'?['abc','ulu']:['abc'])){if(split==='ulu')pf.split='ulu';else delete pf.split;
+    const ws=k==='M'?(split==='ulu'?['U','L','V','E','X','Y','Z']:['A','B','C','D','X','Y','Z']):['A','B','C'];
+    for(const lvl of ['beg','int','adv'])for(const back of [false,true])for(const erm of [false,true])for(const time of [20,30,45,60,75,90]){Object.assign(pf,{lvl,back,time,erm,var:'bal'});D().rq=erm?{fdp:{w:40,r:10},idp:{w:34,r:10},lpd:{w:80,r:10},lp:{w:150,r:10}}:{};
+      for(const w of ws){if(!prog()[w])continue;for(let r=0;r<4;r++){delete D().draw;const e=eff(w);n++;if(e.dur>time+0.01)over.push([k,split,lvl,back,erm,time,w,Math.round(e.dur*10)/10].join(' '));
+        // his B: the trunk block goes first — never kept while his biceps or triceps lost a set; kept at 60 min
+        if(k==='M'&&split==='abc'&&w==='B'){const co=e.ex.some(x=>GR[x[0]]==='co'),sets=p=>e.ex.filter(x=>PAT[p].includes(x[0])).reduce((a,x)=>a+x[1],0);
+          if(co&&(sets('bi')<3||sets('tri')<3))armsCut.push([lvl,back,erm,time,sets('bi'),sets('tri')].join(' '));if(time===60&&!co&&!erm)core60.push([lvl,back].join(' '))}}}}}}
+  S=JSON.parse(keep);save();return{n,over,armsCut,core60}});
+ok(`Budgets: ${sweep.n} planned workouts (all programmes, levels, back on/off, hermit on/off, 20–90 min): none over its time`,sweep.n>4000&&!sweep.over.length,sweep.over.slice(0,8).join(' | '));
+// (with hermit references, advanced, B is at 57–60 min: in about 1 draw in 4 the trunk block is what makes room — by design)
+ok('Budgets: his B never keeps the trunk block while biceps or triceps lose a set, and keeps it at 60 min without hermit references (every level, back on/off)',!sweep.armsCut.length&&!sweep.core60.length,JSON.stringify({armsCut:sweep.armsCut.slice(0,6),core60:sweep.core60.slice(0,6)}));
 ok('No errors',!errs.length,errs.join(' | '));
 await ctx.close();
 console.log(`\n${R.length-fails}/${R.length} passed`);
