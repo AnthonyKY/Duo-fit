@@ -56,8 +56,15 @@ ok(tag+'2. Bottom line: 0/3 this week',tx.includes('0/3 séances cette semaine')
 await addLog(at(2,18),'A',A_EX);
 tx=await txt();
 ok(tag+'3. Wednesday ticked, with the muscles worked that day',(await p.locator('.wdp.ok').textContent()).includes('Mer')&&tx.includes('Mer Épaules, Pectoraux, Bras'));
-ok(tag+'3. Left: B and C; suggested today: C (legs, the freshest after shoulders + chest)',tx.includes('Reste : B Dos & Bras · C Jambes & Épaules')&&tx.includes('Séance proposée : C — Jambes & Épaules')&&(await p.locator('.wnx').textContent()).startsWith('C'));
-ok(tag+'3. The reason is said',tx.includes('Épaules, Pectoraux, Bras travaillés hier ou aujourd\'hui : cette séance les sollicite le moins'));
+// v2026-12-04f: his A also trains biceps, so after A both B (rear delts, biceps, triceps) and C (incline press, lateral
+// raise, triceps) load yesterday's muscles with 3 accessories: a tie, the programme order decides — and no reason is claimed
+ok(tag+'3. Left: B and C; suggested today: B (B and C spare yesterday\'s muscles equally: programme order)',tx.includes('Reste : B Dos & Bras · C Jambes & Épaules')&&tx.includes('Séance proposée : B — Dos & Bras')&&(await p.locator('.wnx').textContent()).startsWith('B'));
+ok(tag+'3. …and it does not claim to spare them more than the other',!tx.includes('cette séance les sollicite le moins'));
+// when one clearly spares them, it is chosen and the reason is said: the same day with B done the day before instead of A
+const sp3=await E(()=>{const d=D(),l=d.logs.find(x=>x.wk==='A'&&isoDay(x.date)===isoDay(Date.now()-864e5)),keep=JSON.stringify(l);
+  Object.assign(l,{wk:'B',ex:{lpd:[{w:60,r:10}],csr:[{w:40,r:10}],idc:[{w:12,r:10}],oce:[{w:20,r:12}]}});const w=wkPlan();Object.assign(l,JSON.parse(keep));
+  U.tab='today';go();return{next:w.next,avoided:w.avoided,recent:w.recent.join(',')}});
+ok(tag+'3. Back and arms the day before: C (legs) is suggested, sparing them, and that is said',sp3.next==='C'&&sp3.avoided,JSON.stringify(sp3));
 ok(tag+'3. Fits the screen',await fits());
 
 // ======================================================================= 4. a workout done without the app counts, its muscles too
@@ -125,7 +132,8 @@ ok(tag+'10. 1 → Z — Corps entier : l\'essentiel',tx.includes('Séance propos
 // ======================================================================= 11. Plan: the number and what each one gives, honestly
 await E(()=>{navigate('plan')});tx=await txt();
 ok(tag+'11. Plan: this week and next week, the 4 programmes with their sessions',await p.locator('.wfp .wfb').count()===2&&await p.locator('.wft').count()===4&&tx.includes('D Haut : Dos, Pecs & Bras')&&tx.includes('Z Corps entier : l\'essentiel'));
-ok(tag+'11. Sets per week shown (3 sessions: back 6; 4 sessions: back 12)',(await p.locator('.wft[data-n="3"]').textContent()).includes('Dos 6')&&(await p.locator('.wft[data-n="4"]').textContent()).includes('Dos 12'));
+{const w3=await p.locator('.wft[data-n="3"]').textContent(),w4=await p.locator('.wft[data-n="4"]').textContent(),dos=x=>+(/Dos (\d+)/.exec(x)||[])[1],bras=x=>+(/Bras (\d+)/.exec(x)||[])[1];
+ ok(tag+'11. Sets per week shown, 4 sessions above 3 (v2026-12-04f: back 9 → more with D; arms 15 with 3 sessions)',dos(w3)===9&&bras(w3)===15&&dos(w4)>dos(w3)&&bras(w4)>bras(w3),w3.slice(-90)+' || '+w4.slice(-90))}
 ok(tag+'11. This week\'s number outlined',(await p.locator('.wft.on').getAttribute('data-n'))==='1');
 ok(tag+'11. Fits the screen',await fits());
 
@@ -154,7 +162,9 @@ const spo=x=>p.locator(`.spo[data-sp="${x}"]`).textContent();
 const planned=ws=>E(ws=>{const s={};for(const w of ws)for(const e of eff(w).ex){const g=GR[e[0]];s[g]=(s[g]||0)+e[1]}return s},ws);
 const vA=await planned(['A','B','C']),vU=await planned(['U','L','V']),line=v=>`Pectoraux ${v.ch||0} · Dos ${v.bk||0} · Épaules ${v.sh||0} · Bras ${v.ar||0} · Jambes ${v.lg||0}`;
 ok(tag+'13. Both compared at his 60 min, with the sets actually planned',(await spo('abc')).includes('séries par semaine avec tes séances de 60 min')&&(await spo('abc')).includes(line(vA))&&(await spo('ulu')).includes(line(vU)),JSON.stringify({vA,vU}));
-ok(tag+'13. Honest: Upper/Lower/Upper about doubles the back (≥ 10 vs ≤ 6), keeps arms and legs at least as high',vU.bk>=10&&vA.bk<=6&&vU.ar>=vA.ar&&vU.lg>=vA.lg,JSON.stringify({vA,vU}));
+const arms=await E(()=>{const r={bi:0,tri:0,bk:0,biS:0,triS:0};for(const w of ['A','B','C']){const ex=eff(w).ex;let b=0,t=0;for(const e of ex){if(PAT.bi.includes(e[0]))b+=e[1];if(PAT.tri.includes(e[0]))t+=e[1];if(GR[e[0]]==='bk')r.bk+=e[1]}r.bi+=b;r.tri+=t;if(b)r.biS++;if(t)r.triS++}return r});
+ok(tag+'13. His A/B/C at 60 min (v2026-12-04f): biceps ≥ 6 sets in 2 sessions, triceps ≥ 6 in 3 sessions, back ≥ 9 (was 3 / 6 / 6)',arms.bi>=6&&arms.biS===2&&arms.tri>=6&&arms.triS===3&&arms.bk>=9,JSON.stringify(arms));
+ok(tag+'13. Honest (v2026-12-04f): Upper/Lower/Upper has more back and legs, A/B/C more arms — and the texts say exactly that',vU.bk>vA.bk&&vU.lg>=vA.lg&&vA.ar>vU.ar&&(await spo('ulu')).includes('moins de séries de bras')&&(await spo('abc')).includes('Bras en priorité'),JSON.stringify({vA,vU}));
 ok(tag+'13. Fits the screen',await fits());
 // review: at 30 and 45 min the time budget drops arm work — the volumes shown are the ones actually planned
 for(const tm of [30,45]){

@@ -103,7 +103,8 @@ await tap(p.locator('#v >> text=Abandonner'));await accept();
 await E(()=>{S.d.M.pf.goal='loss';save()});await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Commencer la séance'));await tap(p.locator('#v button.bkx',{hasText:'Ça va'}));await tap(p.locator('.bkbtn'));await tap(p.locator('.bkp button',{hasText:'Douleur'}));ok('B. Pain asks the leg red-flag question first',(await txt()).includes('descend-elle dans la jambe'));await tap(p.locator('.bkx',{hasText:'Non'}));
 tx=await txt();const ids=await E(()=>cx().map((e,i)=>sid(i)));
 ok('B. Pain: banner tells when to stop',tx.includes('descend dans la jambe'));
-ok('B. Pain: no loaded spinal flexion or axial exercise (Pallof press instead of cable crunch), no cardio',ids.includes('pal')&&!ids.some(x=>['cc','dsp','ssq','hsq','rdl'].includes(x))&&await E(()=>!cur().cm),ids.join(','));
+// v2026-12-04f: his A ends with biceps (no core slot): the core work for his back is the warm-up's bird dog
+ok('B. Pain: no loaded spinal flexion or axial exercise, no cardio; core work = bird dog in the warm-up',!ids.some(x=>['cc','dsp','ssq','hsq','rdl'].includes(x))&&await E(()=>!cur().cm&&(cur().wd?.d||[]).includes('bdg')),ids.join(',')+' / '+await E(()=>JSON.stringify(cur().wd)));
 ok('B. Pain: shoulder press suggestion −20 % (45 → 35 kg)',await p.inputValue('#w0_0')==='35',await p.inputValue('#w0_0'));
 await tap(p.locator('#v >> text=Abandonner'));await accept();await E(()=>{S.d.M.pf.goal='gain';save()});
 // Her: back check-in off by default → starts directly

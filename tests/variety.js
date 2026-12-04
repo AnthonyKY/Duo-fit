@@ -136,11 +136,13 @@ await E(()=>{S.gm=true;U.pick='A';go();begin('A');if(U.chk)start('A',0)});ok('10
 await tap(p.locator('#v >> text=Abandonner'));await accept();await E(()=>{S.gm=false;save()});
 
 // ===== 11. Timed and per-side exercises =====
-const sp=await E(()=>{S.p='M';D().sub.A5='sp';const e=eff('A').ex[5];delete D().sub.A5;return e.slice(1,4)});
+// v2026-12-04f: Him's A and C no longer end with a core slot (biceps / triceps; his core work is in the warm-up): the core
+// slot of his Lower day (Upper/Lower/Upper) is used
+const sp=await E(()=>{S.p='M';D().pf.split='ulu';D().sub.L5='sp';const e=eff('L').ex[5];return e.slice(1,4)});
 ok('11. Side plank in the core slot gets seconds (20-45)',sp[1]===20&&sp[2]===45,JSON.stringify(sp));
-await E(()=>{D().sub.C5='sp';U.pick='C';go();begin('C');if(U.chk)start('C',0)});
+await E(()=>{U.pick='L';go();begin('L');if(U.chk)start('L',0)});
 ok('11. Side plank card labelled in seconds',(await p.locator('#v .c:not(.wuc):not(.prec)').filter({hasText:'Gainage latéral'}).first().textContent()).includes('20–45 s'));
-await tap(p.locator('#v >> text=Abandonner'));await accept();await E(()=>{delete D().sub.C5;save()});
+await tap(p.locator('#v >> text=Abandonner'));await accept();await E(()=>{delete D().sub.L5;delete D().pf.split;save()});
 
 // ===== 12. Her profile =====
 await E(()=>{switchProfile('F');U.pick='A';go()});tx=await txt();
@@ -204,8 +206,9 @@ await E(()=>{U.sum=null;go()});
 await E(()=>{U.pick='A';go();begin('A');if(U.chk)start('A',0);for(let j=0;j<cur().ex[0].length;j++){setv(0,j,'w','40');setv(0,j,'r','10');done(0,j)}});
 await E(()=>swapTo(0,'dsp',0));ok('15. All sets already entered → nothing replaced, explained',await E(()=>sid(0)==='ms')&&(await p.textContent('#notice')).includes('rien à remplacer'));
 // units follow the exercise
-await E(()=>{const i=cx().findIndex((e,k)=>GR[sid(k)]==='co');swapTo(i,'pl',0)});
-ok('15. Core exercise → plank today: range switches to seconds (30–60 s)',await E(()=>{const i=cx().findIndex((e,k)=>sid(k)==='pl');return i>=0&&cx()[i][2]===30&&cx()[i][3]===60}));
+// (v2026-12-04f: his A has no core slot any more — the last exercise, not started, is swapped to the plank instead)
+await E(()=>{const i=cx().length-1;swapTo(i,'pl',0)});
+ok('15. An exercise swapped to the plank today: range switches to seconds (30–60 s)',await E(()=>{const i=cx().findIndex((e,k)=>sid(k)==='pl');return i>=0&&cx()[i][2]===30&&cx()[i][3]===60}));
 await tap(p.locator('#v >> text=Abandonner'));await accept();
 const herPain=await E(()=>{S.p='F';const pf=S.d.F.pf,old=[pf.back,pf.var];pf.back=true;pf.var='fix';start('B',2);const i=cx().findIndex((e,k)=>sid(k)==='pl'),r=i>=0?[cx()[i][2],cx()[i][3]]:null;writeSessionEnd(null);[pf.back,pf.var]=old;S.p='M';save();go();return r});
 ok('15. Pain day swaps cable crunch → plank with a range in seconds (20–40 s), not 12–15',JSON.stringify(herPain)==='[20,40]',JSON.stringify(herPain));
