@@ -105,6 +105,37 @@ ok(`Budgets: ${sweep.n} planned workouts (all programmes, levels, back on/off, h
 ok('Budgets: his B never keeps the trunk block while biceps or triceps lose a set, and keeps it at 60 min without hermit references (every level, back on/off)',!sweep.armsCut.length&&!sweep.core60.length,JSON.stringify({armsCut:sweep.armsCut.slice(0,6),core60:sweep.core60.slice(0,6)}));
 ok('No errors',!errs.length,errs.join(' | '));
 await ctx.close();
+
+// ======================================================================= v2026-12-04h: nothing wider than the screen
+// Seen on Invictus's iPhone 16 Plus: Profil → Mode Ermite → "Ajouter une référence" — the exercise list took the width of
+// its longest name ("Pull-over haltère (allongé dans la longueur du banc)", 574 px), so the list, the reps box and the
+// button went past the card and the whole page slid sideways. Swept here: every tab and every form that opens, with
+// made-up data (the fixture written by 2026-12-04e), long machine and gym names, French and English, iPhone SE and 16 Plus.
+{const raw=fs.readFileSync(path.join(__dirname,'fixtures','v2026-12-04e.json'),'utf8');const bad=[],herm=[];let n=0;
+ for(const dev of ['iPhone SE','iPhone 16 Plus'])for(const lg of ['fr','en']){
+  const D0=BR.dev(dev),vw=D0.viewport.width,c2=await b.newContext({...D0,locale:'fr-FR',timezoneId:'Europe/Paris',serviceWorkers:'block'});await c2.addInitScript(IOS);
+  const q=await c2.newPage();q.setDefaultTimeout(8000);const qe=[];q.on('pageerror',e=>qe.push(e.message));
+  await q.goto(url);await q.evaluate(r=>localStorage.setItem('duofit',r),raw);await q.reload();
+  const longEx=await q.evaluate(lg=>{S.lg=lg;const d=D();d.gyms=[{id:'g1',n:'Salle de sport du centre-ville (sous-sol)'}];d.gym='g1';
+    d.mach={m1:{ex:'ms',n:'Machine convergente très longue',g:'g1',set:'Siège cran 4, dossier cran 2, poignées hautes',inc:2.5,as:0},m2:{ex:'apu',n:'Assist',g:'g1',set:'',inc:5,as:1}};
+    d.lm={'g1|ms':'m1'};save();go();return Object.keys(E).sort((a,b)=>nm(b).length-nm(a).length)[0]},lg);
+  const states=[['today',{}],['plan',{}],['lib',{}],['prg',{}],['hist',{}],['set',{}],['set',{rqa:1}],['set',{mca:1}],['set',{gya:1}],['set',{gyp:1}],['set',{bk:true}],
+    ['set',{asg:'m1'}],['set',{mce:'m1'}],['set',{prex:1}],['today',{off:{i:null,d:'2026-11-18',g:[]}}],['today',{wuo:1}],['today',{sw:0}],['today',{ss:0}],['today',{add:1}],
+    ['today',{note:'ms'}],['today',{rf:'cur'}],['today',{tl:true}],['today',{wfe:1}],['today',{chk:'B'}],['prg',{ex:longEx}],['prg',{more:true}],['lib',{open:0}],['lib',{pick:'B'}],['hist',{ball:true}]];
+  for(const [tab,u] of states){n++;
+   const r=await q.evaluate(([tab,u,vw,longEx])=>{U.tab=tab;Object.assign(U,u);try{go();if(u.rqa)$('rq-ex').value=longEx}catch(e){return{err:e.message}}
+     const clip=e=>{for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement)if(/auto|hidden|clip|scroll/.test(getComputedStyle(a).overflowX))return true;return false};
+     const off=[...document.querySelectorAll('#v *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>vw+1&&!clip(e)}).slice(0,3)
+       .map(e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+':'+Math.round(e.getBoundingClientRect().right)+' "'+(e.textContent||'').trim().slice(0,30)+'"');
+     let f=null;if(u.rqa){const card=$('erm').getBoundingClientRect(),R=x=>Math.round(x.getBoundingClientRect().right);
+       f={card:Math.round(card.right),list:R($('rq-ex')),reps:R($('rq-r')),btn:R(document.querySelector('.rqf>button')),x:Math.round(document.querySelector('.rqf .r>span').getBoundingClientRect().width)}}
+     for(const k of Object.keys(u))delete U[k];return{doc:document.documentElement.scrollWidth-vw,off,f}},[tab,u,vw,longEx]);
+   if(r.err||r.doc>0||r.off.length)bad.push(`${dev} ${lg} ${tab} ${JSON.stringify(u)}: ${r.err||''} +${r.doc}px ${r.off.join(' | ')}`);
+   if(r.f)herm.push({dev,lg,...r.f})}
+  if(qe.length)bad.push(`${dev} ${lg}: ${qe.slice(0,2).join(' | ')}`);await c2.close()}
+ ok('Mode Ermite, "Ajouter une référence" with the longest exercise name chosen: the list, the reps box and the button stay inside the card, the "×" only takes its own width',
+   herm.length===4&&herm.every(h=>h.list<=h.card&&h.reps<=h.card&&h.btn<=h.card&&h.x<40),JSON.stringify(herm));
+ ok(`Nothing wider than the screen: ${n} screens (every tab, every form that opens, long machine/gym names) on iPhone SE and 16 Plus, French and English`,!bad.length,bad.slice(0,4).join(' || '))}
 console.log(`\n${R.length-fails}/${R.length} passed`);
 await b.close();server.close();process.exit(fails?1:0);
 })().catch(e=>{console.log('CRASH '+(e.stack||e));process.exit(1)});
