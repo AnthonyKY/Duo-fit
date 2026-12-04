@@ -27,7 +27,12 @@ const staleWrite=(p,day)=>E(p,day=>{const x=JSON.parse(localStorage.getItem('duo
 // ===== 1. Profile switch =====
 await E(b2,()=>{U.tab='today';go()});
 await E(a,()=>{D().hd.push({d:'2026-11-12',w:79.6});save()});
+// No wait: the switch is made at once, even if this tab has not received the other tab's write yet (WebKit hands it over a few
+// ms later). Then the two tabs settle (a write made from data that missed the other tab's change is merged, not lost).
 await E(b2,()=>switchProfile('F'));
+const settle=async()=>{for(let k=0;k<80;k++){const x=await E(a,()=>localStorage.getItem('duofit')),y=await E(b2,()=>localStorage.getItem('duofit'));
+  if(x===y&&await E(a,()=>lastStored===localStorage.getItem('duofit'))&&await E(b2,()=>lastStored===localStorage.getItem('duofit')))return k;await new Promise(r=>setTimeout(r,10))}return -1};
+const k1=await settle();if(k1>0)console.log(`NOTE ${BR.engine}: the two tabs settled after ≈${k1*10} ms`);
 let st=await stored(b2),m=await E(b2,()=>({p:S.p,hd:S.d.M.hd.length}));
 ok('1. Switch right after another tab saved: that tab\'s change is kept and the switch applies',st.p==='F'&&m.p==='F'&&st.d.M.hd.length===2&&m.hd===2,JSON.stringify({st:st.p,m}));
 await staleWrite(b2,'2026-11-13');
@@ -86,9 +91,9 @@ await E(a,()=>{U.tab='set';go();$('jx').value='{"p":"M","d":{"M":{"logs":"oops"}
 ok('4. A damaged backup is refused, nothing changes',(await E(a,()=>$('notice').textContent)).includes('Données invalides')&&(await E(a,()=>localStorage.getItem('duofit')))===before);
 await E(a,(raw)=>{const x=JSON.parse(raw);x.d.M.logs=[];$('jx').value=JSON.stringify(x);restoreBackup()},before);
 await E(a,()=>{window.__set=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('QuotaExceededError')};const f=pendingAction;closeAction();f()});
-m=await E(a,()=>({logs:S.d.M.logs.length,warn:!$('storage-warning').hidden}));
+m=await E(a,()=>({logs:S.d.M.logs.length,warn:!$('storage-warning').hidden||$('notice').textContent.includes('Import annulé')}));
 await E(a,()=>{Storage.prototype.setItem=window.__set});
-ok('4. Restore interrupted by a storage error: the phone keeps its current data (memory and storage)',m.logs===1&&m.warn&&(await E(a,()=>localStorage.getItem('duofit')))===before,JSON.stringify(m));
+ok('4. Restore interrupted by a storage error (no room even for the copy of the current data): the phone keeps its current data (memory and storage) and says so',m.logs===1&&m.warn&&(await E(a,()=>localStorage.getItem('duofit')))===before,JSON.stringify(m));
 
 // ===== 5. Body composition =====
 const calc=(r,hd)=>E(a,([r,hd])=>{const x=bDerive({d:'2026-11-15',...r},{h:180,sex:'m'},hd);return{ffm:x.ffm,bmr:x.bmrEst,ffmi:x.ffmi,clash:!!x.clash,line:bLiveLine(x).replace(/[\u00a0\u202f]/g,' ')}},[r,hd]);
@@ -117,5 +122,90 @@ await E(a,()=>{writeSessionEnd(null);clearView();go()});
 
 // ===== 7. Security policy =====
 ok('7. Security policy present; nothing blocked anywhere in this suite',await E(a,()=>!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')));
+// ===== 8. Two tabs writing at the same instant (no wait at all) — what check 1 does not prove =====
+// 20 times: a tab adds a weigh-in and, in the same instant, the other tab switches profile (both write from the same data;
+// before the fix 9 in 20 weigh-ins were lost in Chromium too). Each time, both changes must be kept, whichever write lands last.
+{const c2=await b.newContext({...BR.dev('iPhone SE'),locale:'fr-FR',timezoneId:'Europe/Paris'});await c2.addInitScript(IOS);
+ const op=async()=>{const p=await c2.newPage();p.errs=[];p.on('pageerror',e=>{if(!upd(e.message))p.errs.push(e.message)});await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);await p.goto(URL);return p};
+ const x1=await op();await E(x1,()=>{S.d.M.hd=[];S.p='M';save();go()});const x2=await op();let lost=0,sw=0;const N=20;
+ for(let i=0;i<N;i++){const day=`2026-10-${String(i+1).padStart(2,'0')}`;
+   await Promise.all([E(x1,d=>{S.d.M.hd.push({d,w:80});save()},day),E(x2,()=>switchProfile(S.p==='M'?'F':'M'))]);
+   // settled: both tabs see the same stored data (a merge writes once more)
+   for(let k=0;k<60;k++){await new Promise(r=>setTimeout(r,15));if(await E(x1,()=>localStorage.getItem('duofit'))===await E(x2,()=>localStorage.getItem('duofit'))&&await E(x1,()=>JSON.stringify(S)===savedBody&&lastStored===localStorage.getItem('duofit'))&&await E(x2,()=>JSON.stringify(S)===savedBody&&lastStored===localStorage.getItem('duofit')))break}
+   const st=await E(x1,()=>JSON.parse(localStorage.getItem('duofit')));if(!st.d.M.hd.some(h=>h.d===day))lost++;if(st.p!==(i%2?'M':'F'))sw++}
+ ok(`8. ${N} writes in the same instant in two tabs: no weigh-in lost, every profile switch kept`,lost===0&&sw===0,`${lost}/${N} weigh-ins lost, ${sw} switches lost`);
+ ok('8. Both tabs end with the same data in memory and in storage',await E(x1,()=>lastStored)===await E(x2,()=>lastStored)&&await E(x1,()=>JSON.stringify(S)===savedBody)&&await E(x2,()=>JSON.stringify(S)===savedBody));
+ ok('8. No page errors in the two tabs',!x1.errs.length&&!x2.errs.length,[...x1.errs,...x2.errs].join(' | '));await c2.close()}
+// ===== 9. Astra's review of bb79092: what a merge keeps, and what it says =====
+{const u=await E(a,()=>{const cf=()=>({lost:0,kept:0}),out={};const L=(date,note)=>({pr:[],date,wk:'A',dur:40,ex:{ms:[{w:40,r:10}]},note,sets:1,vol:400});
+  let c=cf(),r=merge3({logs:[L(1,''),L(2,'')]},{logs:[L(2,'')]},{logs:[L(1,'corrigée'),L(2,'')]},c);out.delEdit=JSON.stringify([r.logs.map(l=>l.date+':'+l.note),c]);
+  c=cf();r=merge3({logs:[L(1,''),L(2,'')]},{logs:[L(2,'')]},{logs:[L(1,''),L(2,'')]},c);out.delKeep=JSON.stringify([r.logs.map(l=>l.date),c]);
+  c=cf();r=merge3({ms:[{d:'2026-11-01',wa:80}]},{ms:[{d:'2026-11-01',wa:81}]},{ms:[]},c);out.msDelEdit=JSON.stringify([r.ms,c]);
+  c=cf();r=merge3({hd:[]},{hd:[{d:'2026-11-01',w:80}]},{hd:[{d:'2026-11-02',w:81}]},c);out.hdTwo=JSON.stringify([r.hd.map(h=>h.d),c]);
+  c=cf();r=merge3({hd:[]},{hd:[{d:'2026-11-01',w:80}]},{hd:[{d:'2026-11-01',w:81}]},c);out.hdSame=JSON.stringify([r.hd,c]);
+  const e=()=>[{w:'',r:''},{w:'',r:''},{w:'',r:''}];
+  c=cf();r=merge3(e(),[{w:20,r:''},{w:'',r:''},{w:'',r:''}],[{w:'',r:''},{w:30,r:''},{w:'',r:''}],c);out.sets=JSON.stringify([r.map(x=>x.w),c]);
+  c=cf();r=merge3(e(),[...e(),{w:'',r:''}],[{w:25,r:''},{w:'',r:''},{w:'',r:''}],c);out.setsLen=JSON.stringify([r.length,r[0].w,c]);
+  return out});
+ ok('9. Rule: a workout deleted in one tab and corrected in the other is kept (corrected) and the notice says so',u.delEdit==='[["1:corrigée","2:"],{"lost":0,"kept":1}]',u.delEdit);
+ ok('9. Rule: deleted in one tab, untouched in the other → deleted',u.delKeep==='[[2],{"lost":0,"kept":0}]',u.delKeep);
+ ok('9. Rule: same for measurements (deleted vs changed → changed kept, said)',u.msDelEdit==='[[{"d":"2026-11-01","wa":81}],{"lost":0,"kept":1}]',u.msDelEdit);
+ ok('9. Rule: two weigh-ins on different days → both; on the same day with two weights → the later, counted as lost',u.hdTwo==='[["2026-11-01","2026-11-02"],{"lost":0,"kept":0}]'&&u.hdSame==='[[{"d":"2026-11-01","w":81}],{"lost":1,"kept":0}]',u.hdTwo+' '+u.hdSame);
+ ok('9. Rule: sets of an exercise merged position by position (20 kg on set 1 here, 30 kg on set 2 there → both)',u.sets==='[[20,30,""],{"lost":0,"kept":0}]',u.sets);
+ ok('9. Rule: a set added here while another is typed there → the later write, counted as lost (never announced as clean)',u.setsLen==='[3,25,{"lost":1,"kept":0}]',u.setsLen);
+ // the same, through the app, in two tabs writing in the same instant
+ const c3=await b.newContext({...BR.dev('iPhone SE'),locale:'fr-FR',timezoneId:'Europe/Paris'});await c3.addInitScript(IOS);
+ const op=async()=>{const p=await c3.newPage();p.errs=[];p.on('pageerror',e=>{if(!upd(e.message))p.errs.push(e.message)});await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);await p.goto(URL);return p};
+ const y1=await op();await E(y1,()=>{S.p='M';D().cur=null;D().mach={};D().gyms=[];D().lm={};save();start('A',0);U.tab='today';go()});const y2=await op();await E(y2,()=>{U.tab='today';go()});
+ const settle=async()=>{for(let k=0;k<80;k++){const x=await E(y1,()=>localStorage.getItem('duofit'));if(x===await E(y2,()=>localStorage.getItem('duofit'))&&await E(y1,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody)&&await E(y2,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody))return;await new Promise(r=>setTimeout(r,10))}};
+ const notes=()=>Promise.all([y1,y2].map(p=>E(p,()=>{const n=$('notice').textContent;$('notice').textContent='';return n})));
+ await settle();let both=0,clean=0,bad=0;const N=10;
+ for(let i=0;i<N;i++){const k=await E(y1,()=>cx().findIndex((e,j)=>!isBW(sid(j))));await notes();
+   await Promise.all([E(y1,({k,i})=>{cur().ex[k][0].w=20+i;save()},{k,i}),E(y2,({k,i})=>{cur().ex[k][1].w=60+i;save()},{k,i})]);await settle();
+   const st=await E(y1,k=>cur().ex[k].map(x=>x.w),k),n=await notes();if(st[0]===20+i&&st[1]===60+i)both++;if(n.some(x=>x.includes('les deux modifications sont gardées'))&&!(st[0]===20+i&&st[1]===60+i))bad++}
+ ok(`9. Two tabs, same instant, different sets of the same exercise (${N}×): both loads kept every time`,both===N,both+'/'+N);
+ let lostSaid=0,raced=0;
+ for(let i=0;i<N;i++){const k=await E(y1,()=>cx().findIndex((e,j)=>!isBW(sid(j))));await notes();
+   await Promise.all([E(y1,({k,i})=>{cur().ex[k][2].w=100+i;save()},{k,i}),E(y2,({k,i})=>{cur().ex[k][2].w=200+i;save()},{k,i})]);await settle();
+   const n=await notes();if(n.some(x=>x.includes('Deux onglets ont modifié les mêmes données')))lostSaid++;if(n.some(x=>x.includes('les deux modifications sont gardées')))bad++;if(n.some(x=>x))raced++}
+ ok(`9. Same set typed in both tabs at once: the later load stays, never announced as "both kept" (${lostSaid} merges said so)`,bad===0,bad+' wrong notices');
+ // two tabs each create a machine in the same instant: two machines, two ids
+ const k=await E(y1,()=>cx().findIndex((e,j)=>sid(j)==='ms'));
+ if(k>=0){await Promise.all([y1,y2].map((p,n)=>E(p,({k,n})=>{U.mcp=k;U.mca=1;go();$('mc-n').value='Machine '+(n?'B':'A');mAdd(k)},{k,n})));await settle();
+   const ms=await E(y1,()=>Object.entries(machs()).map(([m,x])=>m+':'+x.n));
+   ok('9. Two tabs create a machine in the same instant: both machines kept, each with its own id',ms.length===2&&ms.some(x=>x.endsWith(':Machine A'))&&ms.some(x=>x.endsWith(':Machine B'))&&new Set(ms.map(x=>x.split(':')[0])).size===2,JSON.stringify(ms))}
+ const keys=await E(y1,()=>{const a=[];for(let i=0;i<500;i++)a.push(newKey('m',a));return{n:new Set(a).size,ok:a.every(k=>MID.test(k))}});
+ ok('9. 500 new machine ids: all different, all in the stored format',keys.n===500&&keys.ok,JSON.stringify(keys));
+ ok('9. No page errors in the two tabs',!y1.errs.length&&!y2.errs.length,[...y1.errs,...y2.errs].join(' | '));await c3.close()}
+// ===== 10. Astra's review of a546564: an exercise moved in one tab ("Machine occupée") while a load is typed in the other =====
+{const c4=await b.newContext({...BR.dev('iPhone SE'),locale:'fr-FR',timezoneId:'Europe/Paris'});await c4.addInitScript(IOS);
+ const op=async()=>{const p=await c4.newPage();p.errs=[];p.on('pageerror',e=>{if(!upd(e.message))p.errs.push(e.message)});await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);await p.goto(URL);return p};
+ const z1=await op();
+ // rules, on the app's own workouts (busy(), swap) — both orders of the two writes
+ const u=await E(z1,()=>{S.p='M';const d=D();d.cur=null;d.mach={};d.lm={};save();start('A',0);const cl=x=>JSON.parse(JSON.stringify(x)),c=()=>D().cur,res={};
+   const i=cx().findIndex((e,k)=>sid(k)==='ms'),b=cl(c());busy(i);const moved=cl(c());D().cur=cl(b);cur().ex[i][0].w=55;cur().ex[i][0].touchedW=true;const typed55=cl(c());
+   const look=(r)=>{const ks=plOf(r).map((e,k)=>exKey(r,k)),at=ks.findIndex(k=>k.endsWith(':ms'));return{last:at===ks.length-1,ms:r.ex[at][0].w,other:Object.entries(r.ex).filter(([k])=>+k!==at).some(([,a])=>a.some(q=>q.w===55))}};
+   let cf={lost:0,kept:0};res.a={...look(mergeCur(b,moved,typed55,cf)),cf:{...cf}};
+   cf={lost:0,kept:0};res.b={...look(mergeCur(b,typed55,moved,cf)),cf:{...cf}};
+   D().cur=cl(b);const o=oix(i);cur().swp={...(cur().swp||{}),[o]:'dsp'};cur().ex[i]=cur().ex[i].map(()=>({w:'',r:'',ok:0}));const swapped=cl(c());
+   cf={lost:0,kept:0};const r=mergeCur(b,swapped,typed55,cf);res.c={on:exKey(r,i),w:r.ex[i].map(q=>q.w),lost:r.lost,cf:{...cf}};
+   D().cur=cl(b);busy(0);const m0=cl(c());D().cur=cl(b);busy(1);const m1=cl(c());cf={lost:0,kept:0};const r2=mergeCur(b,m0,m1,cf);res.d={same:JSON.stringify(r2.pl)===JSON.stringify(m1.pl),cf:{...cf}};
+   D().cur=r;save();U.tab='today';go();res.card=document.querySelector('.lostc')?.textContent||'';D().cur=null;save();return res});
+ ok('10. Rule: exercise moved here, 55 kg typed there on its old place → 55 kg stays on the shoulder press (now last), on no other exercise; nothing reported lost',u.a.last&&u.a.ms===55&&!u.a.other&&u.a.cf.lost===0,JSON.stringify(u.a));
+ ok('10. …the other order of the two writes: same result',u.b.last&&u.b.ms===55&&!u.b.other&&u.b.cf.lost===0,JSON.stringify(u.b));
+ ok('10. Exercise replaced here, 55 kg typed there on the old one → never put on the new exercise: kept aside, said',/:dsp$/.test(u.c.on)&&u.c.w.every(w=>w==='')&&JSON.stringify(u.c.lost)==='[{"id":"ms","sets":[{"w":55,"r":""}]}]'&&u.c.cf.lost===1,JSON.stringify(u.c));
+ ok('10. …and shown on top of the workout, to copy back',u.card.includes('Saisie d\'un autre onglet à recopier')&&u.card.includes('55 kg'),u.card);
+ ok('10. Order changed differently in both tabs: the later order stays, reported (not "both kept")',u.d.same&&u.d.cf.lost>=1,JSON.stringify(u.d));
+ // through the app, two tabs writing in the same instant, both roles (the load is typed on the shoulder press as that tab shows it)
+ await E(z1,()=>{start('A',0);U.tab='today';go()});const z2=await op();await E(z2,()=>{U.tab='today';go()});
+ const settle=async()=>{for(let k=0;k<80;k++){const x=await E(z1,()=>localStorage.getItem('duofit'));if(x===await E(z2,()=>localStorage.getItem('duofit'))&&await E(z1,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody)&&await E(z2,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody))return;await new Promise(r=>setTimeout(r,10))}};
+ await settle();let good=0,wrongNote=0;const N=6;
+ for(let n=0;n<N;n++){const [mv,ty]=n%2?[z2,z1]:[z1,z2];
+   await E(z1,()=>{D().cur=null;save();start('A',0);go()});await settle();const i=await E(z1,()=>cx().findIndex((e,k)=>sid(k)==='ms'));
+   await Promise.all([E(mv,i=>{busy(i)},i),E(ty,w=>{const k=cx().findIndex((e,j)=>sid(j)==='ms');cur().ex[k][0].w=w;cur().ex[k][0].touchedW=true;save()},55+n)]);await settle();
+   const r=await E(z1,w=>{const at=cx().findIndex((e,k)=>sid(k)==='ms');return{ms:cur().ex[at][0].w,else:Object.entries(cur().ex).some(([k,a])=>+k!==at&&a.some(q=>q.w===w)),note:$('notice').textContent}},55+n);
+   if(r.ms===55+n&&!r.else)good++;if(r.else&&/les deux modifications sont gardées/.test(r.note))wrongNote++}
+ ok(`10. Two tabs, same instant, "Machine occupée" in one and a load typed in the other (${N}×, both roles): the load always stays on its exercise`,good===N&&wrongNote===0,good+'/'+N);
+ ok('10. No page errors',!z1.errs.length&&!z2.errs.length,[...z1.errs,...z2.errs].join(' | '));await c4.close()}
 ok('No native dialogs, blocked requests or page errors',!a.errs.length&&!b2.errs.length&&await E(a,()=>window.__nd.length===0)&&await E(b2,()=>window.__nd.length===0),[...a.errs,...b2.errs].join(' | '));
 console.log(`\n${R.length-fails}/${R.length} passed`);await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(2)});

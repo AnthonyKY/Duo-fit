@@ -40,6 +40,12 @@ node tests/stabilite.js                     # stability audit: profile switch wi
 node tests/fixes.js                         # the 8 corrections after the v2026-11-14n review, one check per case (iPhone SE + 16 Plus): corrected
 node tests/session.js                       # v2026-11-16 (asked in the gym): reset one exercise after a confirmation, end-of-rest message (next set / partner / next exercise / cardio / done), supersets chosen in the session, the ⚙️ machine-settings note unchanged, a timer per set for planks and side planks (iPhone SE + 16 Plus)
 node tests/ermite.js                        # v2026-11-25a: 17 back-safe free-weight / machine exercises + barbell, EZ, kettlebell equipment; warm-up adapted to the way to the gym; Mode Ermite (references to win back, targets a notch higher, stripped-down screen kept on) (iPhone SE + 16 Plus)
+node tests/horsappli.js                     # v2026-12-03a: a workout done without the app (date, simple muscle groups, length, note): in the history and the week, never in loads or targets; edit, delete, backups, Lui/Elle, FR/EN (iPhone SE + 16 Plus)
+node tests/semaine.js                       # v2026-12-03b: Profile switch A/B/C ↔ Upper/Lower/Upper (H1 · B · H2, + H3), loads kept; sessions per week (Lui): 1 to 4 asked on Sunday or set any day, limited by the days left; 3 = A/B/C, 4 = + D, 2 = two full-body, 1 = one; free days, the suggestion spares yesterday's muscles, the week shows the muscles of each day; behind schedule the week shrinks; Elle untouched (iPhone SE + 16 Plus)
+node tests/injection.js                     # v2026-12-03b (Astra): a backup or stored data cannot put HTML/JavaScript in the page (pinned slots, timer keys, slot indexes); the app's own formats still pass
+node tests/revue.js                         # v2026-12-03b (Astra): today's rep range drives the target; Ermite within the time budget (preview = workout); mid-week programme change from what was done; back check-in before every workout; no muscle always dropped in short workouts
+node tests/machines.js                      # v2026-12-04a: machines and gyms — loads, targets, records and Ermite references per machine, new machine set by feel, curve converted to the usual machine, counterweight machines, old data = "non précisée", stored data checked and escaped (iPhone SE + 16 Plus)
+node tests/migration.js                     # v2026-12-04c (Astra, priority): the data/backups of every earlier version (2026-11-13g → 2026-11-25a, one fixture per format, each written by that version: fixtures/make-old-fixture.js) opened here — kept field by field, copy before update and before import, workout in progress carried on, reopen, export → restore identical, old loads "non précisée", linking old history to a machine (preview, confirmation, undo), invalid files refused without overwriting, the version in use reads what this one writes (and the announced limit)
                                            # history (load, date, deletion) drives the next target; guided "vise 11 reps" saves 11; exact
                                            # 11,25 kg loads and +1 rep when the next step is > 10 %; session time vs measured exercise time,
                                            # warm-up apart; incompatible body values flagged and dependent results suspended, bone margin,
@@ -59,6 +65,23 @@ BROWSER=webkit DEVICE="iPhone 16 Plus" node tests/tanita.js   # WebKit = Safari'
 
 GitHub Actions (`.github/workflows/tests.yml`) runs every suite on each push to main, claude/** and astra/**: once in Chromium,
 and every browser suite again in WebKit on an iPhone 16 Plus.
+
+Two tabs: a write reaches the other open tabs a few milliseconds later — measured on GitHub (diag/webkit-tabs): in WebKit
+2–3 % of reads made at once still see the old value; and when two tabs write in the same instant, each from the same data,
+the later write dropped the earlier one in every engine (stabilite.js §8 before the fix: 9 weigh-ins lost in 20, Chromium).
+These delays are observations, not a bound. Since v2026-12-04c each write carries a mark inside the stored text (what it
+started from); a tab that finds a write made from data that missed its own last change merges both. Rules (v2026-12-04d,
+stabilite.js §9): lists with a key (workouts by date, weigh-ins and measurements by day, Tanita by id) row by row; lists
+without one (the sets of an exercise) position by position while both kept their length; the same value changed in both
+tabs, or a list whose length changed in both: the later write, and the notice says data could not all be kept; a row
+removed in one tab and changed in the other is kept (nothing typed is lost) and the notice says so. New machines and gyms
+get random ids, so two tabs creating one each keep both. A tab in the background never writes on its own (end of a rest,
+timed hold). stabilite.js §1 switches profile with no wait, §8 runs 20 same-instant writes, §9 types in different sets /
+the same set / creates machines in two tabs at once: nothing distinct may be lost, in Chromium and WebKit.
+The workout in progress stores its sets by position, and a tab can change the order ("Machine occupée", swap, superset,
+added or removed exercise): since v2026-12-04e its sets follow their exercise (slot + exercise), never a position; what
+cannot be placed is kept aside in the workout ("Saisie d'un autre onglet à recopier") and the notice says so (§10, both
+orders of the two writes).
 
 Security: the page carries a Content-Security-Policy (it may only contact its own address; no outside scripts, images or
 fonts). `iosinit.js` records any blocked request as a failure, so every suite proves the policy breaks nothing, and
