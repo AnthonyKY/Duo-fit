@@ -176,6 +176,16 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   const h=await E(p,()=>({fail:!!U.copyFail,banner:document.getElementById('bkc').textContent.includes('Copie automatique impossible'),stored:localStorage.getItem('duofit')}));
   ok('H. No room for the copy before the update: Profil says so and asks for a backup download; the data is still there as that version left it',h.fail&&h.banner&&h.stored===raw,JSON.stringify({fail:h.fail,banner:h.banner}));
   await ctx.close()}
+// ======================================================================= I. the new rows fit a small iPhone, even with a wider font
+{const ctx=await fresh(),p=await page(ctx);await p.goto(url);const {raw}=fx.at(-1);
+  await p.addStyleTag({content:'body,button,input,select,textarea{font-family:"DejaVu Sans",Verdana,sans-serif!important;letter-spacing:.02em}'});
+  await E(p,r=>{localStorage.setItem('duofit',r)},raw);await p.reload();await p.addStyleTag({content:'body,button,input,select,textarea{font-family:"DejaVu Sans",Verdana,sans-serif!important;letter-spacing:.02em}'});
+  await restore(p,raw);await E(p,()=>{const d=D();d.cur=null;d.mach={m1:{ex:'ms',n:'Machine rouge du fond',g:null,set:'siège 3',inc:2.5,as:0}};save();navigate('set')});
+  const o1=await E(p,()=>({doc:document.documentElement.scrollWidth-innerWidth,rows:[...document.querySelectorAll('#bkc .cpy,#machc .mcrow')].filter(e=>e.scrollWidth>e.clientWidth+1).length}));
+  await E(p,()=>{U.asg='m1';go()});const o2=await E(p,()=>({doc:document.documentElement.scrollWidth-innerWidth,rows:[...document.querySelectorAll('#machc .asg, #machc .asg *')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!=='visible').length}));
+  const sumOk=await E(p,()=>{const s=document.querySelector('#bkc summary');s.scrollIntoView({block:'center'});const r=s.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!e&&(e===s||s.contains(e))});
+  ok('I. iPhone SE, wider font: the copies and the linking panel fit (no sideways overflow, nothing covering "Copier / coller en texte")',o1.doc<=0&&!o1.rows&&o2.doc<=0&&!o2.rows&&sumOk,JSON.stringify({o1,o2,sumOk}));
+  await ctx.close()}
 console.log(`\n${R.length-fails}/${R.length} passed`);
 await b.close();server.close();process.exit(fails?1:0);
 })().catch(e=>{console.log('CRASH '+(e.stack||e));process.exit(1)});
