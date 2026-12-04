@@ -65,7 +65,7 @@ ok(tag+'3. 32.5 kg on the Hammer is a record for the Hammer (even below the 40 k
 // ======================================================================= 4. Progress: one line per machine, one curve converted
 await E(()=>{U.ex='ms';navigate('prg')});let tp=await txt();
 ok(tag+'4. Records: one line per machine',tp.includes('Développé épaules machine · Machine non précisée')&&tp.includes('Développé épaules machine · Hammer'));
-ok(tag+'4. Curve in the usual machine\'s equivalent, the other converted (≈, workouts within 6 weeks)',tp.includes('Courbe en équivalent')&&tp.includes('ta machine habituelle'));
+ok(tag+'4. Two machines: one exact curve per machine by default, "Toutes (≈ indicatif)" on request',tp.includes('Courbe exacte')&&tp.includes('Toutes (≈ indicatif)'));
 ok(tag+'4. Volume per muscle still counted together (both machines in the shoulder sets)',await E(()=>{const s=D().logs.reduce((a,l)=>a+(l.ex.ms?l.ex.ms.length:0),0);return s===9}));
 ok(tag+'4. Fits the screen',await fits());
 
@@ -124,6 +124,59 @@ ok(tag+'10. Elle has her own (empty) machines',(await p.locator('#machc').textCo
 await E(()=>{S.p='M';S.lg='en';save();navigate('set')});
 ok(tag+'10. English',(await p.locator('#machc').textContent()).includes('Machines and gyms'));
 await E(()=>{S.lg='fr';save();go()});
+
+// ======================================================================= 11. Astra's counter-review of 428bc2d, each case reproduced first
+await E(()=>{const d=D();d.logs=[];d.cur=null;d.rq={};d.rqm={};d.pf.back=false;d.pf.erm=false;d.pf.w=80;d.hd=[];d.gyms=[{id:'g1',n:'Salle 1'}];d.gym='g1';
+  d.mach={m1:{ex:'ms',n:'A',g:'g1',set:'',inc:2.5,as:0},m2:{ex:'ms',n:'B',g:'g1',set:'',inc:2.5,as:0},m3:{ex:'apu',n:'Assist',g:'g1',set:'',inc:5,as:1}};d.lm={'g1|ms':'m1','g1|apu':'m3'};U.pick='A';save();go()});
+// 1. machine changed after a validated set: each set keeps the machine it was done on
+await E(()=>{start('A',0);const i=cx().findIndex((e,k)=>sid(k)==='ms');const a=cur().ex[i];a[0].w=40;a[0].r=10;a[0].ok=1;mPick(i,'m2');a.slice(1).forEach(x=>{x.w=20;x.r=12;x.ok=1});
+  for(const [k,b] of Object.entries(cur().ex))if(+k!==i)b.forEach(x=>{x.w=x.w||10;x.r=10;x.ok=1})});
+await finish();
+const mx=await E(()=>{const l=D().logs.at(-1);return{mc:l.mc.ms,ms:JSON.stringify(l.ms?.ms),onA:JSON.stringify(setsOn(l,'ms','m1').map(s=>s.w)),onB:JSON.stringify(setsOn(l,'ms','m2').map(s=>s.w)),nx:l.nx.ms?.w}});
+ok(tag+'11.1 40 kg on A then 20 kg on B: the 40 kg set stays on A, the others on B (log.ms), the exercise ends on B',mx.mc==='m2'&&mx.ms==='["m1","m2","m2"]'&&mx.onA==='[40]'&&mx.onB==='[20,20]',JSON.stringify(mx));
+ok(tag+'11.1 Next target from the B sets only (2 of 3 sets done there → same 20 kg, finish the sets)',mx.nx===20,mx.nx);
+const nx2=await E(()=>{const c=['ms',3,8,12,120,2];D().lm['g1|ms']='m1';const a=sug('ms',c,'A').w;D().lm['g1|ms']='m2';const b=sug('ms',c,'A').w;return{a,b}});
+ok(tag+'11.1 Next workout: on A → from the 40 kg set; on B → from the 20 kg sets',nx2.a===40&&nx2.b===20,JSON.stringify(nx2));
+await E(()=>{navigate('hist')});
+ok(tag+'11.1 History names both machines',/Développé épaules machine A B :/.test(await txt()));
+// 2. counterweight: back adaptation, warm-up and added exercise make it EASIER (more assistance)
+const as2=await E(()=>{const d=D(),c=['apu',3,8,12,90,2];const ex={apu:[{w:40,r:10},{w:40,r:10},{w:40,r:10}]};d.logs.push({pr:[],date:Date.now()-864e5,wk:'B',dur:50,ex,note:'',...workoutTotals(ex),tg:{},nx:{},mc:{apu:'m3'}});save();
+  const base=sug('apu',c,'B').w,e9=easier('apu',40,.9),e8=easier('apu',40,.8),wu=wuSets('apu',40,60).map(x=>x[0]),wu0=wuSets('apu',0,60).map(x=>x[0]);
+  d.cur=null;start('B',1);const i=cx().length;addEx('apu');const added=cur().ex[cx().length-1][0].w;d.cur=null;
+  start('B',0);addEx('apu');const k=cx().length-1,before=cur().ex[k][0].w;applyBack(1);const after=cur().ex[k][0].w;d.cur=null;save();
+  return{base,e9,e8,wu,wu0,added,before,after}});
+ok(tag+'11.2 Back "gêne" on a counterweight: 40 kg of assistance becomes MORE (44 → 45 kg), not 35',as2.e9===45&&as2.e8===50,JSON.stringify(as2));
+ok(tag+'11.2 Warm-up on a counterweight: every ramp set has more assistance than the 40 kg work sets (and 0 kg gets some)',as2.wu.length>0&&as2.wu.every(w=>w>40)&&as2.wu0.every(w=>w>0)&&as2.wu0.length>0,JSON.stringify(as2));
+ok(tag+'11.2 Added during a back-adapted workout: more assistance than when added on a normal day (40 vs 35 kg)',as2.added>as2.before,JSON.stringify(as2));
+ok(tag+'11.2 Back reported during the workout: the counterweight goes up',as2.after>as2.before,JSON.stringify(as2));
+const rs=await E(()=>{const d=D();d.cur=null;const resist=easier('ms',40,.9);return resist});
+ok(tag+'11.2 A normal machine still gets lighter (40 → 35 kg)',rs===35,rs);
+// 3. the coach: less assistance at the same reps is progress
+const co=await E(()=>{const e=['apu',3,8,12,90,2],now=[{w:20,r:10},{w:20,r:10},{w:20,r:10}],prev=[{w:30,r:10},{w:30,r:10},{w:30,r:10}];
+  const up=coach('apu',now,e,prev,null,0).map(x=>x.x).join(' | '),down=coach('apu',prev,e,now,null,0).map(x=>x.x).join(' | ');return{up,down}});
+ok(tag+'11.3 30 → 20 kg of assistance at the same reps: "better than last time", not "below"',/mieux|Mieux|au-dessus|progress|Plus/.test(co.up)&&!co.up.includes(await E(()=>t('c_down'))),JSON.stringify(co));
+ok(tag+'11.3 …and 20 → 30 kg is the one called below last time',co.down.includes(await E(()=>t('c_down'))),JSON.stringify(co));
+const pl=await E(()=>{const d=D();d.logs=d.logs.filter(l=>!l.ex.apu);const lg=(dd,w)=>{const ex={apu:[{w,r:10},{w,r:10},{w,r:10}]};d.logs.push({pr:[],date:Date.now()-dd*864e5,wk:'B',dur:50,ex,note:'',...workoutTotals(ex),tg:{},nx:{},mc:{apu:'m3'}})};
+  lg(5,30);lg(2,20);d.logs.sort((a,b)=>a.date-b.date);save();return progLine('apu','B')});
+ok(tag+'11.3 Progress line after the workout: "↑ −10 kg assistance"',pl.c==='up'&&pl.x.includes('−10'),JSON.stringify(pl));
+// 4. zero assistance stays in Progress
+await E(()=>{const d=D();d.logs=d.logs.filter(l=>!l.ex.apu);const ex={apu:[{w:0,r:10},{w:0,r:10}]};d.logs.push({pr:[],date:Date.now()-864e5,wk:'B',dur:50,ex,note:'',...workoutTotals(ex),tg:{},nx:{},mc:{apu:'m3'}});save();U.ex='apu';navigate('prg')});
+tp=await txt();
+ok(tag+'11.4 Only "0 kg × 10" on the counterweight: listed in Progress and in the records',await E(()=>[...document.querySelectorAll('#v select option')].some(o=>o.value==='apu'))&&tp.includes('Traction assistée (machine) · Assist · assistance00'),tp.slice(tp.indexOf('Progrès par exercice'),tp.indexOf('Progrès par exercice')+200));
+// 6. one exact curve per machine by default; "Toutes" only as an indicative estimate; body weight of the day
+await E(()=>{U.ex='ms';U.exm=null;navigate('prg')});tp=await txt();
+ok(tag+'11.6 Two machines: one exact curve by default, the choice A / B / "Toutes (≈ indicatif)"',await p.locator('.mcv button').count()===3&&(await p.locator('.mcv button.on').textContent())!=='Toutes (≈ indicatif)'&&tp.includes('Courbe exacte'));
+await tap(p.locator('.mcv button',{hasText:'Toutes'}));
+ok(tag+'11.6 "Toutes": said to be indicative, with what can bias it',(await txt()).includes('Indicatif')&&(await txt()).includes('fatigue, répétitions ou progrès'));
+const bw=await E(()=>{const d=D();d.logs=d.logs.filter(l=>!l.ex.apu);const day=n=>isoDay(Date.now()-n*864e5);d.hd=[{d:day(30),w:90}];d.pf.w=70;
+  const ex={apu:[{w:20,r:10}]};d.logs.push({pr:[],date:Date.now()-20*864e5,wk:'B',dur:50,ex,note:'',...workoutTotals(ex),tg:{},nx:{},mc:{apu:'m3'}});save();return{then:bwAt(Date.now()-20*864e5),now:bwAt(Date.now())}});
+ok(tag+'11.6 Counterweight curve: body weight of that day from the weight history (90), not today\'s profile value (70)',bw.then===90,JSON.stringify(bw));
+// 5. older versions: the new exercises are said to be incompatible, where they can be added
+await E(()=>{navigate('set')});
+ok(tag+'11.5 Profile: machines are read by older versions, assisted pull-ups/dips are not — said',(await p.locator('#machc').textContent()).includes('les tractions et dips assistés sont de nouveaux exercices'));
+await E(()=>{D().pf.back=false;U.pick='B';start('B',0);U.tab='today';U.add=1;U.addg='bk';go()});
+ok(tag+'11.5 "Ajouter un exercice" → Dos: the assisted pull-up marked 🆕 with the same warning',(await p.locator('.addp').textContent()).includes('🆕')&&(await p.locator('.addp').textContent()).includes('nouveaux exercices'));
+await E(()=>{writeSessionEnd(null);U.add=0;go()});
 ok(tag+'No errors',!errs.length,errs.join(' | '));
 await ctx.close();
 }
