@@ -177,5 +177,35 @@ ok('7. Security policy present; nothing blocked anywhere in this suite',await E(
  const keys=await E(y1,()=>{const a=[];for(let i=0;i<500;i++)a.push(newKey('m',a));return{n:new Set(a).size,ok:a.every(k=>MID.test(k))}});
  ok('9. 500 new machine ids: all different, all in the stored format',keys.n===500&&keys.ok,JSON.stringify(keys));
  ok('9. No page errors in the two tabs',!y1.errs.length&&!y2.errs.length,[...y1.errs,...y2.errs].join(' | '));await c3.close()}
+// ===== 10. Astra's review of a546564: an exercise moved in one tab ("Machine occupée") while a load is typed in the other =====
+{const c4=await b.newContext({...BR.dev('iPhone SE'),locale:'fr-FR',timezoneId:'Europe/Paris'});await c4.addInitScript(IOS);
+ const op=async()=>{const p=await c4.newPage();p.errs=[];p.on('pageerror',e=>{if(!upd(e.message))p.errs.push(e.message)});await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);await p.goto(URL);return p};
+ const z1=await op();
+ // rules, on the app's own workouts (busy(), swap) — both orders of the two writes
+ const u=await E(z1,()=>{S.p='M';const d=D();d.cur=null;d.mach={};d.lm={};save();start('A',0);const cl=x=>JSON.parse(JSON.stringify(x)),c=()=>D().cur,res={};
+   const i=cx().findIndex((e,k)=>sid(k)==='ms'),b=cl(c());busy(i);const moved=cl(c());D().cur=cl(b);cur().ex[i][0].w=55;cur().ex[i][0].touchedW=true;const typed55=cl(c());
+   const look=(r)=>{const ks=plOf(r).map((e,k)=>exKey(r,k)),at=ks.findIndex(k=>k.endsWith(':ms'));return{last:at===ks.length-1,ms:r.ex[at][0].w,other:Object.entries(r.ex).filter(([k])=>+k!==at).some(([,a])=>a.some(q=>q.w===55))}};
+   let cf={lost:0,kept:0};res.a={...look(mergeCur(b,moved,typed55,cf)),cf:{...cf}};
+   cf={lost:0,kept:0};res.b={...look(mergeCur(b,typed55,moved,cf)),cf:{...cf}};
+   D().cur=cl(b);const o=oix(i);cur().swp={...(cur().swp||{}),[o]:'dsp'};cur().ex[i]=cur().ex[i].map(()=>({w:'',r:'',ok:0}));const swapped=cl(c());
+   cf={lost:0,kept:0};const r=mergeCur(b,swapped,typed55,cf);res.c={on:exKey(r,i),w:r.ex[i].map(q=>q.w),lost:r.lost,cf:{...cf}};
+   D().cur=cl(b);busy(0);const m0=cl(c());D().cur=cl(b);busy(1);const m1=cl(c());cf={lost:0,kept:0};const r2=mergeCur(b,m0,m1,cf);res.d={same:JSON.stringify(r2.pl)===JSON.stringify(m1.pl),cf:{...cf}};
+   D().cur=r;save();U.tab='today';go();res.card=document.querySelector('.lostc')?.textContent||'';D().cur=null;save();return res});
+ ok('10. Rule: exercise moved here, 55 kg typed there on its old place → 55 kg stays on the shoulder press (now last), on no other exercise; nothing reported lost',u.a.last&&u.a.ms===55&&!u.a.other&&u.a.cf.lost===0,JSON.stringify(u.a));
+ ok('10. …the other order of the two writes: same result',u.b.last&&u.b.ms===55&&!u.b.other&&u.b.cf.lost===0,JSON.stringify(u.b));
+ ok('10. Exercise replaced here, 55 kg typed there on the old one → never put on the new exercise: kept aside, said',/:dsp$/.test(u.c.on)&&u.c.w.every(w=>w==='')&&JSON.stringify(u.c.lost)==='[{"id":"ms","sets":[{"w":55,"r":""}]}]'&&u.c.cf.lost===1,JSON.stringify(u.c));
+ ok('10. …and shown on top of the workout, to copy back',u.card.includes('Saisie d\'un autre onglet à recopier')&&u.card.includes('55 kg'),u.card);
+ ok('10. Order changed differently in both tabs: the later order stays, reported (not "both kept")',u.d.same&&u.d.cf.lost>=1,JSON.stringify(u.d));
+ // through the app, two tabs writing in the same instant, both roles (the load is typed on the shoulder press as that tab shows it)
+ await E(z1,()=>{start('A',0);U.tab='today';go()});const z2=await op();await E(z2,()=>{U.tab='today';go()});
+ const settle=async()=>{for(let k=0;k<80;k++){const x=await E(z1,()=>localStorage.getItem('duofit'));if(x===await E(z2,()=>localStorage.getItem('duofit'))&&await E(z1,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody)&&await E(z2,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody))return;await new Promise(r=>setTimeout(r,10))}};
+ await settle();let good=0,wrongNote=0;const N=6;
+ for(let n=0;n<N;n++){const [mv,ty]=n%2?[z2,z1]:[z1,z2];
+   await E(z1,()=>{D().cur=null;save();start('A',0);go()});await settle();const i=await E(z1,()=>cx().findIndex((e,k)=>sid(k)==='ms'));
+   await Promise.all([E(mv,i=>{busy(i)},i),E(ty,w=>{const k=cx().findIndex((e,j)=>sid(j)==='ms');cur().ex[k][0].w=w;cur().ex[k][0].touchedW=true;save()},55+n)]);await settle();
+   const r=await E(z1,w=>{const at=cx().findIndex((e,k)=>sid(k)==='ms');return{ms:cur().ex[at][0].w,else:Object.entries(cur().ex).some(([k,a])=>+k!==at&&a.some(q=>q.w===w)),note:$('notice').textContent}},55+n);
+   if(r.ms===55+n&&!r.else)good++;if(r.else&&/les deux modifications sont gardées/.test(r.note))wrongNote++}
+ ok(`10. Two tabs, same instant, "Machine occupée" in one and a load typed in the other (${N}×, both roles): the load always stays on its exercise`,good===N&&wrongNote===0,good+'/'+N);
+ ok('10. No page errors',!z1.errs.length&&!z2.errs.length,[...z1.errs,...z2.errs].join(' | '));await c4.close()}
 ok('No native dialogs, blocked requests or page errors',!a.errs.length&&!b2.errs.length&&await E(a,()=>window.__nd.length===0)&&await E(b2,()=>window.__nd.length===0),[...a.errs,...b2.errs].join(' | '));
 console.log(`\n${R.length-fails}/${R.length} passed`);await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(2)});

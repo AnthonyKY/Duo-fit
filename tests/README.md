@@ -78,6 +78,10 @@ removed in one tab and changed in the other is kept (nothing typed is lost) and 
 get random ids, so two tabs creating one each keep both. A tab in the background never writes on its own (end of a rest,
 timed hold). stabilite.js §1 switches profile with no wait, §8 runs 20 same-instant writes, §9 types in different sets /
 the same set / creates machines in two tabs at once: nothing distinct may be lost, in Chromium and WebKit.
+The workout in progress stores its sets by position, and a tab can change the order ("Machine occupée", swap, superset,
+added or removed exercise): since v2026-12-04e its sets follow their exercise (slot + exercise), never a position; what
+cannot be placed is kept aside in the workout ("Saisie d'un autre onglet à recopier") and the notice says so (§10, both
+orders of the two writes).
 
 Security: the page carries a Content-Security-Policy (it may only contact its own address; no outside scripts, images or
 fonts). `iosinit.js` records any blocked request as a failure, so every suite proves the policy breaks nothing, and

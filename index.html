@@ -200,7 +200,7 @@ Object.assign(L.fr,{
   timedOnly:"Séance chronométrée",deleteSession:"Supprimer cette séance ?",deleteDetail:"Elle sera retirée de l’historique et des statistiques de ce profil.",
   savedLocalError:"Enregistrement impossible sur cet appareil. Garde cette page ouverte et exporte une copie depuis Profil.",
   invalidStore:"La sauvegarde locale est illisible. Exporte l’original depuis Profil avant de restaurer une copie valide.",
-  conflict:"La séance a changé dans un autre onglet. La dernière version a été chargée.",merged:"Deux onglets ont enregistré au même moment : les deux modifications sont gardées.",mergedX:"Deux onglets ont modifié les mêmes données au même moment. Tout ce qui était distinct est gardé ; pour une même valeur, c'est la dernière modification qui reste, et ce qui a été supprimé d'un côté mais modifié de l'autre est conservé. Vérifie la séance ou l'historique.",
+  conflict:"La séance a changé dans un autre onglet. La dernière version a été chargée.",merged:"Deux onglets ont enregistré au même moment : les deux modifications sont gardées.",lostT:"Saisie d'un autre onglet à recopier",lostX:"Au même moment, l'ordre ou le contenu de la séance a changé dans un autre onglet : ces séries n'ont pas pu être replacées sans risque d'aller sur un autre exercice. Recopie-les si besoin.",lostOk:"C'est fait / ignorer",mergedX:"Deux onglets ont modifié les mêmes données au même moment. Tout ce qui était distinct est gardé ; pour une même valeur, c'est la dernière modification qui reste, et ce qui a été supprimé d'un côté mais modifié de l'autre est conservé. Vérifie la séance ou l'historique.",
   restoreQ:"Restaurer cette sauvegarde ?",restoreDetail:"Les deux profils seront remplacés par ceux de la sauvegarde.",
   validDate:"Entre une date valide, au plus tard aujourd’hui.",invalidValues:"Vérifie les valeurs saisies.",needTracking:"Renseigne au moins une valeur.",
   totalLogs:"au total",copymanual:"La sauvegarde est sélectionnée. Copie-la pour la conserver."
@@ -218,7 +218,7 @@ Object.assign(L.en,{
   timedOnly:"Timed workout",deleteSession:"Delete this workout?",deleteDetail:"It will be removed from this profile’s history and stats.",
   savedLocalError:"This device could not save your changes. Keep this page open and export a copy from Profile.",
   invalidStore:"The saved data could not be read. Export the original from Profile before restoring a valid backup.",
-  conflict:"Another tab changed the workout. The latest version has been loaded.",merged:"Two tabs saved at the same moment: both changes are kept.",mergedX:"Two tabs changed the same data at the same moment. Everything distinct is kept; for one same value the latest change stays, and what was removed on one side but changed on the other is kept. Check the workout or the history.",
+  conflict:"Another tab changed the workout. The latest version has been loaded.",merged:"Two tabs saved at the same moment: both changes are kept.",lostT:"Entry from another tab to copy back",lostX:"At the same moment the order or content of the workout changed in another tab: these sets could not be put back without risking another exercise. Copy them back if needed.",lostOk:"Done / ignore",mergedX:"Two tabs changed the same data at the same moment. Everything distinct is kept; for one same value the latest change stays, and what was removed on one side but changed on the other is kept. Check the workout or the history.",
   restoreQ:"Restore this backup?",restoreDetail:"Both profiles will be replaced by the ones in this backup.",
   validDate:"Enter a valid date no later than today.",invalidValues:"Check the values you entered.",needTracking:"Enter at least one value.",
   totalLogs:"in total",copymanual:"The backup is selected. Copy it to keep it."
@@ -643,6 +643,7 @@ function readState(raw){
       requireData(plan.every(e=>e.length<=10&&(e[7]==null||(Number.isInteger(e[7])&&e[7]>=0&&e[7]<=9999))&&(e[8]==null||[0,1,2].includes(e[8]))&&(e[9]==null||nonnegative(e[9]))));
       if(c.mc!=null){if(!isRecord(c.mc))delete c.mc;else for(const [id,m] of Object.entries(c.mc))if(!(m===""||mk2(m,id)))delete c.mc[id]}
       if(isRecord(c.ex))for(const a of Object.values(c.ex))if(Array.isArray(a))for(const s of a)if(isRecord(s)&&s.m!=null&&!(s.m===""||(typeof s.m==="string"&&MID.test(s.m)&&isRecord(profile.mach)&&profile.mach[s.m])))delete s.m;
+      if(c.lost!=null)c.lost=Array.isArray(c.lost)?c.lost.filter(x=>isRecord(x)&&known(E,x.id)&&Array.isArray(x.sets)).slice(-20).map(x=>({id:x.id,sets:x.sets.filter(isRecord).slice(0,20).map(q=>({w:nonnegative(+q.w)&&q.w!==""?+q.w:"",r:Number.isInteger(+q.r)&&+q.r>0&&q.r!==""?+q.r:""}))})):[];
       c.note=String(c.note??"");if(c.swp!=null){requireData(isRecord(c.swp));for(const [k,v] of Object.entries(c.swp))if(!/^\d{1,4}$/.test(k)||!known(E,v))delete c.swp[k]}if(c.back!=null&&![0,1,2].includes(c.back))c.back=null;if(c.xt!=null){if(!isRecord(c.xt))delete c.xt;else for(const [k,x] of Object.entries(c.xt))if(!XK.test(k)||!isRecord(x)||!nonnegative(x.ms)||(x.at!=null&&!Number.isFinite(x.at)))delete c.xt[k]}if(c.xr!=null&&!(c.xt&&c.xt[c.xr]))c.xr=null;if(c.xf!=null&&!isRecord(c.xf))delete c.xf;if(c.xf)for(const k of Object.keys(c.xf))if(!XK.test(k))delete c.xf[k];if(c.rk!=null&&!XK.test(c.rk))delete c.rk;
       if(c.wd!=null&&!(isRecord(c.wd)&&Array.isArray(c.wd.d)&&c.wd.d.every(x=>known(WU,x))&&known(WU,c.wd.g)))delete c.wd;if(c.pre!=null&&!(isRecord(c.pre)&&PRE_A.includes(c.pre.a)))delete c.pre;if(c.pre0!=null&&!(isRecord(c.pre0)&&Number.isFinite(c.pre0.gm)&&Array.isArray(c.pre0.d)&&c.pre0.d.every(x=>known(WU,x))))delete c.pre0;if(c.hold!=null&&!(isRecord(c.hold)&&Number.isInteger(c.hold.i)&&Number.isInteger(c.hold.j)&&["ready","hold","switch"].includes(c.hold.ph)&&Number.isFinite(c.hold.t0)&&[1,2].includes(c.hold.side)&&Array.isArray(c.hold.held)&&c.hold.held.every(x=>Number.isFinite(x)&&x>=0)&&nonnegative(c.hold.tg)))delete c.hold;if(c.rest&&!(nonnegative(c.rest.totalMs)&&nonnegative(c.rest.remainingMs)&&(c.rest.end==null||Number.isFinite(c.rest.end))))delete c.rest;
     }
@@ -728,9 +729,40 @@ function merge3(b,m,t,cf={lost:0,kept:0}){
       const ks=out.map(rowKey);if(ks.every(k=>typeof k==="number")||ks.every(k=>typeof k==="string"))out.sort((x,y)=>rowKey(x)<rowKey(y)?-1:rowKey(x)>rowKey(y)?1:0);return out}
     if(b.length===m.length&&m.length===t.length)return m.map((x,i)=>merge3(b[i],x,t[i],cf))}
   cf.lost++;return t}
+// The workout in progress stores its sets by position (c.ex[0], c.ex[1]…) and a tab can change the order ("machine occupée",
+// swap, superset, added or removed exercise). So its sets follow their exercise (slot + exercise), never a position: same
+// structure everywhere → merged position by position; else the structure of the tab that changed it (the later write's if
+// both did) and the other tab's typed sets put back on the same exercise. What cannot be placed (its exercise is gone, or
+// typed in both tabs with another number of sets) is kept in c.lost, shown in the workout to be copied back, and the notice
+// says data could not all be merged. Fields tied to positions (timers, warm-up ticks, rest) follow the structure kept.
+let mgP="M";const plOf=c=>Array.isArray(c.pl)?c.pl:(P[mgP]?.[c.wk]?.ex||[]);
+const exKey=(c,i)=>{const e=plOf(c)[i]||[],o=e[7]??i;return o+":"+((isRecord(c.swp)&&c.swp[o])||e[0])};
+const shapeOf=c=>JSON.stringify(plOf(c).map((e,i)=>[exKey(c,i),e[8]??0,Array.isArray(c.ex?.[i])?c.ex[i].length:0]));
+const typed=s=>isRecord(s)&&(s.ok||String(s.r??"").trim()!==""||s.touchedW);
+function mergeCur(b,m,t,cf){
+  if(same(m,t)||same(m,b))return t;if(same(t,b))return m;
+  if(!isRecord(b)||!isRecord(m)||!isRecord(t)||m.wk!==t.wk||m.start!==t.start||b.wk!==t.wk||b.start!==t.start||!isRecord(m.ex)||!isRecord(t.ex)||!isRecord(b.ex)){cf.lost++;return t}
+  const sb=shapeOf(b),sm=shapeOf(m),st=shapeOf(t);if(sb===sm&&sm===st)return merge3(b,m,t,cf);
+  if(sm!==sb&&st!==sb&&sm!==st)cf.lost++;   // both changed the order differently: the later one's stays (to be redone)
+  const keepM=sm!==sb&&st===sb,top=keepM?m:t,other=keepM?t:m,out=JSON.parse(JSON.stringify(top));
+  const bi=new Map(plOf(b).map((e,i)=>[exKey(b,i),i])),oi=new Map(plOf(out).map((e,i)=>[exKey(out,i),i])),lost=Array.isArray(out.lost)?out.lost:[];
+  for(const [i,sets] of Object.entries(other.ex)){if(!Array.isArray(sets)||!plOf(other)[+i])continue;const key=exKey(other,+i),j=bi.get(key),base=j!=null?b.ex[j]:null;
+    if(base&&same(sets,base))continue;
+    const k=oi.get(key),here=k!=null?out.ex[k]:null;
+    if(Array.isArray(here)&&base&&same(here,base))out.ex[k]=sets;
+    else if(Array.isArray(here)&&base&&here.length===sets.length&&base.length===sets.length)out.ex[k]=keepM?merge3(base,here,sets,cf):merge3(base,sets,here,cf);
+    else{const id=key.split(":")[1],en=sets.filter((q,n)=>typed(q)&&!(base&&same(q,base[n])));if(en.length&&known(E,id)){lost.push({id,sets:en.map(q=>({w:q.w??"",r:q.r??""}))});cf.lost++}}}
+  if(lost.length)out.lost=lost.slice(-20);
+  for(const k of new Set([...Object.keys(m),...Object.keys(t)]))if(!["ex","pl","swp","xt","xf","xr","rk","wu","hold","rest","lc","lost","snapshot"].includes(k)){const v=merge3(b[k],m[k],t[k],cf);if(v===undefined)delete out[k];else out[k]=v}
+  return out}
+function lostCard(){const c=cur(),a=Array.isArray(c?.lost)?c.lost:[];if(!a.length)return"";
+  return`<div class="c spw lostc"><b>⚠️ ${t("lostT")}</b><p class=mu>${t("lostX")}</p>${a.map(x=>`<div><b>${escapeHtml(nm(x.id))}</b> : ${x.sets.map(q=>(q.w!==""?escapeHtml(fw(+q.w))+" kg":"")+(q.r!==""?(q.w!==""?" × ":"")+escapeHtml(String(q.r)):"")).join(" · ")}</div>`).join("")}<button class=w onclick="cur().lost=[];save();go()">${t("lostOk")}</button></div>`}
 function absorb(theirs){const w=mark(theirs);if(unreadable||!w||typeof w.b!=="string")return false;
   const base=seen.get(w.b),mine=JSON.stringify(S);if(base==null||(w.b===fp(lastStored??"")&&mine===savedBody))return false;
-  let next;const cf={lost:0,kept:0};try{const B=JSON.parse(base),T=JSON.parse(theirs);delete B._w;delete T._w;next=readState(JSON.stringify(merge3(B,JSON.parse(mine),T,cf)))}catch{return false}
+  let next;const cf={lost:0,kept:0};try{const B=JSON.parse(base),T=JSON.parse(theirs),M=JSON.parse(mine);delete B._w;delete T._w;
+    // the workouts in progress first, by exercise; then everything else
+    const cs={};for(const p of ["M","F"]){mgP=p;cs[p]=mergeCur(B.d?.[p]?.cur??null,M.d?.[p]?.cur??null,T.d?.[p]?.cur??null,cf);for(const x of [B,M,T])if(isRecord(x.d?.[p]))x.d[p].cur=null}
+    const R=merge3(B,M,T,cf);for(const p of ["M","F"])if(isRecord(R.d?.[p]))R.d[p].cur=cs[p];next=readState(JSON.stringify(R))}catch{return false}
   for(const p of ["M","F"])next.d[p].pf={...PFD[p],...next.d[p].pf};
   S=next;lastStored=theirs;remember(theirs);if(save()){clearView();go();notice(t(cf.lost||cf.kept?"mergedX":"merged"))}return true}
 function save(){
@@ -1503,7 +1535,7 @@ function workoutSummary(){
     <button class="p w" onclick="navigate('hist')">${t("seeHistory")}</button><button class=w onclick="navigate('today')">${t("close")}</button></div>`;
 }
 
-function today(){const d=D(),k=li();if(U.sum)return workoutSummary();if(cur())return activeWorkout();if(U.chk)return checkIn(U.chk);
+function today(){const d=D(),k=li();if(U.sum)return workoutSummary();if(cur())return lostCard()+activeWorkout();if(U.chk)return checkIn(U.chk);
 const fx=flexOn()?wkPlan():null,wd=fx?fx.next:wkd(),picks=fx?[...new Set([...freqT()[fx.n],...fx.plan])]:base3(),w=(U.pick&&known(prog(),U.pick)?U.pick:null)||wd||picks[0],c=prog()[w],ef=eff(w),nn=nut();if(!picks.includes(w))picks.push(w);
 const head=fx?(wd?(fx.trainedToday?t("wfTodayDone"):t("wfNext"))+" : "+wl(wd)+" — "+prog()[wd].n[k]:fx.done.length>=fx.n?t("wfDone")(fx.done.length,fx.n):t("wfNoDay")):wd?t("tod")+" : "+wl(wd)+" — "+prog()[wd].n[k]:t("recday");
 return`<h1>${t("hi")}</h1><p class=mu>${head}</p>${undoLine()}${bkRemind()}${gearNewCard()}${wfAsk()}${fx?wkCard(fx):""}${gymLine()}<div class=r>${picks.map(x=>`<button class="${x==w?"p":""}" onclick="U.pick='${x}';go()">${wl(x)}</button>`).join("")}</div>${ef.unavailable?`<div class=c><h2>${c.n[k]}</h2><p role=status>${t(ef.tooShort?"tooLittle":"noPlan")}</p><button class=w onclick="navigate('set')">${t("editProfile")}</button></div>`:`<div class=c><h2>${c.n[k]}</h2><p class=mu>${t("selectionMode")} <button class=hb onclick="navigate('set');document.getElementById('varc')?.scrollIntoView({block:'start'})">${t("var_"+vmode())}</button></p><div class=wul>🔥 <b>${t("wuT")}</b> <span class=mu>≈ ${ef.wm} min · ${nmW(ef.g)} ${ef.gm} min · ${ef.wu.map(nmW).join(" · ")} · ${t("rampT")} ${ef.ramp} min</span></div>${ef.ex.map((e,i)=>{const o=e[7]??i,id=e[0],g=sug(id,e,w),sl=slotOf(w,o),fresh=d.logs.length>0&&!d.logs.some(l=>l.ex[id]);return`<div class=exl data-planned="${id}">${nm(id)} <span class=mu>${e[1]}×${e[2]}–${e[3]}${isT(id)?' s':''}${g.w>0?" · "+fw(g.w)+" kg":""}</span>${d.sub[w+o]===id?` <span class=xtg title="${t("pinT")}">📌</span>`:""}${sl&&sl[1]==="m"&&vmode()!=="fix"?` <span class=xtg>${t("mainT")}</span>`:""}${fresh?` <span class="xtg nw">${t("newT")}</span>`:""}${e[8]?` <span class=xtg>🔁 ${t("ssT")}</span>`:""}</div>`}).join("")}${ef.cm?`<div>🚶 ${t("cdT")} <span class=mu>${ef.cm} min</span></div>`:""}<p class=mu>${t("durE")(ef.dur,ef.wm)}${ef.ss?" "+t("ssS"):""}${ef.red?" "+t("redS")(+d.pf.time||60):""}${ef.cut?" "+t("trim")(ef.cut,+d.pf.time||60):""}${ef.add?" "+t("addS"):""}${ef.bon?" "+t("bonS")(ef.bon):""}${d.pf.lvl=="beg"?" "+t("begx"):""}</p>${vmode()!=="fix"?`<button class="w rr" onclick="reroll('${w}')">🎲 ${t("reroll")}</button><p class=mu>${vmode()==="bal"?t("blkL")(fd(blkInfo().end))+" ":""}${t("rrX")}</p>`:""}${ef.missing.length?`<p class=mu>${t("missingSlots")}: ${ef.missing.map(o=>nm(slotOf(w,o)[2])).join(", ")}</p>`:""}${budgetPanel(ef)}<button class="p w" onclick="begin('${w}')">${t("start")}</button><button class="lnk offl" onclick="offOpen('${w}')">${t("offToday")}</button></div>`}${nn?`<div class=c><span class=ts>${t("todN")(nn.kc.toLocaleString(S.lg),nn.P)}</span> <a href=# onclick="U.tab='set';go();return false" class=mu>${t("more")}</a></div>`:`<div class=c><span class=mu>${t("nutNo2")}</span> <a href=# onclick="U.tab='set';go();return false" class=mu>${t("more")}</a></div>`}<div class=c>${fx?`<b>${fx.done.length}/${fx.n}</b> <span class=mu>${t("wfThisWk")} · `:`<b>${d.logs.filter(l=>Date.now()-l.date<6048e5).length}/3</b> <span class=mu>${t("wk7")} · `}${d.logs.length} ${t("totalLogs")} · 🔥 ${streak()} ${t("streak")}</span></div>`}
@@ -2670,7 +2702,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-04d";
+const VER="2026-12-04e";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
