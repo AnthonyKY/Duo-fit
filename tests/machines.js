@@ -17,7 +17,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1
 const b=await BR.launch();
 for(const dev of BR.device?[BR.device]:['iPhone SE','iPhone 16 Plus']){
 const ctx=await b.newContext({...BR.dev(dev),locale:'fr-FR',timezoneId:'Europe/Paris'});await ctx.addInitScript(IOS);
-const p=await ctx.newPage();p.setDefaultTimeout(8000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const p=await ctx.newPage();p.setDefaultTimeout(8000);const errs=[];p.on("pageerror",e=>errs.push(e.message+" @ "+(e.stack||"").split("\n").slice(0,4).join(" < ")));
 const T0=new Date(2026,11,4,18).getTime();await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);
 await p.goto(url);await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
 const E=(f,a)=>p.evaluate(f,a),txt=async()=>(await p.textContent('#v')).replace(/[  ]/g,' '),tag=`[${dev}] `;
@@ -177,6 +177,61 @@ ok(tag+'11.5 Profile: machines are read by older versions, assisted pull-ups/dip
 await E(()=>{D().pf.back=false;U.pick='B';start('B',0);U.tab='today';U.add=1;U.addg='bk';go()});
 ok(tag+'11.5 "Ajouter un exercice" → Dos: the assisted pull-up marked 🆕 with the same warning',(await p.locator('.addp').textContent()).includes('🆕')&&(await p.locator('.addp').textContent()).includes('nouveaux exercices'));
 await E(()=>{writeSessionEnd(null);U.add=0;go()});
+
+// ======================================================================= 12. Astra's review of 27b0ab0: the machine goes with every set and every calculation
+const setup12=()=>E(()=>{const d=D();d.cur=null;d.rq={};d.rqm={};d.pf.back=false;d.pf.erm=false;d.pf.w=80;d.hd=[];d.gyms=[{id:'g1',n:'Salle 1'}];d.gym='g1';
+  d.mach={m1:{ex:'ms',n:'A',g:'g1',set:'',inc:2.5,as:0},m2:{ex:'ms',n:'B',g:'g1',set:'',inc:10,as:0},m3:{ex:'apu',n:'Assist',g:'g1',set:'',inc:5,as:1}};d.lm={'g1|ms':'m1','g1|apu':'m3'};
+  const ex={ms:[{w:40,r:10},{w:20,r:10},{w:20,r:10}]};d.logs=[{pr:[],date:Date.now()-2*864e5,wk:'A',dur:50,ex,note:'',...workoutTotals(ex),tg:{ms:[3,8,12,2]},nx:{},mc:{ms:'m2'},ms:{ms:['m1','m2','m2']}}];U.pick='A';U.ed=null;save();go()});
+// A1. editing a mixed workout keeps each set's machine; a removed set takes its machine with it
+await setup12();await E(()=>{U.tab='hist';U.ed=D().logs.length-1;go()});
+await E(()=>{document.querySelector('[data-e="ms"][data-j="2"][data-k="r"]').value='';sved()});
+let ed=await E(()=>{const l=D().logs.at(-1);return{ms:JSON.stringify(l.ms?.ms),mc:l.mc?.ms,A:JSON.stringify(setsOn(l,'ms','m1').map(s=>s.w)),B:JSON.stringify(setsOn(l,'ms','m2').map(s=>s.w))}});
+ok(tag+'12.A1 Editor: last set removed from [40 A, 20 B, 20 B] → [A, B]; A keeps its 40 kg, B its 20 kg',ed.ms==='["m1","m2"]'&&ed.A==='[40]'&&ed.B==='[20]',JSON.stringify(ed));
+await E(()=>{U.tab='hist';U.ed=D().logs.length-1;go()});await E(()=>{document.querySelector('[data-e="ms"][data-j="0"][data-k="r"]').value='';sved()});
+ed=await E(()=>{const l=D().logs.at(-1);return{ms:l.ms===undefined?'none':JSON.stringify(l.ms),mc:l.mc?.ms,A:setsOn(l,'ms','m1').length,B:JSON.stringify(setsOn(l,'ms','m2').map(s=>s.w))}});
+ok(tag+'12.A1 Editor: the A set removed → only B is left, no false 40 kg on B',ed.ms==='none'&&ed.mc==='m2'&&ed.A===0&&ed.B==='[20]',JSON.stringify(ed));
+// B4. editing an old workout uses ITS machine (step 2.5 kg on A), not the one picked now (B, step 10 kg)
+await setup12();await E(()=>{const d=D();d.logs=[{pr:[],date:Date.now()-2*864e5,wk:'A',dur:50,ex:{ms:[{w:40,r:10},{w:40,r:10},{w:40,r:10}]},note:'',tg:{ms:[3,8,12,2]},nx:{},mc:{ms:'m1'},...workoutTotals({ms:[{w:40,r:10}]})}];d.lm['g1|ms']='m2';save();U.tab='hist';U.ed=0;go()});
+await E(()=>{for(const j of [0,1,2])document.querySelector(`[data-e="ms"][data-j="${j}"][data-k="r"]`).value='12';sved()});
+const b4=await E(()=>JSON.stringify(D().logs[0].nx.ms));
+ok(tag+'12.B4 Corrected to 40 kg × 12 × 3 on A: target 42.5 kg × 8 (A\'s 2.5 kg step), not 40 × 13 from B\'s 10 kg',JSON.parse(b4).w===42.5&&JSON.parse(b4).r===8,b4);
+// B1 + B2 + B3 + B5 + B6 in one workout
+await setup12();await E(()=>{const d=D();d.logs=[{pr:[],date:Date.now()-2*864e5,wk:'A',dur:50,ex:{ms:[{w:20,r:10},{w:20,r:10},{w:20,r:10}]},note:'',...workoutTotals({ms:[{w:20,r:10}]}),tg:{},nx:{},mc:{ms:'m2'}},
+  {pr:[],date:Date.now()-3*864e5,wk:'A',dur:50,ex:{ms:[{w:40,r:10},{w:40,r:10},{w:40,r:10}]},note:'',...workoutTotals({ms:[{w:40,r:10}]}),tg:{},nx:{},mc:{ms:'m1'}},
+  {pr:[],date:Date.now()-4*864e5,wk:'B',dur:30,ex:{apu:[{w:30,r:8},{w:30,r:8}]},note:'',sets:2,vol:0,bw:80,tg:{},nx:{},mc:{apu:'m3'}}].sort((a,b)=>a.date-b.date);d.lm['g1|ms']='m2';delete d.lm['g1|apu'];save();start('A',1);U.tab='today';go()});
+let i12=await E(()=>cx().findIndex((e,k)=>sid(k)==='ms'));
+const b1=await E(i=>{const a=cur().ex[i];const onB=a[0].w;mPick(i,'m1');return{onB,onA:cur().ex[i][0].w}},i12);
+ok(tag+'12.B1 "Gêne au dos" workout, machine changed to A (40 kg history): 35 kg proposed (adaptation kept), not 40',b1.onA===35,JSON.stringify(b1));
+const b1b=await E(()=>{addEx('apu');const k=cx().length-1;mPick(k,'m3');return{base:sug('apu',cx()[k],cur().wk).w,now:cur().ex[k][0].w}});
+ok(tag+'12.B1 Same with a counterweight machine: more assistance than the plain target (30 → 35 kg of help), not the plain 30',b1b.base===30&&b1b.now===35,JSON.stringify(b1b));
+const b2=await E(i=>{const a=cur().ex[i];a[0].w=40;a[0].r=10;a[0].touchedR=true;a[0].touchedW=true;mPick(i,'m2');return{s0:[a[0].w,a[0].r,a[0].m],s1:[a[1].w,a[1].m??null]}},i12);
+ok(tag+'12.B2 Set entered (40 kg × 10, not validated) then B picked: it keeps 40 × 10 on A; the empty sets take B\'s load',JSON.stringify(b2.s0)==='[40,10,"m1"]'&&b2.s1[1]===null&&b2.s1[0]!==40,JSON.stringify(b2));
+const b3=await E(()=>{const n=mUses('m1');mDel('m1');return{n,still:!!machs().m1}});
+ok(tag+'12.B3 A, used by a set of this workout (no history yet otherwise): counted, cannot be deleted',b3.n>=1&&b3.still,JSON.stringify(b3));
+await E(i=>{const a=cur().ex[i];a[0].w=80;a[0].ok=1;a[1].w=20;a[1].r=10;a[1].ok=1;a[2].w=20;a[2].r=10;a[2].ok=1;a[0].r=10;go()},i12);
+const b5=await E(i=>{const h=coachFor(i),box=document.createElement('div');box.innerHTML=h;return{boxes:box.querySelectorAll('.coach').length,txt:box.textContent}},i12);
+ok(tag+'12.B5 In-workout coach: one box per machine (A, B), no "redescendu de 80 à 20"',b5.boxes===2&&b5.txt.includes('· A')&&b5.txt.includes('· B')&&!/80[^0-9].*20/.test(b5.txt.replace(/\s+/g,' ').match(/redescend[^.]*\./)?.[0]||''),b5.txt.slice(0,400));
+await E(i=>{for(const [k,b] of Object.entries(cur().ex))if(+k!==i)b.forEach(x=>{x.w=x.w||10;x.r=10;x.ok=1})},i12);await finish();
+const b6=await E(()=>aiPrompt(D().logs.at(-1)));
+ok(tag+'12.B6 AI text: the sets grouped by machine — [A] 80 × 10 and [B] 20 × 10, 20 × 10, previous time on the same machine',/Développé épaules machine \[A\][^\n]*: 80 × 10\./.test(b6)&&/Développé épaules machine \[B\][^\n]*: 20 × 10, 20 × 10\. Dernière fois sur cette machine : 20 × 10/.test(b6),b6.split('\n').filter(x=>x.includes('Développé épaules')).join(' / '));
+const b6b=await E(()=>{const id=Object.keys(E).find(x=>!isMachEx(x)&&!isBW(x)&&!isT(x)),d=D(),l=w=>({pr:[],wk:'A',dur:40,ex:{[id]:[{w,r:10}]},note:'',...workoutTotals({[id]:[{w,r:10}]}),tg:{},nx:{}});
+  d.logs.push({...l(10),date:Date.now()-864e5*9},{...l(12),date:Date.now()-864e5*8});d.logs.sort((a,b)=>a.date-b.date);const x=aiPrompt(d.logs.find(q=>q.ex[id]&&q.ex[id][0].w===12));d.logs=d.logs.filter(q=>!q.ex[id]);save();return x.split('\n').find(q=>q.includes(E[id][1]))});
+ok(tag+'12.B6 AI text, exercise without a machine: "Dernière fois : 10 × 10", no mention of a machine',/: 12 × 10\. Dernière fois : 10 × 10\.$/.test(b6b)&&!b6b.includes('machine'),b6b);
+// A2 + A3 + A6: counterweight body weight frozen, coach without weight, tonnage
+await setup12();
+const a2=await E(()=>{const d=D();d.pf.w=80;d.logs=[];d.cur=null;start('B',0);addEx('apu');const k=cx().length-1;cur().ex[k].forEach(s=>{s.w=30;s.r=10;s.ok=1});for(const [j,b] of Object.entries(cur().ex))if(+j!==k)b.forEach(x=>{x.w=x.w||10;x.r=10;x.ok=1});return k});
+await E(()=>{fin()});await tap(p.locator('#action-accept'));const sum12=await txt();await E(()=>{U.sum=null;go()});
+ok(tag+'12.A2 End-of-workout summary for a counterweight exercise at the top of its range: "less help" next time (was a crash: text missing)',/avec 30 kg d'assistance : objectif atteint\. Prochaine fois 25 kg d'assistance \(moins d'aide\)/.test(sum12),sum12.match(/[^.]*assistance[^.]*\./g)?.join(' / ')||sum12.slice(0,300));
+const a2b=await E(()=>{const d=D(),l=d.logs.at(-1),bw1=bwLog(l);d.pf.w=90;const bw2=bwLog(l);const old={pr:[],date:Date.now()-40*864e5,wk:'B',ex:{apu:[{w:30,r:10}]},mc:{apu:'m3'}};
+  return{saved:l.bw,bw1,bw2,old:bwLog(old),vol:l.vol,sets:l.sets,noApu:Object.entries(l.ex).filter(([id])=>id!=='apu').reduce((a,[,v])=>a+v.reduce((x,s)=>x+s.w*s.r,0),0)}});
+ok(tag+'12.A2 Body weight saved with the counterweight workout (80) and still 80 after the profile goes to 90',a2b.saved===80&&a2b.bw1===80&&a2b.bw2===80,JSON.stringify(a2b));
+ok(tag+'12.A2 An old workout without a weight (no weigh-in that month): unknown, not today\'s weight',a2b.old===0,JSON.stringify(a2b));
+ok(tag+'12.A6 Tonnage leaves the counterweight out (sets still counted)',a2b.vol===Math.round(a2b.noApu),JSON.stringify(a2b));
+const a3=await E(()=>{const d=D();d.pf.w=0;d.hd=[];const e=['apu',3,8,12,90,2],now=[{w:20,r:10},{w:20,r:10},{w:20,r:10}],prev=[{w:30,r:10},{w:30,r:10},{w:30,r:10}];
+  const up=coach('apu',now,e,prev,null,0,'m3').map(x=>x.x),down=coach('apu',prev,e,now,null,0,'m3').map(x=>x.x);d.pf.w=80;return{up,down,cu:t('c_up'),cd:t('c_down')}});
+ok(tag+'12.A3 No body weight known: 30 → 20 kg of assistance = "better than last time"; 20 → 30 = "below"',a3.up.includes(a3.cu)&&a3.down.includes(a3.cd)&&!a3.up.includes(a3.cd),JSON.stringify(a3));
+await E(()=>{const d=D();d.pf.w=90;d.hd=[];d.logs.push({pr:[],date:Date.now()-50*864e5,wk:'B',dur:30,ex:{apu:[{w:20,r:10}]},note:'',sets:1,vol:0,tg:{},nx:{},mc:{apu:'m3'}});d.logs.sort((a,b)=>a.date-b.date);save();U.ex='apu';U.exm=null;navigate('prg')});
+ok(tag+'12.A2 Progress: the counterweight workout without a known weight is not drawn, and said so',(await txt()).includes('sans poids de corps connu ce jour-là : non tracée'));
 ok(tag+'No errors',!errs.length,errs.join(' | '));
 await ctx.close();
 }

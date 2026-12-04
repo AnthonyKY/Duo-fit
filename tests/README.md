@@ -45,6 +45,7 @@ node tests/semaine.js                       # v2026-12-03b: Profile switch A/B/C
 node tests/injection.js                     # v2026-12-03b (Astra): a backup or stored data cannot put HTML/JavaScript in the page (pinned slots, timer keys, slot indexes); the app's own formats still pass
 node tests/revue.js                         # v2026-12-03b (Astra): today's rep range drives the target; Ermite within the time budget (preview = workout); mid-week programme change from what was done; back check-in before every workout; no muscle always dropped in short workouts
 node tests/machines.js                      # v2026-12-04a: machines and gyms — loads, targets, records and Ermite references per machine, new machine set by feel, curve converted to the usual machine, counterweight machines, old data = "non précisée", stored data checked and escaped (iPhone SE + 16 Plus)
+node tests/migration.js                     # v2026-12-04b (Astra): the data of the version in use (main 2026-11-25a, file written by that version: fixtures/main-2026-11-25a.json) opened by this one — update in place with a workout in progress, Lui/Elle, Tanita, weigh-ins, Ermite; the version in use reads it again afterwards; its backup restored on a fresh install; export → restore identical
                                            # history (load, date, deletion) drives the next target; guided "vise 11 reps" saves 11; exact
                                            # 11,25 kg loads and +1 rep when the next step is > 10 %; session time vs measured exercise time,
                                            # warm-up apart; incompatible body values flagged and dependent results suspended, bone margin,
@@ -64,6 +65,15 @@ BROWSER=webkit DEVICE="iPhone 16 Plus" node tests/tanita.js   # WebKit = Safari'
 
 GitHub Actions (`.github/workflows/tests.yml`) runs every suite on each push to main, claude/** and astra/**: once in Chromium,
 and every browser suite again in WebKit on an iPhone 16 Plus.
+
+Two tabs (WebKit): Safari's engine hands a write to the other open tabs a few milliseconds later. Measured on GitHub
+(diag/webkit-tabs, 3 runs × 60 reads): in WebKit 2–3 % of reads made at once in the other tab still see the old value, none
+after 5 ms; in Chromium always the new one. So if two tabs of DUOFIT both save within those few ms, the earlier save can be
+overwritten (WebKit: 1 to 5 times in 30 in that deliberate race; Chromium: 0 in 90). A person cannot act in two tabs within
+5 ms, the home-screen app is a single window, and a tab saves on its own only rarely (end of a rest timer, a new draw of
+exercises), so a loss needs two open tabs plus that coincidence. stabilite.js therefore makes its cross-tab switch once the write has reached the
+other tab (it prints how long that took). This existed before (same save code on main); closing it fully would need a merge
+of the two writes or IndexedDB transactions — not done.
 
 Security: the page carries a Content-Security-Policy (it may only contact its own address; no outside scripts, images or
 fonts). `iosinit.js` records any blocked request as a failure, so every suite proves the policy breaks nothing, and

@@ -299,7 +299,7 @@ Object.assign(L.en,{
   nothingLeft:"Every set of this exercise is already entered: nothing left to replace.",
   xStart:"Start exercise",xStartW:"Start warm-up",xPause:"Pause",xGo:"Resume",xb_xok:"on time",xb_xwarn:"over by up to 10 %",xb_xover:"over by more than 10 %",
   wallT:"Session clock",xHint:"Tap ▶ Start exercise on each exercise: only that time counts in the exercise time.",exTime:"Exercise time",sessT:"Session",xNone:"exercise time not measured",xPart:(a,b)=>`partly measured: ${a}/${b} exercises timed`,
-  nx_at:w=>` at ${w} kg`,nx_mback:(a,b)=>`Lighter sets at the end (${a} kg): your working load stays ${b} kg. `,nx_mup:(a,b)=>`You moved up from ${a} to ${b} kg during the exercise: do every set at ${b} kg next time. `,nx_mdown:(a,b,r)=>`You dropped from ${a} kg (${r}) to ${b} kg: do every set at ${b} kg next time. `,
+  nx_at:w=>` at ${w} kg`,nx_atAs:w=>` with ${w} kg of assistance`,nx_asLess:o=>`${o.hi}${o.u} or more on all ${o.n} sets${o.at}: target reached. Next time ${o.wt} kg of assistance (less help), aim for at least ${o.lo}${o.u}.`,nx_asMore:o=>`${o.first}${o.u}${o.at} from the first set (target ${o.lo}–${o.hi}): too hard. Next time ${o.wt} kg of assistance (more help), aim for at least ${o.lo}${o.u}.`,nx_mback:(a,b)=>`Lighter sets at the end (${a} kg): your working load stays ${b} kg. `,nx_mup:(a,b)=>`You moved up from ${a} to ${b} kg during the exercise: do every set at ${b} kg next time. `,nx_mdown:(a,b,r)=>`You dropped from ${a} kg (${r}) to ${b} kg: do every set at ${b} kg next time. `,
   nx_back:o=>`Back-adapted workout: don't go up. Keep ${o.Wt} kg, aim for ${o.r}${o.u}.`,
   nx_heavy:o=>`${o.first}${o.u}${o.at} from the first set (target ${o.lo}–${o.hi}): too heavy. Next time ${o.wt} kg, aim for at least ${o.lo}${o.u}.`,
   nx_hardbw:o=>`${o.first}${o.u} from the first set (target ${o.lo}–${o.hi}): too hard. Use an easier version and aim for ${o.lo}${o.u}.`,
@@ -355,7 +355,7 @@ Object.assign(L.fr,{
   nothingLeft:"Toutes les séries de cet exercice sont déjà saisies : rien à remplacer.",
   xStart:"Lancer l'exercice",xStartW:"Lancer l'échauffement",xPause:"Pause",xGo:"Reprendre",xb_xok:"dans le temps prévu",xb_xwarn:"dépassement ≤ 10 %",xb_xover:"dépassement > 10 %",
   wallT:"Chrono global",xHint:"Touche ▶ Lancer l'exercice sur chaque exercice : seul ce temps compte dans le temps d'exercice.",exTime:"Temps d'exercice",sessT:"Séance",xNone:"temps d'exercice non mesuré",xPart:(a,b)=>`mesure partielle : ${a}/${b} exercices chronométrés`,
-  nx_at:w=>` à ${w} kg`,nx_mback:(a,b)=>`Fin d'exercice allégée à ${a} kg : ta charge de travail reste ${b} kg. `,nx_mup:(a,b)=>`Tu es monté de ${a} à ${b} kg en cours d'exercice : la prochaine fois, fais toutes les séries à ${b} kg. `,nx_mdown:(a,b,r)=>`Tu es redescendu de ${a} kg (${r}) à ${b} kg : la prochaine fois, fais toutes les séries à ${b} kg. `,
+  nx_at:w=>` à ${w} kg`,nx_atAs:w=>` avec ${w} kg d'assistance`,nx_asLess:o=>`${o.hi}${o.u} ou plus sur les ${o.n} séries${o.at} : objectif atteint. Prochaine fois ${o.wt} kg d'assistance (moins d'aide), vise au moins ${o.lo}${o.u}.`,nx_asMore:o=>`${o.first}${o.u}${o.at} dès la 1re série (objectif ${o.lo}–${o.hi}) : trop dur. Prochaine fois ${o.wt} kg d'assistance (plus d'aide), vise au moins ${o.lo}${o.u}.`,nx_mback:(a,b)=>`Fin d'exercice allégée à ${a} kg : ta charge de travail reste ${b} kg. `,nx_mup:(a,b)=>`Tu es monté de ${a} à ${b} kg en cours d'exercice : la prochaine fois, fais toutes les séries à ${b} kg. `,nx_mdown:(a,b,r)=>`Tu es redescendu de ${a} kg (${r}) à ${b} kg : la prochaine fois, fais toutes les séries à ${b} kg. `,
   nx_back:o=>`Séance adaptée au dos : ne monte pas. Garde ${o.Wt} kg, vise ${o.r}${o.u}.`,
   nx_heavy:o=>`${o.first}${o.u}${o.at} dès la 1re série (objectif ${o.lo}–${o.hi}) : trop lourd. Prochaine fois ${o.wt} kg, vise au moins ${o.lo}${o.u}.`,
   nx_hardbw:o=>`${o.first}${o.u} dès la 1re série (objectif ${o.lo}–${o.hi}) : trop difficile. Prends une version plus facile et vise ${o.lo}${o.u}.`,
@@ -474,7 +474,8 @@ Object.assign(L.fr,{
   mAsNoW:"Machine à contrepoids : renseigne ton poids dans Profil pour la suivre sur la courbe.",
   mOldEx:"⚠️ Compatibilité : les machines et salles sont relues par les anciennes versions de l'appli. Mais les tractions et dips assistés sont de nouveaux exercices : une séance qui en contient, même A/B/C, n'est lisible que par cette version ou une plus récente.",
   mAll:"Toutes (≈ indicatif)",mOne:x=>`Courbe exacte de « ${x} ». Chaque machine a sa courbe ; « Toutes » les rapproche à titre indicatif.`,
-  mAsBw:"Contrepoids : charge déplacée = ton poids de corps à la date de la séance (historique de poids, sinon Profil) − l'assistance.",
+  mAsBw:"Contrepoids : charge déplacée = ton poids de corps le jour de la séance (enregistré avec la séance, sinon une pesée du mois précédent) − l'assistance. Le tonnage (kg) ne compte pas l'assistance.",
+  mAsNoBw:n=>`${n} séance${n>1?"s":""} à contrepoids sans poids de corps connu ce jour-là : non tracée${n>1?"s":""} (aucun poids n'est inventé).`,
   s1m:(lo,hi,rir)=>`Nouvelle machine : trouve la charge pour ${lo}–${hi} reps en gardant ${rir} reps en réserve. Elle devient ta référence ici (pas de conversion devinée).`,
   s4a:"Deux séances sous la fourchette : un peu plus d'assistance.",s2a:x=>`Haut de fourchette atteint : ${x} kg d'assistance en moins.`,
   spOld:"⚠️ Compatibilité : dès qu'une séance H1, B, H2 ou H3 est commencée ou enregistrée, une version de DUOFIT plus ancienne que celle-ci ne peut plus lire tes données (« sauvegarde locale illisible »). Rien n'est perdu : revenir à cette version ou à une plus récente suffit. Choisir ce programme sans faire de séance ne change rien pour les anciennes versions.",
@@ -557,7 +558,8 @@ Object.assign(L.en,{
   mAsNoW:"Counterweight machine: enter your weight in Profile to follow it on the curve.",
   mOldEx:"⚠️ Compatibility: machines and gyms are read by older versions of the app. But assisted pull-ups and dips are new exercises: a workout holding one, even A/B/C, can only be read by this version or a newer one.",
   mAll:"All (≈ indicative)",mOne:x=>`Exact curve of "${x}". Each machine has its own curve; "All" brings them together as an estimate.`,
-  mAsBw:"Counterweight: load moved = your body weight on the day (weight history, else Profile) − the assistance.",
+  mAsBw:"Counterweight: load moved = your body weight on the day (saved with the workout, else a weigh-in of the month before) − the assistance. Tonnage (kg) leaves the assistance out.",
+  mAsNoBw:n=>`${n} counterweight workout${n>1?"s":""} without a known body weight that day: not drawn (no weight is made up).`,
   s1m:(lo,hi,rir)=>`New machine: find the load for ${lo}–${hi} reps keeping ${rir} reps in reserve. It becomes your reference here (no guessed conversion).`,
   s4a:"Two workouts below the range: a bit more assistance.",s2a:x=>`Top of the range reached: ${x} kg less assistance.`,
   spOld:"⚠️ Compatibility: once a U1, L, U2 or U3 workout is started or saved, a DUOFIT version older than this one can no longer read your data (“The saved data could not be read”). Nothing is lost: going back to this version or a newer one is enough. Choosing this programme without doing a workout changes nothing for older versions.",
@@ -627,6 +629,7 @@ function readState(raw){
       if(log.cardio!=null){requireData(nonnegative(+log.cardio));log.cardio=+log.cardio}
       if(log.off){log.off=1;log.mg=Array.isArray(log.mg)?[...new Set(log.mg.filter(g=>OFF_G.includes(g)))]:[];if(!log.mg.length)log.mg=["co"]}else{delete log.off;delete log.mg}
       if(log.nx!=null&&!isRecord(log.nx))delete log.nx;if(log.mc!=null){if(!isRecord(log.mc))delete log.mc;else for(const [id,m] of Object.entries(log.mc))if(!mk2(m,id))delete log.mc[id]}
+      if(log.bw!=null&&!(Number.isFinite(log.bw)&&log.bw>=20&&log.bw<=400))delete log.bw;
       if(log.ms!=null){if(!isRecord(log.ms))delete log.ms;else for(const [id,a] of Object.entries(log.ms))if(!(Array.isArray(a)&&Array.isArray(log.ex[id])&&a.length===log.ex[id].length&&a.every(m=>m===""||mk2(m,id))))delete log.ms[id]}if(log.xt!=null&&!(Array.isArray(log.xt)&&log.xt.every(q=>isRecord(q)&&Array.isArray(q.ids)&&q.ids.every(x=>known(E,x))&&nonnegative(q.sec)&&nonnegative(q.plan))))delete log.xt;
     }
     profile.logs.sort((a,b)=>a.date-b.date);profile.body=cleanBody(profile.body);
@@ -912,9 +915,9 @@ if(!l&&mNow(id)&&D().logs.some(x=>x.ex[id]))return{w:"",t:t("s1m")(c[2],c[3],c[5
 // the target saved last time was computed for that day's rep range: with another range today (other workout, other programme),
 // it is recomputed from the sets done, with today's range — and no extra rep at the same load only because the range moved
 if(q&&own.length&&((Number.isFinite(q.lo)&&Number.isFinite(q.hi)&&(q.lo!==c[2]||q.hi!==c[3]))||q.r<c[2]||q.r>c[3]+3)){
-  const o=nextOf(id,own,[id,c[1],c[2],c[3],c[4],c[5]],l.back);if(o){if(o.k==="keep")o.r=Math.max(c[2],Math.min(c[3],o.minR));q={w:o.w,r:o.r,k:o.k,rng:1}}}
+  const o=nextOf(id,own,[id,c[1],c[2],c[3],c[4],c[5]],l.back,mm);if(o){if(o.k==="keep")o.r=Math.max(c[2],Math.min(c[3],o.minR));q={w:o.w,r:o.r,k:o.k,rng:1}}}
 if(q&&Number.isFinite(q.w)&&Number.isFinite(q.r)&&q.w>=0&&q.r>0)return{w:bw&&!q.w?0:q.w,t:t("s_nx")(q.w>0?fw(q.w)+" kg":"",q.r+nxUnit(id),q.k)+(q.rng?" "+t("s_rng")(c[2],c[3]+(isT(id)?" s":"")):""),rep:q.k==="reps"?1:0,r:q.r};const as=isAs(id),s=own,w=(as?Math.min:Math.max)(...s.map(x=>x.w)),p=last(id,1,wk),pp=p?setsOn(p,id,mm):null;if(bw)return{w,t:s.length>=c[1]&&s.every(x=>x.r>=c[3])?t("s2b"):t("s3b")(c[3])};
-if(as){const st=incOf(id);if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2]))return{w:rnd(id,w+Math.max(st,w*.1)),t:t("s4a")};if(s.length>=c[1]&&s.every(x=>x.r>=c[3]))return{w:Math.max(0,r2(w-st)),t:t("s2a")(fw(Math.min(st,w)))};return{w,t:t("s3")(fw(w),c[3])}}
+if(as){const st=incOf(id,mm);if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2]))return{w:rnd(id,w+Math.max(st,w*.1),mm),t:t("s4a")};if(s.length>=c[1]&&s.every(x=>x.r>=c[3]))return{w:Math.max(0,r2(w-st)),t:t("s2a")(fw(Math.min(st,w)))};return{w,t:t("s3")(fw(w),c[3])}}
 if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2])){const d=rnd(id,w*.9);return{w:d<w?d:Math.max(0,r2(w-incOf(id))),t:t("s4")}}
 if(s.length>=c[1]&&s.every(x=>x.r>=c[3])){const st=incOf(id),up=rnd(id,w+st),nx=up>w?up:r2(w+st);if((nx-w)/w>.1&&!s.every(x=>x.r>=c[3]+3)){const r=Math.min(c[3]+3,Math.min(...s.map(x=>x.r))+1);return{w,t:t("s5")(fw(nx),r,c[3]+3),rep:1,r}}return{w:nx,t:t("s2")(fw(r2(nx-w)))}}
 return{w,t:t("s3")(fw(w),c[3])}}
@@ -1052,9 +1055,13 @@ function setsOn(l,id,m){const a=l.ex[id]||[];return a.filter((_,k)=>setM(l,id,k)
 const machsIn=(l,id)=>[...new Set((l.ex[id]||[]).map((_,k)=>setM(l,id,k)))];
 // body weight on a given day (weight history, else the profile's): the load moved on a counterweight machine
 function bwAt(ms){const d=D(),day=isoDay(ms),h=(Array.isArray(d.hd)?d.hd:[]).filter(x=>x&&x.d<=day&&+x.w>0).sort((a,b)=>a.d<b.d?-1:1).at(-1);return h?+h.w:+d.pf.w||0}
+// body weight of a past workout: the one saved with it, else a real weigh-in of the 30 days before — never today's
+// profile value (that would rewrite the past); unknown → 0 (the point is not drawn, and the app says so)
+function bwLog(l){if(Number.isFinite(l.bw)&&l.bw>0)return l.bw;const d=D(),day=isoDay(l.date),from=isoDay(l.date-30*864e5);
+  const h=(Array.isArray(d.hd)?d.hd:[]).filter(x=>x&&x.d<=day&&x.d>=from&&+x.w>0).sort((a,b)=>a.d<b.d?-1:1).at(-1);return h?+h.w:0}
 // an easier day (back, warm-up): a resistance gets lighter; a counterweight gets heavier — by the same share of the load moved
-function easier(id,w,f){if(w===""||!(+w>=0))return w;w=+w;if(!isAs(id))return w>0?rdn(id,w*f):w;const bw=bwAt(Date.now()),st=incOf(id)||1;
-  return rnd(id,w+(bw>w?(1-f)*(bw-w):Math.max(1,Math.round((1-f)*10))*st))}
+function easier(id,w,f,m=mNow(id)){if(w===""||!(+w>=0))return w;w=+w;if(!asOf(id,m))return w>0?rdn(id,w*f,m):w;const bw=bwAt(Date.now()),st=incOf(id,m)||1;
+  return rnd(id,w+(bw>w?(1-f)*(bw-w):Math.max(1,Math.round((1-f)*10))*st),m)}
 const gymName=g=>{const x=gyms().find(y=>y.id===g);return x?x.n:""};
 const mName=m=>m&&machs()[m]?machs()[m].n:t("mNone");
 const newKey=(p,ks)=>{let i=ks.length+1,k;do{k=p+(i++).toString(36)}while(ks.includes(k));return k};
@@ -1083,11 +1090,13 @@ function mAdd(i){const c=cur();if(!c||!Number.isInteger(i))return;const id=sid(i
 function mEdit(m){const d=D(),x=machs()[m];if(!x)return;const v=mcRead();if(!v)return;d.mach={...machs(),[m]:{ex:x.ex,...v}};U.mce=null;save();go();notice(t("mSaved"))}
 // the machine for this exercise in this workout (and next time in this gym); the sets not done yet take its load
 function mPick(i,m){const c=cur();if(!c||!Number.isInteger(i))return;const id=sid(i);if(!isMachEx(id)||(m&&!machOk(m,id)))return;const d=D();
-  const was=mNow(id);for(const s of c.ex[i])if((s.ok||s.touchedR)&&typeof s.m!=="string")s.m=was;
+  const was=mNow(id),entered=s=>s.ok||s.touchedR||s.touchedW||String(s.r??"").trim()!=="";for(const s of c.ex[i])if(entered(s)&&typeof s.m!=="string")s.m=was;
   c.mc=isRecord(c.mc)?c.mc:{};c.mc[id]=m;d.lm=isRecord(d.lm)?d.lm:{};d.lm[(d.gym||"")+"|"+id]=m;
-  const g=sug(id,cx()[i],c.wk);for(const s of c.ex[i])if(!s.ok&&!s.touchedW)s.w=g.w;
+  // the load of the new machine for the sets not entered yet, with the back adaptation of this workout (like at the start)
+  let w=sug(id,cx()[i],c.wk).w;if(c.back>=1&&w!==""&&!isBW(id)&&(w>0||asOf(id,m)))w=easier(id,w,c.back===2?.8:.9,m);for(const s of c.ex[i])if(!entered(s))s.w=w;
   U.mcp=null;U.mca=0;save();go();notice(t("mSet")(mName(m)))}
-function mUses(m){return D().logs.filter(l=>Object.values(isRecord(l.mc)?l.mc:{}).includes(m)||Object.values(isRecord(l.ms)?l.ms:{}).some(a=>Array.isArray(a)&&a.includes(m))).length+(Object.values(cur()?.mc||{}).includes(m)?1:0)}
+function mUses(m){const c=cur(),inCur=!!c&&(Object.values(isRecord(c.mc)?c.mc:{}).includes(m)||Object.values(c.ex||{}).some(a=>Array.isArray(a)&&a.some(s=>s&&s.m===m)));
+  return D().logs.filter(l=>Object.values(isRecord(l.mc)?l.mc:{}).includes(m)||Object.values(isRecord(l.ms)?l.ms:{}).some(a=>Array.isArray(a)&&a.includes(m))).length+(inCur?1:0)}
 function mDel(m){const d=D();if(!machs()[m]||mUses(m))return;const x={...machs()};delete x[m];d.mach=x;if(isRecord(d.lm))for(const k of Object.keys(d.lm))if(d.lm[k]===m)delete d.lm[k];
   if(isRecord(d.rqm))for(const k of Object.keys(d.rqm))if(rqM(k)===m)delete d.rqm[k];save();go();notice(t("mGone2"))}
 // the gym: chosen on Today; each gym remembers its machines
@@ -1104,9 +1113,11 @@ function machCard(){const d=D(),ms=Object.entries(machs()).sort((a,b)=>nm(a[1].e
   <p class=lb>${t("gT")}</p>${gyms().length?gyms().map(g=>`<div class="r mcrow"><b style="flex:1">${escapeHtml(g.n)}</b>${d.gym===g.id?`<span class=xtg style="flex:0 0 auto">${t("gCur")}</span>`:""}<button class=hb style="flex:0 0 auto" aria-label="${t("mDelB")} · ${escapeHtml(g.n)}" onclick="gymDel('${g.id}')">🗑</button></div>`).join(""):`<p class=mu>${t("gNoneYet")}</p>`}
   ${U.gya?`<div class=mcf><label>${t("mGn")}<input id=gy-n maxlength=30 autocomplete=off></label><button class="p w" onclick="gymAdd()">${t("mSave")}</button></div>`:`<button class=w onclick="U.gya=1;go()">➕ ${t("gAdd")}</button>`}</div>`}
 function incGear(id){const q=E[id][4];if(q==="BW")return 0;const v=+((D().pf.inc||{})[q]);return v>0?v:INC0[q]||2.5}
-function incOf(id){const x=machs()[mNow(id)];return x&&x.inc>0?x.inc:incGear(id)}
-function rnd(id,w){const s=incOf(id);if(!s||!(w>0))return w;return Math.max(s,Math.round(Math.round(w/s*1000)/1000)*s)}
-function rdn(id,w){const s=incOf(id);if(!s||!(w>0))return w;return Math.max(s,Math.floor(Math.round(w/s*1000)/1000)*s)}
+// m: the machine the calculation is about — passed explicitly by history code (an old workout keeps its machine);
+// left out, it is the machine in use now
+function incOf(id,m=mNow(id)){const x=machs()[m];return x&&x.inc>0?x.inc:incGear(id)}
+function rnd(id,w,m){const s=incOf(id,m);if(!s||!(w>0))return w;return Math.max(s,Math.round(Math.round(w/s*1000)/1000)*s)}
+function rdn(id,w,m){const s=incOf(id,m);if(!s||!(w>0))return w;return Math.max(s,Math.floor(Math.round(w/s*1000)/1000)*s)}
 const r2=v=>Math.round(v*100)/100;
 const oix=i=>{const e=cx()[i];return e&&e[7]!=null?e[7]:i};
 function setInc(q,v){D().pf.inc={...INC0,...(D().pf.inc||{}),[q]:+v};save();go()}
@@ -1115,7 +1126,7 @@ function noteLine(id){const v=(D().notes||{})[id],ed=U.note===id;
   return `<div class=nt>${ed?`<input id="note_${id}" type=text maxlength=80 autocomplete=off placeholder="${t("noteph")}" value="${escapeHtml(v||"")}" oninput="setNote('${id}',this.value)"><button class=hb onclick="U.note=null;go()">OK</button>`
   :`<button class=nlink onclick="U.note='${id}';go();setTimeout(()=>{const e=$('note_${id}');if(e)e.focus()},30)">⚙️ ${v?escapeHtml(v):`<span class=mu>${t("noteadd")}</span>`}</button>`}</div>`}
 // warm-up on the first exercise of the session (not counted in volume/progression)
-function wuSets(id,W,budget){if(isBW(id))return[];if(isAs(id)){if(!(+W>=0)||W==="")return[];const out=[];for(const [f,r] of [[.5,8],[.7,4]]){const w=easier(id,+W,f);if(w>+W&&!out.some(x=>x[0]===w))out.push([w,r])}return out}if(!(W>0))return[];const out=[];for(const [p,r] of [[.5,8],[.7,4]].concat(W>=40&&!(budget<=30)?[[.85,2]]:[])){const w=rnd(id,W*p);if(w<W&&!out.some(x=>x[0]===w))out.push([w,r])}return out}
+function wuSets(id,W,budget,m=mNow(id)){if(isBW(id))return[];if(asOf(id,m)){if(!(+W>=0)||W==="")return[];const out=[];for(const [f,r] of [[.5,8],[.7,4]]){const w=easier(id,+W,f,m);if(w>+W&&!out.some(x=>x[0]===w))out.push([w,r])}return out}if(!(W>0))return[];const out=[];for(const [p,r] of [[.5,8],[.7,4]].concat(W>=40&&!(budget<=30)?[[.85,2]]:[])){const w=rnd(id,W*p,m);if(w<W&&!out.some(x=>x[0]===w))out.push([w,r])}return out}
 // ramp-up sets: on the first exercise, plus one feeler set on the 2nd main lift when it trains another muscle group
 function wuHtml(i){const c=cur();if(i>1)return"";const id=sid(i),W=num(c.ex[i][0].w);if(isBW(id))return"";
   if(i===1){const s=slotOf(c.wk,oix(1));if(!s||s[1]!=="m"||GR[sid(0)]===GR[id])return""}
@@ -1267,9 +1278,10 @@ function gymCard(){const pf=D().pf,inc={...INC0,...(pf.inc||{})},k=li();
  return`<div class=c><b>${t("gymT")}</b><label class=tg2><input type=checkbox ${pf.back?"checked":""} onclick="spf('back',this.checked)"> ${t("backOpt")}</label><p class=mu>${t("backOptX")}</p>
  <p class=lb>${t("incT")}</p>${Object.keys(INCO).map(q=>`<div class=incr><span>${EQ[q][k]}</span><div class=sg>${INCO[q].map(v=>`<button class="${inc[q]==v?"on":""}" onclick="setInc('${q}',${v})">${String(v).replace(".",k?",":".")} kg</button>`).join("")}</div></div>`).join("")}<p class=mu>${t("incX")}</p></div>`}
 
-function workoutTotals(exercises){
+// tonnage: the load lifted; a counterweight machine shows assistance, not a load lifted, so its sets count as sets only
+function workoutTotals(exercises,asSet=id=>ASSIST.has(id)){
   let volume=0,sets=0;
-  for(const items of Object.values(exercises))for(const item of items){volume+=item.w*item.r;sets++}
+  for(const [id,items] of Object.entries(exercises))items.forEach((item,k)=>{if(!asSet(id,k))volume+=item.w*item.r;sets++});
   return {sets,vol:Math.round(volume)};
 }
 function writeSessionEnd(log){
@@ -1328,14 +1340,17 @@ function fin(){
     const tg={};cx().forEach((e,i)=>{tg[sid(i)]=[e[1],e[2],e[3],e[5]]});
     // next time's target: from the sets on the machine the exercise ended on
     const fin1=id=>{const fm=xm[id].at(-1);return ex[id].filter((_,k)=>xm[id][k]===fm)};
-    const nxs={};for(const id of Object.keys(ex)){const o=nextOf(id,fin1(id),ents[id],c.back);if(o)nxs[id]={w:o.w,r:o.r,k:o.k,n:o.n,lo:o.lo,hi:o.hi}}
+    const nxs={};for(const id of Object.keys(ex)){const o=nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1));if(o)nxs[id]={w:o.w,r:o.r,k:o.k,n:o.n,lo:o.lo,hi:o.hi}}
     const log={pr:prs,date:end,wk:c.wk,dur:Math.round(durSec/60),durSec,ex,note:c.note,...totals,tg,nx:nxs};
-    {const mc={},ms={};for(const id of Object.keys(ex)){const a=xm[id],fm=a.at(-1);if(fm)mc[id]=fm;if(a.some(m=>m!==fm))ms[id]=a}if(Object.keys(mc).length)log.mc=mc;if(Object.keys(ms).length)log.ms=ms}
+    {const mc={},ms={};for(const id of Object.keys(ex)){const a=xm[id],fm=a.at(-1);if(fm)mc[id]=fm;if(a.some(m=>m!==fm))ms[id]=a}if(Object.keys(mc).length)log.mc=mc;if(Object.keys(ms).length)log.ms=ms;
+      // counterweight: the body weight of the day is kept with the workout (a later change of weight rewrites nothing)
+      if(Object.keys(ex).some(id=>xm[id].some(m=>asOf(id,m)))){const bw=bwAt(end);if(bw>0)log.bw=bw}
+      Object.assign(log,workoutTotals(ex,(id,k)=>asOf(id,xm[id][k])))}
     if(c.xt){log.clock=seconds;log.xs=xs;log.xt=parts;if(c.xt.wu&&c.xt.wu.ms>0)log.wu=Math.floor(c.xt.wu.ms/1000);log.plan=Math.round(Object.keys(c.xt).reduce((a,k)=>a+xPlan(k),0)/60)}
     if(c.snapshot){log.mode=c.mode;log.budget=c.budget}
     if(cardio)log.cardio=cardio;if(c.back!=null)log.back=c.back;
     if(!writeSessionEnd(log))return;
-    U.open=-1;U.ed=null;U.sum={lg:log,prs,pv:prev?.vol??null,nx:Object.keys(ex).map(id=>({id,p:progLine(id,c.wk),n:(()=>{const q=D().pf.erm?rqSug(id,ents[id],c.wk):null;return q?`${fw(q.w)} kg × ${q.r} 🧘`:nxTarget(id,nextOf(id,fin1(id),ents[id],c.back))})(),co:coach(id,fin1(id),ents[id],(l=>l&&setsOn(l,id,xm[id].at(-1)))(last(id,1,c.wk,xm[id].at(-1))),null,c.back),x:parts.find(q=>q.ids.includes(id))}))};
+    U.open=-1;U.ed=null;U.sum={lg:log,prs,pv:prev?.vol??null,nx:Object.keys(ex).map(id=>({id,p:progLine(id,c.wk),n:(()=>{const q=D().pf.erm?rqSug(id,ents[id],c.wk):null;return q?`${fw(q.w)} kg × ${q.r} 🧘`:nxTarget(id,nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1)))})(),co:coach(id,fin1(id),ents[id],(l=>l&&setsOn(l,id,xm[id].at(-1)))(last(id,1,c.wk,xm[id].at(-1))),null,c.back,xm[id].at(-1)),x:parts.find(q=>q.ids.includes(id))}))};
     go();scrollTo(0,0);
   },t("keepTraining"));
 }
@@ -1830,7 +1845,8 @@ if(!ids.includes(U.ex))U.ex=ids[0]||"";
 let sc=`<p class=mu>${t("nod")}</p>`,sub="";
 if(U.ex){const X=U.ex,ls=L.filter(l=>l.ex[X]);
   // counterweight: the load moved = body weight on that day (weight history, else Profile) − assistance
-  const ew=(l,m,s)=>{if(!asOf(X,m))return e1(s.w,s.r);const bw=bwAt(l.date);return bw>(+s.w||0)&&+s.r>0?e1(bw-s.w,s.r):0};
+  const ew=(l,m,s)=>{if(!asOf(X,m))return e1(s.w,s.r);const bw=bwLog(l);return bw>(+s.w||0)&&+s.r>0?e1(bw-s.w,s.r):0};
+  const noBw=ls.filter(l=>machsIn(l,X).some(m=>asOf(X,m))&&!bwLog(l)).length;
   const best=(l,m)=>setsOn(l,X,m).reduce((a,s)=>!a||ew(l,m,s)>ew(l,m,a)?s:a,null);
   const byM={};for(const l of ls)for(const m of machsIn(l,X))if(best(l,m)&&ew(l,m,best(l,m))>0)(byM[m]=byM[m]||[]).push(l);
   const ms=Object.keys(byM).sort((a,b)=>byM[b].length-byM[a].length||byM[b].at(-1).date-byM[a].at(-1).date),u=ms[0];
@@ -1843,7 +1859,7 @@ if(U.ex){const X=U.ex,ls=L.filter(l=>l.ex[X]);
 sc=lc(pts);if(pts.length>1){const a=pts[0].y,z=pts[pts.length-1].y,dd=z-a;sub=`<div class=ts style="margin:2px 0 6px">${dd>=0?"▲":"▼"} ${dd>=0?"+":""}${f1(dd)} kg (${dd>=0?"+":""}${Math.round(dd/a*100)} %)${ms.length>1?"":` · ${t("top")} ${fw(pts[0].top)} → ${fw(pts[pts.length-1].top)} kg`}</div>`}
   if(ms.length>1){const out=ms.filter(m=>!ratio[m]);sc=`<div class="sg mcv">${[...ms,"*"].map(m=>`<button class="${v===m?"on":""}" aria-pressed="${v===m}" onclick="U.exm='${m}';go()">${m==="*"?t("mAll"):escapeHtml(mName(m))}</button>`).join("")}</div>`+sc+
     `<p class="mu mconv">${v==="*"?t("mConv")(escapeHtml(mName(u)))+(out.length?" "+t("mNoConv")(out.map(m=>escapeHtml(mName(m))).join(", ")):""):t("mOne")(escapeHtml(mName(v)))}</p>`}
-  if(ms.some(m=>asOf(X,m)))sc+=`<p class=mu>${t("mAsBw")}</p>`;if(asOf(X,"")||Object.values(machs()).some(x=>x.ex===X&&x.as))if(!ms.length)sc+=`<p class=mu>${t("mAsNoW")}</p>`}
+  if(ms.some(m=>asOf(X,m))||noBw)sc+=`<p class=mu>${t("mAsBw")}</p>`;if(noBw)sc+=`<p class=mu>${t("mAsNoBw")(noBw)}</p>`;if(asOf(X,"")||Object.values(machs()).some(x=>x.ex===X&&x.as))if(!ms.length)sc+=`<p class=mu>${t("mAsNoW")}</p>`}
 h+=`<div class=c><b>${t("str")}</b><p class=mu style=margin:2px 0>${t("e1x")}</p><select style="width:100%;margin:6px 0" onchange="U.ex=this.value;go()">${ids.map(i=>`<option value=${i} ${i==U.ex?"selected":""}>${nm(i)}</option>`).join("")}</select>${sub}${sc}</div>`;
 // records table
 // one line per machine (loads of two machines do not compare); counterweight: the best is the least assistance
@@ -1947,25 +1963,26 @@ function sved(){
   const profile=D(),original=profile.logs[U.ed];if(!original)return;
   const date=$("edd").value,stamp=dms(date);
   if(stamp===null||date>tday()){notice(t("validDate"));return}
-  const ex={};
+  const ex={},em={}; // em: the machine of each kept set — a removed set takes its machine with it
   for(const [id,sets] of Object.entries(original.ex)){
     for(let j=0;j<sets.length;j++){
       const read=k=>document.querySelector(`[data-e="${id}"][data-j="${j}"][data-k="${k}"]`).value.trim();
       const r=read("r");if(r==="")continue;
       const set=readSet({w:read("w"),r},id);
       if(!set){notice(t("fieldError")+" · "+nm(id)+" · "+t("series")+" "+(j+1));return}
-      (ex[id]??=[]).push(set);
+      (ex[id]??=[]).push(set);(em[id]??=[]).push(setM(original,id,j));
     }
   }
-  const log={...original,note:$("edn").value,ex,...workoutTotals(ex)};
-  if(isRecord(log.ms)){log.ms={...log.ms};for(const id of Object.keys(log.ms))if(!Array.isArray(log.ms[id])||log.ms[id].length!==(ex[id]||[]).length)delete log.ms[id];if(!Object.keys(log.ms).length)delete log.ms}
+  const log={...original,note:$("edn").value,ex,...workoutTotals(ex,(id,k)=>asOf(id,em[id][k]))};
+  {const mc={},ms={};for(const id of Object.keys(ex)){const a=em[id],fm=a.at(-1);if(fm)mc[id]=fm;if(a.some(m=>m!==fm))ms[id]=a}
+    if(Object.keys(mc).length)log.mc=mc;else delete log.mc;if(Object.keys(ms).length)log.ms=ms;else delete log.ms}
   // a corrected history drives the next target: what was stored at the end of the workout is recomputed from the
   // corrected sets, with the same engine and the targets of that day (date changes and deletions reorder the history)
   {const nx={...(isRecord(original.nx)?original.nx:{})};
     for(const id of new Set([...Object.keys(original.ex),...Object.keys(ex)])){
       if(JSON.stringify(original.ex[id]||[])===JSON.stringify(ex[id]||[]))continue;
       const tg=isRecord(original.tg)&&Array.isArray(original.tg[id])?original.tg[id]:null,
-        o=ex[id]&&tg?nextOf(id,ex[id],[id,tg[0],tg[1],tg[2],0,tg[3]],original.back):null;
+        fm=ex[id]?mOf(log,id):"",o=ex[id]&&tg?nextOf(id,setsOn(log,id,fm),[id,tg[0],tg[1],tg[2],0,tg[3]],original.back,fm):null;
       if(o)nx[id]={w:o.w,r:o.r,k:o.k,n:o.n,lo:o.lo,hi:o.hi};else delete nx[id];
     }
     log.nx=nx}
@@ -2045,40 +2062,45 @@ function xTick(now){const c=cur();if(!c||!c.xr||!c.xt)return;const ms=xMs(c.xr,n
     for(const z of["xok","xwarn","xover"])el.classList.toggle(z,z===cl);for(const lb of document.querySelectorAll(`[data-xb="${c.xr}"]`)){const v=t("xb_"+cl);if(lb.textContent!==v)lb.textContent=v}}}
 // ===== Next target from what was actually done: the same engine for the advice during the workout, the summary and next time's loads =====
 // working load = the load of the last set; the sets at that load decide; other loads are mentioned (load changed during the exercise)
-function nextOf(id,sets,e,back){if(!e||!sets||!sets.length)return null;const n=e[1],lo=e[2],hi=e[3],bw=isBW(id),stp=isT(id)?5:1;
+function nextOf(id,sets,e,back,m=mNow(id)){if(!e||!sets||!sets.length)return null;const n=e[1],lo=e[2],hi=e[3],bw=isBW(id),stp=isT(id)?5:1;
   // working load = the last set's, except when the end of the exercise was lightened after at least half of the sets were done
   // in range at a heavier load (fatigue back-off): then the heavier load stays the reference
-  const as=isAs(id),L=sets.at(-1).w||0,H=Math.max(...sets.map(s=>s.w||0)),hv=sets.filter(s=>(s.w||0)===H),bo=!as&&H>L&&hv.length*2>=sets.length&&Math.min(...hv.map(s=>s.r))>=lo;
+  const as=asOf(id,m),L=sets.at(-1).w||0,H=Math.max(...sets.map(s=>s.w||0)),hv=sets.filter(s=>(s.w||0)===H),bo=!as&&H>L&&hv.length*2>=sets.length&&Math.min(...hv.map(s=>s.r))>=lo;
   const W=bo?H:L,atW=sets.filter(s=>(s.w||0)===W),rs=atW.map(s=>s.r),first=rs[0],minR=Math.min(...rs),maxR=Math.max(...rs),oth=sets.filter(s=>(s.w||0)!==W);
-  const o={w:W,r:lo,k:"keep",W,n,lo,hi,done:sets.length,minR,maxR,first,rest:e[4],mix:oth.length?{w:oth[0].w||0,r:Math.min(...oth.map(s=>s.r)),up:W>(oth[0].w||0),bo}:null};
+  const o={w:W,r:lo,k:"keep",as:!!as,W,n,lo,hi,done:sets.length,minR,maxR,first,rest:e[4],mix:oth.length?{w:oth[0].w||0,r:Math.min(...oth.map(s=>s.r)),up:W>(oth[0].w||0),bo}:null};
   if(back>=1){o.k="back";o.r=Math.max(lo,Math.min(hi,minR))}
-  else if(first<lo){if(as){o.w=rnd(id,W+Math.max(incOf(id),W*.1));o.k="asMore"}else if(bw||!W){o.k="hardbw";o.r=lo}else{let d=rdn(id,W*.9);if(!(d<W))d=Math.max(0,r2(W-incOf(id)));o.w=d;o.k="heavy"}}
+  else if(first<lo){if(as){o.w=rnd(id,W+Math.max(incOf(id,m),W*.1),m);o.k="asMore"}else if(bw||!W){o.k="hardbw";o.r=lo}else{let d=rdn(id,W*.9,m);if(!(d<W))d=Math.max(0,r2(W-incOf(id,m)));o.w=d;o.k="heavy"}}
   else if(minR<lo){o.k="fatigue"}
   else if(sets.length<n){o.k="partial";o.r=Math.max(lo,Math.min(hi,minR))}
-  else if(atW.length>=n&&rs.every(r=>r>=hi)){if(bw||!W){o.k="topbw";o.r=hi+stp}else if(as){o.w=Math.max(0,r2(W-incOf(id)));o.k="asLess"}else{const st=incOf(id),up=rnd(id,W+st),nx=up>W?up:r2(W+st);
+  else if(atW.length>=n&&rs.every(r=>r>=hi)){if(bw||!W){o.k="topbw";o.r=hi+stp}else if(as){o.w=Math.max(0,r2(W-incOf(id,m)));o.k="asLess"}else{const st=incOf(id,m),up=rnd(id,W+st,m),nx=up>W?up:r2(W+st);
       if((nx-W)/W>.1&&!rs.every(r=>r>=hi+3)){o.k="reps";o.r=Math.min(hi+3,minR+stp);o.top=hi+3;o.nx=nx}else{o.k="up";o.w=nx}}}
   else{o.k="keep";o.r=Math.min(hi,minR+stp)}
   return o}
 function nxUnit(id){return isT(id)?" s":" reps"}
-function nxText(id,o){if(!o)return"";const u=nxUnit(id),W=fw(o.W),at=o.W>0?t("nx_at")(W):"";
+function nxText(id,o){if(!o)return"";const u=nxUnit(id),W=fw(o.W),at=o.W>0?t(o.as?"nx_atAs":"nx_at")(W):"";
   const pre=o.mix?(o.mix.bo?t("nx_mback")(fw(o.mix.w),W):o.mix.up?t("nx_mup")(fw(o.mix.w),W):t("nx_mdown")(fw(o.mix.w),W,o.mix.r+u)):"";
   return pre+t("nx_"+o.k)({...o,u,at,Wt:W,wt:fw(o.w),nxt:o.nx?fw(o.nx):""})}
 function nxTarget(id,o){return o?`${o.w>0?fw(o.w)+" kg · ":""}${o.r}${nxUnit(id)} × ${o.n}`:""}
 // review lines: the next target (from the engine), vs last time, time over target
-function coach(id,sets,e,prev,tm,back){const o=nextOf(id,sets,e,back);if(!o)return[];const warn=["heavy","hardbw","fatigue","partial","back","asMore"].includes(o.k);
-  const out=[{k:warn?"warn":"ok",x:nxText(id,o),tg:nxTarget(id,o)}],bw=isBW(id),as=isAs(id);
+function coach(id,sets,e,prev,tm,back,m=mNow(id)){const o=nextOf(id,sets,e,back,m);if(!o)return[];const warn=["heavy","hardbw","fatigue","partial","back","asMore"].includes(o.k);
+  const out=[{k:warn?"warn":"ok",x:nxText(id,o),tg:nxTarget(id,o)}],bw=isBW(id),as=asOf(id,m);
   // counterweight: the load moved is bodyweight − assistance (without a weight, a nominal one only orders the sets)
-  const B=as?(bwAt(Date.now())||Math.max(80,...[...sets,...(prev||[])].map(s=>+s.w||0)+40)):0,ld=s=>as?Math.max(0,B-(+s.w||0)):(s.w||0);
+  const B=as?(bwAt(Date.now())||Math.max(80,...[...sets,...(prev||[])].map(s=>(+s.w||0)+40))):0,ld=s=>as?Math.max(0,B-(+s.w||0)):(s.w||0);
   if(prev&&prev.length){const sc=a=>Math.max(...a.map(s=>bw?s.r:ld(s)*(1+Math.min(s.r,15)/30))),a=sc(sets),b=sc(prev);
     if(a>b*1.01)out.push({k:"ok",x:t("c_up")});else if(a<b*.95)out.push({k:"warn",x:t("c_down")})}
   if(tm&&tm.plan>0&&Math.floor(tm.sec)>tm.plan*1.1)out.push({k:"warn",x:t("c_slow")(mmss(tm.sec),mmss(tm.plan))});
   return out}
 function coachBox(title,lines){return lines&&lines.length?`<div class=coach>${title?`<b>${t("coachT")} · ${title}</b>`:""}${lines.map(l=>`<div class="cl c${l.k}">${l.k==="ok"?"✅":"⚠️"} ${l.x}</div>`).join("")}${lines[0].tg?`<div class=ctg>🎯 ${t("nxT")} : <b>${lines[0].tg}</b></div>`:""}</div>`:""}
-const doneSets=i=>cur().ex[i].filter(s=>s.ok).map(s=>({w:num(s.w)||0,r:num(s.r)}));
+const doneSets=(i,m)=>cur().ex[i].filter(s=>s.ok&&(m===undefined||setMachine(i,s)===m)).map(s=>({w:num(s.w)||0,r:num(s.r)}));
+// the machine of a set in the workout: stamped when another machine was picked after it, else the one in use
+const setMachine=(i,s)=>typeof s.m==="string"?s.m:mNow(sid(i));
+// the in-workout coach, one box per machine: a change of machine is neither a drop nor a progress
+function coachFor(i){const c=cur(),id=sid(i),ms=[...new Set(c.ex[i].filter(s=>s.ok).map(s=>setMachine(i,s)))];
+  return ms.map(m=>coachBox(nm(id)+(ms.length>1?" · "+escapeHtml(mName(m)):""),coach(id,doneSets(i,m),cx()[i],(l=>l&&setsOn(l,id,m))(last(id,0,c.wk,m)),m===mNow(id)?xFor(i):null,c.back,m))).join("")}
 function exCoach(i){const c=cur(),k=xkey(i),ok=c.ex[i].some(s=>s.ok);if(!ok||!(c.ex[i].every(s=>s.ok)||(c.xf&&c.xf[k])))return"";const id=sid(i);
-  return coachBox(nm(id),coach(id,doneSets(i),cx()[i],(l=>l&&setsOn(l,id,mNow(id)))(last(id,0,c.wk)),xFor(i),c.back))}
+  return coachFor(i)}
 function lastCoach(){const c=cur();if(!c.lc||U.lcx)return"";const ii=xIdx(c.lc).filter(i=>c.ex[i].some(s=>s.ok));if(!ii.length)return"";
-  return`<div class="c lcb"><button class="hb bkx2" aria-label="${t("close")}" onclick="U.lcx=1;go()" style="float:right">✕</button>${ii.map(i=>{const id=sid(i);return coachBox(nm(id),coach(id,doneSets(i),cx()[i],(l=>l&&setsOn(l,id,mNow(id)))(last(id,0,c.wk)),xFor(i),c.back))}).join("")}</div>`}
+  return`<div class="c lcb"><button class="hb bkx2" aria-label="${t("close")}" onclick="U.lcx=1;go()" style="float:right">✕</button>${ii.map(coachFor).join("")}</div>`}
 // ===== Ask an AI (Google AI Mode, or any AI by copying): nothing is sent until the button is tapped; works later from History =====
 function aiPrompt(log){const pf=D().pf,fr=S.lg==="fr",L2=[];const sx=pf.sex==="f"?(fr?"femme":"woman"):(fr?"homme":"man");
   const goal={loss:fr?"perte de gras":"fat loss",recomp:fr?"recomposition":"recomposition",maint:fr?"maintien":"maintenance",gain:fr?"prise de muscle":"muscle gain"}[pf.goal]||"";
@@ -2087,8 +2109,9 @@ function aiPrompt(log){const pf=D().pf,fr=S.lg==="fr",L2=[];const sx=pf.sex==="f
   L2.push((fr?"Profil : ":"Profile: ")+[sx,pf.age?pf.age+(fr?" ans":" y"):"",pf.h?pf.h+" cm":"",curW()?f1(curW())+" kg":"",lvl,goal].filter(Boolean).join(", ")+"."+(pf.back?(fr?" Dos sensible (lombaires) : pas de charge sur la colonne.":" Sensitive lower back: no spinal loading."):""));
   L2.push((fr?"Séance : ":"Workout: ")+prog()[log.wk].n[li()]+", "+fd(log.date)+", "+(fr?"durée ":"duration ")+Math.round(times(log).wall/60)+" min"+(times(log).st==="part"||times(log).st==="full"?(fr?", temps d'exercice mesuré ":", measured exercise time ")+Math.round(times(log).ex/60)+" min"+(times(log).st==="part"?(fr?" (mesure partielle)":" (partly measured)"):""):"")+(log.plan?` (${fr?"prévue":"planned"} ${log.plan} min)`:"")+".");
   const before=D().logs.filter(l=>l.date<log.date);
-  for(const [id,sets] of Object.entries(log.ex)){const tg=log.tg&&log.tg[id],m=mOf(log,id),pv0=[...before].reverse().find(l=>setsOn(l,id,m).length),pv=pv0&&{ex:{[id]:setsOn(pv0,id,m)}};
-    L2.push("- "+E[id][li()]+(m?` [${mName(m)}]`:"")+(tg?` (${fr?"objectif":"target"} ${tg[0]}×${tg[1]}–${tg[2]}${isT(id)?" s":""}, ${tg[3]} ${fr?"reps en réserve":"reps in reserve"})`:"")+" : "+sets.map(s=>fs(id,s)).join(", ")+(pv?`. ${fr?"Dernière fois":"Last time"} : `+pv.ex[id].map(s=>fs(id,s)).join(", "):"")+".")}
+  for(const id of Object.keys(log.ex)){const tg=log.tg&&log.tg[id];
+    for(const m of machsIn(log,id)){const sets=setsOn(log,id,m),as=asOf(id,m),pv0=[...before].reverse().find(l=>setsOn(l,id,m).length),pv=pv0?setsOn(pv0,id,m):null,f=s=>fs(id,s)+(as?" "+(fr?"d'assistance":"assistance"):"");
+      L2.push("- "+E[id][li()]+(m?` [${mName(m)}${as?(fr?", machine à contrepoids":", counterweight machine"):""}]`:"")+(tg?` (${fr?"objectif":"target"} ${tg[0]}×${tg[1]}–${tg[2]}${isT(id)?" s":""}, ${tg[3]} ${fr?"reps en réserve":"reps in reserve"})`:"")+" : "+sets.map(f).join(", ")+(pv?`. ${fr?(m?"Dernière fois sur cette machine":"Dernière fois"):(m?"Last time on this machine":"Last time")} : `+pv.map(f).join(", "):"")+".")}}
   if(log.note)L2.push((fr?"Note : ":"Note: ")+String(log.note).slice(0,200));
   let txt=L2.join("\n");if(txt.length>1900)txt=txt.slice(0,1900)+"…";return txt}
 function aiBox(log,open){const q=aiPrompt(log),href="https://www.google.com/search?udm=50&q="+encodeURIComponent(q),i=D().logs.indexOf(log);
@@ -2557,7 +2580,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-04a";
+const VER="2026-12-04b";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
