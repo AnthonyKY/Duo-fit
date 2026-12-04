@@ -59,7 +59,7 @@ ok(tag+'3. Wednesday ticked, with the muscles worked that day',(await p.locator(
 // v2026-12-04f: his A also trains biceps, so after A both B (rear delts, biceps, triceps) and C (incline press, lateral
 // raise, triceps) load yesterday's muscles with 3 accessories: a tie, the programme order decides — and no reason is claimed
 ok(tag+'3. Left: B and C; suggested today: B (B and C spare yesterday\'s muscles equally: programme order)',tx.includes('Reste : B Dos & Bras · C Jambes & Épaules')&&tx.includes('Séance proposée : B — Dos & Bras')&&(await p.locator('.wnx').textContent()).startsWith('B'));
-ok(tag+'3. …and it does not claim to spare them more than the other',!tx.includes('cette séance les sollicite le moins'));
+ok(tag+'3. …and says so: an equal load on yesterday\'s muscles, the programme order decides, no promise about recovery',!tx.includes('cette séance les sollicite le moins')&&tx.includes('les séances restantes les sollicitent autant, c\'est l\'ordre du programme qui décide (sans garantie que ce soit le mieux pour récupérer)'));
 // when one clearly spares them, it is chosen and the reason is said: the same day with B done the day before instead of A
 const sp3=await E(()=>{const d=D(),l=d.logs.find(x=>x.wk==='A'&&isoDay(x.date)===isoDay(Date.now()-864e5)),keep=JSON.stringify(l);
   Object.assign(l,{wk:'B',ex:{lpd:[{w:60,r:10}],csr:[{w:40,r:10}],idc:[{w:12,r:10}],oce:[{w:20,r:12}]}});const w=wkPlan();Object.assign(l,JSON.parse(keep));
@@ -132,8 +132,8 @@ ok(tag+'10. 1 → Z — Corps entier : l\'essentiel',tx.includes('Séance propos
 // ======================================================================= 11. Plan: the number and what each one gives, honestly
 await E(()=>{navigate('plan')});tx=await txt();
 ok(tag+'11. Plan: this week and next week, the 4 programmes with their sessions',await p.locator('.wfp .wfb').count()===2&&await p.locator('.wft').count()===4&&tx.includes('D Haut : Dos, Pecs & Bras')&&tx.includes('Z Corps entier : l\'essentiel'));
-{const w3=await p.locator('.wft[data-n="3"]').textContent(),w4=await p.locator('.wft[data-n="4"]').textContent(),dos=x=>+(/Dos (\d+)/.exec(x)||[])[1],bras=x=>+(/Bras (\d+)/.exec(x)||[])[1];
- ok(tag+'11. Sets per week shown, 4 sessions above 3 (v2026-12-04f: back 9 → more with D; arms 15 with 3 sessions)',dos(w3)===9&&bras(w3)===15&&dos(w4)>dos(w3)&&bras(w4)>bras(w3),w3.slice(-90)+' || '+w4.slice(-90))}
+{const w3=await p.locator('.wft[data-n="3"]').textContent(),w4=await p.locator('.wft[data-n="4"]').textContent(),dos=x=>+(/Dos (\d+)/.exec(x)||[])[1],bras=x=>+(/Biceps (\d+)/.exec(x)||[])[1]+ +(/Triceps (\d+)/.exec(x)||[])[1];
+ ok(tag+'11. Sets per week shown, biceps and triceps apart, 4 sessions above 3 (v2026-12-04f: back 9 → more with D; arms 15 with 3 sessions)',dos(w3)===9&&bras(w3)===15&&/Biceps \d+ · Triceps \d+/.test(w3)&&!/Bras \d/.test(w3)&&dos(w4)>dos(w3)&&bras(w4)>bras(w3),w3.slice(-110)+' || '+w4.slice(-110))}
 ok(tag+'11. This week\'s number outlined',(await p.locator('.wft.on').getAttribute('data-n'))==='1');
 ok(tag+'11. Fits the screen',await fits());
 
@@ -159,18 +159,26 @@ await E(()=>{D().logs=D().logs.filter(l=>l.wk==='A');D().pf.flex=0;save();naviga
 ok(tag+'13. Profile: "Programme à 3 séances", his A/B/C marked current',await p.locator('#splitc').count()===1&&(await p.locator('#splitc .sg button.on').textContent())==='A / B / C'&&(await p.locator('.spo.on').getAttribute('data-sp'))==='abc');
 const spo=x=>p.locator(`.spo[data-sp="${x}"]`).textContent();
 // the volumes shown are the ones planned (they depend on the exercises drawn for this block): same numbers as eff()
-const planned=ws=>E(ws=>{const s={};for(const w of ws)for(const e of eff(w).ex){const g=GR[e[0]];s[g]=(s[g]||0)+e[1]}return s},ws);
-const vA=await planned(['A','B','C']),vU=await planned(['U','L','V']),line=v=>`Pectoraux ${v.ch||0} · Dos ${v.bk||0} · Épaules ${v.sh||0} · Bras ${v.ar||0} · Jambes ${v.lg||0}`;
+const planned=ws=>E(ws=>{const s={};for(const w of ws)for(const e of eff(w).ex){const g=GR[e[0]];s[g]=(s[g]||0)+e[1];if(g==='ar'){const k=PAT.bi.includes(e[0])?'bi':'tri';s[k]=(s[k]||0)+e[1]}}return s},ws);
+const vA=await planned(['A','B','C']),vU=await planned(['U','L','V']),line=v=>`Pectoraux ${v.ch||0} · Dos ${v.bk||0} · Épaules ${v.sh||0} · Biceps ${v.bi||0} · Triceps ${v.tri||0} · Jambes ${v.lg||0}`;
 ok(tag+'13. Both compared at his 60 min, with the sets actually planned',(await spo('abc')).includes('séries par semaine avec tes séances de 60 min')&&(await spo('abc')).includes(line(vA))&&(await spo('ulu')).includes(line(vU)),JSON.stringify({vA,vU}));
 const arms=await E(()=>{const r={bi:0,tri:0,bk:0,biS:0,triS:0};for(const w of ['A','B','C']){const ex=eff(w).ex;let b=0,t=0;for(const e of ex){if(PAT.bi.includes(e[0]))b+=e[1];if(PAT.tri.includes(e[0]))t+=e[1];if(GR[e[0]]==='bk')r.bk+=e[1]}r.bi+=b;r.tri+=t;if(b)r.biS++;if(t)r.triS++}return r});
+const tr=await E(()=>{const pf=D().pf,was={lvl:pf.lvl,time:pf.time,back:pf.back};const r={};const safe=['pl','dbg','pal','sp'];
+  for(const [lvl,time] of [['adv',60],['int',60],['beg',60],['adv',45],['int',45],['beg',45]]){Object.assign(pf,{lvl,time,back:true});const e=eff('B'),co=e.ex.filter(x=>GR[x[0]]==='co'),n=q=>e.ex.filter(x=>PAT[q].includes(x[0])).reduce((a,x)=>a+x[1],0);
+    r[lvl+time]={dur:Math.round(e.dur*10)/10,core:co.map(x=>x[0]+'×'+x[1]),safe:co.every(x=>safe.includes(x[0])),bi:n('bi'),tri:n('tri')}}
+  Object.assign(pf,was);return r});
+ok(tag+'13. B at 60 min (every level): a short trunk block (2 sets, back-friendly: no loaded flexion), biceps and triceps 3 sets each, within 60 min',
+  ['adv60','int60','beg60'].every(k=>tr[k].core.length===1&&/×2$/.test(tr[k].core[0])&&tr[k].safe&&tr[k].bi===3&&tr[k].tri===3&&tr[k].dur<=60),JSON.stringify(tr));
+ok(tag+'13. B at 45 min: the trunk block is removed first, the arms stay (3 sets each below advanced, whose main lifts take a set more)',
+  ['adv45','int45','beg45'].every(k=>!tr[k].core.length&&tr[k].bi>=2&&tr[k].tri>=2&&tr[k].dur<=45)&&['int45','beg45'].every(k=>tr[k].bi===3&&tr[k].tri===3),JSON.stringify(tr));
 ok(tag+'13. His A/B/C at 60 min (v2026-12-04f): biceps ≥ 6 sets in 2 sessions, triceps ≥ 6 in 3 sessions, back ≥ 9 (was 3 / 6 / 6)',arms.bi>=6&&arms.biS===2&&arms.tri>=6&&arms.triS===3&&arms.bk>=9,JSON.stringify(arms));
 ok(tag+'13. Honest (v2026-12-04f): Upper/Lower/Upper has more back and legs, A/B/C more arms — and the texts say exactly that',vU.bk>vA.bk&&vU.lg>=vA.lg&&vA.ar>vU.ar&&(await spo('ulu')).includes('moins de séries de bras')&&(await spo('abc')).includes('Bras en priorité'),JSON.stringify({vA,vU}));
 ok(tag+'13. Fits the screen',await fits());
 // review: at 30 and 45 min the time budget drops arm work — the volumes shown are the ones actually planned
 for(const tm of [30,45]){
   await E(tm=>{D().pf.time=tm;save();go()},tm);
-  const want=await E(()=>{const s={};for(const w of ['U','L','V'])for(const e of eff(w).ex){const g=GR[e[0]];s[g]=(s[g]||0)+e[1]}return s.ar||0});
-  ok(tag+`13. ${tm} min: volumes as planned with the cuts (arms ${want} < 12), labelled ${tm} min`,want<12&&(await spo('ulu')).includes(`séances de ${tm} min`)&&(await spo('ulu')).includes(`Bras ${want} `),await spo('ulu'));
+  const want=await E(()=>{const s={};for(const w of ['U','L','V'])for(const e of eff(w).ex){const g=GR[e[0]];s[g]=(s[g]||0)+e[1];if(g==='ar'){const k=PAT.bi.includes(e[0])?'bi':'tri';s[k]=(s[k]||0)+e[1]}}return{ar:s.ar||0,bi:s.bi||0,tri:s.tri||0}});
+  ok(tag+`13. ${tm} min: volumes as planned with the cuts (arms ${want.ar} < 12, biceps and triceps apart), labelled ${tm} min`,want.ar<12&&(await spo('ulu')).includes(`séances de ${tm} min`)&&(await spo('ulu')).includes(`Biceps ${want.bi} · Triceps ${want.tri} `),await spo('ulu'));
 }
 await E(()=>{D().pf.time=60;save();go()});
 await tap(p.locator('#splitc .sg button',{hasText:'Haut / Bas / Haut'}));
