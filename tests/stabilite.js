@@ -27,12 +27,12 @@ const staleWrite=(p,day)=>E(p,day=>{const x=JSON.parse(localStorage.getItem('duo
 // ===== 1. Profile switch =====
 await E(b2,()=>{U.tab='today';go()});
 await E(a,()=>{D().hd.push({d:'2026-11-12',w:79.6});save()});
-// WebKit hands a write to the other tabs a few ms later (measured on GitHub, tests/README.md: 2–3 % of reads made at once still see
-// the old value, none after 5 ms; Chromium: always at once). Nobody can act in a second tab within those ms, so the switch is made
-// once the write has reached that tab, as on a phone. The sub-5 ms race itself is a known WebKit limit (README, "Two tabs").
-let lag=0;for(;lag<100&&!(await E(b2,()=>JSON.parse(localStorage.getItem('duofit')).d.M.hd.length===2));lag++)await new Promise(r=>setTimeout(r,10));
-if(lag)console.log(`NOTE ${BR.engine}: the other tab's write reached this one after ≈${lag*10} ms`);
+// No wait: the switch is made at once, even if this tab has not received the other tab's write yet (WebKit hands it over a few
+// ms later). Then the two tabs settle (a write made from data that missed the other tab's change is merged, not lost).
 await E(b2,()=>switchProfile('F'));
+const settle=async()=>{for(let k=0;k<80;k++){const x=await E(a,()=>localStorage.getItem('duofit')),y=await E(b2,()=>localStorage.getItem('duofit'));
+  if(x===y&&await E(a,()=>lastStored===localStorage.getItem('duofit'))&&await E(b2,()=>lastStored===localStorage.getItem('duofit')))return k;await new Promise(r=>setTimeout(r,10))}return -1};
+const k1=await settle();if(k1>0)console.log(`NOTE ${BR.engine}: the two tabs settled after ≈${k1*10} ms`);
 let st=await stored(b2),m=await E(b2,()=>({p:S.p,hd:S.d.M.hd.length}));
 ok('1. Switch right after another tab saved: that tab\'s change is kept and the switch applies',st.p==='F'&&m.p==='F'&&st.d.M.hd.length===2&&m.hd===2,JSON.stringify({st:st.p,m}));
 await staleWrite(b2,'2026-11-13');
@@ -91,9 +91,9 @@ await E(a,()=>{U.tab='set';go();$('jx').value='{"p":"M","d":{"M":{"logs":"oops"}
 ok('4. A damaged backup is refused, nothing changes',(await E(a,()=>$('notice').textContent)).includes('Données invalides')&&(await E(a,()=>localStorage.getItem('duofit')))===before);
 await E(a,(raw)=>{const x=JSON.parse(raw);x.d.M.logs=[];$('jx').value=JSON.stringify(x);restoreBackup()},before);
 await E(a,()=>{window.__set=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('QuotaExceededError')};const f=pendingAction;closeAction();f()});
-m=await E(a,()=>({logs:S.d.M.logs.length,warn:!$('storage-warning').hidden}));
+m=await E(a,()=>({logs:S.d.M.logs.length,warn:!$('storage-warning').hidden||$('notice').textContent.includes('Import annulé')}));
 await E(a,()=>{Storage.prototype.setItem=window.__set});
-ok('4. Restore interrupted by a storage error: the phone keeps its current data (memory and storage)',m.logs===1&&m.warn&&(await E(a,()=>localStorage.getItem('duofit')))===before,JSON.stringify(m));
+ok('4. Restore interrupted by a storage error (no room even for the copy of the current data): the phone keeps its current data (memory and storage) and says so',m.logs===1&&m.warn&&(await E(a,()=>localStorage.getItem('duofit')))===before,JSON.stringify(m));
 
 // ===== 5. Body composition =====
 const calc=(r,hd)=>E(a,([r,hd])=>{const x=bDerive({d:'2026-11-15',...r},{h:180,sex:'m'},hd);return{ffm:x.ffm,bmr:x.bmrEst,ffmi:x.ffmi,clash:!!x.clash,line:bLiveLine(x).replace(/[\u00a0\u202f]/g,' ')}},[r,hd]);
@@ -122,5 +122,19 @@ await E(a,()=>{writeSessionEnd(null);clearView();go()});
 
 // ===== 7. Security policy =====
 ok('7. Security policy present; nothing blocked anywhere in this suite',await E(a,()=>!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')));
+// ===== 8. Two tabs writing at the same instant (no wait at all) — what check 1 does not prove =====
+// 20 times: a tab adds a weigh-in and, in the same instant, the other tab switches profile (both write from the same data;
+// before the fix 9 in 20 weigh-ins were lost in Chromium too). Each time, both changes must be kept, whichever write lands last.
+{const c2=await b.newContext({...BR.dev('iPhone SE'),locale:'fr-FR',timezoneId:'Europe/Paris'});await c2.addInitScript(IOS);
+ const op=async()=>{const p=await c2.newPage();p.errs=[];p.on('pageerror',e=>{if(!upd(e.message))p.errs.push(e.message)});await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);await p.goto(URL);return p};
+ const x1=await op();await E(x1,()=>{S.d.M.hd=[];S.p='M';save();go()});const x2=await op();let lost=0,sw=0;const N=20;
+ for(let i=0;i<N;i++){const day=`2026-10-${String(i+1).padStart(2,'0')}`;
+   await Promise.all([E(x1,d=>{S.d.M.hd.push({d,w:80});save()},day),E(x2,()=>switchProfile(S.p==='M'?'F':'M'))]);
+   // settled: both tabs see the same stored data (a merge writes once more)
+   for(let k=0;k<60;k++){await new Promise(r=>setTimeout(r,15));if(await E(x1,()=>localStorage.getItem('duofit'))===await E(x2,()=>localStorage.getItem('duofit'))&&await E(x1,()=>JSON.stringify(S)===savedBody&&lastStored===localStorage.getItem('duofit'))&&await E(x2,()=>JSON.stringify(S)===savedBody&&lastStored===localStorage.getItem('duofit')))break}
+   const st=await E(x1,()=>JSON.parse(localStorage.getItem('duofit')));if(!st.d.M.hd.some(h=>h.d===day))lost++;if(st.p!==(i%2?'M':'F'))sw++}
+ ok(`8. ${N} writes in the same instant in two tabs: no weigh-in lost, every profile switch kept`,lost===0&&sw===0,`${lost}/${N} weigh-ins lost, ${sw} switches lost`);
+ ok('8. Both tabs end with the same data in memory and in storage',await E(x1,()=>lastStored)===await E(x2,()=>lastStored)&&await E(x1,()=>JSON.stringify(S)===savedBody)&&await E(x2,()=>JSON.stringify(S)===savedBody));
+ ok('8. No page errors in the two tabs',!x1.errs.length&&!x2.errs.length,[...x1.errs,...x2.errs].join(' | '));await c2.close()}
 ok('No native dialogs, blocked requests or page errors',!a.errs.length&&!b2.errs.length&&await E(a,()=>window.__nd.length===0)&&await E(b2,()=>window.__nd.length===0),[...a.errs,...b2.errs].join(' | '));
 console.log(`\n${R.length-fails}/${R.length} passed`);await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(2)});

@@ -232,6 +232,42 @@ const a3=await E(()=>{const d=D();d.pf.w=0;d.hd=[];const e=['apu',3,8,12,90,2],n
 ok(tag+'12.A3 No body weight known: 30 → 20 kg of assistance = "better than last time"; 20 → 30 = "below"',a3.up.includes(a3.cu)&&a3.down.includes(a3.cd)&&!a3.up.includes(a3.cd),JSON.stringify(a3));
 await E(()=>{const d=D();d.pf.w=90;d.hd=[];d.logs.push({pr:[],date:Date.now()-50*864e5,wk:'B',dur:30,ex:{apu:[{w:20,r:10}]},note:'',sets:1,vol:0,tg:{},nx:{},mc:{apu:'m3'}});d.logs.sort((a,b)=>a.date-b.date);save();U.ex='apu';U.exm=null;navigate('prg')});
 ok(tag+'12.A2 Progress: the counterweight workout without a known weight is not drawn, and said so',(await txt()).includes('sans poids de corps connu ce jour-là : non tracée'));
+
+// ======================================================================= 13. Astra's review of 17f7489: the set's own machine for "+", the copy to the next set and the back adaptation
+// A: classic, step 2.5 kg, history 40 kg · B: classic, step 10 kg, no history · C: counterweight, step 5 kg, history 40 kg of help
+const setup13=(m='m1')=>E(m=>{const d=D();d.cur=null;d.rq={};d.rqm={};d.pf.back=false;d.pf.erm=false;d.pf.w=80;d.hd=[];d.gyms=[{id:'g1',n:'Salle 1'}];d.gym='g1';
+  d.mach={m1:{ex:'ms',n:'A',g:'g1',set:'',inc:2.5,as:0},m2:{ex:'ms',n:'B',g:'g1',set:'',inc:10,as:0},m4:{ex:'ms',n:'C',g:'g1',set:'',inc:5,as:1}};d.lm={'g1|ms':m};
+  const L=(days,w,r,mc,as)=>{const ex={ms:[{w,r},{w,r},{w,r}]};return{pr:[],date:Date.now()-days*864e5,wk:'A',dur:50,ex,note:'',...workoutTotals(ex,()=>as),tg:{},nx:{},mc:{ms:mc},...(as?{bw:80}:{})}};
+  d.logs=[L(5,40,9,'m4',1),L(3,40,9,'m1',0)];save();U.ed=null;go()},m);
+const i13=()=>E(()=>cx().findIndex((e,k)=>sid(k)==='ms'));
+// 13.1 "+" on a set kept on A after B was picked: A's step
+await setup13();await E(()=>{start('A',0);U.tab='today';go()});let k13=await i13();
+const p1=await E(i=>{const a=cur().ex[i],w0=a[0].w;a[0].w=40;a[0].touchedW=true;mPick(i,'m2');stp(i,0,'w',1);stp(i,1,'w',1);return{w0,s0:[a[0].w,a[0].m],s1:[a[1].w,a[1].m??null]}},k13);
+ok(tag+'13.1 Planned 40 on A; 40 entered, B picked, "+" on that set: 42.5 (A\'s 2.5 kg step), not 50',p1.w0===40&&JSON.stringify(p1.s0)==='[42.5,"m1"]',JSON.stringify(p1));
+ok(tag+'13.1 "+" on a set on B (empty, no history there): 10 (B\'s step)',JSON.stringify(p1.s1)==='[10,null]',JSON.stringify(p1));
+// 13.2 validating a set on A does not hand its load to the next set when that one is on B
+await setup13();await E(()=>{start('A',0);go()});k13=await i13();
+const p2=await E(i=>{const a=cur().ex[i];a[0].w=40;a[0].r='10';a[0].touchedR=a[0].touchedW=true;mPick(i,'m2');const before=a[1].w;done(i,0);return{before,after:a[1].w,ok0:a[0].ok,m0:a[0].m}},k13);
+ok(tag+'13.2 40 × 10 entered on A, B picked, then the A set validated: the next set (on B) stays empty, not 40',p2.ok0===1&&p2.m0==='m1'&&p2.before===''&&p2.after==='',JSON.stringify(p2));
+await setup13();await E(()=>{start('A',0);go()});k13=await i13();
+const p2b=await E(i=>{const a=cur().ex[i];a[0].w=42.5;a[0].r='10';a[0].touchedR=a[0].touchedW=true;const before=a[1].w;done(i,0);return{before,after:a[1].w}},k13);
+ok(tag+'13.2 Same machine (A then A): the validated load still goes to the next set (40 → 42.5)',p2b.before===40&&p2b.after===42.5,JSON.stringify(p2b));
+// 13.3 back adaptation after a machine change: each set with its own machine — never less help on the counterweight machine
+await setup13('m4');await E(()=>{start('A',0);go()});k13=await i13();
+const p3=await E(i=>{const a=cur().ex[i],w0=a[0].w;a[0].r='9';a[0].touchedR=true;mPick(i,'m2');const b1=a[1].w;applyBack(1);return{w0,s0:[a[0].w,a[0].m],b1,s1:a[1].w,back:cur().back}},k13);
+ok(tag+'13.3 Counterweight C, 40 kg of help planned, reps only entered, B picked, then "gêne au dos": the C set goes to 45 kg of help (easier), not 30',p3.w0===40&&JSON.stringify(p3.s0)==='[45,"m4"]'&&p3.back===1,JSON.stringify(p3));
+ok(tag+'13.3 …and the sets on B (classic, empty) stay empty',p3.b1===''&&p3.s1==='',JSON.stringify(p3));
+await setup13();await E(()=>{start('A',0);go()});k13=await i13();
+const p3b=await E(i=>{const a=cur().ex[i];a[0].w=40;a[0].touchedW=true;a[1].r='9';a[1].touchedR=true;mPick(i,'m4');applyBack(1);return{s0:a[0].w,s1:[a[1].w,a[1].m],s2:[a[2].w,a[2].m??null]}},k13);
+ok(tag+'13.3 The other way (A classic kept, C counterweight picked): A\'s set with a load typed in is left as typed; A\'s set with reps only 40 → 35 (lighter); C\'s set more help (40 → 45)',
+  p3b.s0===40&&JSON.stringify(p3b.s1)==='[35,"m1"]'&&JSON.stringify(p3b.s2)==='[45,null]',JSON.stringify(p3b));
+// 13.4 "start the exercise again" on a "gêne au dos" day keeps the adapted load
+await setup13();await E(()=>{start('A',1);go()});k13=await i13();
+const p4a=await E(i=>{const a=cur().ex[i];a[0].r='9';a[0].touchedR=true;const w=a[0].w;resetEx(i);return w},k13);
+await tap(p.locator('#action-accept'));
+const p4=await E(i=>cur().ex[i].map(s=>s.w),k13);
+ok(tag+'13.4 "Gêne au dos" workout (40 → 35 on A), exercise started again: still 35 on every set, not back to 40',p4a===35&&JSON.stringify(p4)==='[35,35,35]',JSON.stringify({p4a,p4}));
+await E(()=>{D().cur=null;save();go()});
 ok(tag+'No errors',!errs.length,errs.join(' | '));
 await ctx.close();
 }
