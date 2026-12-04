@@ -136,5 +136,46 @@ ok('7. Security policy present; nothing blocked anywhere in this suite',await E(
  ok(`8. ${N} writes in the same instant in two tabs: no weigh-in lost, every profile switch kept`,lost===0&&sw===0,`${lost}/${N} weigh-ins lost, ${sw} switches lost`);
  ok('8. Both tabs end with the same data in memory and in storage',await E(x1,()=>lastStored)===await E(x2,()=>lastStored)&&await E(x1,()=>JSON.stringify(S)===savedBody)&&await E(x2,()=>JSON.stringify(S)===savedBody));
  ok('8. No page errors in the two tabs',!x1.errs.length&&!x2.errs.length,[...x1.errs,...x2.errs].join(' | '));await c2.close()}
+// ===== 9. Astra's review of bb79092: what a merge keeps, and what it says =====
+{const u=await E(a,()=>{const cf=()=>({lost:0,kept:0}),out={};const L=(date,note)=>({pr:[],date,wk:'A',dur:40,ex:{ms:[{w:40,r:10}]},note,sets:1,vol:400});
+  let c=cf(),r=merge3({logs:[L(1,''),L(2,'')]},{logs:[L(2,'')]},{logs:[L(1,'corrigée'),L(2,'')]},c);out.delEdit=JSON.stringify([r.logs.map(l=>l.date+':'+l.note),c]);
+  c=cf();r=merge3({logs:[L(1,''),L(2,'')]},{logs:[L(2,'')]},{logs:[L(1,''),L(2,'')]},c);out.delKeep=JSON.stringify([r.logs.map(l=>l.date),c]);
+  c=cf();r=merge3({ms:[{d:'2026-11-01',wa:80}]},{ms:[{d:'2026-11-01',wa:81}]},{ms:[]},c);out.msDelEdit=JSON.stringify([r.ms,c]);
+  c=cf();r=merge3({hd:[]},{hd:[{d:'2026-11-01',w:80}]},{hd:[{d:'2026-11-02',w:81}]},c);out.hdTwo=JSON.stringify([r.hd.map(h=>h.d),c]);
+  c=cf();r=merge3({hd:[]},{hd:[{d:'2026-11-01',w:80}]},{hd:[{d:'2026-11-01',w:81}]},c);out.hdSame=JSON.stringify([r.hd,c]);
+  const e=()=>[{w:'',r:''},{w:'',r:''},{w:'',r:''}];
+  c=cf();r=merge3(e(),[{w:20,r:''},{w:'',r:''},{w:'',r:''}],[{w:'',r:''},{w:30,r:''},{w:'',r:''}],c);out.sets=JSON.stringify([r.map(x=>x.w),c]);
+  c=cf();r=merge3(e(),[...e(),{w:'',r:''}],[{w:25,r:''},{w:'',r:''},{w:'',r:''}],c);out.setsLen=JSON.stringify([r.length,r[0].w,c]);
+  return out});
+ ok('9. Rule: a workout deleted in one tab and corrected in the other is kept (corrected) and the notice says so',u.delEdit==='[["1:corrigée","2:"],{"lost":0,"kept":1}]',u.delEdit);
+ ok('9. Rule: deleted in one tab, untouched in the other → deleted',u.delKeep==='[[2],{"lost":0,"kept":0}]',u.delKeep);
+ ok('9. Rule: same for measurements (deleted vs changed → changed kept, said)',u.msDelEdit==='[[{"d":"2026-11-01","wa":81}],{"lost":0,"kept":1}]',u.msDelEdit);
+ ok('9. Rule: two weigh-ins on different days → both; on the same day with two weights → the later, counted as lost',u.hdTwo==='[["2026-11-01","2026-11-02"],{"lost":0,"kept":0}]'&&u.hdSame==='[[{"d":"2026-11-01","w":81}],{"lost":1,"kept":0}]',u.hdTwo+' '+u.hdSame);
+ ok('9. Rule: sets of an exercise merged position by position (20 kg on set 1 here, 30 kg on set 2 there → both)',u.sets==='[[20,30,""],{"lost":0,"kept":0}]',u.sets);
+ ok('9. Rule: a set added here while another is typed there → the later write, counted as lost (never announced as clean)',u.setsLen==='[3,25,{"lost":1,"kept":0}]',u.setsLen);
+ // the same, through the app, in two tabs writing in the same instant
+ const c3=await b.newContext({...BR.dev('iPhone SE'),locale:'fr-FR',timezoneId:'Europe/Paris'});await c3.addInitScript(IOS);
+ const op=async()=>{const p=await c3.newPage();p.errs=[];p.on('pageerror',e=>{if(!upd(e.message))p.errs.push(e.message)});await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);await p.goto(URL);return p};
+ const y1=await op();await E(y1,()=>{S.p='M';D().cur=null;D().mach={};D().gyms=[];D().lm={};save();start('A',0);U.tab='today';go()});const y2=await op();await E(y2,()=>{U.tab='today';go()});
+ const settle=async()=>{for(let k=0;k<80;k++){const x=await E(y1,()=>localStorage.getItem('duofit'));if(x===await E(y2,()=>localStorage.getItem('duofit'))&&await E(y1,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody)&&await E(y2,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody))return;await new Promise(r=>setTimeout(r,10))}};
+ const notes=()=>Promise.all([y1,y2].map(p=>E(p,()=>{const n=$('notice').textContent;$('notice').textContent='';return n})));
+ await settle();let both=0,clean=0,bad=0;const N=10;
+ for(let i=0;i<N;i++){const k=await E(y1,()=>cx().findIndex((e,j)=>!isBW(sid(j))));await notes();
+   await Promise.all([E(y1,({k,i})=>{cur().ex[k][0].w=20+i;save()},{k,i}),E(y2,({k,i})=>{cur().ex[k][1].w=60+i;save()},{k,i})]);await settle();
+   const st=await E(y1,k=>cur().ex[k].map(x=>x.w),k),n=await notes();if(st[0]===20+i&&st[1]===60+i)both++;if(n.some(x=>x.includes('les deux modifications sont gardées'))&&!(st[0]===20+i&&st[1]===60+i))bad++}
+ ok(`9. Two tabs, same instant, different sets of the same exercise (${N}×): both loads kept every time`,both===N,both+'/'+N);
+ let lostSaid=0,raced=0;
+ for(let i=0;i<N;i++){const k=await E(y1,()=>cx().findIndex((e,j)=>!isBW(sid(j))));await notes();
+   await Promise.all([E(y1,({k,i})=>{cur().ex[k][2].w=100+i;save()},{k,i}),E(y2,({k,i})=>{cur().ex[k][2].w=200+i;save()},{k,i})]);await settle();
+   const n=await notes();if(n.some(x=>x.includes('Deux onglets ont modifié les mêmes données')))lostSaid++;if(n.some(x=>x.includes('les deux modifications sont gardées')))bad++;if(n.some(x=>x))raced++}
+ ok(`9. Same set typed in both tabs at once: the later load stays, never announced as "both kept" (${lostSaid} merges said so)`,bad===0,bad+' wrong notices');
+ // two tabs each create a machine in the same instant: two machines, two ids
+ const k=await E(y1,()=>cx().findIndex((e,j)=>sid(j)==='ms'));
+ if(k>=0){await Promise.all([y1,y2].map((p,n)=>E(p,({k,n})=>{U.mcp=k;U.mca=1;go();$('mc-n').value='Machine '+(n?'B':'A');mAdd(k)},{k,n})));await settle();
+   const ms=await E(y1,()=>Object.entries(machs()).map(([m,x])=>m+':'+x.n));
+   ok('9. Two tabs create a machine in the same instant: both machines kept, each with its own id',ms.length===2&&ms.some(x=>x.endsWith(':Machine A'))&&ms.some(x=>x.endsWith(':Machine B'))&&new Set(ms.map(x=>x.split(':')[0])).size===2,JSON.stringify(ms))}
+ const keys=await E(y1,()=>{const a=[];for(let i=0;i<500;i++)a.push(newKey('m',a));return{n:new Set(a).size,ok:a.every(k=>MID.test(k))}});
+ ok('9. 500 new machine ids: all different, all in the stored format',keys.n===500&&keys.ok,JSON.stringify(keys));
+ ok('9. No page errors in the two tabs',!y1.errs.length&&!y2.errs.length,[...y1.errs,...y2.errs].join(' | '));await c3.close()}
 ok('No native dialogs, blocked requests or page errors',!a.errs.length&&!b2.errs.length&&await E(a,()=>window.__nd.length===0)&&await E(b2,()=>window.__nd.length===0),[...a.errs,...b2.errs].join(' | '));
 console.log(`\n${R.length-fails}/${R.length} passed`);await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(2)});

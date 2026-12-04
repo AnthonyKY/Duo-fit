@@ -115,7 +115,7 @@ await E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));const d=x.d.M,m=
   localStorage.setItem('duofit',JSON.stringify(x))});
 await p.reload();
 const cl=await E(()=>{const d=D();return{mach:Object.keys(d.mach).sort().join(','),xx:JSON.stringify(d.mach.mxx),gyms:d.gyms.map(g=>g.id).join(','),lm:Object.keys(d.lm).join(','),l0:JSON.stringify(d.logs[0].mc||{}),rq:Object.keys(d.rq).length+'/'+Object.keys(d.rqm).length}});
-ok(tag+'9. Reopened: bad ids, empty names, a free-weight exercise and broken links dropped; the rest kept',cl.mach.split(',').every(k=>/^m[0-9a-z]+$/.test(k))&&!cl.mach.includes('mzz')&&!cl.mach.includes('myy')&&cl.xx==='{"ex":"lpd","n":"OK","g":null,"set":"","inc":null,"as":0}'&&cl.gyms==='g1'&&!cl.lm.includes('oops')&&!cl.lm.includes('g9')&&cl.l0==='{}'&&cl.rq==='0/1',JSON.stringify(cl));
+ok(tag+'9. Reopened: bad ids, empty names, a free-weight exercise and broken links dropped; the rest kept',cl.mach.split(',').every(k=>/^m[0-9a-z]+$/.test(k))&&!cl.mach.includes('mzz')&&!cl.mach.includes('myy')&&cl.xx==='{"ex":"lpd","n":"OK","g":null,"set":"","inc":null,"as":0}'&&/^g[0-9a-z]{1,8}$/.test(cl.gyms)&&cl.gyms!=='g9'&&!cl.lm.includes('oops')&&!cl.lm.includes('g9')&&cl.l0==='{}'&&cl.rq==='0/1',JSON.stringify(cl));
 ok(tag+'9. Old workouts (before machines) all still there as "non précisée"',await E(()=>D().logs.filter(l=>l.ex.ms&&mOf(l,'ms')==='').length>=1));
 
 // ======================================================================= 10. Elle, English
@@ -268,6 +268,27 @@ await tap(p.locator('#action-accept'));
 const p4=await E(i=>cur().ex[i].map(s=>s.w),k13);
 ok(tag+'13.4 "Gêne au dos" workout (40 → 35 on A), exercise started again: still 35 on every set, not back to 40',p4a===35&&JSON.stringify(p4)==='[35,35,35]',JSON.stringify({p4a,p4}));
 await E(()=>{D().cur=null;save();go()});
+
+// ======================================================================= 14. Astra's review of bb79092: warm-up of the 2nd exercise, target of a linked history
+await setup12();
+await E(()=>{start('A',0);const c=cur();c.swp=c.swp||{};c.swp[oix(1)]='apu';c.ex[1].forEach(s=>{s.w=40});save();U.tab='today';go()});
+const w14=await E(()=>({slot:slotOf(cur().wk,oix(1))?.[1],id:sid(1),m:setMachine(1,cur().ex[1][0]),h:wuHtml(1).replace(/<[^>]+>/g,' ')}));
+ok(tag+'14.1 2nd exercise on a counterweight machine, 40 kg of help: warm-up 55 kg × 6 (more help, easier), not 25 kg',w14.slot==='m'&&w14.id==='apu'&&w14.m==='m3'&&w14.h.includes('55 kg × 6')&&!w14.h.includes('25 kg'),JSON.stringify(w14));
+const h0=await E(()=>{cur().ex[1].forEach(s=>{s.w=0});return wuHtml(1).replace(/<[^>]+>/g,' ')});
+ok(tag+'14.1 …and with 0 kg of help (body weight): warm-up with 30 kg of help, not "enter a load first"',h0.includes('30 kg × 6'),h0);
+const hc=await E(()=>{const c=cur();delete c.swp[oix(1)];c.ex[1].forEach(s=>{s.w=25});return{id:sid(1),h:wuHtml(1).replace(/<[^>]+>/g,' ')}});
+const wc=+((/([\d,.]+) kg × 6/.exec(hc.h)||[])[1]||'0').replace(',','.');
+ok(tag+'14.1 A classic 2nd exercise keeps a lighter warm-up (25 kg → about 60 %)',wc>0&&wc<25&&wc>=13,JSON.stringify(hc));
+await E(()=>{D().cur=null;save();go()});
+// 14.2 old history linked by hand to a machine with a 2.5 kg step: the target is recomputed with that step
+await E(()=>{const d=D();d.cur=null;d.mach={m1:{ex:'ms',n:'A',g:'g1',set:'',inc:2.5,as:0}};d.lm={'g1|ms':'m1'};const ex={ms:[{w:40,r:12},{w:40,r:12},{w:40,r:12}]};
+  d.logs=[{pr:[],date:Date.now()-2*864e5,wk:'A',dur:50,ex,note:'',...workoutTotals(ex),tg:{ms:[3,8,12,2]},nx:{ms:{w:45,r:8,k:'up',n:3,lo:8,hi:12}}}];save();navigate('set');U.asg='m1';U.asx=null;go()});
+const l14=await E(()=>({logs:JSON.stringify(D().logs),g0:sug('ms',['ms',3,8,12,90,2],'A').w}));
+await E(()=>asgDo('m1'));await tap(p.locator('#action-accept'));
+const g14=await E(()=>{const g=sug('ms',['ms',3,8,12,90,2],'A');return{w:g.w,r:g.r,nx:D().logs[0].nx.ms.w,mc:D().logs[0].mc?.ms}});
+ok(tag+'14.2 40 × 12 × 3 saved without a machine (target then: 45 × 8), linked to a 2.5 kg-step machine: next target 42.5 × 8, history untouched',l14.g0===''&&g14.mc==='m1'&&g14.w===42.5&&g14.r===8&&g14.nx===45,JSON.stringify({g0:l14.g0,...g14}));
+await E(()=>asgUndo('m1'));await tap(p.locator('#action-accept'));
+ok(tag+'14.2 "Détacher": the workout is exactly as before (its old target included)',await E(()=>JSON.stringify(D().logs))===l14.logs);
 ok(tag+'No errors',!errs.length,errs.join(' | '));
 await ctx.close();
 }

@@ -70,10 +70,14 @@ Two tabs: a write reaches the other open tabs a few milliseconds later — measu
 2–3 % of reads made at once still see the old value; and when two tabs write in the same instant, each from the same data,
 the later write dropped the earlier one in every engine (stabilite.js §8 before the fix: 9 weigh-ins lost in 20, Chromium).
 These delays are observations, not a bound. Since v2026-12-04c each write carries a mark inside the stored text (what it
-started from); a tab that finds a write made from data that missed its own last change merges both (lists of workouts,
-weigh-ins, measurements, Tanita readings row by row; the same value changed in both tabs: the later write wins). A tab in the
-background never writes on its own (end of a rest, timed hold). stabilite.js §1 switches profile with no wait and §8 runs
-20 same-instant writes: nothing may be lost, in Chromium and WebKit.
+started from); a tab that finds a write made from data that missed its own last change merges both. Rules (v2026-12-04d,
+stabilite.js §9): lists with a key (workouts by date, weigh-ins and measurements by day, Tanita by id) row by row; lists
+without one (the sets of an exercise) position by position while both kept their length; the same value changed in both
+tabs, or a list whose length changed in both: the later write, and the notice says data could not all be kept; a row
+removed in one tab and changed in the other is kept (nothing typed is lost) and the notice says so. New machines and gyms
+get random ids, so two tabs creating one each keep both. A tab in the background never writes on its own (end of a rest,
+timed hold). stabilite.js §1 switches profile with no wait, §8 runs 20 same-instant writes, §9 types in different sets /
+the same set / creates machines in two tabs at once: nothing distinct may be lost, in Chromium and WebKit.
 
 Security: the page carries a Content-Security-Policy (it may only contact its own address; no outside scripts, images or
 fonts). `iosinit.js` records any blocked request as a failure, so every suite proves the policy breaks nothing, and
