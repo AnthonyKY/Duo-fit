@@ -26,10 +26,12 @@ const staleWrite=(p,day)=>E(p,day=>{const x=JSON.parse(localStorage.getItem('duo
 
 // Two tabs settle: both see the same stored data and hold it in memory (a merge writes once more). Waited up to 3 s; the time it
 // took is kept, and a pair that never settles is reported on its own, so a slow machine is not taken for lost data (one run
-// in ≈28 failed 2 checks at once here with the older 0.8 s wait, not seen again).
+// in ≈28 failed 2 checks at once here with the older 0.8 s wait, not seen again). In CI two waits never settled at all: the
+// draw of the other profile is saved by a setTimeout 0, which a paused page clock never runs — so the clocks run while waiting.
 const SETTLED=[],UNSETTLED=[];const settled=async(p1,p2,label='')=>{const t0=Date.now();for(let k=0;k<300;k++){const x=await E(p1,()=>localStorage.getItem('duofit'));
   if(x===await E(p2,()=>localStorage.getItem('duofit'))&&await E(p1,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody)&&await E(p2,()=>lastStored===localStorage.getItem('duofit')&&JSON.stringify(S)===savedBody)){SETTLED.push(Date.now()-t0);return k}
-  await new Promise(r=>setTimeout(r,10))}SETTLED.push(-1);
+  // the pages' clocks are paused: let their timers run a little, as on a phone (a draw is saved by a setTimeout 0 just after)
+  await Promise.all([p1.clock.runFor(10),p2.clock.runFor(10)]);await new Promise(r=>setTimeout(r,10))}SETTLED.push(-1);
   // what is still different, to tell a slow machine from tabs that disagree
   const why=async p=>E(p,()=>{const st=localStorage.getItem('duofit'),mem=JSON.stringify(S),diff=[];let a={},b={};try{a=JSON.parse(st)}catch{}try{b=JSON.parse(savedBody||'{}')}catch{}
     for(const k of new Set([...Object.keys(a),...Object.keys(S)]))if(k!=='_w'&&JSON.stringify(a[k])!==JSON.stringify(S[k]))diff.push(k==='d'?'d.'+Object.keys(S.d||{}).filter(q=>JSON.stringify(a.d?.[q])!==JSON.stringify(S.d[q])).map(q=>q+':'+Object.keys(S.d[q]).filter(z=>JSON.stringify(a.d?.[q]?.[z])!==JSON.stringify(S.d[q][z])).join('+')).join(','):k);
