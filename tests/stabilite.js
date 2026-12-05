@@ -34,7 +34,8 @@ const SETTLED=[],UNSETTLED=[];const settled=async(p1,p2,label='')=>{const t0=Dat
   const why=async p=>E(p,()=>{const st=localStorage.getItem('duofit'),mem=JSON.stringify(S),diff=[];let a={},b={};try{a=JSON.parse(st)}catch{}try{b=JSON.parse(savedBody||'{}')}catch{}
     for(const k of new Set([...Object.keys(a),...Object.keys(S)]))if(k!=='_w'&&JSON.stringify(a[k])!==JSON.stringify(S[k]))diff.push(k==='d'?'d.'+Object.keys(S.d||{}).filter(q=>JSON.stringify(a.d?.[q])!==JSON.stringify(S.d[q])).map(q=>q+':'+Object.keys(S.d[q]).filter(z=>JSON.stringify(a.d?.[q]?.[z])!==JSON.stringify(S.d[q][z])).join('+')).join(','):k);
     return{seen:lastStored===st,saved:mem===savedBody,hidden:document.visibilityState,memVsStored:diff.join(' ')}});
-  UNSETTLED.push(`${label||'?'}: storage ${x===await E(p2,()=>localStorage.getItem('duofit'))?'same':'different'} · tab1 ${JSON.stringify(await why(p1))} · tab2 ${JSON.stringify(await why(p2))}`);return -1};
+  const s1=await E(p1,()=>localStorage.getItem('duofit')),s2=await E(p2,()=>localStorage.getItem('duofit'));
+  UNSETTLED.push(`${label||'?'}: storage ${s1===s2?'same':'different'} · tab1 ${JSON.stringify(await why(p1))} · tab2 ${JSON.stringify(await why(p2))}`);return -1};
 
 // ===== 1. Profile switch =====
 await E(b2,()=>{U.tab='today';go()});
