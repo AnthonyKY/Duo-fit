@@ -137,12 +137,35 @@ const pl=await E(()=>cx().map((e,i)=>({id:sid(i),rest:e[4],lo:e[2],hi:e[3],w:cur
 const f=pl.find(x=>x.id==='fdp'),i2=pl.find(x=>x.id==='idp');
 ok(tag+'3. The workout that starts is the preview, with the press pre-filled at 36 kg',JSON.stringify(pl.map(x=>x.id))===JSON.stringify(prev)&&f.w===36,JSON.stringify(pl));
 ok(tag+'3. Reps around the reference (8-12), and at least 2 min of rest for both presses',f.lo===8&&f.hi===12&&f.rest>=120&&i2.rest>=120,JSON.stringify([f,i2]));
-ok(tag+'3. Workouts in Mode Ermite are guided, the screen is stripped down',await E(()=>S.gm)!==false&&await p.locator('.modeb').count()===0&&await p.locator('#v textarea[placeholder="Notes"]').count()===0&&(await txt()).includes('Ermite'));
+ok(tag+'3. Workouts in Mode Ermite are guided, the screen is stripped down',await p.locator('.c.gd').count()===1&&await p.locator('#v textarea[placeholder="Notes"]').count()===0&&(await txt()).includes('Ermite'));
+// v2026-12-05a (seen by Invictus): the list of the workout was out of reach in Mode Ermite — the "☰ Liste" switch sat behind
+// "⋯ Outils" and did nothing there (the view stayed guided, with "Liste" shown as the one on)
+const sw=()=>E(()=>[...document.querySelectorAll('.modeb button')].map(b=>b.textContent.trim().split(' ').pop()+'='+b.getAttribute('aria-pressed')).join(' '));
+ok(tag+'3. …with the Guided / List switch at the top, showing the view really displayed',await sw()==='guidé=true Liste=false',await sw());
 await p.clock.runFor(600);
 ok(tag+'3. The screen is kept on during the workout',await E(()=>window.__wl.req)>0);
 await tap(p.locator('#v button',{hasText:'Outils'}));
 ok(tag+'3. "⋯ Outils" brings the tools back (swap, busy, plan, notes)',(await txt()).includes('Remplacer')&&await p.locator('.modeb').count()===1);
 await tap(p.locator('#v button',{hasText:'Masquer les outils'}));
+const gm0=await E(()=>S.gm);await tap(p.locator('.modeb button',{hasText:'Liste'}));
+const lv=await E(()=>({guided:document.querySelectorAll('.c.gd').length,names:cx().map((_,i)=>nm(sid(i))),press:cur().ex[cx().findIndex((_,i)=>sid(i)==='fdp')][0].w,gm:S.gm,gmE:S.gmE,txt:document.getElementById('v').innerText,h1:[...document.querySelectorAll('#v h1')].map(h=>h.innerText).join(' | ')}));
+ok(tag+'3. "☰ Liste" in Mode Ermite: the whole workout as a list, every exercise shown, still marked Ermite',!lv.guided&&lv.names.every(n=>lv.txt.includes(n))&&/Ermite/.test(lv.h1)&&await sw()==='guidé=false Liste=true',JSON.stringify({...lv,txt:undefined}));
+ok(tag+'3. …the hermit targets stay (the press pre-filled at 36 kg) and the choice outside Mode Ermite is untouched',lv.press===36&&lv.gmE===false&&lv.gm===gm0,JSON.stringify({press:lv.press,gmE:lv.gmE,gm:lv.gm,gm0}));
+await p.reload();await E(()=>{U.tab='today';go()});
+ok(tag+'3. …remembered: reopened, the workout is still shown as a list',await p.locator('.c.gd').count()===0&&await sw()==='guidé=false Liste=true',await sw());
+const wl0=await E(()=>window.__wl.req);await p.clock.runFor(600);
+ok(tag+'3. …and the screen is still kept on',await E(()=>window.__wl.req)>=wl0&&await E(()=>!!navigator.wakeLock)&&await E(()=>window.__wl.req)>0);
+await tap(p.locator('.modeb button',{hasText:'Mode guidé'}));
+ok(tag+'3. "🎯 Mode guidé" brings the stripped-down screen back',await p.locator('.c.gd').count()===1&&await p.locator('#v textarea[placeholder="Notes"]').count()===0&&await sw()==='guidé=true Liste=false',await sw());
+// v2026-12-05a (Invictus): a machine taken for ages — do another exercise first, right from the stripped screen
+const g0=await E(()=>({ids:cx().map((_,i)=>sid(i)),cur:sid(curPos()[0]),name:nm(sid(curPos()[0]))}));
+ok(tag+'3. Stripped screen: "⏭ Machine occupée" and the list of the workout are there; swap and guide stay behind "⋯ Outils"',
+  await p.locator('.c.gd button',{hasText:'Machine occupée'}).count()===1&&await p.locator('.pli').count()===g0.ids.length&&await p.locator('#v button',{hasText:'Remplacer'}).count()===0&&await p.locator('#v button',{hasText:'Guide'}).count()===0,JSON.stringify(g0));
+await tap(p.locator('.c.gd button',{hasText:'Machine occupée'}));
+const g1=await E(()=>({ids:cx().map((_,i)=>sid(i)),h:document.querySelector('.c.gd h2')?.innerText,n:document.getElementById('notice')?.innerText||document.body.innerText.match(/[^\n]*fin de la séance[^\n]*/)?.[0]||''}));
+ok(tag+'3. "Machine occupée": that exercise goes to the end of the workout, the next one is shown',g1.ids.at(-1)===g0.cur&&g1.ids.length===g0.ids.length&&g1.h&&g1.h!==g0.name,JSON.stringify({g0:g0.cur,g1}));
+const pick=g1.ids.length-2,pn=await E(k=>nm(cx().map((_,i)=>sid(i))[k]),pick);await tap(p.locator('.pli').nth(pick));
+ok(tag+'3. Or tap any exercise in the list: it is the one shown now, its sets to fill',(await E(()=>document.querySelector('.c.gd h2')?.innerText))===pn&&await p.locator('.c.gd input[id^="w"]').count()===1,pn);
 await E(()=>{U.gi=cx().findIndex((_,i)=>sid(i)==='fdp');go()});
 ok(tag+'3. On the press: "🧘 Reconquête : vise 36 kg × 10 — référence 40 kg × 10"',(await txt()).includes('Reconquête : vise 36 kg × 10 — référence 40 kg × 10'));
 await E(()=>{const c=cur();Object.values(c.ex).forEach(a=>a.forEach(s=>{s.w=s.w||20;s.r=10;s.ok=1}));save();fin()});await tap(p.locator('#action-accept'));
