@@ -415,7 +415,7 @@ Object.assign(L.fr,{
   preLegs:"jambes déjà chaudes : balanciers et squats à vide retirés",preHip:"étirement des fléchisseurs de hanche ajouté (après le vélo, avant les fessiers)",preRamp:"séries de montée en charge gardées",
   preSave:n=>`≈ −${n} min`,preTired:"Tes jambes ont déjà bien travaillé : si la 1ʳᵉ série de jambes te paraît lourde, enlève 5 à 10 %.",
   ermT:"🧘 Mode Ermite",ermOn:"Activer le mode Ermite",
-  ermX:"Pour retrouver ta force : chaque séance vise un cran au-dessus de ta dernière performance, jusqu'à ta référence (le niveau à retrouver). Les exercices à reconquérir ont 30 s de repos en plus. Pendant la séance : écran épuré (série, charge, chrono) qui reste allumé ; « ☰ Liste » en haut pour voir toute la séance.",
+  ermX:"Pour retrouver ta force : chaque séance vise un cran au-dessus de ta dernière performance, jusqu'à ta référence (le niveau à retrouver). Les exercices à reconquérir ont 30 s de repos en plus. Pendant la séance : écran épuré (série, charge, chrono) qui reste allumé. Machine prise : « ⏭ Machine occupée » ou touche un autre exercice dans la liste ; « ☰ Liste » en haut pour tout voir.",
   ermRefs:"Références à retrouver",ermNone:"Aucune référence : ajoute-en une (ex. développé couché haltères, 40 kg × 10).",ermAdd:"➕ Ajouter une référence",
   ermEx:"Exercice",ermKg:"kg",ermReps:"reps",ermSave:"Enregistrer la référence",ermBad:"Choisis l'exercice, la charge et les répétitions.",
   ermFound:"🏆 retrouvé",ermPct:p=>`${p} %`,ermLeft:n=>`≈ ${n} séance${n>1?"s":""}`,ermNoNow:"pas encore refait",ermRm:"Retirer",
@@ -502,7 +502,7 @@ Object.assign(L.en,{
   preLegs:"legs already warm: leg swings and bodyweight squats removed",preHip:"hip-flexor stretch added (after the bike, before glute work)",preRamp:"ramp-up sets kept",
   preSave:n=>`≈ −${n} min`,preTired:"Your legs already worked: if the first leg set feels heavy, take off 5 to 10 %.",
   ermT:"🧘 Hermit mode",ermOn:"Turn on hermit mode",
-  ermX:"To get your strength back: every workout aims one notch above your last performance, up to your reference (the level to win back). The exercises to win back get 30 s more rest. During the workout: a stripped-down screen (set, load, timer) that stays on; “☰ List” at the top to see the whole workout.",
+  ermX:"To get your strength back: every workout aims one notch above your last performance, up to your reference (the level to win back). The exercises to win back get 30 s more rest. During the workout: a stripped-down screen (set, load, timer) that stays on. Machine taken: “⏭ Machine busy” or tap another exercise in the list; “☰ List” at the top to see everything.",
   ermRefs:"References to win back",ermNone:"No reference yet: add one (e.g. dumbbell bench press, 40 kg × 10).",ermAdd:"➕ Add a reference",
   ermEx:"Exercise",ermKg:"kg",ermReps:"reps",ermSave:"Save the reference",ermBad:"Pick the exercise, the load and the reps.",
   ermFound:"🏆 back",ermPct:p=>`${p} %`,ermLeft:n=>`≈ ${n} workout${n>1?"s":""}`,ermNoNow:"not done again yet",ermRm:"Remove",
@@ -1354,6 +1354,8 @@ function timeLeft(N){const c=cur();if(!c)return;ensurePl();U.tl=false;
   U.gi=null;save();go();notice(t("fitDone")(N,rm,rs,cd,Math.ceil(remMin())))}
 function tlPanel(){return U.tl?`<div class="c tlp"><b>${t("tlQ")}</b><div class=sg>${[15,20,30,45].map(n=>`<button onclick="timeLeft(${n})">${n} min</button>`).join("")}</div><button class=hb onclick="U.tl=false;go()">${t("cancel")}</button></div>`
   :`<button class="w tlb" onclick="U.tl=true;go()">⏱ ${t("tlB")}</button>`}
+// Mode Ermite's stripped screen keeps "machine busy": a machine taken for a long time is the gym's daily reality, not a distraction
+function busyRow(i){return`<div class="r tools"><button class=hb onclick="busy(${i})">⏭ ${t("busyB")}</button></div>`}
 function exTools(i){return`<div class="r tools"><button class=hb onclick="busy(${i})">⏭ ${t("busyB")}</button><button class=hb onclick="U.sw=U.sw===${i}?null:${i};go()">⇄ ${t("swapB2")}</button><button class=hb onclick="U.open=U.open===${i}?-1:${i};go()">ℹ︎ ${t("guide")}</button>${ssButton(i)}${rstButton(i)}</div>${U.sw===i?swapPanel(i):""}${U.ss===i?ssPanel(i):""}${U.open===i?`<div class=gcard>${card(sid(i))}</div>`:""}`}
 // workout view: guided (one exercise at a time) or list. Mode Ermite opens guided and keeps its own choice (S.gmE),
 // so a "Liste" picked outside it does not change it, and the switch always shows the view really displayed
@@ -1372,18 +1374,19 @@ function guidedWorkout(){
     <div class=stp><span class=sl>${bw?t("opt"):t("load")}</span><button aria-label="− ${t("load")}" onclick="stp(${i},${j},'w',-1)">−</button><input id="w${i}_${j}" type=text inputmode=decimal autocomplete=off aria-label="${t("load")}" placeholder="${bw?"0":"kg"}" value="${escapeHtml(s.w===0&&bw?"":s.w)}" oninput="setv(${i},${j},'w',this.value)"><button aria-label="+ ${t("load")}" onclick="stp(${i},${j},'w',1)">+</button></div>
     <div class=stp><span class=sl>${isT(id)?t("seconds"):t("reps")}</span><button aria-label="− ${t("reps")}" onclick="stp(${i},${j},'r',-1)">−</button><input id="r${i}_${j}" type=text inputmode=numeric pattern="[0-9]*" autocomplete=off aria-label="${t("reps")}" placeholder="${tgr(id,e,j,c.wk)}" value="${escapeHtml(s.r)}" oninput="setv(${i},${j},'r',this.value)"><button aria-label="+ ${t("reps")}" onclick="stp(${i},${j},'r',1)">+</button></div>
     ${D().pf.erm&&rqState(id)?.done?`<div class="tip-text rqd">${t("rqDone")(fw(rqState(id).ref.w),rqState(id).ref.r)}</div>`:""}
-    ${holdPanel(i)}<button class="p w big" onclick="done(${i},${j})">✓ ${t("valid")}</button>${D().pf.erm&&!U.more?"":exTools(i)}</div>`}
+    ${holdPanel(i)}<button class="p w big" onclick="done(${i},${j})">✓ ${t("valid")}</button>${D().pf.erm&&!U.more?busyRow(i):exTools(i)}</div>`}
   else main=`<div class="c gd"><h2>🎉 ${t("allDone")}</h2><p class=mu>${t("allDoneX")}</p></div>`;
   const list=`<div class=c><b>${t("planT")}</b>${plan.map((e,i)=>{const id=sid(i),a=c.ex[i];return`<button class="pli ${pos&&pos[0]===i?"cur":""}" onclick="U.gi=${i};U.sw=null;U.open=-1;go();scrollTo(0,0)"><span>${nm(id)}${c.swp&&c.swp[oix(i)]?" · "+t("today1"):""}</span><span class=dots>${a.map(s=>s.ok?"●":"○").join("")}</span></button>`}).join("")}</div>`;
   const cardio=c.cm?`<div class=c><h2>🚶 ${t("cdT")}</h2><p class=mu>${t("cdx")}</p>
     <div class=s style="grid-template-columns:1fr 48px"><input type=text inputmode=numeric pattern="[0-9]*" aria-label="${t("cdl")} (min)" id=cmin placeholder="${c.cm} min" value="${escapeHtml(c.cmv)}" oninput="cur().cmv=this.value;cur().cmTouched=true;save()"><button class="${c.cmok?"ok":""}" aria-label="${t("cdl")} ✓" aria-pressed="${!!c.cmok}" onclick="cdo()">✓</button></div></div>`:"";
-  // Mode Ermite: only what the set needs (exercise, set, load, reps, timers); the rest behind "⋯ Outils"
+  // Mode Ermite: only what the set needs (exercise, set, load, reps, timers), "machine busy" and the list of the workout
+// (tap one to do it now); the rest behind "⋯ Outils"
   const zen=D().pf.erm&&!U.more,more=D().pf.erm?`<button class="hb ermm" onclick="U.more=!U.more;go()">${U.more?t("ermLess"):t("ermMore")}</button>`:"";
   return `<h1>${prog()[c.wk].n[k]}${D().pf.erm?` <span class="xtg ermb">${t("ermBadge")}</span>`:""}</h1>${modeBar()}
     <div class="session-clock"><div><span class=mu>${t("wallT")}${c.pausedAt!=null?" · "+t("paused"):""}</span><strong id="session-clock" role="timer" aria-live="off">${timeText(elapsedSeconds(c))}</strong></div>
     <button onclick="toggleSessionClock()">${t(c.pausedAt==null?"pause":"resume")}</button></div>
     <div class=bar><i style="width:${count/sets.length*100}%"></i></div><p class=mu>${count}/${sets.length} ${t("sets")}</p>
-    ${c.xt&&!zen?`<p class=mu>${t("xHint")}</p>`:""}${backBanner()}${preCard()}${wuCard()}${zen?"":lastCoach()}${main}${more}${zen?"":list}${cardio}${zen?"":tlPanel()+addPanel()}
+    ${c.xt&&!zen?`<p class=mu>${t("xHint")}</p>`:""}${backBanner()}${preCard()}${wuCard()}${zen?"":lastCoach()}${main}${more}${list}${cardio}${zen?"":tlPanel()+addPanel()}
     ${zen?"":`<textarea aria-label="${t("notes")}" placeholder="${t("notes")}" oninput="cur().note=this.value;save()">${escapeHtml(c.note)}</textarea>`}
     <button class="p w" onclick="fin()">${t("fin")}</button><button class=w onclick="abandon()">${t("disc")}</button>`;
 }

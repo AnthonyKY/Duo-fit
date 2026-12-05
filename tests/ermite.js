@@ -157,6 +157,15 @@ const wl0=await E(()=>window.__wl.req);await p.clock.runFor(600);
 ok(tag+'3. …and the screen is still kept on',await E(()=>window.__wl.req)>=wl0&&await E(()=>!!navigator.wakeLock)&&await E(()=>window.__wl.req)>0);
 await tap(p.locator('.modeb button',{hasText:'Mode guidé'}));
 ok(tag+'3. "🎯 Mode guidé" brings the stripped-down screen back',await p.locator('.c.gd').count()===1&&await p.locator('#v textarea[placeholder="Notes"]').count()===0&&await sw()==='guidé=true Liste=false',await sw());
+// v2026-12-05a (Invictus): a machine taken for ages — do another exercise first, right from the stripped screen
+const g0=await E(()=>({ids:cx().map((_,i)=>sid(i)),cur:sid(curPos()[0]),name:nm(sid(curPos()[0]))}));
+ok(tag+'3. Stripped screen: "⏭ Machine occupée" and the list of the workout are there; swap and guide stay behind "⋯ Outils"',
+  await p.locator('.c.gd button',{hasText:'Machine occupée'}).count()===1&&await p.locator('.pli').count()===g0.ids.length&&await p.locator('#v button',{hasText:'Remplacer'}).count()===0&&await p.locator('#v button',{hasText:'Guide'}).count()===0,JSON.stringify(g0));
+await tap(p.locator('.c.gd button',{hasText:'Machine occupée'}));
+const g1=await E(()=>({ids:cx().map((_,i)=>sid(i)),h:document.querySelector('.c.gd h2')?.innerText,n:document.getElementById('notice')?.innerText||document.body.innerText.match(/[^\n]*fin de la séance[^\n]*/)?.[0]||''}));
+ok(tag+'3. "Machine occupée": that exercise goes to the end of the workout, the next one is shown',g1.ids.at(-1)===g0.cur&&g1.ids.length===g0.ids.length&&g1.h&&g1.h!==g0.name,JSON.stringify({g0:g0.cur,g1}));
+const pick=g1.ids.length-2,pn=await E(k=>nm(cx().map((_,i)=>sid(i))[k]),pick);await tap(p.locator('.pli').nth(pick));
+ok(tag+'3. Or tap any exercise in the list: it is the one shown now, its sets to fill',(await E(()=>document.querySelector('.c.gd h2')?.innerText))===pn&&await p.locator('.c.gd input[id^="w"]').count()===1,pn);
 await E(()=>{U.gi=cx().findIndex((_,i)=>sid(i)==='fdp');go()});
 ok(tag+'3. On the press: "🧘 Reconquête : vise 36 kg × 10 — référence 40 kg × 10"',(await txt()).includes('Reconquête : vise 36 kg × 10 — référence 40 kg × 10'));
 await E(()=>{const c=cur();Object.values(c.ex).forEach(a=>a.forEach(s=>{s.w=s.w||20;s.r=10;s.ok=1}));save();fin()});await tap(p.locator('#action-accept'));
