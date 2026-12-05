@@ -115,7 +115,7 @@ await E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));const d=x.d.M,m=
   localStorage.setItem('duofit',JSON.stringify(x))});
 await p.reload();
 const cl=await E(()=>{const d=D();return{mach:Object.keys(d.mach).sort().join(','),xx:JSON.stringify(d.mach.mxx),gyms:d.gyms.map(g=>g.id).join(','),lm:Object.keys(d.lm).join(','),l0:JSON.stringify(d.logs[0].mc||{}),rq:Object.keys(d.rq).length+'/'+Object.keys(d.rqm).length}});
-ok(tag+'9. Reopened: bad ids, empty names, a free-weight exercise and broken links dropped; the rest kept',cl.mach.split(',').every(k=>/^m[0-9a-z]+$/.test(k))&&!cl.mach.split(',').includes('mzz')&&!cl.mach.split(',').includes('myy')&&cl.xx==='{"ex":"lpd","n":"OK","g":null,"set":"","inc":null,"as":0}'&&/^g[0-9a-z]{1,8}$/.test(cl.gyms)&&cl.gyms!=='g9'&&!cl.lm.includes('oops')&&!cl.lm.includes('g9')&&cl.l0==='{}'&&cl.rq==='0/1',JSON.stringify(cl));
+ok(tag+'9. Reopened: bad ids, empty names, a free-weight exercise and broken links dropped; the rest kept',cl.mach.split(',').every(k=>/^m[0-9a-z]+$/.test(k))&&!cl.mach.split(',').includes('mzz')&&!cl.mach.split(',').includes('myy')&&cl.xx==='{"ex":"lpd","n":"OK","g":null,"set":"","inc":null,"as":0}'&&/^g[0-9a-z]{1,8}$/.test(cl.gyms)&&cl.gyms!=='g9'&&!cl.lm.split(',').includes('oops')&&!cl.lm.split(',').some(k=>k.split('|')[0]==='g9')&&cl.l0==='{}'&&cl.rq==='0/1',JSON.stringify(cl));
 ok(tag+'9. Old workouts (before machines) all still there as "non précisée"',await E(()=>D().logs.filter(l=>l.ex.ms&&mOf(l,'ms')==='').length>=1));
 
 // ======================================================================= 10. Elle, English
