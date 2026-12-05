@@ -194,6 +194,70 @@ await E(()=>{S.lg='en';save();go()});
 ok(tag+'5. English',(await txt()).includes('⏱ Timer · set 2'));
 await E(()=>{S.lg='fr';save();go()});
 
+// ======================================================================= 5b. a hold running while the workout is reordered
+// Found on 2026-12-05: the hold was kept by position. "Machine occupée", a superset, "Remplacer", "Il me reste X min" or removing
+// an added exercise left it on whatever exercise came to that place (or none): hidden, the next hold refused, and "Stop" wrote
+// the seconds as reps on that other exercise. Now it follows its exercise, and stops if that exercise left the workout.
+const hr=await E(()=>{const out={},setup=()=>{D().cur=null;start('A',0);addEx('bcc');addEx('pl');addEx('pal');return()=>cx().findIndex((_,k)=>sid(k)==='pl')};
+  const other=id=>Object.keys(E).find(x=>x!==id&&eligible(x,id)&&!isT(x));
+  const ops={busySelf:P=>busy(P()),busyBefore:()=>busy(0),removeBefore:()=>removeEx(cx().findIndex((_,k)=>sid(k)==='bcc'&&cx()[k][7]>=200)),pair:()=>pairWith(0,2),
+    splitBefore:()=>{const c=cur();c.ex[0][0].ok=1;c.ex[0][0].r='10';swapTo(0,other(sid(0)))},replaceSelf:P=>swapTo(P(),'sp'),timeLeft:()=>timeLeft(15)};
+  for(const [k,op] of Object.entries(ops)){const P=setup();holdStart(P(),0);op(P);const c=cur(),h=c.hold,okBefore=Object.values(c.ex).flat().filter(x=>x.ok).length;
+    const r={at:h?(cx()[h.i]?sid(h.i):'nowhere'):null,pl:P()};
+    if(h&&cx()[h.i]){holdGo();cur().hold.t0-=20000;holdStop();const c2=cur();r.logged=P()>=0&&c2.ex[P()][0].ok===1&&+c2.ex[P()][0].r===20;r.others=Object.values(c2.ex).flat().filter(x=>x.ok).length-okBefore-(r.logged?1:0)}
+    else{const q=cx().findIndex((_,i)=>isT(sid(i))&&cur().ex[i].some(x=>!x.ok));r.left=q>=0?sid(q):'none';
+      if(q>=0){holdStart(q,cur().ex[q].findIndex(x=>!x.ok));r.next=!!cur().hold;holdCancel()}else r.next=true}
+    out[k]=r}
+  D().cur=null;save();go();return out});
+ok(tag+'5b. A hold running while the workout is reordered ("Machine occupée" on it or before it, removing an added exercise, a superset, a split by "Remplacer"): it stays on its exercise, and "Stop" logs the seconds there and nowhere else',
+  ['busySelf','busyBefore','removeBefore','pair','splitBefore'].every(k=>hr[k].at==='pl'&&hr[k].logged&&hr[k].others===0),JSON.stringify(hr));
+ok(tag+'5b. Its exercise replaced or dropped by "Il me reste X min": the hold stops, and a new hold can start',['replaceSelf','timeLeft'].every(k=>hr[k].at===null&&hr[k].next),JSON.stringify({r:hr.replaceSelf,t:hr.timeLeft}));
+// found the same day by the random-actions suite (singe.js): "Valider la série" tapped during a hold left the hold running on
+// a validated set ("Stop" then rewrote it, and the next set's hold would not start); and "Remplacer" with sets already done kept
+// the old exercise's range and set count for the new one, and broke a superset's pairing
+const hv=await E(()=>{D().cur=null;start('A',0);addEx('pl');const P=cx().findIndex((_,k)=>sid(k)==='pl');holdStart(P,0);holdGo();
+  setv(P,0,'r','42');cur().ex[P][0].touchedR=true;done(P,0);const r={hold:!!cur().hold,ok:cur().ex[P][0].ok,r:cur().ex[P][0].r};holdStart(P,1);r.next=!!cur().hold&&cur().hold.j===1;holdCancel();D().cur=null;save();go();return r});
+ok(tag+'5b. "Valider la série" during a hold: the hold ends, the 42 s typed stay, the next set\'s hold starts',!hv.hold&&hv.ok===1&&+hv.r===42&&hv.next,JSON.stringify(hv));
+const sw=await E(()=>{const out={},row=q=>sid(q)+(cx()[q][8]?'['+cx()[q][8]+']':'')+' '+cur().ex[q].filter(x=>x.ok).length+'/'+cur().ex[q].length+' '+cx()[q][1]+' '+cx()[q][2]+'-'+cx()[q][3];
+  D().cur=null;start('A',0);const c=cur();c.ex[0][0].ok=1;c.ex[0][0].r='10';c.ex[0][0].w=20;const n0=c.ex[0].length,id0=sid(0);swapTo(0,'pl');out.plain={rows:[row(0),row(1)],n0,id0,xr:XR.pl[0].join('-')};
+  for(const k of [0,1]){D().cur=null;start('A',0);pairWith(0,2);const c2=cur(),id=sid(k),part=sid(1-k),n=c2.ex[k].length;c2.ex[k][0].ok=1;c2.ex[k][0].r='10';c2.ex[k][0].w=20;
+    const o=Object.keys(E).find(x=>x!==id&&x!==part&&eligible(x,id)&&!isT(x));swapTo(k,o);out[k?'end':'start']={id,part,o,n,rows:cx().slice(0,3).map((_,q)=>row(q))}}
+  D().cur=null;save();go();return out});
+const pl0=sw.plain;
+ok(tag+'5b. "Remplacer" after a set done: that set stays with the old exercise; the new one gets its own range (plank 30-60 s) and the sets left',
+  pl0.rows[0]===`${pl0.id0} 1/1 1 `+pl0.rows[0].split(' ').pop()&&pl0.rows[1].startsWith(`pl 0/${pl0.n0-1} ${pl0.n0-1} ${pl0.xr}`),JSON.stringify(pl0));
+ok(tag+'5b. …inside a superset (first or second of the pair): the sets done stand apart before the pair, the new exercise keeps the pairing with the partner',
+  ['start','end'].every(k=>{const x=sw[k];return x.rows[0].startsWith(x.id+' 1/1')&&!/\[/.test(x.rows[0])&&x.rows.slice(1,3).some(r=>r.startsWith(x.o+'['))&&x.rows.slice(1,3).some(r=>r.startsWith(x.part+'['))&&x.rows.slice(1,3).every(r=>/\[(1|2)\]/.test(r))}),JSON.stringify(sw));
+
+// ======================================================================= 6. a set more than planned (asked by Invictus, 2026-12-05)
+// "rajouter manuellement des séries supplémentaires si j'en ai fait plus que prévu": "＋ 1 série" on the exercise (guided: in the
+// tools row, and "＋1" in the plan list on an exercise already finished; list: under its rows). The new set comes last, with the
+// load of the set before, marked as extra; "− 1 série" takes it off while it is still empty. It is logged and counts in the
+// volume; the next target is judged on the planned sets (an extra set done tired does not stop the load going up).
+await E(()=>{S.lg='fr';S.gm=true;D().pf.erm=false;D().cur=null;start('A',0);U.tab='today';const c=cur(),hi=cx()[0][3];
+  c.ex[0].forEach((q,j)=>{setv(0,j,'w','30');setv(0,j,'r',String(hi));q.touchedR=true;done(0,j)});go()});
+const n06=await E(()=>cur().ex[0].length);
+ok(tag+'6. Exercise finished: "＋1" in the plan list on that one only',await p.locator('.plp').count()===1&&await E(()=>document.querySelector('.plp').closest('.plr').innerText.includes(nm(sid(0)))));
+await tap(p.locator('.plp'));
+const gx=await E(()=>({h:document.querySelector('.c.gd h2').innerText,id:nm(sid(0)),line:document.querySelector('.c.gd .mu').innerText,w:document.querySelector('.c.gd input[id^="w"]').value,n:cur().ex[0].length}));
+ok(tag+'6. Tapped: the extra set is the one shown, "série en plus", the load of the set before pre-filled',gx.h===gx.id&&gx.n===n06+1&&gx.line.includes(`Série ${n06+1}/${n06+1} · série en plus`)&&gx.w==='30',JSON.stringify(gx));
+ok(tag+'6. "− 1 série" is there while it is empty, and takes it off',await p.locator('.c.gd button',{hasText:'− 1 série'}).count()===1&&(await tap(p.locator('.c.gd button',{hasText:'− 1 série'})),await E(()=>cur().ex[0].length))===n06);
+await E(()=>{S.gm=false;save();go()});await tap(p.locator('#v .c',{hasText:await E(()=>nm(sid(0)))}).first().locator('button',{hasText:'＋ 1 série'}));
+const lv6=await E(()=>({rows:[...document.querySelectorAll('[data-row^="0-"]')].map(r=>r.querySelector('.mu').textContent),drop:!!document.querySelector('[data-row^="0-"]')?.closest('.c').querySelector('.tools button:nth-child(2)')}));
+ok(tag+'6. List view: "＋ 1 série" under the rows adds row "4+"',lv6.rows.length===n06+1&&lv6.rows.at(-1)===`${n06+1}+`,JSON.stringify(lv6));
+await E(()=>{const j=cur().ex[0].length-1;setv(0,j,'r','9');cur().ex[0][j].touchedR=true;go()});
+ok(tag+'6. Once something is typed in it, no "− 1 série" (nothing typed is ever thrown away)',await E(()=>!canDrop(0)));
+const mx6=await E(()=>{for(let k=0;k<12;k++)addSet(1);const n=cur().ex[1].length,msg=$('notice').textContent;while(canDrop(1))dropSet(1);return{n,msg,back:cur().ex[1].length}});
+ok(tag+'6. At most 10 sets per exercise, said so; the empty extra sets can all be taken off again',mx6.n===10&&mx6.msg.includes('10 séries au maximum')&&mx6.back===n06,JSON.stringify(mx6));
+const fl6=await E(()=>{done(0,cur().ex[0].length-1);const id=sid(0),e=[...cx()[0]];Object.keys(cur().ex).forEach(i=>cur().ex[i].forEach((q,k)=>{if(!q.ok){setv(+i,k,'w',q.w||'10');setv(+i,k,'r','10');q.touchedR=true;done(+i,k)}}));
+  fin();$('action-accept').click();const l=D().logs.at(-1),sets=l.ex[id],nx=nextOf(id,sets,e,0),old=nextOf(id,sets.map(q=>({w:q.w,r:q.r})),e,0);
+  return{sets:sets.map(q=>q.w+'x'+q.r+(q.add?'+':'')),logSets:l.sets,all:Object.values(l.ex).flat().length,k:nx.k,kAll:old.k}});
+ok(tag+'6. Finished: the extra set is logged (marked) and counts in the sets of the workout',fl6.sets.length===n06+1&&fl6.sets.at(-1)==='30x9+'&&fl6.logSets===fl6.all,JSON.stringify(fl6));
+ok(tag+'6. Next target judged on the planned sets: all at the top of the range, so it goes up — the extra 9-rep set does not hold it back',['up','reps'].includes(fl6.k)&&fl6.kAll==='keep',JSON.stringify({k:fl6.k,withExtraCounted:fl6.kAll}));
+await E(()=>{S.lg='en';D().cur=null;start('A',0);go();addSet(0)});
+ok(tag+'6. English: "＋ 1 set" / "− 1 set", "extra set"',(await txt()).includes('＋ 1 set')&&(await txt()).includes('− 1 set'));
+await E(()=>{S.lg='fr';D().cur=null;save();go()});
+
 ok(tag+'No errors, no native dialogs',!errs.length&&await E(()=>window.__nd.length===0),errs.join(' | '));
 await ctx.close();
 }
