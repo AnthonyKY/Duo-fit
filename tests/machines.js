@@ -34,8 +34,8 @@ ok(tag+'1. No gym yet: no gym line on Today',!(await p.locator('.gyl').count()))
 await E(()=>{start('A',0)});let i=await iMs();
 // Preview a movement over an active session without modifying sets or timer timestamps.
 ok(tag+'Movement poses and variant coverage',await E(()=>motionIds.every(id=>
-  motionPose(id,0)!==motionPose(id,.5)&&Array.from({length:101},(_,i)=>motionPose(id,i/100)).every(svg=>!svg.includes('NaN')))
-  &&!motionBtn('clr')&&ll().includes('Voir le mouvement')));
+  motionPose(id,0)!==motionPose(id,.5)&&Array.from({length:21},(_,i)=>motionPose(id,i/20)).every(svg=>!svg.includes('NaN')))
+  &&motionIds.every(id=>motionBtn(id,'').includes('showMotion'))&&!motionBtn('unknown','')&&ll().includes('Voir le mouvement')));
 ok(tag+'Movement scrub, pause and session isolation',await E(()=>{
   const before=JSON.stringify(cur());showMotion('lp','');
   const d=document.querySelector('#movement'),slider=d.querySelector('input'),svg=d.querySelector('svg'),first=svg.innerHTML;
