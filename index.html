@@ -1161,6 +1161,95 @@ const mName=m=>m&&machs()[m]?machs()[m].n:t("mNone");
 // ids of new machines and gyms: random, not counted from what this tab has — two tabs (or two phones restoring each
 // other's backup) creating one each never pick the same id
 const newKey=(p,ks)=>{let k,r;do{r="";try{const a=new Uint32Array(2);crypto.getRandomValues(a);r=a[0].toString(36)+a[1].toString(36)}catch{r=Math.random().toString(36).slice(2)+Date.now().toString(36)}k=p+r.slice(0,8)}while(!r||ks.includes(k));return k};
+// SVG poses share one clock; no workout state or network access.
+const motionIds=['lpd','dlr','lp'];
+function motionBtn(id,m=mNow(id)){
+  return motionIds.includes(id)?`<button type="button" class="hb" style="display:block;min-height:44px" data-machine="${escapeHtml(m)}" onclick="event.stopPropagation();showMotion('${id}',this.dataset.machine)">▶ ${li()?'Voir le mouvement':'Watch movement'}</button>`:''
+}
+function motionPose(id,u){
+  const q=(1-Math.cos(Math.PI*2*u))/2;
+  const steel='#7187a5',skin='#f6bc91',shirt='#538aff',pants='#a5b8d9',mint='#55edc9',gold='#ffd368';
+  let out='';
+  function line(color,w,...points){out+=`<polyline points="${points.join(' ')}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`}
+  function dot(color,r,x,y){out+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`}
+  function head(x,y){dot(skin,13,x,y);line('#744937',8,[x-9,y-7],[x-4,y-11],[x+6,y-10])}
+  // Fixed limb lengths. Pick one of the two intersections of equal circles.
+  function joint([x,y],[a,b],len,side){
+    const d=Math.hypot(a-x,b-y),k=side*Math.sqrt(len*len-d*d/4)/d;
+    return [(x+a)/2-(b-y)*k,(y+b)/2+(a-x)*k]
+  }
+  if(id==='lp'){
+    const hip=[108,161],x=192+34*q,ankle=[x,146],knee=joint(hip,ankle,60,-1);
+    line(steel,6,[52,198],[267,198]);line(steel,9,[104,179],[104,198]);
+    line(mint,9,[53,91],[92,177],[137,177]);
+    line(steel,9,[x+10,97],[x+10,192]);
+    line(gold,3,[202,80],[236,80]);dot(gold,5,x+10,80);
+    line(pants,16,hip,knee,ankle);line(mint,10,ankle,[x,124]);
+    line(shirt,24,[78,99],hip);head(68,76);
+    line(skin,9,[80,104],[88,139],[121,157]);line(steel,5,[119,163],[135,163]);
+    dot(gold,5,...knee)
+  }else{
+    const pull=id==='lpd',y=pull?94:57,bar=25+75*q;
+    line(steel,3,[72,224],[248,224]);
+    if(pull){
+      line(steel,5,[79,220],[79,8],[241,8],[241,220]);
+      line(steel,8,[160,166],[160,219]);line(mint,8,[133,167],[187,167])
+    }
+    line(shirt,31,[160,y],[160,y+54]);head(160,y-26);
+    for(const s of [-1,1]){
+      const p=(dx,dy)=>[160+s*dx,dy],shoulder=p(16,y);
+      line(pants,15,p(9,y+61),p(24,169),p(24,215));line(mint,9,p(24,218),p(34,218));
+      let elbow,hand;
+      if(pull){
+        hand=p(47,bar);elbow=joint(shoulder,hand,38,s);
+        line(gold,2,p(69,25),p(69,100));dot(gold,4,...p(69,bar))
+      }else{
+        function arm(v){
+          const a=.25+1.32*v,b=a-.16;
+          const e=p(16+36*Math.sin(a),y+36*Math.cos(a));
+          return [e,[e[0]+s*34*Math.sin(b),e[1]+34*Math.cos(b)]]
+        }
+        [elbow,hand]=arm(q);
+        line(gold,2,...Array.from({length:18},(_,i)=>arm(i/17)[1]))
+      }
+      line(skin,9,shoulder,elbow,hand);dot(gold,5,...elbow);
+      if(!pull){dot(steel,10,...hand);dot('#fff',4,...hand)}
+    }
+    if(pull){
+      line(mint,8,[132,151],[188,151]);line(steel,2,[160,8],[160,bar]);
+      line('#fff',4,[106,bar],[214,bar]);for(const x of [113,207])dot(skin,5,x,bar)
+    }
+  }
+  return out
+}
+function showMotion(id,m){
+  if(!motionIds.includes(id)||document.querySelector('#movement'))return;
+  const fr=li(),say=(a,b)=>fr?a:b,d=document.createElement('dialog');
+  const x=machOk(m,id)?machs()[m]:null;
+  d.id='movement';d.setAttribute('aria-label',nm(id));
+  d.style.cssText='position:fixed;inset:0;margin:auto;width:min(92vw,400px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid #7187a5;border-radius:18px;background:#121e33;color:white;overflow-wrap:anywhere';
+  d.innerHTML=`<style>#movement::backdrop{background:#070e1acc}#movement button{min-height:44px;color:white;background:#243754}</style>
+    <button style="float:right" aria-label="${say('Fermer','Close')}">✕</button><strong>${nm(id)}</strong>
+    <svg aria-hidden="true" viewBox="0 0 320 235" style="display:block;width:100%;clear:both"></svg>
+    <small><span style="color:#ffd368">● ${say('Trajectoire','Path')}</span> · <span style="color:#55edc9">● ${say('Appuis','Contact points')}</span></small>
+    <div style="display:flex;gap:10px;align-items:center"><button style="min-width:78px"></button><input aria-label="${say('Position','Position')}" type="range" min="0" max="1000" value="0" style="flex:1;min-width:0;padding:0;height:44px"></div>
+    <div>${E[id][6+fr]}</div>${id==='dlr'?'':`<small>${say('Machine illustrée à titre indicatif.','Illustrative machine only.')}</small>`}
+    <div></div>`;
+  d.lastElementChild.textContent=[x?.n,x?.set,D().notes?.[id]].filter(Boolean).join(' · ');
+  const [close,play]=d.querySelectorAll('button'),slider=d.querySelector('input'),svg=d.querySelector('svg');
+  let u=0,frame=0,lastTime=0;
+  function draw(){svg.innerHTML=motionPose(id,u);slider.value=Math.round(u*1000)}
+  function tick(now){
+    if(now-lastTime>=32){u=(u+Math.min(100,now-lastTime)/5000)%1;lastTime=now;draw()}
+    frame=requestAnimationFrame(tick)
+  }
+  function stop(){cancelAnimationFrame(frame);frame=0;play.textContent=say('Lire','Play')}
+  play.onclick=()=>{if(frame)return stop();play.textContent='Pause';lastTime=performance.now();frame=requestAnimationFrame(tick)};
+  slider.oninput=()=>{stop();u=Number(slider.value)/1000;draw()};
+  close.onclick=()=>d.close();d.onclose=()=>{stop();d.remove()};
+  document.body.append(d);d.showModal();stop();draw();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.onclick()
+}
 function mLine(i){const id=sid(i),m=mNow(id),x=machs()[m];
   return`<div class=mcl><button class="hb mcb" aria-expanded="${U.mcp===i}" onclick="U.mcp=U.mcp===${i}?null:${i};U.mca=0;go()">🏷️ ${escapeHtml(m?x.n:t("mNone"))}${x?.set?` <span class=mu>· ${escapeHtml(x.set)}</span>`:""}${x?.as?` <span class=mu>· ${t("mAsS")}</span>`:""} ▾</button></div>${U.mcp===i?mcPanel(i):""}`}
 function mcPanel(i){const id=sid(i),cm=mNow(id),d=D(),list=Object.entries(machs()).filter(([,x])=>x.ex===id).sort((a,b)=>((b[1].g===d.gym)-(a[1].g===d.gym))||a[1].n.localeCompare(b[1].n,S.lg));
@@ -1388,7 +1477,7 @@ function guidedWorkout(){
   let main="";
   if(pos){const [i,j]=pos,e=plan[i],id=sid(i),s=c.ex[i][j],sm=setMachine(i,s),prev=last(id,0,c.wk,sm),bw=isBW(id),g=sug(id,e,c.wk,sm),ps=prev?(a=>a[j]||a[a.length-1])(setsOn(prev,id,sm)):null;
     main=`<div class="c gd"><div class=mu>${t("exN")} ${i+1}/${plan.length} · ${t("series")} ${j+1}/${c.ex[i].length}${s.add?" · "+t("setX"):""}</div>${c.xt?`<div class=xline>${xChip(i)}</div>`:""}
-    <h2 class=gx>${nm(id)}</h2>${isMachEx(id)?mLine(i):""}
+    <h2 class=gx>${nm(id)}</h2>${isMachEx(id)?mLine(i):""}${motionBtn(id,sm)}
     <div class=mu>${e[2]}–${e[3]}${isT(id)?" s":" reps"} · RIR ${e[5]} · <button class=rest-link onclick="manualRest(${i})">${t("rest")} ${e[4]} s</button></div>
     ${ssLine(i)}<div class=mu>${t("last")} : ${ps?fs(id,ps)+" ("+fd(prev.date)+")":"—"}</div><div class=tip-text>${g.t}</div>
     ${noteLine(id)}${j===0?`<div id="ramp-${i}">${wuHtml(i)}</div>`:""}
@@ -1536,7 +1625,7 @@ function exerciseCard(entry,i){
     </div>`;
   }).join("");
   return `<div class=c><div class=r><h2 style="flex:3">${nm(id)}</h2><button class=hb onclick="U.open=U.open===${i}?-1:${i};go()">${t("guide")}</button>${canSwap?`<button class=hb aria-label="${t("swap")} · ${nm(id)}" onclick="U.sw=U.sw===${i}?null:${i};go()">⇄</button>`:""}<button class=hb aria-label="${t("busyB")} · ${nm(id)}" onclick="busy(${i})">⏭</button><button class=hb aria-label="${t("rstB")} · ${nm(id)}" title="${t("rstB")}" onclick="resetEx(${i})">↺</button></div>
-    ${ssButton(i)?`<div class="r tools">${ssButton(i)}</div>`:""}${U.ss===i?ssPanel(i):""}${isMachEx(id)?mLine(i):""}
+    ${ssButton(i)?`<div class="r tools">${ssButton(i)}</div>`:""}${U.ss===i?ssPanel(i):""}${isMachEx(id)?mLine(i):""}${motionBtn(id)}
     ${c.xt?`<div class=xline>${xChip(i)}</div>`:""}<div class=mu>${entry[1]}×${entry[2]}–${entry[3]}${isT(id)?" s":""} · <button class=rest-link aria-label="${t("startRest")} · ${entry[4]} s" onclick="manualRest(${i})">${t("rest")} ${entry[4]} s</button> · RIR ${entry[5]}</div>
     ${ssLine(i)}<div class=mu>${t("last")}: ${previous?fd(previous.date)+" — "+setsOn(previous,id,mNow(id)).map(s=>fs(id,s)).join(", "):"—"}</div>
     <div class=tip-text>${sug(id,entry,c.wk).t}</div>${U.sw===i?swapPanel(i):""}${U.open===i?card(id):""}${noteLine(id)}<div id="ramp-${i}">${wuHtml(i)}</div>${rows}<div class="r tools">${setBtns(i)}</div>${holdPanel(i)}${exCoach(i)}${(entry[7]??0)>=200&&!c.ex[i].some(s=>s.ok||s.touchedR||s.touchedW)?`<button class="hb rmx" onclick="removeEx(${i})">🗑 ${t("remB")}</button>`:""}</div>`;
@@ -1671,7 +1760,7 @@ return`<h1>${t("lib")}</h1><input id=lq style=width:100% placeholder="${t("searc
 <label class=tg2><input type=checkbox ${U.fb?"checked":""} onclick="U.fb=this.checked;document.getElementById('ll').innerHTML=ll()"> ${t("bkf")}</label><p class=mu>${t("txt")}</p><div id=ll>${ll()}</div>`}
 function ll(){const q=String(U.q||"").trim().toLowerCase(),r=Object.keys(E).filter(k=>{const e=E[k];if(U.fm&&GR[k]!=U.fm)return false;if(U.fe&&e[4]!=U.fe)return false;if(U.fl!==""&&U.fl!=null&&String(e[5])!=U.fl)return false;if(U.fb&&AX.includes(k))return false;
  return!q||(e.slice(0,4).join(" ")+" "+EQ[e[4]].join(" ")+" "+LV[e[5]].join(" ")+" "+(GN[GR[k]]||[]).join(" ")).toLowerCase().includes(q)});
- return`<p class=mu>${r.length} ${t("exs")}</p>`+(r.length?r.map(k=>{const ex=(D().pf.no||[]).includes(k);return`<div class="c ${ex?"exd":""}">${ex?`<span class="xtg nw">🚫 ${t("exclTag")}</span>`:""}${card(k)}<button class="hb" onclick="tgNo('${k}','lib')">${ex?"↩︎ "+t("reallow"):"🚫 "+t("noGymB")}</button></div>`}).join(""):`<p class=mu>${t("nores")}</p>`)}
+ return`<p class=mu>${r.length} ${t("exs")}</p>`+(r.length?r.map(k=>{const ex=(D().pf.no||[]).includes(k);return`<div class="c ${ex?"exd":""}">${ex?`<span class="xtg nw">🚫 ${t("exclTag")}</span>`:""}${card(k)}${motionBtn(k)}<button class="hb" onclick="tgNo('${k}','lib')">${ex?"↩︎ "+t("reallow"):"🚫 "+t("noGymB")}</button></div>`}).join(""):`<p class=mu>${t("nores")}</p>`)}
 function validTracking(row){
   if(dms(row.d)===null||row.d>tday())return false;
   return ["w","st","hr","sl"].every(k=>row[k]==null||(nonnegative(row[k])&&
@@ -2742,7 +2831,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-05b";
+const VER="2026-12-06a";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}

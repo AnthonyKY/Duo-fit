@@ -32,6 +32,18 @@ const iMs=()=>E(()=>cx().findIndex((e,k)=>sid(k)==='ms'));
 // ======================================================================= 1. nothing set up: as before
 ok(tag+'1. No gym yet: no gym line on Today',!(await p.locator('.gyl').count()));
 await E(()=>{start('A',0)});let i=await iMs();
+// Preview a movement over an active session without modifying sets or timer timestamps.
+ok(tag+'Movement poses and variant coverage',await E(()=>motionIds.every(id=>
+  motionPose(id,0)!==motionPose(id,.5)&&Array.from({length:101},(_,i)=>motionPose(id,i/100)).every(svg=>!svg.includes('NaN')))
+  &&!motionBtn('clr')&&ll().includes('Voir le mouvement')));
+ok(tag+'Movement scrub, pause and session isolation',await E(()=>{
+  const before=JSON.stringify(cur());showMotion('lp','');
+  const d=document.querySelector('#movement'),slider=d.querySelector('input'),svg=d.querySelector('svg'),first=svg.innerHTML;
+  slider.value=500;slider.dispatchEvent(new Event('input',{bubbles:true}));
+  const valid=d.open&&d.scrollWidth<=d.clientWidth&&first!==svg.innerHTML&&d.textContent.includes('Lire');
+  d.querySelector('button').click();
+  return valid&&!d.open&&before===JSON.stringify(cur())
+}));
 ok(tag+'1. Workout: the machine press shows "Machine non précisée", its load from the history (40 kg)',(await p.locator('.mcl').first().textContent()).includes('Machine non précisée')&&await E(i=>cur().ex[i][0].w,i)===40);
 ok(tag+'1. Free weights have no machine line (dumbbells weigh the same everywhere)',await E(()=>{const k=cx().findIndex((e,j)=>E[sid(j)][4]==='DB');return k<0||!document.querySelectorAll('#v > .c')[k]?.querySelector('.mcl')}));
 
