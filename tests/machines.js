@@ -36,6 +36,17 @@ await E(()=>{start('A',0)});let i=await iMs();
 ok(tag+'Movement poses and variant coverage',await E(()=>motionIds.every(id=>
   motionPose(id,0)!==motionPose(id,.5)&&Array.from({length:21},(_,i)=>motionPose(id,i/20)).every(svg=>!svg.includes('NaN')))
   &&motionIds.every(id=>motionBtn(id,'').includes('showMotion'))&&!motionBtn('unknown','')&&ll().includes('Voir le mouvement')));
+// review of PR #21 (2026-12-07): every drawing stays in its frame; look-alike pairs are told apart — the incline machine
+// press goes up and forward, the chest press straight ahead; the incline lateral raise ends forward of the shoulders, the
+// rear-delt fly in a T; the dead hang has straight arms and the feet off the floor
+ok(tag+'Movement drawings stay in the frame (101 positions each); lip ≠ cp, lrr ≠ crd by their path; dead hang off the floor',await E(()=>{
+  const pts=s=>[...s.matchAll(/(-?[0-9.]+),(-?[0-9.]+)/g)].map(m=>[+m[1],+m[2]]);
+  const inFrame=motionIds.every(id=>Array.from({length:101},(_,i)=>motionPose(id,i/100)).every(s=>pts(s).every(([x,y])=>x>=-2&&x<=322&&y>=-2&&y<=237)));
+  const hand=(id,u)=>{const m=[...motionPose(id,u).matchAll(/points="([^"]*)" stroke="#f6bc91"/g)].at(-1);return m[1].split(' ').at(-1).split(',').map(Number)};
+  const rise=id=>hand(id,0)[1]-hand(id,.5)[1];                       // how much the hand climbs from start to end
+  const lrrFwd=hand('lrr',.5)[1]<hand('crd',.5)[1]-15;               // top view: the raise ends nearer the head than the fly
+  const feet=[...motionPose('dh',.25).matchAll(/points="([^"]*)" stroke="#eef4ff"/g)].map(m=>Math.max(...m[1].split(' ').map(x=>+x.split(',')[1])));
+  return inFrame&&rise('lip')>rise('cp')+25&&lrrFwd&&feet.length===2&&feet.every(y=>y<=212)}));
 ok(tag+'Movement scrub, pause and session isolation',await E(()=>{
   const before=JSON.stringify(cur());showMotion('lp','');
   const d=document.querySelector('#movement'),slider=d.querySelector('input'),svg=d.querySelector('svg'),first=svg.innerHTML;

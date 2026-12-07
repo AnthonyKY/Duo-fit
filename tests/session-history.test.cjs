@@ -140,7 +140,8 @@ test('weekly direct sets stay within the current profile and calendar week',()=>
     weeklyFocus()`);
   assert.match(view,/Biceps · 2 \/ /);
   h.run("switchProfile('F')");
-  assert.match(h.run('weeklyFocus()'),/Biceps · 0 \/ /);
+  const her=h.run('weeklyFocus()');
+  assert.match(her,/Fessiers · 0 \/ /);assert.match(her,/Jambes · 0 \/ /);assert.doesNotMatch(her,/Biceps/);
 });
 test('remaining estimate uses only completed timed blocks',()=>{
   const h=harness();
@@ -149,4 +150,20 @@ test('remaining estimate uses only completed timed blocks',()=>{
   h.run("for(const i of xIdx(key))for(const s of cur().ex[i])s.ok=1");
   assert.equal(h.run('remainingEstimate().timed'),true);
   assert.ok(h.run('remainingEstimate().minutes>=Math.ceil(remMin())'));
+});
+test('a body reading id carrying markup is renamed on import, the reading kept',()=>{
+  const h=harness();
+  const out=h.run(`D().body=[{id:'"><img data-test>',d:'2026-11-03',when:'fast',weight:82},{id:"x';alert(1);'",d:'2026-11-04',when:'fast',weight:81.5},{id:'b1k2',d:'2026-11-05',when:'fast',weight:81}];
+    JSON.stringify(readState(JSON.stringify(S)).d.M.body.map(b=>b.id+'|'+b.weight))`);
+  assert.equal(out,JSON.stringify(['b-2026-11-03-0|82','b-2026-11-04-1|81.5','b1k2|81']));
+});
+test('a superset panel or a pre-workout choice left open does not follow to the other profile',()=>{
+  const h=harness();
+  h.run("start('A',0);U.ss=1;U.prex=1;U.pa='bike';U.pe='hard';U.pm=2;switchProfile('F')");
+  assert.equal(h.run("JSON.stringify([U.ss,U.prex,U.pa,U.pe,U.pm])"),JSON.stringify([null,0,null,null,null]));
+});
+test('an exercise added after one was removed does not take over its timer',()=>{
+  const h=harness();
+  h.run("start('A',0);addEx('bcc');{const i=cx().length-1,k=xkey(i);xTap(i);cur().xt[k].ms=95000;cur().xt[k].at=null;removeEx(i)}addEx('pal')");
+  assert.equal(h.run("(()=>{const k=xkey(cx().length-1);return String(!!(cur().xt&&cur().xt[k]&&cur().xt[k].ms>0))})()"),'false');
 });
