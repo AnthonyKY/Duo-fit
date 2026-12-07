@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [session-history.test.cjs, full.js, nut2.js, ios.js, all.js, v2.js, variety.js, pages.js, budget.test.cjs, budget-iphone.js, priorities.js, backup.js, erase.js, coach.js, tanita.js, tanita-calc.js, stabilite.js, fixes.js, session.js, ermite.js, horsappli.js, semaine.js, parite.js, injection.js, revue.js, machines.js, migration.js, singe.js]
+        suite: [session-history.test.cjs, full.js, nut2.js, ios.js, all.js, v2.js, variety.js, pages.js, budget.test.cjs, budget-iphone.js, priorities.js, backup.js, erase.js, coach.js, tanita.js, tanita-calc.js, stabilite.js, fixes.js, session.js, ermite.js, horsappli.js, semaine.js, parite.js, salles.js, injection.js, revue.js, machines.js, migration.js, singe.js]
         engine: [chromium]
         device: ['']
         # the same browser suites again in WebKit (Safari's engine, used by every browser on iPhone) on an iPhone 16 Plus
@@ -23,6 +23,7 @@ jobs:
           - {suite: horsappli.js, engine: webkit, device: 'iPhone 16 Plus'}
           - {suite: semaine.js, engine: webkit, device: 'iPhone 16 Plus'}
           - {suite: parite.js, engine: webkit, device: 'iPhone 16 Plus'}
+          - {suite: salles.js, engine: webkit, device: 'iPhone 16 Plus'}
           - {suite: injection.js, engine: webkit, device: 'iPhone 16 Plus'}
           - {suite: revue.js, engine: webkit, device: 'iPhone 16 Plus'}
           - {suite: machines.js, engine: webkit, device: 'iPhone 16 Plus'}

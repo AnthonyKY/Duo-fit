@@ -126,7 +126,8 @@ await E(()=>{navigate('today')});
 
 // ======================================================================= 10. not answered: last choice by default, and the days left limit it
 await p.clock.pauseAt(at(15,9));await E(()=>{go()});tx=await txt();
-ok(tag+'10. Week of 14 Dec not answered: asked, last choice (2) used meanwhile',tx.includes('Combien de séances cette semaine ?')&&tx.includes('Ma semaine · 0/2')&&tx.includes('Séance proposée : X'));
+// since v2026-12-07i the week starts with Y, the full body not done last week (X only), instead of X again
+ok(tag+'10. Week of 14 Dec not answered: asked, last choice (2) used meanwhile, starting with Y missed last week',tx.includes('Combien de séances cette semaine ?')&&tx.includes('Ma semaine · 0/2')&&tx.includes('Séance proposée : Y')&&tx.includes('Y Corps entier 2 : reportée de la semaine dernière'));
 await p.clock.pauseAt(at(19,9));await E(()=>{go()});tx=await txt();
 ok(tag+'10. Saturday, nothing done: 3 and 4 no longer possible, said',await p.locator('.wfq .wfb button[disabled]').count()===2&&tx.includes('Au-delà de 2, ça ne tient plus dans les jours restants'));
 await tap(p.locator('.wfq .wfb button',{hasText:'1'}));tx=await txt();
@@ -226,6 +227,43 @@ ok(tag+'13. Back to his A/B/C any time, fixed days untouched',await E(()=>D().pf
 await E(()=>{S.lg='en';save();go()});
 ok(tag+'13. English',(await txt()).includes('3-session programme')&&(await txt()).includes('Upper / Lower / Upper')&&(await txt()).includes('sets per week with your 60-min sessions'));
 await E(()=>{S.lg='fr';save();go()});
+// ======================================================================= 16. v2026-12-07i: last week's missed workout first
+// Asked by Invictus: when only 2 of 3 are done, C (legs) must not be the one that always skips. Not an extra workout: the
+// new week starts with the missed one; yesterday's muscles still come first; nothing carried after a week off.
+const jan=(d,h=8)=>new Date(2027,0,d,h,0).getTime(),dec=(d,h=18)=>new Date(2026,11,d,h,0).getTime();
+const mk=(date,wk,off)=>E(([date,wk,off])=>{const ex=off?{}:Object.fromEntries(prog()[wk].ex.map(e=>[e[0],[{w:20,r:10}]]));
+  const l={pr:[],date,wk,dur:50,note:'',ex,...workoutTotals(ex),tg:{},nx:{}};if(off){l.off=1;l.mg=off}D().logs.push(l);D().logs.sort((a,b)=>a.date-b.date);save()},[date,wk,off||null]);
+await p.clock.pauseAt(jan(4));
+await E(()=>{S.p='M';S.lg='fr';const d=D();d.cur=null;d.logs=[];d.pf.flex=1;delete d.pf.split;d.wf={'2026-12-28':3};U.tab='today';U.pick=null;U.wfe=0;save()});
+await mk(dec(28),'A');await mk(dec(30),'B');await E(()=>{go()});tx=await txt();
+ok(tag+'16. Monday after A + B (C missed): the week starts with C',await E(()=>wkPlan().plan.join(''))==='CAB'&&tx.includes('Séance proposée : C — Jambes & Épaules'),tx.slice(0,200));
+ok(tag+'16. Said why, in the week card',tx.includes('reportée de la semaine dernière'));
+await mk(jan(3,10),'X',['lg']);await E(()=>{go()});
+ok(tag+'16. Legs trained yesterday: yesterday\'s rule still wins (not C today)',await E(()=>wkPlan().next)!=='C'&&!(await txt()).includes('reportée de la semaine dernière'));
+await E(()=>{D().logs=D().logs.filter(l=>!l.off);save()});
+await mk(jan(4,9),'C');await p.clock.pauseAt(jan(5));await E(()=>{go()});
+ok(tag+'16. C done on Monday: the rest of the week as usual (A, B), nothing carried any more',await E(()=>wkPlan().plan.join('')+'|'+wkPlan().carried.join(''))==='AB|');
+await E(()=>{D().logs=[];save()});await p.clock.pauseAt(jan(11));await E(()=>{go()});
+ok(tag+'16. After a week with nothing done (holidays): plain A, B, C',await E(()=>wkPlan().plan.join('')+'|'+wkPlan().carried.join(''))==='ABC|');
+// fixed days: offered in one tap, the days stay as set
+await E(()=>{const d=D();d.pf.flex=0;d.sched={'1':'A','3':'B','5':'C'};save()});await mk(jan(4,18),'A');await mk(jan(6,18),'B');await E(()=>{go()});
+tx=await txt();
+ok(tag+'16. Fixed days, Monday after C was missed: offered, today\'s A still the default',tx.includes('C Jambes & Épaules : ratée la semaine dernière.')&&tx.includes('Aujourd\'hui : A'),tx.slice(0,300));
+await tap(p.locator('.fxm button',{hasText:'Faire C aujourd\'hui'}));
+ok(tag+'16. One tap: C chosen for today, the fixed days unchanged',await E(()=>U.pick==='C'&&JSON.stringify(D().sched)==='{"1":"A","3":"B","5":"C"}')&&await p.locator('.fxm button').count()===0);
+await mk(jan(11,19),'C');await E(()=>{U.pick=null;go()});
+ok(tag+'16. Once C is done this week: no more offer',!(await p.locator('.fxm').count()));
+// weekly mode: three weeks in a row at 2 of 3 → a suggestion, never a change by itself
+await E(()=>{const d=D();d.pf.flex=1;d.logs=[];d.wf={'2026-12-28':3};save()});
+for(const [a,b] of [[dec(28),dec(30)],[jan(4,18),jan(6,18)],[jan(11,18),jan(13,18)]]){await mk(a,'A');await mk(b,'B')}
+await p.clock.pauseAt(jan(18));await E(()=>{go()});tx=await txt();
+ok(tag+'16. 3 weeks at 2 of 3: suggests 2 full-body workouts (nothing changed by itself)',tx.includes('Ces 3 dernières semaines : 2 séances faites sur 3')&&await E(()=>wkPlan().n)===3);
+await tap(p.locator('.wtwo button'));
+ok(tag+'16. One tap: 2 this week (X, Y)',await E(()=>wkPlan().n===2&&freqT()[2].join('')==='XY'));
+ok(tag+'16. Fits the screen',await E(()=>document.documentElement.scrollWidth<=innerWidth));
+await E(()=>{S.lg='en';save();go()});
+ok(tag+'16. English',await E(()=>t('wfCarry')('C')).then(x=>x.includes('carried over from last week')));
+await E(()=>{S.lg='fr';const d=D();d.logs=[];d.wf={};delete d.pf.flex;save();go()});
 ok(tag+'No errors, no native dialogs',!errs.length&&await E(()=>window.__nd.length===0),errs.join(' | '));
 await ctx.close();
 }
