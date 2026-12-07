@@ -1,4 +1,4 @@
-// v2026-12-03b — asked by Invictus: pick 4, 3, 2 or 1 workouts for the week and let the programme adapt (Lui only),
+// v2026-12-03b — asked by Invictus: pick 4, 3, 2 or 1 workouts for the week and let the programme adapt (Lui; Elle too since v2026-12-07h, see parite.js),
 // and choose in Profile between his usual A/B/C and Upper / Lower / Upper (H1 · B · H2, + H3 at 4 sessions).
 // The app asks on Sunday for the week after, or he sets it any day: the days left in the week limit the choice.
 // Days are free: each day the app suggests the workout that least repeats the muscles of yesterday and today, and the
@@ -144,11 +144,12 @@ ok(tag+'11. Fits the screen',await fits());
 await E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));x.d.M.wf={...x.d.M.wf,'2026-12-16':3,'2026-12-21':9,'bad':2};x.d.F.pf.flex=1;x.d.F.wf={'2026-12-14':2};localStorage.setItem('duofit',JSON.stringify(x))});
 await p.reload();await E(()=>{go()});
 ok(tag+'12. Reopened: kept; a day that is not a Monday, a number outside 1-4 removed',await E(()=>D().pf.flex===1&&JSON.stringify(D().wf))==='{"2026-11-30":3,"2026-12-07":2,"2026-12-14":1}');
-ok(tag+'12. Elle: nothing of this (no flag, no weekly number kept)',await E(()=>S.d.F.pf.flex===undefined&&S.d.F.wf===undefined));
+// v2026-12-07h (parity): Elle has her own weekly number now — kept in her profile, with her own workouts (tests/parite.js)
+ok(tag+'12. Elle: her own weekly number is kept in her profile, his is unchanged',await E(()=>S.d.F.pf.flex===1&&JSON.stringify(S.d.F.wf)==='{"2026-12-14":2}'));
 await E(()=>{S.p='F';save();navigate('today')});tx=await txt();
-ok(tag+'12. Elle: no question, her fixed days as before',!(await p.locator('.wfq,.wkc').count())&&tx.includes('séances sur les 7 derniers jours'));
+ok(tag+'12. Elle: her week, not his (her A/B/C names, no H1)',await p.locator('.wkc').count()===1&&!tx.includes('Épaules & Pecs')&&!tx.includes('H1'));
 await E(()=>{navigate('plan')});
-ok(tag+'12. Elle\'s Plan: fixed days only',await p.locator('#v select').count()===7&&!(await p.locator('.wfon,.wfp').count()));
+ok(tag+'12. Elle\'s Plan: her four numbers',await p.locator('.wft').count()===4&&(await p.textContent('.wft[data-n="4"]')).includes('Ischios-fessiers'));
 await E(()=>{S.p='M';S.lg='en';save();navigate('today')});tx=await txt();
 ok(tag+'12. English',tx.includes('My week · 0/1')&&tx.includes('Suggested workout : Z — Full body: the essentials'));
 await E(()=>{S.lg='fr';save();navigate('plan')});

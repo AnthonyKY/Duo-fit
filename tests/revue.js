@@ -90,10 +90,10 @@ const pr=await E(()=>{const ex=[['idp',3,8,12,120,2,2,0],['lpd',3,8,12,120,2,2.5
 ok('pairOne(): biceps then triceps back to back, 15 s between them',pr);
 
 // v2026-12-04f — every planned workout within its time: every programme (his A/B/C/D, Upper/Lower/Upper with E, X/Y/Z, her
-// A/B/C), every level, back-sensitive or not, hermit mode with references or not, 20 to 90 min, 4 draws each
+// A/B/C, and since v2026-12-07h her D/X/Y/Z), every level, back-sensitive or not, hermit mode with references or not, 20 to 90 min, 4 draws each
 const sweep=await E(()=>{const over=[],armsCut=[],core60=[];let n=0;const keep=JSON.stringify(S);
   for(const k of ['M','F']){S.p=k;const pf=D().pf;for(const split of (k==='M'?['abc','ulu']:['abc'])){if(split==='ulu')pf.split='ulu';else delete pf.split;
-    const ws=k==='M'?(split==='ulu'?['U','L','V','E','X','Y','Z']:['A','B','C','D','X','Y','Z']):['A','B','C'];
+    const ws=k==='M'?(split==='ulu'?['U','L','V','E','X','Y','Z']:['A','B','C','D','X','Y','Z']):['A','B','C','D','X','Y','Z']; // Elle: D, X, Y, Z since v2026-12-07h
     for(const lvl of ['beg','int','adv'])for(const back of [false,true])for(const erm of [false,true])for(const time of [20,30,45,60,75,90]){Object.assign(pf,{lvl,back,time,erm,var:'bal'});D().rq=erm?{fdp:{w:40,r:10},idp:{w:34,r:10},lpd:{w:80,r:10},lp:{w:150,r:10}}:{};
       for(const w of ws){if(!prog()[w])continue;for(let r=0;r<4;r++){delete D().draw;const e=eff(w);n++;if(e.dur>time+0.01)over.push([k,split,lvl,back,erm,time,w,Math.round(e.dur*10)/10].join(' '));
         // his B: the trunk block goes first — never kept while his biceps or triceps lost a set; kept at 60 min
