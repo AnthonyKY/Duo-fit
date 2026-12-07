@@ -683,6 +683,7 @@ function askAction(title,detail,accept,callback,cancel=t("cancel"),opts={}){
   pendingAction=callback;dialog.showModal();(opts.word?word:$("action-cancel")).focus();
 }
 function clearView(){
+  document.querySelector("#movement")?.close();
   closeAction();Object.assign(U,{off:null,bd:null,bo:null,ball:false,ed:null,sum:null,open:-1,pick:null,wfe:0,mcp:null,mca:0,mce:null,asg:null,asx:null,gyp:0,gya:0,exm:null,ex:"",gi:null,sw:null,note:null,tl:false,chk:null,bk:false,wuo:0,rf:null,rfy:false,add:0,addg:"",lcx:0});
 }
 function applyStorage(raw){
@@ -1189,6 +1190,18 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       return P(mix(a,b,.5),-dy*k,dx*k)
     };
   const far='#667fa7',cycle=Math.PI*2*u;
+  if(id==='mwk'){
+    // Lead foot steps out, trailing foot follows; reverse on the return.
+    const left=115+48*Math.max(0,2*q-1),right=157+48*Math.min(1,2*q),mid=(left+right)/2;
+    body([mid,132],[mid,76]);rail([88,220],[232,220]);
+    for(const side of [-1,1]){
+      const x=side<0?left:right,step=side<0?Math.max(0,2*q-1):Math.min(1,2*q);
+      const foot=[x,212-8*Math.sin(Math.PI*step)];
+      leg([mid+side*8,133],[x,169],foot,P(foot,side*8,2));
+      arm([mid+side*13,76],[mid+side*28,102],[mid+side*10,126])
+    }
+    line(gold,5,[left,163],[right,163]);return
+  }
   if(id==='fpl'){
     // From above: elbows spread and hands finish either side of the head.
     const split=[160,72+48*q];cable([160,22],split);
@@ -1314,8 +1327,8 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       b=P(a,preacher?24:id==='bcu'?-12:id==='czc'?16:1,preacher?24:32);
       if(preacher)pad(P(a,1,12),P(b,0,9));
       if(id==='czc')b=[185,149];
-      if(id==='oce')b=P(a,3,-30);
-      c=arc(b,32,id==='oce'?155+105*q:id==='barpd'?-18+100*q:
+      if(id==='oce')b=P(a,12,-30);
+      c=arc(b,32,id==='oce'?150+126*q:id==='barpd'?-18+100*q:
         preacher?40-126*(id==='mtr'?1-q:q):78-142*q);
       if(is('bcc bcu oce barpd'))cable([is('oce bcu')?66:229,id==='barpd'?9:210],c);
       if(is('pcm mtr'))rail(b,c);
@@ -1332,7 +1345,7 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
     if(!lying)pad(P(a,-16,-5),[105,167]);
     let knee=[168,158],foot,toe;
     if(press){
-      foot=[id==='ulp'?194+31*q:225,148];knee=bend(hip,foot,54,-1);
+      foot=[id==='ulp'?194+29*q:225,148];knee=bend(hip,foot,54,-1);
       toe=P(foot,id==='ulp'?0:-3+16*q,-20);
       rail(P(toe,7,-33),P(toe,7,id==='ulp'?47:3));
       if(id==='ulp')leg(hip,[163,166],[160,210],[175,213],far);
@@ -1349,7 +1362,7 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
     arm(a,lying?[64,185]:[102,133],lying?[42,166]:[131,158]);mark(id==='lpc'?toe:foot);return
   }
   if(is('gb hp sht')){
-    const floor=id==='gb',a=[96,floor?203:159],hip=arc(a,59,floor?-31*q:42-42*q),foot=[205,211];
+    const floor=id==='gb',a=[96,floor?203:159],hip=arc(a,59,floor?-25*q:42-42*q),foot=[205,211];
     if(!floor)bench([60,174],[101,174]);
     leg(hip,bend(hip,foot,52,-1),foot);body(hip,a,P(a,-22,floor?0:-10));
     arm(a,P(a,30,floor?7:20),floor?P(a,61,7):hip);
@@ -1433,7 +1446,7 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       leg(hip,[155,156],[202,156],[202,144],far);
       arm(a,[97,171],[97,139]);const hand=arc(a,65,-90-79*q);
       arm(a,mix(a,hand,.5),hand,far);
-      const knee=arc(hip,47,-90+76*q),foot=arc(knee,47,-6*q);
+      const knee=arc(hip,47,-90+76*q),foot=arc(knee,47,-14*q);
       leg(hip,knee,foot,P(foot,0,-12));mark(foot)
     }
     return
@@ -1486,7 +1499,7 @@ function motionPose(id,u){
     return out
   }
   if(id==='lp'){
-    const hip=[108,161],x=192+34*q,ankle=[x,146],knee=joint(hip,ankle,60,-1);
+    const hip=[108,161],x=192+31*q,ankle=[x,146],knee=joint(hip,ankle,60,-1);
     line(steel,6,[52,198],[267,198]);line(steel,9,[104,179],[104,198]);
     line(mint,9,[53,91],[92,177],[137,177]);
     line(steel,9,[x+10,97],[x+10,192]);
@@ -1553,13 +1566,21 @@ function showMotion(id,m){
   let u=0,frame=0,lastTime=0;
   function draw(){svg.innerHTML=motionPose(id,u);slider.value=Math.round(u*1000)}
   function tick(now){
+    if(!d.open||document.hidden){stop();return}
     if(now-lastTime>=32){u=(u+Math.min(100,now-lastTime)/5000)%1;lastTime=now;draw()}
     frame=requestAnimationFrame(tick)
   }
   function stop(){cancelAnimationFrame(frame);frame=0;play.textContent=say('Lire','Play')}
   play.onclick=()=>{if(frame)return stop();play.textContent='Pause';lastTime=performance.now();frame=requestAnimationFrame(tick)};
   slider.oninput=()=>{stop();u=Number(slider.value)/1000;draw()};
-  close.onclick=()=>d.close();d.onclose=()=>{stop();d.remove()};
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const pauseIfNeeded=()=>{if(document.hidden||reduced.matches)stop()};
+  document.addEventListener('visibilitychange',pauseIfNeeded);
+  reduced.addEventListener?.('change',pauseIfNeeded);
+  close.onclick=()=>d.close();d.onclose=()=>{
+    stop();document.removeEventListener('visibilitychange',pauseIfNeeded);
+    reduced.removeEventListener?.('change',pauseIfNeeded);d.remove()
+  };
   document.body.append(d);d.showModal();stop();
   // Fit the full sweep once, so the camera never moves with the athlete.
   if(!motionBounds.has(id)){
@@ -1569,7 +1590,7 @@ function showMotion(id,m){
   }
   if(motionBounds.has(id))svg.setAttribute('viewBox',motionBounds.get(id));
   svg.style.height='min(36dvh,285px)';draw();
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.onclick()
+  if(!reduced.matches)play.onclick()
 }
 function mLine(i){const id=sid(i),m=mNow(id),x=machs()[m];
   return`<div class=mcl><button class="hb mcb" aria-expanded="${U.mcp===i}" onclick="U.mcp=U.mcp===${i}?null:${i};U.mca=0;go()">🏷️ ${escapeHtml(m?x.n:t("mNone"))}${x?.set?` <span class=mu>· ${escapeHtml(x.set)}</span>`:""}${x?.as?` <span class=mu>· ${t("mAsS")}</span>`:""} ▾</button></div>${U.mcp===i?mcPanel(i):""}`}
