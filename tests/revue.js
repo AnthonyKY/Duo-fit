@@ -85,6 +85,10 @@ const vol=await E(()=>{const d=D(),bad=[],keep=JSON.stringify(d.draw||{});const 
 ok('Every programme at 30/45/60/75/90 min, 40 draws each: chest, back, shoulders, arms and legs always kept, each workout within its length',!vol.length,vol.join(' | '));
 const arms=await E(()=>{const d=D(),keep=JSON.stringify(d.draw||{}),o={30:99,45:99,60:99};for(let k=0;k<40;k++)for(const tm of [30,45,60]){d.draw={};d.pf.time=tm;let a=0;for(const w of ['U','L','V'])for(const x of eff(w).ex)if(GR[x[0]]==='ar')a+=x[1];o[tm]=Math.min(o[tm],a)}d.pf.time=60;d.draw=JSON.parse(keep);return o});
 ok('Haut/Bas/Haut, direct arm sets per week whatever the draw: ≥ 4 at 30 min (was 0), ≥ 6 at 45 min (was 4), 12 at 60 min',arms[30]>=4&&arms[45]>=6&&arms[60]>=12,JSON.stringify(arms));
+// v2026-12-07i: calves in his A/B/C (asked by Invictus; before, only in Haut/Bas/Haut or as a 75-min bonus on C)
+const calf=await E(()=>{const d=D(),keep=JSON.stringify(d.draw||{}),pf={...d.pf},o={};for(const lvl of ['beg','int','adv'])for(const tm of [45,60,75]){let m=99;for(let k=0;k<20;k++){d.draw={};d.pf.time=tm;d.pf.lvl=lvl;
+  m=Math.min(m,eff('C').ex.filter(x=>x[0]==='scm'||x[0]==='lpc').reduce((a,x)=>a+x[1],0))}o[lvl+tm]=m}Object.assign(d.pf,pf);d.draw=JSON.parse(keep);return o});
+ok('His C (legs): calves kept from 60 min at every level, whatever the draw (was 0 below 75 min)',calf.beg60>=2&&calf.int60>=2&&calf.adv60>=2&&calf.int75>=3,JSON.stringify(calf));
 // a pair is tried before an accessory goes: when the time is that short, the arm pair is done as a superset, not dropped
 const pr=await E(()=>{const ex=[['idp',3,8,12,120,2,2,0],['lpd',3,8,12,120,2,2.5,1],['bcc',2,10,12,60,1,1,5],['oce',2,10,15,60,1,2.5,6]];return pairOne(ex,[5,6])&&ex[2][8]===1&&ex[3][8]===2&&ex[2][4]===15});
 ok('pairOne(): biceps then triceps back to back, 15 s between them',pr);
