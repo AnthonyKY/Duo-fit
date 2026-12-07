@@ -47,6 +47,21 @@ ok(tag+'Movement drawings stay in the frame (101 positions each); lip ≠ cp, lr
   const lrrFwd=hand('lrr',.5)[1]<hand('crd',.5)[1]-15;               // top view: the raise ends nearer the head than the fly
   const feet=[...motionPose('dh',.25).matchAll(/points="([^"]*)" stroke="#eef4ff"/g)].map(m=>Math.max(...m[1].split(' ').map(x=>+x.split(',')[1])));
   return inFrame&&rise('lip')>rise('cp')+25&&lrrFwd&&feet.length===2&&feet.every(y=>y<=212)}));
+// second pass (2026-12-07): the ten demos still ambiguous after the first review are told apart by what they show
+ok(tag+'Look-alike demos told apart: pd closes in front of a backrest, rdf opens to a T behind a chest pad; csr lever from above, tbr bar from the floor; ocr free hand stays on the thigh; clr leans away; rpd elbow fixed; obk top arm crosses over; lsw shows both directions',await E(()=>{try{
+  const lines=(id,u,color)=>[...motionPose(id,u).matchAll(new RegExp('points="([^"]*)" stroke="'+color+'"','g'))].map(m=>m[1].split(' ').map(p=>p.split(',').map(Number)));
+  const arm=(id,u)=>lines(id,u,'#f6bc91').at(-1),hand=(id,u)=>arm(id,u).at(-1),near=(a,b,d=.6)=>Math.hypot(a[0]-b[0],a[1]-b[1])<d;
+  const pad=id=>lines(id,0,'#55edc9').find(l=>l.length===2&&l[0][1]===l[1][1]&&l[1][0]-l[0][0]>=50);
+  const pdRdf=Math.abs(hand('pd',.5)[0]-160)<12&&Math.abs(hand('rdf',.5)[0]-160)>70&&pad('pd')[0][1]<118&&pad('rdf')[0][1]>118;
+  const lever=(id,pv)=>{const r=[0,.15,.3,.5].map(u=>Math.hypot(hand(id,u)[0]-pv[0],hand(id,u)[1]-pv[1]));return Math.max(...r)-Math.min(...r)<.6};
+  const rows=lever('csr',[268,95])&&lever('tbr',[72,208])&&motionPose('tbr',.2).includes('r="15" fill="#435e86"')&&!motionPose('csr',.2).includes('r="15"');
+  const farEnd=(id,u)=>lines(id,u,'#667fa7').at(-1).at(-1);
+  const oneArm=near(farEnd('ocr',0),[173,158])&&near(farEnd('ocr',.5),[173,158])&&!near(farEnd('scr',0),farEnd('scr',.5),10);
+  const headX=id=>+motionPose(id,0).match(/cx="([0-9.]+)" cy="[0-9.]+" r="13"/)[1];
+  const rpd=near(arm('rpd',0)[1],arm('rpd',.5)[1])&&hand('rpd',.5)[1]>arm('rpd',.5)[1][1]+25;
+  const obk=hand('obk',0)[0]>190&&hand('obk',.5)[0]<100;
+  const lsw=motionPose('lsw',.25).includes('points="214,66 214,219"')&&motionPose('lsw',.75).includes('points="96,40 96,219"');
+  return pdRdf&&rows&&oneArm&&headX('clr')>headX('cyr')+10&&rpd&&obk&&lsw}catch(e){return false}}));
 ok(tag+'Movement scrub, pause and session isolation',await E(()=>{
   const before=JSON.stringify(cur());showMotion('lp','');
   const d=document.querySelector('#movement'),slider=d.querySelector('input'),svg=d.querySelector('svg'),first=svg.innerHTML;

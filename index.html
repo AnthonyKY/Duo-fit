@@ -1208,6 +1208,40 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
     }
     return
   }
+  if(is('pd rdf bpa')){
+    // Top view, facing down the picture: horizontal arm sweeps are drawn without foreshortening.
+    // pd: back against the backrest, arms close in front of the chest; rdf: chest on the pad, arms open to a T;
+    // bpa: standing, straight arms, the band stretches as the hands open.
+    const sh=118,band=id==='bpa',open=id==='pd'?1-q:q,start=band?-14:-17,R=band?64:60;
+    if(band){for(const s of [-1,1])line('#eef4ff',8,[160+s*10,127],[160+s*11,139])}
+    else{
+      for(const s of [-1,1])leg([160+s*10,124],[160+s*14,168],[160+s*15,176],[160+s*15,186]);
+      line(mint,13,id==='pd'?[128,99]:[134,139],id==='pd'?[192,99]:[186,139]) // backrest (pd) or chest pad (rdf)
+    }
+    line(shirt,band?26:28,[140,sh],[180,sh]);head(160,sh-2);
+    const hands=[];
+    if(band){const end=s=>{const t=(start+(90-start)*open)*Math.PI/180;return [160+s*22+s*R*Math.sin(t),sh+R*Math.cos(t)]};line('#e9eff8',4-2*q,end(-1),end(1))}
+    for(const s of [-1,1]){
+      const a=[160+s*22,sh],at=deg=>P(a,s*R*Math.sin(deg*Math.PI/180),R*Math.cos(deg*Math.PI/180));
+      const c=at(start+(90-start)*open),b=band?mix(a,c,.5):P(mix(a,c,.5),s*4,-4);
+      line(gold,2,...Array.from({length:13},(_,k)=>at(start+(90-start)*k/12)));
+      if(!band){const pivot=P(a,s*3,-9);rail(pivot,c);dot(steel,6,...pivot)}
+      arm(a,b,c);if(!band)dot(mint,5,...c);hands.push(c)
+    }
+    return
+  }
+  if(id==='adr'){
+    // Seen from above and a little from the side, head to the right: hands, the kneeling knee and the side foot stay planted;
+    // only the hips sit back towards the heel. Height h is drawn up and to the left so arms and thigh keep their length.
+    const v=(x,y,h=0)=>[x-.3*h,y-.35*h],hx=132-26*q,hh=48-6*q,foot=v(138,22),knee=v(134,128);
+    leg(v(hx,101,hh),mix(v(hx,101,hh),foot,.5),foot,P(foot,11,-3));dot(mint,5,...foot); // the leg out to the side
+    const sa=v(hx+60,99,50),fh=v(196,97);arm(sa,mix(sa,fh,.5),fh,far);dot(mint,5,...fh);
+    line(gold,2,v(132,112,48),v(106,112,42));
+    line(shirt,30,v(hx,112,hh),v(hx+60,112,50));head(...v(hx+83,112,54));
+    leg(v(hx,123,hh),knee,v(92,128),v(83,128));dot(mint,5,...knee); // the kneeling leg
+    const na=v(hx+60,125,50),nh=v(196,127);arm(na,mix(na,nh,.5),nh);dot(mint,5,...nh);
+    mark(v(hx,112,hh));return
+  }
   if(is('lpd lpn')){
     // Oblique side view shows the small, fixed backward lean and the cable in front of the face.
     const hip=[146,155], shoulder=[131,98], hand=mix([155,32],[146,105]);
@@ -1228,15 +1262,18 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
   if(is('csr tbr sdr kbr')){
     // Chest contact is drawn on the underside of the trunk; feet are supported throughout.
     const hip=[140,146],shoulder=[188,109],hand=mix([192,177],[164,141]);
-    rail([64,216],[257,216]);bench([147,155],[200,115]);
-    leg(hip,[114,177],[88,210],[106,212]);
-    if(is('csr tbr')){
-      const pivot=[228,120];
-      const start=Math.atan2(177-pivot[1],192-pivot[0]),end=Math.atan2(141-pivot[1],164-pivot[0]);
-      const radius=Math.hypot(36,57),angle=start+(end-start)*q;
-      hand[0]=pivot[0]+radius*Math.cos(angle);hand[1]=pivot[1]+radius*Math.sin(angle);
-      rail(pivot,hand);rail(pivot,[252,216]);dot(steel,id==='tbr'?11:6,...mix(pivot,hand,.65))
+    rail([64,216],[257,216]);
+    // tbr: plate-loaded T-bar, the bar pivots on the floor behind the feet and runs under the pad, plates near the handles;
+    // csr: a lever hanging from a pivot up in front, weight stack on the frame. Same body, two machines you can tell apart.
+    const pivot=id==='tbr'?[72,208]:id==='csr'?[268,95]:null;
+    if(pivot){
+      const R=Math.hypot(192-pivot[0],177-pivot[1]),start=Math.atan2(177-pivot[1],192-pivot[0]),end=Math.atan2(140-pivot[1],167-pivot[0]),t=start+(end-start)*q;
+      hand[0]=pivot[0]+R*Math.cos(t);hand[1]=pivot[1]+R*Math.sin(t);
+      if(id==='tbr'){rail(pivot,hand);const plate=mix(pivot,hand,.8);dot('#435e86',15,...plate);dot(steel,6,...plate);dot(steel,6,...pivot)}
+      else{rail([268,70],[268,216]);rail([280,118],[302,118],[302,212],[280,212],[280,118]);rail(pivot,hand);dot(steel,7,...pivot)}
     }
+    bench([147,155],[200,115]);
+    leg(hip,[114,177],[88,210],[106,212]);
     body(hip,shoulder,[205,94]);arm(shoulder,bend(shoulder,hand,35,1),hand);
     if(id==='sdr')db(hand);
     else if(id==='kbr'){rail(hand,P(hand,-6,9),P(hand,6,9),hand);dot(steel,9,...P(hand,0,16))}
@@ -1284,17 +1321,19 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
     head(160,145);return
   }
   rail([40,220],[280,220]);
-  if(is('ms dsp pd rdf clr mlr lrr crd cyr cfl cfh rcf lpn slp apu dh scp abd add bpa wsl cer acr mwk rpd crc')){
-    const hang=is('apu dh'),seat=is('ms dsp pd rdf mlr lrr crd lpn slp scp abd add'),flat=is('dbf');
+  if(is('ms dsp clr mlr cyr cfl cfh rcf lpn slp apu dh scp abd add wsl cer acr mwk crc')){
+    const hang=is('apu dh'),seat=is('ms dsp mlr lpn slp scp abd add'),flat=is('dbf');
     const y=hang?(id==='apu'?86-46*q:72+3*q):seat?94:flat?67:60,top=id==='dh'?8:22; // dh: the shoulders settle as you relax
+    const lean=id==='clr'?9:0; // clr: one hand holds the machine, the body leans slightly away from the low pulley
     if(hang)rail([77,id==='dh'?220:215],[77,top],[243,top],[243,id==='dh'?220:215]); // dead hang: arms straight, feet off the floor
     if(seat||flat){rail([160,y+65],[160,215]);pad([132,y+66],[188,y+66])}
-    if(is('ms dsp pd wsl dbf'))line(mint,40,[160,y-5],[160,y+48]);
-    line(shirt,32,[160,y],[160,y+51]);head(160,y-26);
-    if(is('lrr crd rdf')){rail([160,y+27],[160,215]);line(mint,22,[160,y+10],[160,y+43])}
-    if(is('rpd crc'))cable([160,id==='crc'?211:8],[160,id==='crc'?135-49*q:74+43*q]);
+    if(id==='clr')rail([104,40],[104,216]);
+    if(id==='mlr')for(const s of [-1,1])rail([160+s*36,y-12],[160+s*36,215]);
+    if(is('ms dsp wsl dbf'))line(mint,40,[160,y-5],[160,y+48]);
+    line(shirt,32,[160+lean,y],[160,y+51]);head(160+lean*1.4,y-26);
+    if(id==='crc')cable([160,211],[160,135-49*q]);
     for(const s of [-1,1]){
-      const p=(x,h)=>[160+s*x,h],a=p(16,y);
+      const p=(x,h)=>[160+s*x,h],a=p(16,y);a[0]+=lean;
       const spread=is('abd add')?13+35*(id==='add'?1-q:q):id==='mwk'?20+(s===1?22*q:0):24;
       const knee=p(spread,hang?y+94:167),ankle=p(spread,hang?(id==='apu'?y+83:y+125):211);
       leg(p(9,y+56),knee,ankle,p(spread+8,ankle[1]+3));
@@ -1312,38 +1351,35 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
         if(id==='scp'){a[1]+=6*q;b=mix(a,c,.5)}
         if(!hang){const center=id==='slp'?c:[160,c[1]];cable([center[0],7],center);rail(center,c);pad(p(0,151),p(28,151))}
       }
-      if(is('clr mlr lrr crd cyr acr')&&(id!=='clr'||s===1)){
-        const angle=id==='acr'?0:75-(id==='cyr'?112:id==='lrr'?57:75)*q;
+      if(id==='clr'&&s===-1){c=[110,y+31];b=P(mix(a,c,.5),0,9)} // the free hand holds the machine
+      if(is('clr mlr cyr acr')&&(id!=='clr'||s===1)){
+        const angle=id==='acr'?0:75-(id==='cyr'?112:75)*q;
         const local=(start,r,t)=>arc(start,r,s===1?t:180-t);
         b=local(a,32,angle);c=local(b,31,angle+(id==='mlr'?35+30*q:8));
         if(id==='acr'){c=p(72+10*Math.cos(cycle),y+17*Math.sin(cycle));b=mix(a,c,.5);
           line(gold,2,...Array.from({length:25},(_,k)=>p(72+10*Math.cos(k*Math.PI/12),y+17*Math.sin(k*Math.PI/12))))} // the circle the hand draws
-        if(is('clr cyr'))cable(p(-100,210),c);
-        if(id==='mlr'){rail(p(72,165),P(b,s*8,-4));dot(mint,7,...P(b,s*7,-5))}
+        if(id==='clr')cable([104,206],c);if(id==='cyr')cable(p(-100,210),c);
+        if(id==='mlr'){ // the lever turns at shoulder height on the frame; its pad presses on the outside of the elbow
+          const pivot=P(a,s*3,-6),pad=P(b,s*7,-5);rail(p(36,y-6),pivot,pad);dot(steel,6,...pivot);dot(mint,7,...pad)}
       }
-      if(is('pd rdf rcf dbf bpa cfl cfh')){
-        const open=is('rdf rcf bpa')?q:1-q;
+      if(is('rcf dbf cfl cfh')){
+        const open=id==='rcf'?q:1-q;
         c=p(6+73*open,y+(id==='cfl'?45*open-18:id==='cfh'?50-62*open:0));
         b=P(mix(a,c,.5),s*(7-5*open),5);
-        if(is('pd rdf'))rail(p(65,39),c);
-        if(is('rcf cfl cfh'))cable(p(id==='rcf'?-100:110,id==='cfl'?211:id==='cfh'?13:y),c);
-        if(id==='bpa')line(gold,3,p(0,y),c)
+        if(is('rcf cfl cfh'))cable(p(id==='rcf'?-100:110,id==='cfl'?211:id==='cfh'?13:y),c)
       }
       if(id==='cer'&&s===1){c=p(-4+54*q,y+31);cable(p(-95,y+31),c)}
-
-      if(is('rpd crc')){
-        c=p(9+14*q,id==='rpd'?87+36*q:122-55*q);
-        line(steel,4,[160,id==='crc'?135-49*q:74+43*q],c)
-      }
-      arm(a,b,c);if(is('dsp lrr crd'))db(c)
+      if(id==='crc'){c=p(9+14*q,122-55*q);line(steel,4,[160,135-49*q],c)}
+      arm(a,b,c);if(id==='dsp')db(c)
     }
     return
   }
-  if(is('idp lip cp fdp sip bbp ibb cgb ske ezs dpo csr scr ocr mrw hsr sdr kbr tbr spc idc bcc bcu pcm ezp ezc czc mtr tdm mpo sap oce barpd fpl pal cc hmc')){
+  if(is('idp lip cp fdp sip bbp ibb cgb ske ezs dpo csr scr ocr mrw hsr sdr kbr tbr spc idc bcc bcu pcm ezp ezc czc mtr tdm mpo sap oce barpd rpd fpl pal cc hmc')){
     const flat=is('fdp bbp cgb ske ezs dpo'),incl=is('idp sip ibb'),prone=is('sdr kbr tbr spc'),
-      stand=is('bcc bcu ezc sap oce barpd fpl pal hmc'),row=is('scr ocr');
+      stand=is('bcc bcu ezc sap oce barpd rpd fpl pal hmc'),row=is('scr ocr');
     let hip=[147,stand?(id==="oce"?132:121):155],a=P(hip,flat?-58:incl?-51:prone?43:id==='idc'?-29:id==='lip'?-17:is('sap oce czc')?19:0,flat?0:incl?-29:prone?-40:-57);
     if(id==='cc'){hip=[131,167];a=mix([151,112],[175,142])}
+    if(id==='ocr')a=P(a,8*(1-q),1-q); // one arm: the shoulder reaches forward at the stretch
     if(prone){
       bench([156,166],[200,125]);leg(hip,[117,188],[80,211])
     }else if(id==='cc'){leg(hip,[160,209],[115,210],[101,213]);pad([143,217],[172,217])}
@@ -1356,6 +1392,10 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       if(is('csr mrw hsr'))pad([163,106],[163,139])
     }
     const h=id==='cc'?mix([162,92],[196,146]):P(a,flat?-24:incl?-21:prone?18:0,flat?0:incl?-12:prone?-14:-23);
+    if(row){ // far arm, behind the body: on the handle too (scr), or resting on the thigh (ocr, one arm only)
+      const fa=P(a,5,-3),fc=id==='scr'?P(mix(P(a,60,29),P(a,16,38)),5,-3):[173,158];
+      arm(fa,id==='scr'?bend(fa,fc,34,1):mix(fa,fc,.5),fc,far)
+    }
     body(hip,a,h);
     let b,c;
     if(flat||incl){
@@ -1366,7 +1406,7 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
     }else if(is('cp lip')){
       c=id==='lip'?P(a,16+40*q,6-44*q):P(a,16+50*q,6-5*q);b=bend(a,c,34,1);rail([228,190],c)
     }else if(is('csr scr ocr mrw hsr sdr kbr tbr')){
-      c=prone?mix(P(a,0,68),P(a,-28,33)):mix(P(a,60,id==='hsr'?-31:29),P(a,16,id==='hsr'||row?38:26));
+      c=prone?mix(P(a,0,68),P(a,-28,33)):mix(P(a,60,id==='hsr'?-31:29),id==='ocr'?P(a,12,47):P(a,16,id==='hsr'||row?38:26));
       b=bend(a,c,34,1);
       if(row)cable([267,149],c);
       if(is('mrw csr hsr tbr'))rail([259,id==='hsr'?41:210],c);
@@ -1382,9 +1422,13 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       if(preacher)pad(P(a,1,12),P(b,0,9));
       if(id==='czc')b=[185,149];
       if(id==='oce')b=P(a,12,-30);
-      c=arc(b,32,id==='oce'?150+126*q:id==='barpd'?-18+100*q:
+      c=arc(b,32,id==='oce'?150+126*q:id==='barpd'?-18+100*q:id==='rpd'?-30+125*q:
         preacher?40-126*(id==='mtr'?1-q:q):78-142*q);
       if(is('bcc bcu oce barpd'))cable([is('oce bcu')?66:229,id==='barpd'?9:210],c);
+      if(id==='rpd'){ // side view: the elbow stays at the ribs, the rope ends open at the bottom
+        const top=[229,9],k=mix(c,top,14/Math.hypot(top[0]-c[0],top[1]-c[1]));
+        cable(top,k);line('#e9eff8',4,P(c,-3-9*q,1+2*q),k,c);dot(skin,4,...P(c,-3-9*q,1+2*q));mark(b)
+      }
       if(is('pcm mtr'))rail(b,c);
       if(id==='hmc'){const other=arc(b,32,-64+142*q);arm(a,b,other,far);ndb(b,other)}
     }
@@ -1430,11 +1474,19 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       hip=[150,111+32*q];a=P(hip,10,-56);c=[153,122];b=bend(a,c,34,1);
       rail([207,219],[207,122],c);pad(P(hip,-22,52),P(hip,15,52));
       leg(hip,P(hip,0,42),P(hip,-44,42),P(hip,-53,50))
+    }else if(id==='lsw'&&u>=.5){
+      // Second half of the loop: the same leg swings side to side, seen from the front, one hand on the support.
+      const k=(1-Math.cos(Math.PI*4*u))/2,deg=(-25+70*k)*Math.PI/180,swing=[169,116];
+      rail([96,40],[96,219]);line(shirt,32,[160,60],[160,111]);head(160,34);
+      leg([151,116],[149,167],[149,211],[140,214]);
+      const f=P(swing,94*Math.sin(deg),94*Math.cos(deg));leg(swing,mix(swing,f,.5),f,P(f,9*Math.cos(deg),-9*Math.sin(deg)));
+      arm([144,60],[118,84],[101,92]);arm([176,60],[194,82],[180,104]);mark(f);return
     }else if(is('ckb gkm lsw')){
+      const ql=id==='lsw'?(1-Math.cos(Math.PI*4*u))/2:q; // lsw: first half of the loop, front-back seen from the side
       hip=[146,119];a=P(hip,id==='lsw'?0:22,-54);
       rail([214,66],[214,219]);c=[214,88];b=bend(a,c,33,1);
       leg(hip,[150,166],foot,P(foot,12,2),far);
-      const angle=id==='lsw'?57+66*q:92+29*q;
+      const angle=id==='lsw'?57+66*ql:92+29*q;
       const knee=arc(hip,45,angle);foot=arc(knee,45,angle+5);leg(hip,knee,foot);
       if(id==='ckb')cable([214,207],foot);
       if(id==='gkm'){pad(P(a,12,12),P(a,0,42));pad(P(foot,-8,-12),P(foot,-8,6))}
@@ -1487,11 +1539,17 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
   }
   if(is('dbg cup obk')){
     const hip=[155,203],a=[97,203-(id==='cup'?8*q:0)];
-    if(id==='obk'){ // overhead view, stacked knees stay still
-      pad([149,56],[149,184]);leg([149,136],[192,142],[188,190]);
-      body([149,136],[149,78]);arm([150,78],[183,78],[216,78],far);
-      const c=[149+66*Math.cos(Math.PI*q),78-9*Math.sin(Math.PI*q)];
-      arm([149,78],mix([149,78],c,.5),c);return
+    if(id==='obk'){
+      // Seen from the head end, lying on the left side: the bottom arm and the stacked knees stay on the floor,
+      // the chest turns and the top arm opens like a book cover, over the body and down behind.
+      const deg=Math.PI/180,state=v=>{const al=55*v*deg,th=(-30+235*v)*deg,top=[150-44*Math.sin(al),206-44*Math.cos(al)];
+        return [top,P(top,62*Math.cos(th),-62*Math.sin(th))]};
+      line(far,13,[152,199],[198,201]);line(far,13,[152,212],[198,213]);dot(far,8,198,201);dot(far,8,198,213);
+      const [top,c]=state(q);
+      line(shirt,30,[150,206],top);pad([128,201],[172,201]);head(150,185);
+      arm([150,206],[182,207],[214,208]);
+      line(gold,2,...Array.from({length:17},(_,k)=>state(k/16)[1]));
+      arm(top,mix(top,c,.5),c);mark([198,201]);return
     }
     body(hip,a,P(a,-23,0));
     if(id==='cup'){
@@ -1586,7 +1644,18 @@ function showMotion(id,m){
   const fr=li(),say=(a,b)=>fr?a:b,d=document.createElement('dialog');
   const warm=known(WU,id),title=warm?nmW(id):nm(id);
   const x=!warm&&machOk(m,id)?machs()[m]:null;
-  const view=['pal','obk','fpl','fpw'].includes(id)?say('Vue de dessus','Top view'):id==='dbf'?say('Vue depuis la tête','Head-end view'):['lrr','crd'].includes(id)?say('Vue de dessus · la poitrine reste sur le banc incliné.','Top view · the chest stays on the incline bench.'):'';
+  const views={
+    lrr:['Vue de dessus · la poitrine reste sur le banc incliné.','Top view · the chest stays on the incline bench.'],
+    pd:['Vue de dessus · le dos reste contre le dossier.','Top view · your back stays on the backrest.'],
+    rdf:['Vue de dessus · la poitrine reste contre le coussin.','Top view · your chest stays on the pad.'],
+    bpa:['Vue de dessus · bras tendus à hauteur d’épaules.','Top view · straight arms at shoulder height.'],
+    adr:['Vue de dessus, de biais · à quatre pattes ; mains, genou et pied restent posés, seules les hanches reculent.','Top view, slightly angled · on all fours; hands, knee and foot stay planted, only the hips sit back.'],
+    obk:['Vue depuis la tête, couché sur le côté · le bras du dessus s’ouvre comme un livre ; genoux et bras du dessous restent au sol.','Head-end view, lying on your side · the top arm opens like a book; knees and bottom arm stay down.'],
+    lsw:['Début de la boucle : avant-arrière, de profil · fin : sur le côté, de face.','First half: front-back, side view · second half: side to side, front view.'],
+    ocr:['Un bras à la fois · l’autre main se pose sur la cuisse.','One arm at a time · the other hand rests on the thigh.'],
+    clr:['Une main tient la machine, le buste penche légèrement à l’opposé.','One hand holds the machine, the torso leans slightly away.']};
+  views.crd=views.lrr;
+  const view=['pal','fpl','fpw'].includes(id)?say('Vue de dessus','Top view'):id==='dbf'?say('Vue depuis la tête','Head-end view'):views[id]?say(...views[id]):'';
   const hint=motionHold(id)?say('Maintien illustré · suis la durée prescrite.','Hold shown · follow the prescribed time.'):'';
   const setup=warm?WU[id][4+fr]:E[id][6+fr];
   d.id='movement';d.setAttribute('aria-label',title);
@@ -3261,7 +3330,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-07d";
+const VER="2026-12-07e";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
