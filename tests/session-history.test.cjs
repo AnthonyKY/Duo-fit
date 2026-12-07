@@ -132,3 +132,21 @@ test('mixed assisted and ordinary sets keep their tonnage across reload',()=>{
   const h=harness();
   assert.equal(h.run("D().mach={m1:{ex:'ms',n:'Demo',as:1}};D().logs.push({wk:'A',date:Date.now(),ex:{ms:[{w:10,r:5},{w:20,r:5}]},ms:{ms:['','m1']},mc:{ms:'m1'}});readState(JSON.stringify(S)).d.M.logs[0].vol"),50);
 });
+
+test('weekly direct sets stay within the current profile and calendar week',()=>{
+  const h=harness();
+  const view=h.run(`D().logs.push({date:Date.now(),wk:'B',ex:{idc:[{w:12,r:8},{w:12,r:8}]}},
+    {date:wk(Date.now())-1,wk:'B',ex:{idc:[{w:10,r:8}]}});
+    weeklyFocus()`);
+  assert.match(view,/Biceps · 2 \/ /);
+  h.run("switchProfile('F')");
+  assert.match(h.run('weeklyFocus()'),/Biceps · 0 \/ /);
+});
+test('remaining estimate uses only completed timed blocks',()=>{
+  const h=harness();
+  h.run("start('B',0);const key=xkey(0);cur().xt[key]={ms:xPlan(key)*1300,at:null}");
+  assert.equal(h.run('remainingEstimate().timed'),false);
+  h.run("for(const i of xIdx(key))for(const s of cur().ex[i])s.ok=1");
+  assert.equal(h.run('remainingEstimate().timed'),true);
+  assert.ok(h.run('remainingEstimate().minutes>=Math.ceil(remMin())'));
+});
