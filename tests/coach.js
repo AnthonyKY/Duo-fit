@@ -34,7 +34,8 @@ ok('1. iPhone SE: session screen fits (warm-up card, timer buttons)',await fit()
 await E(()=>{const e=cur().pl[1];e[1]=3;e[2]=8;e[3]=12;e[4]=96;go()});
 ok('1. (setup) exercise 2 target = 5:00',await E(()=>Math.round(xPlan(xkey(1)))===300));
 await tap(card(1).locator('.xt.x0'));
-ok('1. Touching "Lancer l\'exercice" starts it',await E(()=>cur().xr===xkey(1))&&(await card(1).locator('[data-xk]').textContent()).includes('0:00 / 5:00'));
+// since v2026-12-07j the chip shows the effort (stopped during the rest); rest and total against the time planned come under it
+ok('1. Touching "Lancer l\'exercice" starts it',await E(()=>cur().xr===xkey(1))&&(await card(1).locator('[data-xk]').textContent())==='0:00'&&(await card(1).locator('[data-xs]').textContent()).includes('total 0:00 / 5:00 prévu'));
 const st=async()=>E(()=>{const el=document.querySelector(`[data-xk="${xkey(1)}"]`),lb=document.querySelector(`[data-xb="${xkey(1)}"]`);return{t:el.querySelector('.xv').textContent,c:['xok','xwarn','xover'].find(z=>el.classList.contains(z)),l:lb.textContent}});
 await p.clock.runFor(300e3);let s=await st();ok('1. 5:00 → still green, "dans le temps prévu"',s.t==='5:00'&&s.c==='xok'&&s.l==='dans le temps prévu',JSON.stringify(s));
 await p.clock.runFor(1e3);s=await st();ok('1. 5:01 → amber, "dépassement ≤ 10 %"',s.t==='5:01'&&s.c==='xwarn'&&s.l.includes('≤ 10'),JSON.stringify(s));

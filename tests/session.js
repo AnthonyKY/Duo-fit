@@ -247,7 +247,7 @@ const lv6=await E(()=>({rows:[...document.querySelectorAll('[data-row^="0-"]')].
 ok(tag+'6. List view: "＋ 1 série" under the rows adds row "4+"',lv6.rows.length===n06+1&&lv6.rows.at(-1)===`${n06+1}+`,JSON.stringify(lv6));
 await E(()=>{const j=cur().ex[0].length-1;setv(0,j,'r','9');cur().ex[0][j].touchedR=true;go()});
 ok(tag+'6. Once something is typed in it, no "− 1 série" (nothing typed is ever thrown away)',await E(()=>!canDrop(0)));
-const mx6=await E(()=>{for(let k=0;k<12;k++)addSet(1);const n=cur().ex[1].length,msg=$('notice').textContent;while(canDrop(1))dropSet(1);return{n,msg,back:cur().ex[1].length}});
+const mx6=await E(()=>{for(let k=0;k<12;k++)addSet(1);const n=cur().ex[1].length,msg=$('notice').textContent;while(canDrop(1)&&cur().ex[1].at(-1).add)dropSet(1);return{n,msg,back:cur().ex[1].length}}); // since v2026-12-07j a planned set can come off too (tests/series.js): only the added ones here
 ok(tag+'6. At most 10 sets per exercise, said so; the empty extra sets can all be taken off again',mx6.n===10&&mx6.msg.includes('10 séries au maximum')&&mx6.back===n06,JSON.stringify(mx6));
 const fl6=await E(()=>{done(0,cur().ex[0].length-1);const id=sid(0),e=[...cx()[0]];Object.keys(cur().ex).forEach(i=>cur().ex[i].forEach((q,k)=>{if(!q.ok){setv(+i,k,'w',q.w||'10');setv(+i,k,'r','10');q.touchedR=true;done(+i,k)}}));
   fin();$('action-accept').click();const l=D().logs.at(-1),sets=l.ex[id],nx=nextOf(id,sets,e,0),old=nextOf(id,sets.map(q=>({w:q.w,r:q.r})),e,0);
