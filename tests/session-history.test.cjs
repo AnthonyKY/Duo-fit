@@ -114,3 +114,56 @@ test("suspended or locked for longer than the rest interval, session timer catch
   assert.equal(h.el("session-clock").textContent,"55:00");assert.equal(h.run("cur().rest.remainingMs"),0);
   const b=harness({shared:h.shared,now:Date.UTC(2026,10,13,12,56)});assert.equal(b.el("session-clock").textContent,"56:00");
 });
+
+for(const field of ['cur().cm','cur().wd.m','D().logs[0].plan']){
+  test('reject markup in imported '+field,()=>{
+    const h=harness();
+    h.run("start('A',0);D().logs.push({date:Date.now(),wk:'A',ex:{},clock:10})");
+    h.run(field+"='<img data-test>'");
+    assert.throws(()=>h.run("readState(JSON.stringify(S))"));
+  });
+}
+test('outside workout editor cannot overwrite the other profile',()=>{
+  const h=harness();
+  h.run("S.d.F.logs.push({wk:'A',date:Date.now(),ex:{},note:'original',vol:0,sets:0});offOpen('A');offSave();offEdit(0);switchProfile('F');offSave()");
+  assert.equal(h.run("D().logs[0].note"),'original');
+});
+test('mixed assisted and ordinary sets keep their tonnage across reload',()=>{
+  const h=harness();
+  assert.equal(h.run("D().mach={m1:{ex:'ms',n:'Demo',as:1}};D().logs.push({wk:'A',date:Date.now(),ex:{ms:[{w:10,r:5},{w:20,r:5}]},ms:{ms:['','m1']},mc:{ms:'m1'}});readState(JSON.stringify(S)).d.M.logs[0].vol"),50);
+});
+
+test('weekly direct sets stay within the current profile and calendar week',()=>{
+  const h=harness();
+  const view=h.run(`D().logs.push({date:Date.now(),wk:'B',ex:{idc:[{w:12,r:8},{w:12,r:8}]}},
+    {date:wk(Date.now())-1,wk:'B',ex:{idc:[{w:10,r:8}]}});
+    weeklyFocus()`);
+  assert.match(view,/Biceps · 2 \/ /);
+  h.run("switchProfile('F')");
+  const her=h.run('weeklyFocus()');
+  assert.match(her,/Fessiers · 0 \/ /);assert.match(her,/Jambes · 0 \/ /);assert.doesNotMatch(her,/Biceps/);
+});
+test('remaining estimate uses only completed timed blocks',()=>{
+  const h=harness();
+  h.run("start('B',0);const key=xkey(0);cur().xt[key]={ms:xPlan(key)*1300,at:null}");
+  assert.equal(h.run('remainingEstimate().timed'),false);
+  h.run("for(const i of xIdx(key))for(const s of cur().ex[i])s.ok=1");
+  assert.equal(h.run('remainingEstimate().timed'),true);
+  assert.ok(h.run('remainingEstimate().minutes>=Math.ceil(remMin())'));
+});
+test('a body reading id carrying markup is renamed on import, the reading kept',()=>{
+  const h=harness();
+  const out=h.run(`D().body=[{id:'"><img data-test>',d:'2026-11-03',when:'fast',weight:82},{id:"x';alert(1);'",d:'2026-11-04',when:'fast',weight:81.5},{id:'b1k2',d:'2026-11-05',when:'fast',weight:81}];
+    JSON.stringify(readState(JSON.stringify(S)).d.M.body.map(b=>b.id+'|'+b.weight))`);
+  assert.equal(out,JSON.stringify(['b-2026-11-03-0|82','b-2026-11-04-1|81.5','b1k2|81']));
+});
+test('a superset panel or a pre-workout choice left open does not follow to the other profile',()=>{
+  const h=harness();
+  h.run("start('A',0);U.ss=1;U.prex=1;U.pa='bike';U.pe='hard';U.pm=2;switchProfile('F')");
+  assert.equal(h.run("JSON.stringify([U.ss,U.prex,U.pa,U.pe,U.pm])"),JSON.stringify([null,0,null,null,null]));
+});
+test('an exercise added after one was removed does not take over its timer',()=>{
+  const h=harness();
+  h.run("start('A',0);addEx('bcc');{const i=cx().length-1,k=xkey(i);xTap(i);cur().xt[k].ms=95000;cur().xt[k].at=null;removeEx(i)}addEx('pal')");
+  assert.equal(h.run("(()=>{const k=xkey(cx().length-1);return String(!!(cur().xt&&cur().xt[k]&&cur().xt[k].ms>0))})()"),'false');
+});

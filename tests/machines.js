@@ -32,6 +32,44 @@ const iMs=()=>E(()=>cx().findIndex((e,k)=>sid(k)==='ms'));
 // ======================================================================= 1. nothing set up: as before
 ok(tag+'1. No gym yet: no gym line on Today',!(await p.locator('.gyl').count()));
 await E(()=>{start('A',0)});let i=await iMs();
+// Preview a movement over an active session without modifying sets or timer timestamps.
+ok(tag+'Movement poses and variant coverage',await E(()=>motionIds.every(id=>
+  motionPose(id,0)!==motionPose(id,.5)&&Array.from({length:21},(_,i)=>motionPose(id,i/20)).every(svg=>!svg.includes('NaN')))
+  &&motionIds.every(id=>motionBtn(id,'').includes('showMotion'))&&!motionBtn('unknown','')&&ll().includes('Voir le mouvement')));
+// review of PR #21 (2026-12-07): every drawing stays in its frame; look-alike pairs are told apart — the incline machine
+// press goes up and forward, the chest press straight ahead; the incline lateral raise ends forward of the shoulders, the
+// rear-delt fly in a T; the dead hang has straight arms and the feet off the floor
+ok(tag+'Movement drawings stay in the frame (101 positions each); lip ≠ cp, lrr ≠ crd by their path; dead hang off the floor',await E(()=>{
+  const pts=s=>[...s.matchAll(/(-?[0-9.]+),(-?[0-9.]+)/g)].map(m=>[+m[1],+m[2]]);
+  const inFrame=motionIds.every(id=>Array.from({length:101},(_,i)=>motionPose(id,i/100)).every(s=>pts(s).every(([x,y])=>x>=-2&&x<=322&&y>=-2&&y<=237)));
+  const hand=(id,u)=>{const m=[...motionPose(id,u).matchAll(/points="([^"]*)" stroke="#f6bc91"/g)].at(-1);return m[1].split(' ').at(-1).split(',').map(Number)};
+  const rise=id=>hand(id,0)[1]-hand(id,.5)[1];                       // how much the hand climbs from start to end
+  const lrrFwd=hand('lrr',.5)[1]<hand('crd',.5)[1]-15;               // top view: the raise ends nearer the head than the fly
+  const feet=[...motionPose('dh',.25).matchAll(/points="([^"]*)" stroke="#eef4ff"/g)].map(m=>Math.max(...m[1].split(' ').map(x=>+x.split(',')[1])));
+  return inFrame&&rise('lip')>rise('cp')+25&&lrrFwd&&feet.length===2&&feet.every(y=>y<=212)}));
+// second pass (2026-12-07): the ten demos still ambiguous after the first review are told apart by what they show
+ok(tag+'Look-alike demos told apart: pd closes in front of a backrest, rdf opens to a T behind a chest pad; csr lever from above, tbr bar from the floor; ocr free hand stays on the thigh; clr leans away; rpd elbow fixed; obk top arm crosses over; lsw shows both directions',await E(()=>{try{
+  const lines=(id,u,color)=>[...motionPose(id,u).matchAll(new RegExp('points="([^"]*)" stroke="'+color+'"','g'))].map(m=>m[1].split(' ').map(p=>p.split(',').map(Number)));
+  const arm=(id,u)=>lines(id,u,'#f6bc91').at(-1),hand=(id,u)=>arm(id,u).at(-1),near=(a,b,d=.6)=>Math.hypot(a[0]-b[0],a[1]-b[1])<d;
+  const pad=id=>lines(id,0,'#55edc9').find(l=>l.length===2&&l[0][1]===l[1][1]&&l[1][0]-l[0][0]>=50);
+  const pdRdf=Math.abs(hand('pd',.5)[0]-160)<12&&Math.abs(hand('rdf',.5)[0]-160)>70&&pad('pd')[0][1]<118&&pad('rdf')[0][1]>118;
+  const lever=(id,pv)=>{const r=[0,.15,.3,.5].map(u=>Math.hypot(hand(id,u)[0]-pv[0],hand(id,u)[1]-pv[1]));return Math.max(...r)-Math.min(...r)<.6};
+  const rows=lever('csr',[268,95])&&lever('tbr',[72,208])&&motionPose('tbr',.2).includes('r="15" fill="#435e86"')&&!motionPose('csr',.2).includes('r="15"');
+  const farEnd=(id,u)=>lines(id,u,'#667fa7').at(-1).at(-1);
+  const oneArm=near(farEnd('ocr',0),[173,158])&&near(farEnd('ocr',.5),[173,158])&&!near(farEnd('scr',0),farEnd('scr',.5),10);
+  const headX=id=>+motionPose(id,0).match(/cx="([0-9.]+)" cy="[0-9.]+" r="13"/)[1];
+  const rpd=near(arm('rpd',0)[1],arm('rpd',.5)[1])&&hand('rpd',.5)[1]>arm('rpd',.5)[1][1]+25;
+  const obk=hand('obk',0)[0]>190&&hand('obk',.5)[0]<100;
+  const lsw=motionPose('lsw',.25).includes('points="214,66 214,219"')&&motionPose('lsw',.75).includes('points="96,40 96,219"');
+  return pdRdf&&rows&&oneArm&&headX('clr')>headX('cyr')+10&&rpd&&obk&&lsw}catch(e){return false}}));
+ok(tag+'Movement scrub, pause and session isolation',await E(()=>{
+  const before=JSON.stringify(cur());showMotion('lp','');
+  const d=document.querySelector('#movement'),slider=d.querySelector('input'),svg=d.querySelector('svg'),first=svg.innerHTML;
+  slider.value=500;slider.dispatchEvent(new Event('input',{bubbles:true}));
+  const valid=d.open&&d.scrollWidth<=d.clientWidth&&first!==svg.innerHTML&&d.textContent.includes('Lire');
+  d.querySelector('button').click();
+  return valid&&!d.open&&before===JSON.stringify(cur())
+}));
 ok(tag+'1. Workout: the machine press shows "Machine non précisée", its load from the history (40 kg)',(await p.locator('.mcl').first().textContent()).includes('Machine non précisée')&&await E(i=>cur().ex[i][0].w,i)===40);
 ok(tag+'1. Free weights have no machine line (dumbbells weigh the same everywhere)',await E(()=>{const k=cx().findIndex((e,j)=>E[sid(j)][4]==='DB');return k<0||!document.querySelectorAll('#v > .c')[k]?.querySelector('.mcl')}));
 

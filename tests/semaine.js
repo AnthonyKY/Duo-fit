@@ -33,6 +33,9 @@ await E(()=>{for(const k of['M','F']){const d=S.d[k];d.logs=[];d.cur=null;delete
 // ======================================================================= 1. the offer, fixed days kept on request
 let tx=await txt();
 ok(tag+'1. Lui, Today: the offer and the question "Combien de séances cette semaine ?"',tx.includes('Choisis chaque semaine ton nombre de séances')&&tx.includes('Combien de séances cette semaine ?'));
+// v2026-12-07g: the weekly summary's bars once used the class of these buttons (.wfb) and squashed them to a 6 px strip
+const wfH=await p.locator('.wfq .wfb').evaluate(g=>({row:g.getBoundingClientRect().height,btn:[...g.querySelectorAll('button')].map(x=>x.getBoundingClientRect().height)}));
+ok(tag+'1. The 1-4 buttons are real tap targets, not clipped (row and buttons at least 40 px high)',wfH.btn.length===4&&wfH.row>=40&&wfH.btn.every(h=>h>=40),JSON.stringify(wfH));
 ok(tag+'1. Thursday, nothing done: 4 days left, 1 to 4 all possible',tx.includes('Il reste 4 jours (aujourd\'hui compris)')&&await p.locator('.wfq .wfb button:not([disabled])').count()===4);
 ok(tag+'1. What each number gives is said',tx.includes('4 : A, B, C + D (dos, pecs et bras en plus)')&&tx.includes('2 : deux corps entier'));
 await tap(p.locator('.wfq button',{hasText:'Garder mes jours fixes'}));

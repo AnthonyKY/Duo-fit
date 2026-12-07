@@ -158,7 +158,7 @@ const d1=Math.round(msLogs[msLogs.length-1]*10)/10-Math.round(msLogs[0]*10)/10;
 ok('e1RM change shown ('+d1.toFixed(1)+')',pt.includes((d1>=0?'+':'')+(Math.round(d1*10)/10).toLocaleString('fr-FR')+' kg'),pt.slice(pt.indexOf('Force'),pt.indexOf('Force')+260));
 ok('e1RM chart has '+msLogs.length+' points',await E(()=>CH[0].hp.length)==msLogs.length);
 // tooltip by tapping chart
-const svg=p.locator('.ch svg').first();const bb=await svg.boundingBox();await p.mouse.move(bb.x+bb.width*0.15,bb.y+bb.height/2);
+const svg=p.locator('.ch svg').first();await svg.scrollIntoViewIfNeeded();const bb=await svg.boundingBox();await p.mouse.move(bb.x+bb.width*0.15,bb.y+bb.height/2);
 ok('Chart tooltip shows on touch',await p.locator('.ch .tt').first().isVisible()&&(await p.locator('.ch .tt').first().textContent()).includes('1RM'));
 // records table
 const row=p.locator('tr',{hasText:'Développé épaules machine'});const rt=await row.textContent();

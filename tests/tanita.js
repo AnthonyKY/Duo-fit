@@ -124,7 +124,9 @@ ok('6. Back to Him: his readings, and his unfinished form is still there',(await
 await tap(p.locator('#bdf button',{hasText:'Annuler'}));
 
 // ===== 7. backup / restore =====
-await E(()=>shareBackup());await p.waitForTimeout(50);
+const nSh=await E(()=>window.__shared.length);await E(()=>shareBackup());
+// the share stub reads the file asynchronously: wait for it (a fixed 50 ms was too short on a slow WebKit runner)
+await p.waitForFunction(n=>window.__shared.length>n,nSh,{timeout:5000}).catch(()=>{});
 const shared=await E(()=>window.__shared.at(-1));const bk=JSON.parse(shared.body);
 ok('7. Backup file contains both profiles\' readings with their conditions',bk.d.M.body.length===2&&bk.d.M.body.some(r=>r.when==='after'&&r.weight===73.1)&&bk.d.F.body.length===1&&!shared.body.includes('duofit-body-draft'));
 const f1=path.join(os.tmpdir(),'duofit-tanita.json');fs.writeFileSync(f1,shared.body);
