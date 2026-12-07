@@ -2465,7 +2465,7 @@ const avg=L.length/Math.max(1,Math.min(nW,wks.length-wks.findIndex(w=>w.ls.lengt
 const hd=d.hd.map(h=>({...h,x:dms(h.d)})).filter(h=>h.x&&inP(h.x)),bw=hd.filter(h=>h.w!=null),dw=bw.length>1?bw[bw.length-1].w-bw[0].w:null;
 // tiles
 const vol=L.reduce((a,l)=>a+l.vol,0),prc=L.filter(l=>l.pr&&l.pr.length).length;
-let h=`<h1>${t("prog")}</h1>${weeklyFocus()}${rqCard()}${per}<div class=tg>${tile(L.length,t("sess"),f1(avg)+" "+t("perw"))}${tile(f1(vol/1000)+" t",t("vol2"))}${tile(dw==null?"—":(dw>0?"+":"")+f1(dw)+kg,t("dw"))}${tile(L.reduce((a,l)=>a+l.sets,0),t("sets"))}</div>`;
+let h=`<h1>${t("prog")}</h1>${rqCard()}${per}<div class=tg>${tile(L.length,t("sess"),f1(avg)+" "+t("perw"))}${tile(f1(vol/1000)+" t",t("vol2"))}${tile(dw==null?"—":(dw>0?"+":"")+f1(dw)+kg,t("dw"))}${tile(L.reduce((a,l)=>a+l.sets,0),t("sets"))}</div>`;
 // strength
 const ids=[...new Set(L.flatMap(l=>Object.keys(l.ex)))].filter(i=>L.some(l=>l.ex[i]&&l.ex[i].some((s,k)=>e1(s.w,s.r)>0||(asOf(i,setM(l,i,k))&&+s.r>0&&+s.w>=0))));ids.sort((a,b)=>L.filter(l=>l.ex[b]).length-L.filter(l=>l.ex[a]).length);
 if(!ids.includes(U.ex))U.ex=ids[0]||"";
@@ -2511,7 +2511,7 @@ h+=`<div class=c><b>${t("wt")} (kg)</b>${bw.length>1?`<div class=lg><span><i cla
 h+=msCard();
 [["st",t("st"),""],["hr",t("hr")," bpm"],["sl",t("sl")," h"]].forEach(([f,l,u])=>{const a=hd.filter(x=>x[f]!=null);h+=`<div class=c><b>${l}</b>${lc(a.map(p=>({x:p.x,y:p[f],tip:`<b>${fd(p.x)}</b><br>${f1(p[f])}${u}`})))}</div>`});
 h+=`<div class=c><b>${t("paste")}</b><textarea id=hc placeholder="2026-11-13,80.2,9500,52,7.5"></textarea><button class=w onclick="impH()">${t("imp")}</button></div>`;
-return h}
+return h+weeklyFocus()}
 
 function historyEditor(log){
   const rows=Object.entries(log.ex).map(([id,sets])=>`<div style="margin-top:8px"><b>${nm(id)}</b>`+
