@@ -71,9 +71,13 @@ await E(()=>{delete S.d.M.gym;save()});await reopen();
 ok(tag+'6. Next time there: recognised',await E(()=>S.d.M.gyms.find(g=>g.id===S.d.M.gym)?.n)==='Salle Gymlib Juan');
 // "Pas de salle ici": remembered (rounded), never asked again there
 await here(FP,20,-0.08);await reopen();
+const gBefore=await E(()=>S.d.M.gym??null);
+const lab=await p.locator('.geoc label').evaluate(l=>{const i=l.querySelector('input').getBoundingClientRect(),t=document.createRange();t.selectNodeContents(l.firstChild);const r=t.getBoundingClientRect();return{below:i.top>=r.bottom-1,w:Math.round(i.width),lw:Math.round(l.getBoundingClientRect().width)}});
+ok(tag+'6. The name field sits under its label, full width (it was glued to it on iPhone)',lab.below&&lab.w>=lab.lw-2,JSON.stringify(lab));
 await tap(p.locator('.geoc button',{hasText:'Pas de salle ici'}));
-st=await E(()=>({no:S.d.M.pf.geoNo,gym:S.d.M.gym??null}));
-ok(tag+'6. "Pas de salle ici": place kept rounded to ~100 m, no gym',JSON.stringify(st.no)==='[{"lat":43.47,"lon":7.2}]'&&st.gym===null,JSON.stringify(st));
+st=await E(()=>({no:S.d.M.pf.geoNo,gym:S.d.M.gym??null,n:$('notice').textContent}));
+// v2026-12-07k (asked by Invictus, at home after a workout): it only remembers the place, the gym chosen stays
+ok(tag+'6. "Pas de salle ici": place kept rounded to ~100 m, the gym chosen unchanged, said so',JSON.stringify(st.no)==='[{"lat":43.47,"lon":7.2}]'&&st.gym===gBefore&&st.n.includes('Ta salle choisie ne change pas'),JSON.stringify(st)+' before '+gBefore);
 await reopen();
 ok(tag+'6. Same place later: not asked again',!(await p.locator('.geoc').count()));
 // ===================================================================== 7. refused / off / during a workout
