@@ -577,7 +577,10 @@ const nonnegative=v=>Number.isFinite(v)&&v>=0;
 const unit=(n,one,many)=>n+" "+t(n===1?one:many);
 function requireData(valid){if(!valid)throw Error("Invalid backup")}
 function readState(raw){
-  const data=JSON.parse(raw);
+  const data=JSON.parse(raw,(k,v)=>{
+    requireData(!["__proto__","toString","valueOf"].includes(k)&&(typeof v!=="number"||Number.isFinite(v)));
+    return v
+  });
   requireData(isRecord(data)&&isRecord(data.d)&&isRecord(data.d.M)&&isRecord(data.d.F));
   const state={...freshState(),...data,p:data.p==="F"?"F":"M",lg:["en","fr"].includes(data.lg)?data.lg:defaultLanguage};delete state._w;
   {const b=isRecord(data.bk)?data.bk:{};state.bk={at:Number.isFinite(b.at)?b.at:null,snz:Number.isFinite(b.snz)?b.snz:null}}
@@ -626,7 +629,7 @@ function readState(raw){
         if(!sets.length){delete log.ex[id];continue}
         for(const s of sets){requireData(isRecord(s)&&nonnegative(+s.w)&&Number.isInteger(+s.r)&&+s.r>0);s.w=+s.w;s.r=+s.r}
       }
-      Object.assign(log,workoutTotals(log.ex)); log.note=String(log.note??"");
+      requireData(log.plan==null||nonnegative(log.plan)); log.note=String(log.note??"");
       if(!nonnegative(log.dur))log.dur=0;
       for(const k of ["xs","wu","clock","durSec"])if(log[k]!=null&&!nonnegative(log[k]))delete log[k];
       if(log.cardio!=null){requireData(nonnegative(+log.cardio));log.cardio=+log.cardio}
@@ -635,11 +638,14 @@ function readState(raw){
       if(log.bw!=null&&!(Number.isFinite(log.bw)&&log.bw>=20&&log.bw<=400))delete log.bw;
       if(log.ma!=null){if(!isRecord(log.ma))delete log.ma;else{for(const [id,v] of Object.entries(log.ma))if(!(v===1&&isRecord(log.mc)&&known(log.mc,id)))delete log.ma[id];if(!Object.keys(log.ma).length)delete log.ma}}
       if(log.ms!=null){if(!isRecord(log.ms))delete log.ms;else for(const [id,a] of Object.entries(log.ms))if(!(Array.isArray(a)&&Array.isArray(log.ex[id])&&a.length===log.ex[id].length&&a.every(m=>m===""||mk2(m,id))))delete log.ms[id]}if(log.xt!=null&&!(Array.isArray(log.xt)&&log.xt.every(q=>isRecord(q)&&Array.isArray(q.ids)&&q.ids.every(x=>known(E,x))&&nonnegative(q.sec)&&nonnegative(q.plan))))delete log.xt;
+      refreshTotals(log,profile);
     }
     profile.logs.sort((a,b)=>a.date-b.date);profile.body=cleanBody(profile.body);
     const c=profile.cur;
     if(c!=null){
       requireData(isRecord(c)&&known(P[key],c.wk)&&Number.isFinite(c.start)&&isRecord(c.ex));
+      requireData(c.cm==null||nonnegative(c.cm));
+      for(const f of ["m","gm","ramp"])requireData(c.wd?.[f]==null||nonnegative(c.wd[f]));
       const plan=c.pl||P[key][c.wk].ex;
       requireData(Array.isArray(plan)&&plan.length&&plan.every((entry,i)=>Array.isArray(entry)&&known(E,entry[0])&&entry.slice(1,7).length===6&&entry.slice(1,7).every(nonnegative)&&Array.isArray(c.ex[i])&&c.ex[i].every(isRecord)));
       // slot index, superset flag, original rest: what the app writes, nothing else (the index becomes a timer key in the page)
@@ -677,7 +683,7 @@ function askAction(title,detail,accept,callback,cancel=t("cancel"),opts={}){
   pendingAction=callback;dialog.showModal();(opts.word?word:$("action-cancel")).focus();
 }
 function clearView(){
-  closeAction();Object.assign(U,{bd:null,bo:null,ball:false,ed:null,sum:null,open:-1,pick:null,wfe:0,mcp:null,mca:0,mce:null,asg:null,asx:null,gyp:0,gya:0,exm:null,ex:"",gi:null,sw:null,note:null,tl:false,chk:null,bk:false,wuo:0,rf:null,rfy:false,add:0,addg:"",lcx:0});
+  closeAction();Object.assign(U,{off:null,bd:null,bo:null,ball:false,ed:null,sum:null,open:-1,pick:null,wfe:0,mcp:null,mca:0,mce:null,asg:null,asx:null,gyp:0,gya:0,exm:null,ex:"",gi:null,sw:null,note:null,tl:false,chk:null,bk:false,wuo:0,rf:null,rfy:false,add:0,addg:"",lcx:0});
 }
 function applyStorage(raw){
   const next=raw===null?freshState():readState(raw);
@@ -824,7 +830,7 @@ function times(log){
   return{wall,ex,wu,timed,all,st:ex==null?null:ex<=0?"none":timed<all?"part":"full"}}
 function timeLine(log){const x=times(log),a=[`${t("sessT")} <b>${timeText(x.wall)}</b>`];
   if(x.st==="none")a.push(t("xNone"));else if(x.st)a.push(`${t("exTime")} ${timeText(x.ex)}${x.st==="part"?` (${t("xPart")(x.timed,x.all)})`:""}`);
-  if(x.wu)a.push(`${t("wuT")} ${timeText(x.wu)}`);if(log.plan)a.push(`${t("planned")} ${log.plan} min`);
+  if(x.wu)a.push(`${t("wuT")} ${timeText(x.wu)}`);if(log.plan)a.push(`${t("planned")} ${escapeHtml(log.plan)} min`);
   return"⏱ "+a.join(" · ")}
 // never more than the planned rest, even if the phone clock steps back (time sync, tests with a simulated clock)
 function restRemaining(timer,now=Date.now()){return timer.end==null?timer.remainingMs:Math.max(0,Math.min(Number.isFinite(timer.totalMs)?timer.totalMs:Infinity,timer.end-now))}
@@ -1007,7 +1013,7 @@ if(!l&&m&&D().logs.some(x=>x.ex[id]))return{w:"",t:t("s1m")(c[2],c[3],c[5])};if(
 {const moved=!!q&&((Number.isFinite(q.lo)&&Number.isFinite(q.hi)&&(q.lo!==c[2]||q.hi!==c[3]))||q.r<c[2]||q.r>c[3]+3),linked=mOf(l,id)===mm&&isRecord(l.ma)&&l.ma[id]===1;
 if((moved||linked)&&own.length){
   const o=nextOf(id,own,[id,c[1],c[2],c[3],c[4],c[5]],l.back,mm);if(o){if(o.k==="keep")o.r=Math.max(c[2],Math.min(c[3],o.minR));q={w:o.w,r:o.r,k:o.k,rng:moved?1:0}}}}
-if(q&&Number.isFinite(q.w)&&Number.isFinite(q.r)&&q.w>=0&&q.r>0)return{w:bw&&!q.w?0:q.w,t:t("s_nx")(q.w>0?fw(q.w)+" kg":"",q.r+nxUnit(id),q.k)+(q.rng?" "+t("s_rng")(c[2],c[3]+(isT(id)?" s":"")):""),rep:q.k==="reps"?1:0,r:q.r};const as=asOf(id,mm),s=own,w=(as?Math.min:Math.max)(...s.map(x=>x.w)),p=last(id,1,wk),pp=p?setsOn(p,id,mm):null;if(bw)return{w,t:s.length>=c[1]&&s.every(x=>x.r>=c[3])?t("s2b"):t("s3b")(c[3])};
+if(q&&Number.isFinite(q.w)&&Number.isFinite(q.r)&&q.w>=0&&q.r>0)return{w:bw&&!q.w?0:q.w,t:t("s_nx")(q.w>0?fw(q.w)+" kg":"",q.r+nxUnit(id),q.k)+(q.rng?" "+t("s_rng")(c[2],c[3]+(isT(id)?" s":"")):""),rep:q.k==="reps"?1:0,r:q.r};const as=asOf(id,mm),s=own,w=(as?Math.min:Math.max)(...s.map(x=>x.w)),p=last(id,1,wk,mm),pp=p?setsOn(p,id,mm):null;if(bw)return{w,t:s.length>=c[1]&&s.every(x=>x.r>=c[3])?t("s2b"):t("s3b")(c[3])};
 if(as){const st=incOf(id,mm);if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2]))return{w:rnd(id,w+Math.max(st,w*.1),mm),t:t("s4a")};if(s.length>=c[1]&&s.every(x=>x.r>=c[3]))return{w:Math.max(0,r2(w-st)),t:t("s2a")(fw(Math.min(st,w)))};return{w,t:t("s3")(fw(w),c[3])}}
 if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2])){const d=rnd(id,w*.9,mm);return{w:d<w?d:Math.max(0,r2(w-incOf(id,mm))),t:t("s4")}}
 if(s.length>=c[1]&&s.every(x=>x.r>=c[3])){const st=incOf(id,mm),up=rnd(id,w+st,mm),nx=up>w?up:r2(w+st);if((nx-w)/w>.1&&!s.every(x=>x.r>=c[3]+3)){const r=Math.min(c[3]+3,Math.min(...s.map(x=>x.r))+1);return{w,t:t("s5")(fw(nx),r,c[3]+3),rep:1,r}}return{w:nx,t:t("s2")(fw(r2(nx-w)))}}
@@ -1587,7 +1593,7 @@ function mcRead(){const d=D(),n=String($("mc-n").value||"").trim().slice(0,24);i
   return{n,g,set:String($("mc-s").value||"").trim().slice(0,60),inc:MINC.includes(inc)?inc:null,as:$("mc-a").checked?1:0}}
 function mAdd(i){const c=cur();if(!c||!Number.isInteger(i))return;const id=sid(i);if(!isMachEx(id))return;const v=mcRead();if(!v)return;
   const d=D(),m=newKey("m",Object.keys(machs()));d.mach={...machs(),[m]:{ex:id,...v}};U.mca=0;mPick(i,m)}
-function mEdit(m){const d=D(),x=machs()[m];if(!x)return;const v=mcRead();if(!v)return;d.mach={...machs(),[m]:{ex:x.ex,...v}};U.mce=null;save();go();notice(t("mSaved"))}
+function mEdit(m){const d=D(),x=machs()[m];if(!x)return;const v=mcRead();if(!v)return;d.mach={...machs(),[m]:{ex:x.ex,...v}};for(const l of d.logs)refreshTotals(l,d);U.mce=null;save();go();notice(t("mSaved"))}
 // the machine for this exercise in this workout (and next time in this gym); the sets not done yet take its load
 function mPick(i,m){const c=cur();if(!c||!Number.isInteger(i))return;const id=sid(i);if(!isMachEx(id)||(m&&!machOk(m,id)))return;const d=D();
   const was=mNow(id),entered=s=>s.ok||s.touchedR||s.touchedW||String(s.r??"").trim()!=="";for(const s of c.ex[i])if(entered(s)&&typeof s.m!=="string")s.m=was;
@@ -1620,11 +1626,11 @@ function asgPanel(m){const x=machs()[m],id=x.ex,ls=asgCands(id);if(!Array.isArra
 function asgTog(d){const a=Array.isArray(U.asx)?U.asx:[];U.asx=a.includes(d)?a.filter(x=>x!==d):[...a,d];go()}
 function asgDo(m){const x=machs()[m];if(!x)return;const id=x.ex,ds=new Set(asgCands(id).filter(l=>(U.asx||[]).includes(l.date)).map(l=>l.date));if(!ds.size)return;
   askAction(t("asgQ"),t("asgQd")(ds.size,nm(id),x.n),t("asgOk"),()=>{if(!machOk(m,id))return;let n=0;
-    for(const l of D().logs)if(ds.has(l.date)&&Array.isArray(l.ex[id])&&machsIn(l,id).every(q=>q==="")){l.mc={...(isRecord(l.mc)?l.mc:{}),[id]:m};l.ma={...(isRecord(l.ma)?l.ma:{}),[id]:1};n++}
+    for(const l of D().logs)if(ds.has(l.date)&&Array.isArray(l.ex[id])&&machsIn(l,id).every(q=>q==="")){l.mc={...(isRecord(l.mc)?l.mc:{}),[id]:m};l.ma={...(isRecord(l.ma)?l.ma:{}),[id]:1};refreshTotals(l,D());n++}
     U.asg=null;U.asx=null;save();go();notice(t("asgDone")(n,x.n))})}
 function asgUndo(m){const x=machs()[m];if(!x)return;const id=x.ex,ds=new Set(asgMine(m).map(l=>l.date));if(!ds.size)return;
   askAction(t("asgUQ"),t("asgUQd")(ds.size,x.n),t("asgUOk"),()=>{let n=0;
-    for(const l of D().logs)if(ds.has(l.date)&&isRecord(l.ma)&&l.ma[id]===1&&mOf(l,id)===m){delete l.mc[id];if(!Object.keys(l.mc).length)delete l.mc;if(isRecord(l.ms))delete l.ms[id];delete l.ma[id];if(!Object.keys(l.ma).length)delete l.ma;n++}
+    for(const l of D().logs)if(ds.has(l.date)&&isRecord(l.ma)&&l.ma[id]===1&&mOf(l,id)===m){delete l.mc[id];if(!Object.keys(l.mc).length)delete l.mc;if(isRecord(l.ms))delete l.ms[id];delete l.ma[id];if(!Object.keys(l.ma).length)delete l.ma;refreshTotals(l,D());n++}
     save();go();notice(t("asgUDone")(n))})}
 // Profile: machines by exercise, gyms
 function machCard(){const d=D(),ms=Object.entries(machs()).sort((a,b)=>nm(a[1].ex).localeCompare(nm(b[1].ex),S.lg)||a[1].n.localeCompare(b[1].n,S.lg));
@@ -1738,7 +1744,7 @@ function remMin(){const c=cur(),pl=cx();
   if(c.snapshot){
     const remaining=pl.flatMap((e,i)=>{const n=c.ex[i].filter(s=>!s.ok).length;if(!n)return[];const r=[...e];r[0]=sid(i);r[1]=n;return[r]});
     const w=c.wd,worked=Object.values(c.ex).some(a=>a.some(s=>s.ok));
-    const warm=w&&!worked?Math.max(0,(w.x?0:(w.ok?.[0]?0:w.gm)+w.d.filter((_,i)=>!w.ok?.[i+1]).length)+(w.ramp||0)):0;
+    const warm=w&&!worked?Math.max(0,(w.x?0:(w.ok?.[0]?0:w.gm)+w.d.filter((_,i)=>!w.ok?.[i+(w.gm>0?1:0)]).length)+(w.ramp||0)):0;
     return est(remaining,c.cmok?0:(num(c.cmv)||c.cm),warm)+(c.rest?restRemaining(c.rest)/60000:0);
   }
   let s=0;pl.forEach((e,i)=>{const un=c.ex[i].filter(x=>!x.ok).length;if(un)s+=(un*(40+e[4])+(c.ex[i].some(x=>x.ok)?0:90))/60});if(c.cm&&!c.cmok)s+=c.cm;return s}
@@ -1803,7 +1809,7 @@ function guidedWorkout(){
   else main=`<div class="c gd"><h2>🎉 ${t("allDone")}</h2><p class=mu>${t("allDoneX")}</p></div>`;
   const list=`<div class=c><b>${t("planT")}</b>${plan.map((e,i)=>{const id=sid(i),a=c.ex[i],fin=a.every(s=>s.ok);return`<div class=plr><button class="pli ${pos&&pos[0]===i?"cur":""}" onclick="U.gi=${i};U.sw=null;U.open=-1;go();scrollTo(0,0)"><span>${nm(id)}${c.swp&&c.swp[oix(i)]?" · "+t("today1"):""}</span><span class=dots>${a.map(s=>s.ok?"●":"○").join("")}</span></button>${fin?`<button class="hb plp" aria-label="+ ${t("setAdd")} · ${escapeHtml(nm(id))}" onclick="addSet(${i});scrollTo(0,0)">＋1</button>`:""}</div>`}).join("")}</div>`;
   const cardio=c.cm?`<div class=c><h2>🚶 ${t("cdT")}</h2><p class=mu>${t("cdx")}</p>
-    <div class=s style="grid-template-columns:1fr 48px"><input type=text inputmode=numeric pattern="[0-9]*" aria-label="${t("cdl")} (min)" id=cmin placeholder="${c.cm} min" value="${escapeHtml(c.cmv)}" oninput="cur().cmv=this.value;cur().cmTouched=true;save()"><button class="${c.cmok?"ok":""}" aria-label="${t("cdl")} ✓" aria-pressed="${!!c.cmok}" onclick="cdo()">✓</button></div></div>`:"";
+    <div class=s style="grid-template-columns:1fr 48px"><input type=text inputmode=numeric pattern="[0-9]*" aria-label="${t("cdl")} (min)" id=cmin placeholder="${escapeHtml(c.cm)} min" value="${escapeHtml(c.cmv)}" oninput="cur().cmv=this.value;cur().cmTouched=true;save()"><button class="${c.cmok?"ok":""}" aria-label="${t("cdl")} ✓" aria-pressed="${!!c.cmok}" onclick="cdo()">✓</button></div></div>`:"";
   // Mode Ermite: only what the set needs (exercise, set, load, reps, timers), "machine busy" and the list of the workout
 // (tap one to do it now); the rest behind "⋯ Outils"
   const zen=D().pf.erm&&!U.more,more=D().pf.erm?`<button class="hb ermm" onclick="U.more=!U.more;go()">${U.more?t("ermLess"):t("ermMore")}</button>`:"";
@@ -1832,6 +1838,9 @@ function workoutTotals(exercises,asSet=id=>ASSIST.has(id)){
   let volume=0,sets=0;
   for(const [id,items] of Object.entries(exercises))items.forEach((item,k)=>{if(!asSet(id,k))volume+=item.w*item.r;sets++});
   return {sets,vol:Math.round(volume)};
+}
+function refreshTotals(log,profile){
+  Object.assign(log,workoutTotals(log.ex,(id,k)=>ASSIST.has(id)||profile.mach?.[setM(log,id,k)]?.as===1))
 }
 function writeSessionEnd(log){
   const profile=D(),draft=profile.cur;if(!draft)return false;
@@ -1872,7 +1881,7 @@ function fin(){
     if(!Number.isSafeInteger(cardio)||cardio<=0){notice(t("cardioError"));return}
   }
   const ents={};cx().forEach((e,i)=>{ents[sid(i)]=e});
-  const totals=workoutTotals(ex),end=Date.now(),seconds=elapsedSeconds(c,end),real=c.xt?Math.floor(Object.keys(c.xt).reduce((a,k)=>a+xMs(k,end),0)/1000):0;
+  const totals=workoutTotals(ex,(id,k)=>asOf(id,xm[id][k])),end=Date.now(),seconds=elapsedSeconds(c,end),real=c.xt?Math.floor(Object.keys(c.xt).reduce((a,k)=>a+xMs(k,end),0)/1000):0;
   const xsNow=c.xt?Math.floor(Object.keys(c.xt).filter(k=>k!=="wu").reduce((a,k)=>a+xMs(k,end),0)/1000):0;
   const detail=totals.sets||cardio?[t("sessT")+" "+timeText(seconds)+(xsNow>0?" · "+t("exTime")+" "+timeText(xsNow):""),unit(totals.sets,"oneSet","sets"),totals.vol.toLocaleString(S.lg)+" kg",cardio?cardio+" min "+t("cdl"):""].filter(Boolean).join(" · ")+(pending?"\n"+t("autoSets")(pending):""):t("emptyFinish");
   askAction(t("finishQ"),detail,t("saveSession"),()=>{
@@ -1949,7 +1958,7 @@ function activeWorkout(){
   if(isGuided())return guidedWorkout();
   const c=cur(),plan=cx(),sets=Object.values(c.ex).flat(),count=sets.filter(s=>s.ok).length;
   const cardio=c.cm?`<div class=c><h2>🚶 ${t("cdT")}</h2><p class=mu>${t("cdx")}</p>
-    <div class=s style="grid-template-columns:1fr 48px"><input type=text inputmode=numeric pattern="[0-9]*" aria-label="${t("cdl")} (min)" id=cmin placeholder="${c.cm} min" value="${escapeHtml(c.cmv)}" oninput="cur().cmv=this.value;cur().cmTouched=true;save()"><button class="${c.cmok?"ok":""}" aria-label="${t("cdl")} ✓" aria-pressed="${!!c.cmok}" onclick="cdo()">✓</button></div></div>`:"";
+    <div class=s style="grid-template-columns:1fr 48px"><input type=text inputmode=numeric pattern="[0-9]*" aria-label="${t("cdl")} (min)" id=cmin placeholder="${escapeHtml(c.cm)} min" value="${escapeHtml(c.cmv)}" oninput="cur().cmv=this.value;cur().cmTouched=true;save()"><button class="${c.cmok?"ok":""}" aria-label="${t("cdl")} ✓" aria-pressed="${!!c.cmok}" onclick="cdo()">✓</button></div></div>`:"";
   return `<h1>${prog()[c.wk].n[li()]}${D().pf.erm?` <span class="xtg ermb">${t("ermBadge")}</span>`:""}</h1>${modeBar()}
     <div class="session-clock"><div><span class=mu>${t("wallT")}${c.pausedAt!=null?" · "+t("paused"):""}</span><strong id="session-clock" role="timer" aria-live="off">${timeText(elapsedSeconds(c))}</strong></div>
     <button onclick="toggleSessionClock()">${t(c.pausedAt==null?"pause":"resume")}</button></div>
@@ -2282,7 +2291,7 @@ function finishPrep(){const w=cur()?.wd;if(!w)return;w.ok=Array(w.d.length+1).fi
 function wuCard(){const c=cur(),w=c.wd;if(!isRecord(w)||!Array.isArray(w.d)||!known(WU,w.g)||(c.pre?.sk&&!U.wuo))return"";const k=li();w.ok=Array.isArray(w.ok)?w.ok:[];
   const its=[...(+w.gm>0?[[w.g,w.gm+" min",WU[w.g][4+k]]]:[]),...w.d.map(x=>[x,WU[x][2+k],WU[x][4+k]])],n=its.filter((_,j)=>w.ok[j]).length,started=Object.values(c.ex).flat().some(s=>s.ok);
   if(w.x||(started&&!U.wuo))return`<button class="w wub" onclick="U.wuo=1;cur().wd.x=0;save();go()">🔥 ${t("wuT")} · ${n}/${its.length} ✓ — ${t("wuShow")}</button>`;
-  return`<div class="c wuc"><div class="r wuh"><h2>🔥 ${t("wuT")}</h2><span class=mu>≈ ${w.m||""} min</span></div>${c.xt?`<div class=xline>${xChip("wu")}</div>`:""}${its.map(([x,dose,how],j)=>`<button class="wur ${w.ok[j]?"ok":""}" aria-pressed="${!!w.ok[j]}" onclick="wdT(${j})"><span class=wck>${w.ok[j]?"✓":""}</span><span class=wtx><b>${nmW(x)}</b>${dose?` <span class=wds>${dose}</span>`:""}<br><span class=mu>${how}</span></span></button>${motionBtn(x,"")}`).join("")}<p class=mu>${t("wuThen")}</p><button class=w onclick="finishPrep()">${t("wuClose")}</button></div>`}
+  return`<div class="c wuc"><div class="r wuh"><h2>🔥 ${t("wuT")}</h2><span class=mu>≈ ${escapeHtml(w.m||"")} min</span></div>${c.xt?`<div class=xline>${xChip("wu")}</div>`:""}${its.map(([x,dose,how],j)=>`<button class="wur ${w.ok[j]?"ok":""}" aria-pressed="${!!w.ok[j]}" onclick="wdT(${j})"><span class=wck>${w.ok[j]?"✓":""}</span><span class=wtx><b>${nmW(x)}</b>${dose?` <span class=wds>${dose}</span>`:""}<br><span class=mu>${how}</span></span></button>${motionBtn(x,"")}`).join("")}<p class=mu>${t("wuThen")}</p><button class=w onclick="finishPrep()">${t("wuClose")}</button></div>`}
 // ===== the warm-up adapts to what was done on the way (v2026-11-25a): cycling or walking to the gym already warmed the
 // body, so the cardio part is cut or skipped; the joints of the day (shoulders, hips, back) still get their mobility;
 // the light ramp-up sets before the first exercise always stay. "Skip" keeps them too.
@@ -2356,7 +2365,7 @@ dms=s=>{
   const [y,m,d]=s.split("-").map(Number),date=new Date(y,m-1,d);
   return tday(date.getTime())===s?date.getTime():null;
 };
-function ax(mn,mx){const r=mx-mn||Math.abs(mx)||1,st=Math.pow(10,Math.floor(Math.log10(r/2))),s=[1,2,2.5,5,10].map(k=>k*st).find(k=>r/k<=4)||st*10,a=Math.floor(mn/s)*s,b=Math.ceil(mx/s)*s,t=[];for(let v=a;v<=b+1e-9;v+=s)t.push(+v.toFixed(6));return t}
+function ax(mn,mx){const r=mx-mn||Math.abs(mx)||1,st=Math.pow(10,Math.floor(Math.log10(r/2))),s=[1,2,2.5,5,10].map(k=>k*st).find(k=>r/k<=4)||st*10,a=Math.floor(mn/s)*s,b=Math.ceil(mx/s)*s,t=[];for(let v=a;Number.isFinite(v)&&v<=b+s*1e-6&&t.length<12;v+=s)t.push(+v.toFixed(6));return t}
 // line chart: pts [{x,y,tip}], opt.ma second series (line), opt.raw=true draws pts as muted dots only
 function lc(pts,o={}){pts=pts.filter(p=>p.y!=null&&!isNaN(p.y));if(!pts.length)return`<p class=mu>${t("nod")}</p>`;if(pts.length<2)return`<div class=ts style="margin:6px 0">${pts[0].tip.replace(/<br>/g," · ")}</div><p class=mu>${t("one2")}</p>`;
 const W=320,H=160,L=38,R=12,T=10,B=24,all=pts.concat(o.ma||[]),tk=ax(Math.min(...all.map(p=>p.y)),Math.max(...all.map(p=>p.y))),mn=tk[0],mx=tk[tk.length-1],
@@ -2466,10 +2475,10 @@ const isoDay=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${String(d.getM
 // (fixed days: the 3 workouts of his programme only)
 function offBestWk(mg,ms){const fl=flexOn(),ks=fl?[...new Set([...freqT()[wfOf(wkIso(ms??Date.now())).n||3],...Object.keys(prog())])]:base3();
   let best=ks[0],bs=-1e9;for(const w of ks){const gs=wkGroups(w),sc=mg.filter(g=>gs.includes(g)).length*10-gs.filter(g=>BODY.includes(g)&&!mg.includes(g)).length;if(sc>bs){bs=sc;best=w}}return best}
-function offOpen(w){const g=w?[...new Set(prog()[w].ex.map(e=>GR[e[0]]).filter(x=>OFF_G.includes(x)))]:[];U.off={i:null,d:isoDay(Date.now()),g,m:null,n:""};U.ed=null;U.tab="hist";go();scrollTo(0,0)}
-function offEdit(i){const l=D().logs[i];if(!l?.off)return;U.off={i,d:isoDay(l.date),g:[...l.mg],m:l.dur||null,n:l.note||""};go();scrollTo(0,0)}
-function offSave(){const o=U.off;if(!o)return;const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.d||""),today=isoDay(Date.now());
-  if(!m||o.d>today){notice(t("offDateBad"));return}
+function offOpen(w){const g=w?[...new Set(prog()[w].ex.map(e=>GR[e[0]]).filter(x=>OFF_G.includes(x)))]:[];U.off={owner:S.p,i:null,d:isoDay(Date.now()),g,m:null,n:""};U.ed=null;U.tab="hist";go();scrollTo(0,0)}
+function offEdit(i){const l=D().logs[i];if(!l?.off)return;U.off={owner:S.p,i,d:isoDay(l.date),g:[...l.mg],m:l.dur||null,n:l.note||""};go();scrollTo(0,0)}
+function offSave(){const o=U.off;if(!o||o.owner!==S.p||(o.i!=null&&!D().logs[o.i]?.off))return;const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.d||""),today=isoDay(Date.now());
+  if(!m||dms(o.d)===null||o.d>today){notice(t("offDateBad"));return}
   const g=OFF_G.filter(x=>o.g.includes(x));if(!g.length){notice(t("offNeed"));return}
   const profile=D(),old=o.i!=null?profile.logs[o.i]:null,date=o.d===today?(old&&isoDay(old.date)===today?old.date:Date.now()):new Date(+m[1],+m[2]-1,+m[3],12).getTime();
   const log={...(old||{}),pr:[],date,wk:offBestWk(g,date),ex:{},off:1,mg:g,dur:o.m||0,note:String(o.n||"").slice(0,300),tg:{},nx:{},...workoutTotals({})};
@@ -2665,7 +2674,7 @@ function aiPrompt(log){const pf=D().pf,fr=S.lg==="fr",L2=[];const sx=pf.sex==="f
   const lvl={beg:fr?"débutant":"beginner",int:fr?"intermédiaire":"intermediate",adv:fr?"avancé":"advanced"}[pf.lvl]||"";
   L2.push(fr?"Analyse ma séance de musculation. Mes charges étaient-elles bien choisies, et que changer à la prochaine séance (charges, répétitions, repos) ? Réponds en 5 points courts.":"Analyse my strength workout. Were my loads well chosen, and what should I change next time (loads, reps, rest)? Answer in 5 short points.");
   L2.push((fr?"Profil : ":"Profile: ")+[sx,pf.age?pf.age+(fr?" ans":" y"):"",pf.h?pf.h+" cm":"",curW()?f1(curW())+" kg":"",lvl,goal].filter(Boolean).join(", ")+"."+(pf.back?(fr?" Dos sensible (lombaires) : pas de charge sur la colonne.":" Sensitive lower back: no spinal loading."):""));
-  L2.push((fr?"Séance : ":"Workout: ")+prog()[log.wk].n[li()]+", "+fd(log.date)+", "+(fr?"durée ":"duration ")+Math.round(times(log).wall/60)+" min"+(times(log).st==="part"||times(log).st==="full"?(fr?", temps d'exercice mesuré ":", measured exercise time ")+Math.round(times(log).ex/60)+" min"+(times(log).st==="part"?(fr?" (mesure partielle)":" (partly measured)"):""):"")+(log.plan?` (${fr?"prévue":"planned"} ${log.plan} min)`:"")+".");
+  L2.push((fr?"Séance : ":"Workout: ")+prog()[log.wk].n[li()]+", "+fd(log.date)+", "+(fr?"durée ":"duration ")+Math.round(times(log).wall/60)+" min"+(times(log).st==="part"||times(log).st==="full"?(fr?", temps d'exercice mesuré ":", measured exercise time ")+Math.round(times(log).ex/60)+" min"+(times(log).st==="part"?(fr?" (mesure partielle)":" (partly measured)"):""):"")+(log.plan?` (${fr?"prévue":"planned"} ${escapeHtml(log.plan)} min)`:"")+".");
   const before=D().logs.filter(l=>l.date<log.date);
   for(const id of Object.keys(log.ex)){const tg=log.tg&&log.tg[id];
     for(const m of machsIn(log,id)){const sets=setsOn(log,id,m),as=asOf(id,m),pv0=[...before].reverse().find(l=>setsOn(l,id,m).length),pv=pv0?setsOn(pv0,id,m):null,f=s=>fs(id,s)+(as?" "+(fr?"d'assistance":"assistance"):"");
@@ -2693,7 +2702,7 @@ function addPanel(){if(!U.add)return`<button class="w addb" onclick="U.add=1;U.a
 // an added exercise: 2 sets, its usual rep range; it lives only in today's workout (never in the program or the draw)
 function addEntry(id,q){const rx=rxOf(id),pf=D().pf,c=cur(),e=[id,...rx,q];e[1]=2;if(XR[id])[e[2],e[3]]=XR[id][pf.lvl==="beg"?1:0];if(pf.lvl==="beg")e[5]=Math.min(4,e[5]+1);if(c&&c.back>=1)e[5]=Math.min(4,e[5]+1);return e}
 function addTime(id){return budgetParts([addEntry(id,999)],0,0).total}
-function addEx(id){const c=cur();if(!c||!known(E,id)||!eligible(id,id)||(c.back===2&&(SAFE[id]||AX.includes(id))))return;ensurePl();const pf=D().pf;let q=200;while(c.pl.some(e=>e[7]===q))q++;
+function addEx(id){const c=cur();if(!c||!known(E,id)||!eligible(id,id)||(c.back===2&&(SAFE[id]||AX.includes(id))))return;ensurePl();const pf=D().pf;let q=200;while(c.pl.some(e=>e[7]===q)||c.xt?.["k"+q]||c.xf?.["k"+q]||c.swp?.[q])q++;
   const e=addEntry(id,q);
   const w=startW(id,e,c.wk,c.back);
   c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(budgetParts([e],0,0).total)))}
@@ -3147,9 +3156,9 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-06b";
+const VER="2026-12-07a";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
-if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null){location.replace(location.pathname+"?v="+m[1]);return}
+if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
 $("action-accept").onclick=()=>{if(actionWord&&$("action-word").value.trim().toUpperCase()!==actionWord)return;const action=pendingAction;closeAction();if(action)action()};
 $("action-cancel").onclick=closeAction;

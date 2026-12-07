@@ -6,19 +6,20 @@ self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate",event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>/^duofit-v[0-9]+$/.test(k)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 function keyOf(url){const u=new URL(url);return u.origin+u.pathname}
 function withTimeout(promise,ms){return new Promise((resolve,reject)=>{const id=setTimeout(()=>reject(new Error("timeout")),ms);promise.then(v=>{clearTimeout(id);resolve(v)},e=>{clearTimeout(id);reject(e)})})}
 self.addEventListener("fetch",event=>{
   const request=event.request,url=new URL(request.url);
   if(request.method!=="GET"||url.origin!==self.location.origin)return;
+  if(!SHELL.some(path=>new URL(path,self.location).pathname===url.pathname))return;
   if(url.searchParams.has("nocache"))return; // update check: network only
   event.respondWith((async()=>{
-    const cache=await caches.open(CACHE);
+    const cache=await caches.open(CACHE).catch(()=>null);if(!cache)return fetch(request);
     try{
       const response=await withTimeout(fetch(request),request.mode==="navigate"?4000:8000);
-      if(response&&response.ok)cache.put(keyOf(request.url),response.clone());
+      if(response&&response.ok)event.waitUntil(cache.put(keyOf(request.url),response.clone()).catch(()=>{}));
       return response;
     }catch(error){
       const hit=await cache.match(keyOf(request.url))||await cache.match(request,{ignoreSearch:true});

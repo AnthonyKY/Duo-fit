@@ -114,3 +114,21 @@ test("suspended or locked for longer than the rest interval, session timer catch
   assert.equal(h.el("session-clock").textContent,"55:00");assert.equal(h.run("cur().rest.remainingMs"),0);
   const b=harness({shared:h.shared,now:Date.UTC(2026,10,13,12,56)});assert.equal(b.el("session-clock").textContent,"56:00");
 });
+
+for(const field of ['cur().cm','cur().wd.m','D().logs[0].plan']){
+  test('reject markup in imported '+field,()=>{
+    const h=harness();
+    h.run("start('A',0);D().logs.push({date:Date.now(),wk:'A',ex:{},clock:10})");
+    h.run(field+"='<img data-test>'");
+    assert.throws(()=>h.run("readState(JSON.stringify(S))"));
+  });
+}
+test('outside workout editor cannot overwrite the other profile',()=>{
+  const h=harness();
+  h.run("S.d.F.logs.push({wk:'A',date:Date.now(),ex:{},note:'original',vol:0,sets:0});offOpen('A');offSave();offEdit(0);switchProfile('F');offSave()");
+  assert.equal(h.run("D().logs[0].note"),'original');
+});
+test('mixed assisted and ordinary sets keep their tonnage across reload',()=>{
+  const h=harness();
+  assert.equal(h.run("D().mach={m1:{ex:'ms',n:'Demo',as:1}};D().logs.push({wk:'A',date:Date.now(),ex:{ms:[{w:10,r:5},{w:20,r:5}]},ms:{ms:['','m1']},mc:{ms:'m1'}});readState(JSON.stringify(S)).d.M.logs[0].vol"),50);
+});
