@@ -82,8 +82,8 @@ rpd:["Rope pushdown","Extension triceps corde","Triceps","Triceps","C",0,"Elbows
 oce:["Overhead cable extension","Extension triceps au-dessus de la tête","Triceps","Triceps","C",1,"Slight hinge, elbows by ears, extend and stretch.","Buste un peu penché, coudes près des oreilles, tendre puis étirer.","Arching back.","Cambrer le dos.",["rpd"]],
 cc:["Cable crunch","Crunch à la poulie","Abs","Abdos","C",0,"Kneel, curl ribs toward pelvis; hips still.","À genoux, enrouler les côtes vers le bassin ; hanches fixes.","Pulling with arms.","Tirer avec les bras.",["pl"]],
 pl:["Plank (seconds)","Gainage (secondes)","Core","Sangle abdominale","BW",0,"Forearms down, glutes tight, ribs down, straight line.","Avant-bras au sol, fessiers serrés, côtes basses, corps aligné.","Sagging hips.","Bassin qui s'affaisse.",["cc"]],
-lpd:["Lat pulldown","Tirage vertical","Lats, biceps","Grand dorsal, biceps","C",0,"Slightly wide grip, small lean back, pull to upper chest.","Prise un peu large, léger recul, tirer vers le haut de la poitrine.","Pulling behind neck; swinging.","Tirer derrière la nuque ; balancer.",["scr"]],
-csr:["Chest-supported row","Rowing poitrine appuyée","Mid back, lats","Milieu du dos, dorsaux","M",0,"Chest on pad, drive elbows back, squeeze shoulder blades.","Poitrine sur le coussin, coudes vers l'arrière, serrer les omoplates.","Chest leaving pad.","Décoller la poitrine.",["scr"]],
+lpd:["Lat pulldown","Tirage vertical","Lats, biceps","Grand dorsal, biceps","C",0,"Sit with thighs anchored and a slight, steady backward lean. Drive the elbows down to bring the bar in front towards the upper chest.","Assis, cuisses calées, buste légèrement incliné en arrière et stable. Descendre les coudes pour amener la barre devant soi vers le haut de la poitrine.","Pulling behind neck; swinging.","Tirer derrière la nuque ; balancer.",["scr"]],
+csr:["Chest-supported row","Rowing poitrine appuyée","Mid back, lats","Milieu du dos, dorsaux","M",0,"For the version shown, face the inclined chest pad with feet planted. Pull the handles towards the ribs with the chest supported.","Sur la variante illustrée, prendre appui face au coussin incliné, pieds stables. Tirer les poignées vers les côtes sans décoller la poitrine.","Chest leaving pad.","Décoller la poitrine.",["scr"]],
 scr:["Seated cable row","Tirage horizontal poulie","Back","Dos","C",0,"Tall torso, pull to navel, no rocking.","Buste droit, tirer au nombril, sans balancer.","Rocking with lower back.","Balancer avec le bas du dos.",["csr"]],
 rdf:["Reverse pec deck","Oiseau à la machine","Rear delts","Arrière d'épaule","M",0,"Chest on pad, arms wide, pull back to shoulder line.","Poitrine contre le coussin, bras écartés, tirer jusqu'à la ligne des épaules.","Using traps.","Tirer avec les trapèzes.",["clr"]],
 idc:["Incline DB curl","Curl incliné haltères","Biceps","Biceps","DB",1,"Bench 60°, arms behind torso, curl without swinging.","Banc à 60°, bras derrière le buste, fléchir sans élan.","Shoulders rolling forward.","Épaules qui avancent.",[]],
@@ -1190,6 +1190,41 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       return P(mix(a,b,.5),-dy*k,dx*k)
     };
   const far='#667fa7',cycle=Math.PI*2*u;
+  if(is('lpd lpn')){
+    // Oblique side view shows the small, fixed backward lean and the cable in front of the face.
+    const hip=[146,155], shoulder=[131,98], hand=mix([155,32],[146,105]);
+    const width=id==='lpd'?14:4; // projected grip width
+    rail([76,217],[236,217],[236,9],[158,9]);cable([158,9],hand);
+    rail([146,169],[146,216]);pad([124,167],[170,167]);
+    leg(hip,[189,159],[188,210],[208,213]);
+    pad([166,147],[182,148]);rail([181,146],[212,146],[212,215]);
+    const farHand=P(hand,width,-3),nearHand=P(hand,-width,3);
+    const farShoulder=P(shoulder,5,-2);
+    arm(farShoulder,bend(farShoulder,farHand,36,1),farHand,far);
+    body(hip,shoulder,[125,75]);
+    arm(shoulder,bend(shoulder,nearHand,36,1),nearHand);
+    if(id==='lpd')line('#e9eff8',4,P(nearHand,-5,1),hand,P(farHand,5,-1));
+    else{line(steel,4,nearHand,P(hand,0,-6),farHand)}
+    mark(nearHand);return
+  }
+  if(is('csr tbr sdr kbr')){
+    // Chest contact is drawn on the underside of the trunk; feet are supported throughout.
+    const hip=[140,146],shoulder=[188,109],hand=mix([192,177],[164,141]);
+    rail([64,216],[257,216]);bench([147,155],[200,115]);
+    leg(hip,[114,177],[88,210],[106,212]);
+    if(is('csr tbr')){
+      const pivot=[228,120];
+      const start=Math.atan2(177-pivot[1],192-pivot[0]),end=Math.atan2(141-pivot[1],164-pivot[0]);
+      const radius=Math.hypot(36,57),angle=start+(end-start)*q;
+      hand[0]=pivot[0]+radius*Math.cos(angle);hand[1]=pivot[1]+radius*Math.sin(angle);
+      rail(pivot,hand);rail(pivot,[252,216]);dot(steel,id==='tbr'?11:6,...mix(pivot,hand,.65))
+    }
+    body(hip,shoulder,[205,94]);arm(shoulder,bend(shoulder,hand,35,1),hand);
+    if(id==='sdr')db(hand);
+    else if(id==='kbr'){rail(hand,P(hand,-6,9),P(hand,6,9),hand);dot(steel,9,...P(hand,0,16))}
+    else dot(mint,4,...hand);
+    return
+  }
   if(id==='mwk'){
     // Lead foot steps out, trailing foot follows; reverse on the return.
     const left=115+48*Math.max(0,2*q-1),right=157+48*Math.min(1,2*q),mid=(left+right)/2;
@@ -1494,7 +1529,7 @@ function motionPose(id,u){
     const d=Math.hypot(a-x,b-y),k=side*Math.sqrt(len*len-d*d/4)/d;
     return [(x+a)/2-(b-y)*k,(y+b)/2+(a-x)*k]
   }
-  if(!['lp','dlr','lpd'].includes(id)){
+  if(!['lp','dlr'].includes(id)){
     motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold);
     return out
   }
@@ -1509,35 +1544,18 @@ function motionPose(id,u){
     line(skin,9,[80,104],[88,139],[121,157]);line(steel,5,[119,163],[135,163]);
     dot(gold,5,...knee)
   }else{
-    const pull=id==='lpd',y=pull?94:57,bar=25+75*q;
-    line(steel,3,[72,224],[248,224]);
-    if(pull){
-      line(steel,5,[79,220],[79,8],[241,8],[241,220]);
-      line(steel,8,[160,166],[160,219]);line(mint,8,[133,167],[187,167])
-    }
-    line(shirt,31,[160,y],[160,y+54]);head(160,y-26);
+    const y=57;
+    line(steel,3,[72,224],[248,224]);line(shirt,31,[160,y],[160,y+54]);head(160,y-26);
     for(const s of [-1,1]){
       const p=(dx,dy)=>[160+s*dx,dy],shoulder=p(16,y);
       line(pants,15,p(9,y+61),p(24,169),p(24,215));line(mint,9,p(24,218),p(34,218));
-      let elbow,hand;
-      if(pull){
-        hand=p(47,bar);elbow=joint(shoulder,hand,38,s);
-        line(gold,2,p(69,25),p(69,100));dot(gold,4,...p(69,bar))
-      }else{
-        function arm(v){
-          const a=.25+1.32*v,b=a-.16;
-          const e=p(16+36*Math.sin(a),y+36*Math.cos(a));
-          return [e,[e[0]+s*34*Math.sin(b),e[1]+34*Math.cos(b)]]
-        }
-        [elbow,hand]=arm(q);
-        line(gold,2,...Array.from({length:18},(_,i)=>arm(i/17)[1]))
+      function arm(v){
+        const a=.25+1.32*v,b=a-.16,e=p(16+36*Math.sin(a),y+36*Math.cos(a));
+        return [e,[e[0]+s*34*Math.sin(b),e[1]+34*Math.cos(b)]]
       }
-      line(skin,9,shoulder,elbow,hand);dot(gold,5,...elbow);
-      if(!pull){dot(steel,10,...hand);dot('#fff',4,...hand)}
-    }
-    if(pull){
-      line(mint,8,[132,151],[188,151]);line(steel,2,[160,8],[160,bar]);
-      line('#fff',4,[106,bar],[214,bar]);for(const x of [113,207])dot(skin,5,x,bar)
+      const [elbow,hand]=arm(q);
+      line(gold,2,...Array.from({length:18},(_,i)=>arm(i/17)[1]));
+      line(skin,9,shoulder,elbow,hand);dot(gold,5,...elbow);dot(steel,10,...hand);dot('#fff',4,...hand)
     }
   }
   return out
@@ -3218,7 +3236,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-07b";
+const VER="2026-12-07c";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
