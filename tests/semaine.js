@@ -42,7 +42,7 @@ await tap(p.locator('.wfq button',{hasText:'Garder mes jours fixes'}));
 tx=await txt();
 ok(tag+'1. "Garder mes jours fixes": the question goes, Today as before (fixed days)',await E(()=>D().pf.flex)===0&&!(await p.locator('.wfq').count())&&tx.includes('Jour de récupération')&&tx.includes('séances sur les 7 derniers jours'));
 await E(()=>{navigate('plan')});
-ok(tag+'1. Plan: the fixed days, plus the way back to the weekly number',await p.locator('#v select').count()===7&&await p.locator('.wfon').count()===1);
+ok(tag+'1. Plan: the fixed days, plus the way back to the weekly number',await p.locator('#v .c.r select').count()===7&&await p.locator('.wfon').count()===1);
 await tap(p.locator('.wfon button',{hasText:'Choisir 1 à 4 séances par semaine'}));
 ok(tag+'1. Turned on from Plan: back on Today with the question (no offer text this time)',await E(()=>D().pf.flex===1&&U.tab==='today')&&await p.locator('.wfq').count()===1&&!(await txt()).includes('🆕 Choisis'));
 
@@ -155,7 +155,7 @@ await E(()=>{S.p='M';S.lg='en';save();navigate('today')});tx=await txt();
 ok(tag+'12. English',tx.includes('My week · 0/1')&&tx.includes('Suggested workout : Z — Full body: the essentials'));
 await E(()=>{S.lg='fr';save();navigate('plan')});
 await tap(p.locator('#v > button',{hasText:'Revenir aux jours fixes'}));
-ok(tag+'12. Back to fixed days from Plan, the weekly numbers kept for later',await E(()=>D().pf.flex===0&&Object.keys(D().wf).length===3)&&await p.locator('#v select').count()===7);
+ok(tag+'12. Back to fixed days from Plan, the weekly numbers kept for later',await E(()=>D().pf.flex===0&&Object.keys(D().wf).length===3)&&await p.locator('#v .c.r select').count()===7);
 
 // ======================================================================= 13. Profile: his A/B/C or Upper / Lower / Upper, his choice
 // what versions older than this one require to read the data: fixed days, workouts and the one in progress all A, B or C

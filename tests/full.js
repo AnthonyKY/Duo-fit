@@ -127,11 +127,12 @@ await p.click('text=Abandonner');await p.click('#action-accept');
 // ===== History =====
 await p.click('nav >> text=Historique');
 let ht=await p.textContent('#v');
-ok('History lists 5 sessions newest first',(await p.locator('.c').count())==5&&ht.indexOf('23 nov')<ht.indexOf('2 nov'),'');
+// since v2026-12-07l a calendar card sits on top of History: the entries are counted by their own class
+ok('History lists 5 sessions newest first',(await p.locator('.history-entry').count())==5&&ht.indexOf('23 nov')<ht.indexOf('2 nov'),'');
 ok('History shows plank as seconds','includes',true);
 ok('History plank "30 s"',ht.includes('30 s'));
 // edit oldest session (Mon 2 Nov, A): change first set reps 12->10, delete idp sets
-const cards=p.locator('.c');const last=cards.nth(4);await last.locator('text=Modifier').click();
+const cards=p.locator('.history-entry');const last=cards.nth(4);await last.locator('text=Modifier').click();
 await p.locator('input[data-e=ms][data-j="0"][data-k=r]').fill('10');
 for(let j=0;j<3;j++)await p.locator(`input[data-e=idp][data-j="${j}"][data-k=r]`).fill('');
 await p.click('text=Enregistrer');

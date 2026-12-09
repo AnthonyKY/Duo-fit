@@ -42,7 +42,7 @@ await tap(p.locator('.wfq button',{hasText:'Garder mes jours fixes'}));
 tx=await txt();
 ok(tag+'1. "Garder mes jours fixes": question gone, her fixed days as before',await E(()=>S.d.F.pf.flex)===0&&!(await p.locator('.wfq').count())&&tx.includes('séances sur les 7 derniers jours'));
 await E(()=>{navigate('plan')});
-ok(tag+'1. Plan: her fixed days, and the way to the weekly number',await p.locator('#v select').count()===7&&await p.locator('.wfon').count()===1&&(await p.textContent('.wfon')).includes('ischios et fessiers'));
+ok(tag+'1. Plan: her fixed days, and the way to the weekly number',await p.locator('#v .c.r select').count()===7&&await p.locator('.wfon').count()===1&&(await p.textContent('.wfon')).includes('ischios et fessiers'));
 await tap(p.locator('.wfon button',{hasText:'Choisir 1 à 4 séances par semaine'}));
 ok(tag+'1. Turned on: back on Today with the question',await E(()=>S.d.F.pf.flex===1&&U.tab==='today')&&await p.locator('.wfq').count()===1);
 
@@ -119,7 +119,7 @@ await E(()=>{S.lg='fr';save();go()});
 // ======================================================================= 9. an old backup of hers: nothing changes until she answers
 await E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));delete x.d.F.pf.flex;delete x.d.F.wf;x.d.F.sched={'2':'A','4':'B','6':'C'};localStorage.setItem('duofit',JSON.stringify(x))});
 await p.reload();await E(()=>{S.p='F';save();navigate('plan')});
-ok(tag+'9. Old data (no weekly number): her fixed days read as before',await E(()=>JSON.stringify(S.d.F.sched))==='{"2":"A","4":"B","6":"C"}'&&await E(()=>!flexOn())&&await p.locator('#v select').count()===7);
+ok(tag+'9. Old data (no weekly number): her fixed days read as before',await E(()=>JSON.stringify(S.d.F.sched))==='{"2":"A","4":"B","6":"C"}'&&await E(()=>!flexOn())&&await p.locator('#v .c.r select').count()===7);
 
 ok(tag+'No errors, no native dialogs',!errs.length&&await E(()=>window.__nd.length===0),errs.join(' | '));
 await ctx.close();
