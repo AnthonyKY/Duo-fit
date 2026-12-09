@@ -36,8 +36,11 @@ ok(tag+'1. The list offered is the one the programme allows for that movement, p
 
 const now0=await E(()=>draw('A').ids[1]),choice=opts.pool.find(x=>x!==now0);
 await p.locator('#mainc details').first().evaluate(d=>d.open=true);
+const acc0=await E(()=>{const dr=draw('A');return{ids:dr.ids.filter((x,o)=>SL.M.A[o][1]!=='m'),wu:dr.wu.join(',')}});
 await p.selectOption('[data-main="A1"]',choice);
 let st=await E(()=>({sub:D().sub.A1,ids:draw('A').ids,eff:eff('A').ex.map(e=>e[0]),n:$('notice').textContent}));
+const acc1=await E(()=>{const dr=draw('A');return{ids:dr.ids.filter((x,o)=>SL.M.A[o][1]!=='m'),wu:dr.wu.join(',')}});
+ok(tag+'1. Choosing a main exercise leaves the rest of the session as it was (accessories, warm-up)',JSON.stringify(acc0)===JSON.stringify(acc1),JSON.stringify([acc0,acc1]));
 ok(tag+'1. Chosen: kept for A (same place as "Toujours"), the next A opens with it',st.sub===choice&&st.ids[1]===choice&&st.eff.includes(choice)&&st.n.includes('principal de A'),JSON.stringify(st));
 ok(tag+'1. The other sessions do not change',await E(()=>!D().sub.B0&&!D().sub.C0));
 ok(tag+'1. Profil lists it with the other pinned exercises',await E(()=>{navigate('set');return document.querySelector('#varc').textContent.includes(nm(D().sub.A1))}));
@@ -45,6 +48,7 @@ await E(()=>{U.tab='plan';go()});
 await p.locator('#mainc details').first().evaluate(d=>d.open=true);
 await p.selectOption('[data-main="A1"]','');
 ok(tag+'1. "Au choix de l\'appli": back to the draw, shown as "En ce moment : …"',await E(()=>D().sub.A1===undefined)&&(await p.textContent('#mainc')).includes('En ce moment :'));
+ok(tag+'1. … and the app\'s choice is the block\'s one again (not the exercise chosen before), the rest unchanged',await E(()=>draw('A').ids[1])===now0&&JSON.stringify(await E(()=>{const dr=draw('A');return{ids:dr.ids.filter((x,o)=>SL.M.A[o][1]!=='m'),wu:dr.wu.join(',')}}))===JSON.stringify(acc0));
 // the rules of the draw still apply: an exercise no longer allowed is not offered, a pin that became impossible is said
 await E(c=>{D().sub.A1=c;D().pf.gear=['M','C'];save();go()},choice);
 st=await E(()=>{const [pt,,bid]=slotOf('A',1);return{pool:allowed(pt,bid),ok:allowed(pt,bid).includes(D().sub.A1),txt:document.querySelector('#mainc').textContent}});
@@ -85,8 +89,9 @@ await tap(p.locator('.cd',{hasText:'8'}).first());
 ok(tag+'2. Tapping a day shows its workout in the list',await E(()=>{const el=document.getElementById('h'+(D().logs.length-1));const r=el.getBoundingClientRect();return el.classList.contains('hl')&&r.top>=0&&r.bottom<=innerHeight+1}));
 ok(tag+'2. Days without a workout do nothing',await p.locator('.cd',{hasText:'2'}).first().isDisabled());
 ok(tag+'2. Fits the screen',await fits());
-await E(()=>{S.p='F';save();go()});
-ok(tag+'2. Elle: her own calendar (no workout of his)',(await p.textContent('.calc')).includes('Aucune séance ce mois-ci'));
+await tap(p.locator('.calh button').first());
+await E(()=>{switchProfile('F')});
+ok(tag+'2. Elle: her own calendar (no workout of his), on the current month even after his was moved back',/décembre 2026/i.test(await p.textContent('.calc'))&&(await p.textContent('.calc')).includes('Aucune séance ce mois-ci'));
 await E(()=>{S.p='M';S.lg='en';save();go()});
 tx=await p.textContent('.calc');
 ok(tag+'English',/December 2026/i.test(tx)&&tx.includes('5 workouts on 5 days')&&await E(()=>t('mainCT'))==='My main exercises');

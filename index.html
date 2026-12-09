@@ -699,7 +699,7 @@ function askAction(title,detail,accept,callback,cancel=t("cancel"),opts={}){
 }
 function clearView(){
   document.querySelector("#movement")?.close();
-  closeAction();Object.assign(U,{off:null,ss:null,prex:0,pa:null,pe:null,pm:null,bd:null,bo:null,ball:false,ed:null,sum:null,open:-1,pick:null,wfe:0,mcp:null,mca:0,mce:null,asg:null,asx:null,gyp:0,gya:0,exm:null,ex:"",gi:null,sw:null,note:null,tl:false,chk:null,bk:false,wuo:0,rf:null,rfy:false,add:0,addg:"",lcx:0,geo:null,geoAt:0,comp:null});
+  closeAction();Object.assign(U,{off:null,ss:null,prex:0,pa:null,pe:null,pm:null,bd:null,bo:null,ball:false,ed:null,sum:null,open:-1,pick:null,wfe:0,mcp:null,mca:0,mce:null,asg:null,asx:null,gyp:0,gya:0,exm:null,ex:"",gi:null,sw:null,note:null,tl:false,chk:null,bk:false,wuo:0,rf:null,rfy:false,add:0,addg:"",lcx:0,geo:null,geoAt:0,comp:null,calM:null,mainOpen:null});
 }
 function applyStorage(raw){
   const next=raw===null?freshState():readState(raw);
@@ -2228,7 +2228,7 @@ function mainCard(){const d=D(),k=li(),ws=mainWs();if(!ws.length)return"";
       return`<label class=mainr><span>${t("mainSlot")(GN[GR[bid]]?.[k]||"")}</span><select data-main="${w}${o}" onchange="setMain('${w}',${o},this.value)"><option value="" ${pin&&pool.includes(pin)?"":"selected"}>${t("mainAuto")}</option>${pool.map(id=>`<option value="${id}" ${pin===id?"selected":""}>${nm(id)}</option>`).join("")}</select>${!(pin&&pool.includes(pin))&&now?`<span class=mu>${t("mainNow")(nm(now))}</span>`:""}${pool.length===1?`<span class=mu>${t("mainOnly")}</span>`:""}${pin&&!pool.includes(pin)?`<span class=mu>${t("mainGone")(nm(pin))}</span>`:""}</label>`}).join("");
     return`<details class=maind${U.mainOpen===w?" open":""} ontoggle="if(this.open)U.mainOpen='${w}'"><summary><b>${wl(w)}</b> ${prog()[w].n[k]}</summary>${rows}</details>`}).join("")}</div>`}
 function setMain(w,o,id){const d=D();if(cur()||!known(prog(),w)||SL[S.p][w]?.[o]?.[1]!=="m")return;const [pt,,bid]=slotOf(w,o);
-  if(id&&!allowed(pt,bid).includes(id))return;if(id)d.sub[w+o]=id;else delete d.sub[w+o];if(isRecord(d.draw))delete d.draw[w];U.mainOpen=w;save();go();
+  if(id&&!allowed(pt,bid).includes(id))return;if(id)d.sub[w+o]=id;else delete d.sub[w+o];U.mainOpen=w;save();go(); // the draw keeps the other exercises (soft keep)
   notice(id?t("mainSet")(nm(id),wl(w)):t("mainBack")(wl(w)))}
 // ===== Sessions per week (Him): 1 to 4 workouts this week, the programme follows day by day =====
 // 3 = the usual A/B/C; 4 adds D (2nd hit for back, chest, arms); 2 = two full-body; 1 = one full-body minimum dose.
@@ -2501,9 +2501,12 @@ function useMap(){const m={};for(const l of D().logs)for(const id in l.ex)m[id]=
 function vsig(){const pf=D().pf;return[vmode(),pf.lvl,pf.back?1:0,blkInfo().b,pf.noOverhead,pf.gear.join(","),pf.no.join(",")].join("|")}
 // the draw is kept until the workout is saved, so the preview on Today is exactly what starts
 function draw(w,again){const d=D(),pf=d.pf;if(!isRecord(d.draw))d.draw={};let dirty=false;if(pf.r0==null){pf.r0=wkNo(Date.now());dirty=true}
-  const mode=vmode(),sg=vsig()+"|"+Object.entries(d.sub).filter(([key])=>key.startsWith(w)).map(([key,id])=>key+id).join(","),old=d.draw[w],keep=!again&&isRecord(old)&&old.sig===sg,nS=SL[S.p][w].length,um=useMap(),
+  const mode=vmode(),sg=vsig()+"|"+Object.entries(d.sub).filter(([key])=>key.startsWith(w)).map(([key,id])=>key+id).join(","),old=d.draw[w],keep=!again&&isRecord(old)&&old.sig===sg,
+    // only a chosen exercise changed (Planning, "Toujours", unpinned): the rest of the draw stays as it was
+    soft=!again&&!keep&&isRecord(old)&&typeof old.sig==="string"&&old.sig.startsWith(vsig()+"|"),nS=SL[S.p][w].length,um=useMap(),
     lw=d.logs.filter(l=>l.wk===w&&!l.off).at(-1),prev=new Set(lw?Object.keys(lw.ex):[]),was=new Set(again&&isRecord(old)?[...(old.ids||[]),...(old.bon||[])]:[]),bk=blkInfo().b,used=new Set(),
-    olds=keep?[...(old.ids||[]),...(old.bon||[])]:[];
+    olds=keep||soft?[...(old.ids||[]),...(old.bon||[])]:[],oldSubs=soft?old.sig.slice(vsig().length+1).split(","):[],
+    wasPin=o=>oldSubs.includes(w+o+olds[o]); // a slot that was chosen by hand and no longer is goes back to the draw
   const slots=Array.from({length:nS+BON[S.p][w].length},(_,o)=>slotOf(w,o)),pools=slots.map(([pt,,bid])=>allowed(pt,bid));
   const pins=slots.map(([, ,bid],o)=>{
     const id=d.sub[w+o];return id&&(pools[o].includes(id)||(mode==="fix"&&eligible(id,bid)))?id:null;
@@ -2518,7 +2521,7 @@ function draw(w,again){const d=D(),pf=d.pf;if(!isRecord(d.draw))d.draw={};let di
     const [,role,bid]=slots[o],a=pools[o].filter(id=>!used.has(id)||(mode==="fix"&&id===bid&&pins.includes(id)));
     if(!a.length)continue;
     let id;
-    if(keep&&a.includes(olds[o]))id=olds[o];
+    if((keep||(soft&&!wasPin(o)))&&a.includes(olds[o]))id=olds[o];
     else if(mode==="fix")id=a.includes(bid)?bid:a[0];
     else if(role==="m"&&mode==="bal")id=a[bk%a.length];
     else{
@@ -2534,7 +2537,7 @@ function draw(w,again){const d=D(),pf=d.pf;if(!isRecord(d.draw))d.draw={};let di
   // a cardio machine when the gym has machines, marching in place only when it has none
   const cardioAllowed=id=>id==="march"?!pf.gear.includes("M"):pf.gear.includes("M");
   const r=REG[S.p][w],must=pf.back?(r==="l"?["cup","spw","bdg"]:["bdg"]):[];let wu,g;
-  if(keep&&Array.isArray(old.wu)&&old.wu.every(x=>known(WU,x)&&warmAllowed(x))&&known(WU,old.g)&&cardioAllowed(old.g)&&must.every(x=>old.wu.includes(x))){wu=old.wu;g=old.g}
+  if((keep||soft)&&Array.isArray(old.wu)&&old.wu.every(x=>known(WU,x)&&warmAllowed(x))&&known(WU,old.g)&&cardioAllowed(old.g)&&must.every(x=>old.wu.includes(x))){wu=old.wu;g=old.g}
   else{const pool=Object.keys(WU).filter(x=>warmAllowed(x)&&WU[x][6]!=="g"&&WU[x][6].includes(r)&&!must.includes(x)&&!(again&&isRecord(old)&&(old.wu||[]).includes(x)&&!must.includes(x)));
     const pool2=pool.length>=3?pool:Object.keys(WU).filter(x=>warmAllowed(x)&&WU[x][6]!=="g"&&WU[x][6].includes(r)&&!must.includes(x));wu=[...must];
     while(pool2.length&&wu.length<must.length+5)wu.push(pool2.splice(Math.floor(Math.random()*pool2.length),1)[0]);
@@ -2550,7 +2553,7 @@ function reroll(w){
 }
 function tgNo(id,where){if(!known(E,id))return;const pf=D().pf,no=pf.no||[];pf.no=no.includes(id)?no.filter(x=>x!==id):[...no,id];save();
   if(where==="lib"){const el=$("ll");if(el)el.innerHTML=ll()}else go()}
-function unpin(key){const d=D();if(!known(d.sub,key))return;delete d.sub[key];if(isRecord(d.draw))delete d.draw[key[0]];save();go()}
+function unpin(key){const d=D();if(!known(d.sub,key))return;delete d.sub[key];save();go()} // the next draw only refills that slot
 function pinCur(i){const c=cur();if(!c)return;const o=oix(i),id=sid(i),d=D();
   if(d.sub[c.wk+o]===id){delete d.sub[c.wk+o];U.sw=null;save();go();notice(t("unpinN"))}
   else{d.sub[c.wk+o]=id;if(c.swp&&!c.snapshot)delete c.swp[o];U.sw=null;save();go();notice(t("pinN")(nm(id)))}}
