@@ -108,6 +108,32 @@ ok('…all three left out on back-sensitive days, open to beginners',abs.backOut
 ok('…drawn where they belong: sit-up in his B abs slot and her 75-min abs bonus, back extension in his L glute bonus and her C, never in an abs slot',
   abs.hisB.includes('dsu')&&!abs.hisB.includes('bex')&&abs.herY.includes('dsu')&&!abs.herY.includes('bex')&&abs.hisL.includes('bex')&&abs.herC.includes('bex'),JSON.stringify(abs));
 ok('…their own rep range (10–15), not the plank\'s 20–40 when they take its slot',abs.rM==='10,15|10,15'&&abs.rF==='10-15',abs.rM+' '+abs.rF);
+// v2026-12-07m (asked by Invictus): "précise bien quand c'est un exo où je dois faire attention au dos" — every exercise that loads
+// the lower back or puts it at risk when the form slips carries ⚠️ dos and one line on what to watch, wherever it is shown
+const bk=await E(()=>{const d=D(),pf={...d.pf},sub={...d.sub},keep=JSON.stringify(d.draw||{}),r={};
+  r.data=AX.every(id=>BK[id])&&Object.entries(BK).every(([id,x])=>id in E&&x.length===2&&x.every(s=>s.length>20))&&['lp','ulp','hp','sht','ms','dpo'].every(id=>BK[id]);
+  d.pf.back=false;d.pf.lvl='int';d.sub.C0='lp';d.sub.C1='rdl';d.draw={};U.pick='C';U.tab='today';go();
+  const tag=id=>!!document.querySelector(`.exl[data-planned="${id}"] .bkx`),planned=[...document.querySelectorAll('.exl[data-planned]')].map(x=>x.dataset.planned);
+  r.today=planned.every(id=>tag(id)===!!BK[id])&&tag('lp')&&tag('rdl')&&planned.some(id=>!BK[id]);
+  r.main=mainCard().includes('Presse à cuisses · ⚠️ dos</option>')&&mainCard().includes('>Leg curl assis</option>');
+  start('C');const cards=[...document.querySelectorAll('#v .c')].filter(c=>c.querySelector('h2')),of=id=>cards.find(c=>c.querySelector('h2').textContent===nm(id));
+  r.cards=cx().every((_,i)=>{const c=of(sid(i));return!!c&&!!c.querySelector('.bkw')===!!BK[sid(i)]});
+  r.lp=of('lp')?.querySelector('.bkw')?.textContent||'';r.rdl=of('rdl')?.querySelector('.bkw')?.textContent||'';
+  r.fit=[...document.querySelectorAll('.bkw')].every(x=>x.getBoundingClientRect().right<=x.closest('.c').getBoundingClientRect().right+0.5&&x.scrollWidth<=x.clientWidth+1);
+  U.open=cx().findIndex((_,i)=>sid(i)==='rdl');go();r.guide=document.querySelectorAll('#v .bkw').length===cx().filter((_,i)=>BK[sid(i)]).length; // the guide does not repeat it
+  U.open=-1;U.sw=cx().findIndex((_,i)=>sid(i)==='lp');go();
+  const rows=[...document.querySelectorAll('.swp .swr')].map(x=>({id:Object.keys(E).find(k=>nm(k)===x.querySelector('span').firstChild.textContent.trim()),bk:!!x.querySelector('.bkx')}));
+  r.swap=rows.length>1&&rows.every(x=>x.id&&x.bk===!!BK[x.id])&&rows.some(x=>x.bk)&&rows.some(x=>!x.bk);
+  U.sw=null;showMotion('rdl');const dl=document.getElementById('movement');r.demo=dl?.querySelector('.bkw')?.textContent||'';dl?.close();dl?.remove();
+  showMotion('le');const dl2=document.getElementById('movement');r.demoNone=!dl2?.querySelector('.bkw');dl2?.close();dl2?.remove();
+  d.cur=null;U.tab='lib';go();const lc=id=>[...document.querySelectorAll('#ll .c')].find(c=>c.querySelector('b')?.textContent===nm(id));
+  r.lib=!!lc('rdl')?.querySelector('.bkt')&&!!lc('rdl')?.querySelector('.bkw')&&!lc('le')?.querySelector('.bkt')&&lc('le')?.textContent.includes('✓ Ménage le dos');
+  Object.assign(d.pf,pf);d.sub=sub;d.draw=JSON.parse(keep);U.pick=null;U.tab='today';save();go();return r});
+ok('⚠️ dos: every exercise left out on back-sensitive days has its line, plus leg press, hip thrust, seated presses and pullover',bk.data,JSON.stringify(bk));
+ok('…in Today\'s list next to exactly those exercises, and in the main-lift picker',bk.today&&bk.main,JSON.stringify(bk));
+ok('…on the workout card, always shown, only for those; "left out on back-sensitive days" only when it is the case; inside the card on iPhone SE',
+  bk.cards&&bk.lp.includes('Fesses et bas du dos collés au siège')&&!bk.lp.includes('retiré')&&bk.rdl.includes('Dos plat tout du long')&&bk.rdl.includes('(retiré les jours dos sensible)')&&bk.fit&&bk.guide,JSON.stringify(bk));
+ok('…in ⇄ Changer, the demo and the library (⚠️ instead of ✓ Ménage le dos)',bk.swap&&bk.demo.includes('Dos plat')&&bk.demoNone&&bk.lib,JSON.stringify(bk));
 // a pair is tried before an accessory goes: when the time is that short, the arm pair is done as a superset, not dropped
 const pr=await E(()=>{const ex=[['idp',3,8,12,120,2,2,0],['lpd',3,8,12,120,2,2.5,1],['bcc',2,10,12,60,1,1,5],['oce',2,10,15,60,1,2.5,6]];return pairOne(ex,[5,6])&&ex[2][8]===1&&ex[3][8]===2&&ex[2][4]===15});
 ok('pairOne(): biceps then triceps back to back, 15 s between them',pr);

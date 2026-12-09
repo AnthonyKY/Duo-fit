@@ -76,7 +76,7 @@ const lsel=p.locator('.lf select');
 await lsel.nth(0).selectOption('gl');{const want=await E(()=>Object.keys(E).filter(k=>GR[k]=='gl').length);ok('Filter muscle = Fessiers → '+want,(await p.locator('#ll .c').count())==want&&want==8)} // v2026-12-07m: 8 with the 45° back extension
 await lsel.nth(1).selectOption('C');ok('+ equipment = Poulie → 1 (kickback)',(await p.locator('#ll .c').count())==1&&(await p.textContent('#ll')).includes('Kickback'));
 await lsel.nth(0).selectOption('');await lsel.nth(1).selectOption('');await lsel.nth(2).selectOption('1');{const want=await E(()=>Object.values(E).filter(e=>e[5]==1).length);ok('Filter level = Intermédiaire → '+want,(await p.locator('#ll .c').count())==want,String(await p.locator('#ll .c').count()))}
-await lsel.nth(2).selectOption('');await tap(p.locator('.tg2 input'));{const want=await E(()=>Object.keys(E).length-AX.length);ok('Back-friendly toggle hides '+(await E(()=>AX.length))+' exercises ('+want+')',(await p.locator('#ll .c').count())==want)}await tap(p.locator('.tg2 input'));
+await lsel.nth(2).selectOption('');await tap(p.locator('.tg2 input'));{const want=await E(()=>Object.keys(E).length-Object.keys(BK).length);ok('Back-friendly toggle hides the '+(await E(()=>Object.keys(BK).length))+' exercises marked ⚠️ dos ('+want+' left, none of them ⚠️)',(await p.locator('#ll .c').count())==want&&!(await p.locator('#ll .bkt').count()))} // v2026-12-07m: BK (AX + leg press, hip thrust, seated presses, pullover)await tap(p.locator('.tg2 input'));
 
 // ===== 6. Planner: every weekday shown correctly on home =====
 await nav(1);const sel=p.locator('select');
