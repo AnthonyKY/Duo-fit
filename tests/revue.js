@@ -89,6 +89,51 @@ ok('Haut/Bas/Haut, direct arm sets per week whatever the draw: ≥ 4 at 30 min (
 const calf=await E(()=>{const d=D(),keep=JSON.stringify(d.draw||{}),pf={...d.pf},o={};for(const lvl of ['beg','int','adv'])for(const tm of [45,60,75]){let m=99;for(let k=0;k<20;k++){d.draw={};d.pf.time=tm;d.pf.lvl=lvl;
   m=Math.min(m,eff('C').ex.filter(x=>x[0]==='scm'||x[0]==='lpc').reduce((a,x)=>a+x[1],0))}o[lvl+tm]=m}Object.assign(d.pf,pf);d.draw=JSON.parse(keep);return o});
 ok('His C (legs): calves kept from 60 min at every level, whatever the draw (was 0 below 75 min)',calf.beg60>=2&&calf.int60>=2&&calf.adv60>=2&&calf.int75>=3,JSON.stringify(calf));
+// v2026-12-07m (asked by Invictus): the decline sit-up and the cable crunch with the abs (core list); the 45° back extension of his
+// photo is hip extension — with the glute accessories, filed under Fessiers. All three left out on back-sensitive days
+const abs=await E(()=>{const d=D(),pf={...d.pf},keep={M:JSON.stringify(S.d.M.draw||{}),F:JSON.stringify(S.d.F.draw||{})},p0=S.p;
+  const r={core:['cc','dsu'].every(x=>PAT.core.includes(x))&&!PAT.core.includes('bex'),glute:PAT.gluiso.includes('bex'),
+    groups:[GR.cc,GR.dsu,GR.bex,GN[GR.bex][1]].join(),names:nm('dsu')+' / '+nm('bex')};
+  d.pf.back=true;r.backOut=!['cc','dsu'].some(x=>allowed('core','pl').includes(x))&&!allowed('gluiso','ckb').includes('bex');
+  d.pf.back=false;d.pf.lvl='beg';r.beg=allowed('core','pl').includes('dsu')&&allowed('gluiso','ckb').includes('bex');Object.assign(d.pf,pf);
+  // what actually comes out of the draw: his B (abs slot) and L (75-min glute bonus), her C (glute accessory) and Y (75-min abs bonus)
+  const pf2={M:{...S.d.M.pf},F:{...S.d.F.pf}};for(const k of['M','F'])Object.assign(S.d[k].pf,{back:false,lvl:'int'}); // same settings for both, whatever earlier checks left
+  const seen=(p,w,o)=>{S.p=p;const s=new Set();for(let k=0;k<80;k++){const x=draw(w,true);s.add([...x.ids,...(x.bon||[])][o])}return[...s]};
+  r.hisB=seen('M','B',6);r.hisL=seen('M','L',SL.M.L.length);r.herC=seen('F','C',2);r.herY=seen('F','Y',SL.F.Y.length);
+  // reps that belong to the exercise: never the 20–40 "reps" of the plank whose slot they take
+  S.p='M';r.rM=[rangeFor('B',6,'dsu'),rangeFor('L',SL.M.L.length,'bex')].join('|');S.p='F';r.rF=rangeFor('Y',SL.F.Y.length,'dsu').join('-');
+  for(const k of['M','F'])S.d[k].pf=pf2[k];S.d.M.draw=JSON.parse(keep.M);S.d.F.draw=JSON.parse(keep.F);S.p=p0;return r});
+ok('Abs: cable crunch and decline sit-up in the core list, the 45° back extension with the glute accessories (Fessiers), not in the abs',abs.core&&abs.glute&&abs.groups==='co,co,gl,Fessiers'&&abs.names==='Relevé de buste au banc incliné / Extension lombaire au banc à 45°',JSON.stringify(abs));
+ok('…all three left out on back-sensitive days, open to beginners',abs.backOut&&abs.beg,JSON.stringify(abs));
+ok('…drawn where they belong: sit-up in his B abs slot and her 75-min abs bonus, back extension in his L glute bonus and her C, never in an abs slot',
+  abs.hisB.includes('dsu')&&!abs.hisB.includes('bex')&&abs.herY.includes('dsu')&&!abs.herY.includes('bex')&&abs.hisL.includes('bex')&&abs.herC.includes('bex'),JSON.stringify(abs));
+ok('…their own rep range (10–15), not the plank\'s 20–40 when they take its slot',abs.rM==='10,15|10,15'&&abs.rF==='10-15',abs.rM+' '+abs.rF);
+// v2026-12-07m (asked by Invictus): "précise bien quand c'est un exo où je dois faire attention au dos" — every exercise that loads
+// the lower back or puts it at risk when the form slips carries ⚠️ dos and one line on what to watch, wherever it is shown
+const bk=await E(()=>{const d=D(),pf={...d.pf},sub={...d.sub},keep=JSON.stringify(d.draw||{}),r={};
+  r.data=AX.every(id=>BK[id])&&Object.entries(BK).every(([id,x])=>id in E&&x.length===2&&x.every(s=>s.length>20))&&['lp','ulp','hp','sht','ms','dpo'].every(id=>BK[id]);
+  d.pf.back=false;d.pf.lvl='int';d.sub.C0='lp';d.sub.C1='rdl';d.draw={};U.pick='C';U.tab='today';go();
+  const tag=id=>!!document.querySelector(`.exl[data-planned="${id}"] .bkx`),planned=[...document.querySelectorAll('.exl[data-planned]')].map(x=>x.dataset.planned);
+  r.today=planned.every(id=>tag(id)===!!BK[id])&&tag('lp')&&tag('rdl')&&planned.some(id=>!BK[id]);
+  r.main=mainCard().includes('Presse à cuisses · ⚠️ dos</option>')&&mainCard().includes('>Leg curl assis</option>');
+  start('C');const cards=[...document.querySelectorAll('#v .c')].filter(c=>c.querySelector('h2')),of=id=>cards.find(c=>c.querySelector('h2').textContent===nm(id));
+  r.cards=cx().every((_,i)=>{const c=of(sid(i));return!!c&&!!c.querySelector('.bkw')===!!BK[sid(i)]});
+  r.lp=of('lp')?.querySelector('.bkw')?.textContent||'';r.rdl=of('rdl')?.querySelector('.bkw')?.textContent||'';
+  r.fit=[...document.querySelectorAll('.bkw')].every(x=>x.getBoundingClientRect().right<=x.closest('.c').getBoundingClientRect().right+0.5&&x.scrollWidth<=x.clientWidth+1);
+  U.open=cx().findIndex((_,i)=>sid(i)==='rdl');go();r.guide=document.querySelectorAll('#v .bkw').length===cx().filter((_,i)=>BK[sid(i)]).length; // the guide does not repeat it
+  U.open=-1;U.sw=cx().findIndex((_,i)=>sid(i)==='lp');go();
+  const rows=[...document.querySelectorAll('.swp .swr')].map(x=>({id:Object.keys(E).find(k=>nm(k)===x.querySelector('span').firstChild.textContent.trim()),bk:!!x.querySelector('.bkx')}));
+  r.swap=rows.length>1&&rows.every(x=>x.id&&x.bk===!!BK[x.id])&&rows.some(x=>x.bk)&&rows.some(x=>!x.bk);
+  U.sw=null;showMotion('rdl');const dl=document.getElementById('movement');r.demo=dl?.querySelector('.bkw')?.textContent||'';dl?.close();dl?.remove();
+  showMotion('le');const dl2=document.getElementById('movement');r.demoNone=!dl2?.querySelector('.bkw');dl2?.close();dl2?.remove();
+  d.cur=null;U.tab='lib';go();const lc=id=>[...document.querySelectorAll('#ll .c')].find(c=>c.querySelector('b')?.textContent===nm(id));
+  r.lib=!!lc('rdl')?.querySelector('.bkt')&&!!lc('rdl')?.querySelector('.bkw')&&!lc('le')?.querySelector('.bkt')&&lc('le')?.textContent.includes('✓ Ménage le dos');
+  Object.assign(d.pf,pf);d.sub=sub;d.draw=JSON.parse(keep);U.pick=null;U.tab='today';save();go();return r});
+ok('⚠️ dos: every exercise left out on back-sensitive days has its line, plus leg press, hip thrust, seated presses and pullover',bk.data,JSON.stringify(bk));
+ok('…in Today\'s list next to exactly those exercises, and in the main-lift picker',bk.today&&bk.main,JSON.stringify(bk));
+ok('…on the workout card, always shown, only for those; "left out on back-sensitive days" only when it is the case; inside the card on iPhone SE',
+  bk.cards&&bk.lp.includes('Fesses et bas du dos collés au siège')&&!bk.lp.includes('retiré')&&bk.rdl.includes('Dos plat tout du long')&&bk.rdl.includes('(retiré les jours dos sensible)')&&bk.fit&&bk.guide,JSON.stringify(bk));
+ok('…in ⇄ Changer, the demo and the library (⚠️ instead of ✓ Ménage le dos)',bk.swap&&bk.demo.includes('Dos plat')&&bk.demoNone&&bk.lib,JSON.stringify(bk));
 // a pair is tried before an accessory goes: when the time is that short, the arm pair is done as a superset, not dropped
 const pr=await E(()=>{const ex=[['idp',3,8,12,120,2,2,0],['lpd',3,8,12,120,2,2.5,1],['bcc',2,10,12,60,1,1,5],['oce',2,10,15,60,1,2.5,6]];return pairOne(ex,[5,6])&&ex[2][8]===1&&ex[3][8]===2&&ex[2][4]===15});
 ok('pairOne(): biceps then triceps back to back, 15 s between them',pr);

@@ -37,7 +37,7 @@ ok('E. Gym card visible in Profile with back option',(await txt()).includes('Ta 
 
 // ===== B. Back check-in (Him) =====
 await nav(0);await tap(p.locator('button:text-is("A")'));
-ok('H. Home shows today\'s target weight (55 kg)',(await txt()).includes('Développé épaules machine 3×8–12 · 55 kg'),(await txt()).match(/Développé épaules machine[^D]*/)?.[0]);
+ok('H. Home shows today\'s target weight (55 kg)',(await txt()).includes('Développé épaules machine ⚠️ dos 3×8–12 · 55 kg'),(await txt()).match(/Développé épaules machine[^D]*/)?.[0]);
 await tap(p.locator('text=Commencer la séance'));
 // v2026-12-03b (Astra's review): with "dos sensible", the back question comes before every workout, A included
 ok('B. Workout A asks the back question first (dos sensible: every workout)',(await txt()).includes('comment va ton dos aujourd\'hui')&&await E(()=>!cur()&&U.chk==='A'));
