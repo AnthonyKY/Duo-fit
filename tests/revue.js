@@ -89,10 +89,25 @@ ok('Haut/Bas/Haut, direct arm sets per week whatever the draw: ≥ 4 at 30 min (
 const calf=await E(()=>{const d=D(),keep=JSON.stringify(d.draw||{}),pf={...d.pf},o={};for(const lvl of ['beg','int','adv'])for(const tm of [45,60,75]){let m=99;for(let k=0;k<20;k++){d.draw={};d.pf.time=tm;d.pf.lvl=lvl;
   m=Math.min(m,eff('C').ex.filter(x=>x[0]==='scm'||x[0]==='lpc').reduce((a,x)=>a+x[1],0))}o[lvl+tm]=m}Object.assign(d.pf,pf);d.draw=JSON.parse(keep);return o});
 ok('His C (legs): calves kept from 60 min at every level, whatever the draw (was 0 below 75 min)',calf.beg60>=2&&calf.int60>=2&&calf.adv60>=2&&calf.int75>=3,JSON.stringify(calf));
-// v2026-12-07m (asked by Invictus, with a photo): cable crunch and the 45° back extension in the abs/core list; both left out on back-sensitive days
-const abs=await E(()=>{const d=D(),pf={...d.pf};const r={pool:PAT.core.includes('cc')&&PAT.core.includes('bex'),name:nm('bex')};d.pf.back=true;r.backOut=!allowed('core','pl').includes('bex')&&!allowed('core','pl').includes('cc');
-  d.pf.back=false;d.pf.lvl='beg';r.beg=allowed('core','pl').includes('bex');Object.assign(d.pf,pf);return r});
-ok('Core: cable crunch and 45° back extension offered, both left out when the back is sensitive, the back extension open to beginners',abs.pool&&abs.backOut&&abs.beg&&abs.name.includes('Extension lombaire'),JSON.stringify(abs));
+// v2026-12-07m (asked by Invictus): the decline sit-up and the cable crunch with the abs (core list); the 45° back extension of his
+// photo is hip extension — with the glute accessories, filed under Fessiers. All three left out on back-sensitive days
+const abs=await E(()=>{const d=D(),pf={...d.pf},keep={M:JSON.stringify(S.d.M.draw||{}),F:JSON.stringify(S.d.F.draw||{})},p0=S.p;
+  const r={core:['cc','dsu'].every(x=>PAT.core.includes(x))&&!PAT.core.includes('bex'),glute:PAT.gluiso.includes('bex'),
+    groups:[GR.cc,GR.dsu,GR.bex,GN[GR.bex][1]].join(),names:nm('dsu')+' / '+nm('bex')};
+  d.pf.back=true;r.backOut=!['cc','dsu'].some(x=>allowed('core','pl').includes(x))&&!allowed('gluiso','ckb').includes('bex');
+  d.pf.back=false;d.pf.lvl='beg';r.beg=allowed('core','pl').includes('dsu')&&allowed('gluiso','ckb').includes('bex');Object.assign(d.pf,pf);
+  // what actually comes out of the draw: his B (abs slot) and L (75-min glute bonus), her C (glute accessory) and Y (75-min abs bonus)
+  const pf2={M:{...S.d.M.pf},F:{...S.d.F.pf}};for(const k of['M','F'])Object.assign(S.d[k].pf,{back:false,lvl:'int'}); // same settings for both, whatever earlier checks left
+  const seen=(p,w,o)=>{S.p=p;const s=new Set();for(let k=0;k<80;k++){const x=draw(w,true);s.add([...x.ids,...(x.bon||[])][o])}return[...s]};
+  r.hisB=seen('M','B',6);r.hisL=seen('M','L',SL.M.L.length);r.herC=seen('F','C',2);r.herY=seen('F','Y',SL.F.Y.length);
+  // reps that belong to the exercise: never the 20–40 "reps" of the plank whose slot they take
+  S.p='M';r.rM=[rangeFor('B',6,'dsu'),rangeFor('L',SL.M.L.length,'bex')].join('|');S.p='F';r.rF=rangeFor('Y',SL.F.Y.length,'dsu').join('-');
+  for(const k of['M','F'])S.d[k].pf=pf2[k];S.d.M.draw=JSON.parse(keep.M);S.d.F.draw=JSON.parse(keep.F);S.p=p0;return r});
+ok('Abs: cable crunch and decline sit-up in the core list, the 45° back extension with the glute accessories (Fessiers), not in the abs',abs.core&&abs.glute&&abs.groups==='co,co,gl,Fessiers'&&abs.names==='Relevé de buste au banc incliné / Extension lombaire au banc à 45°',JSON.stringify(abs));
+ok('…all three left out on back-sensitive days, open to beginners',abs.backOut&&abs.beg,JSON.stringify(abs));
+ok('…drawn where they belong: sit-up in his B abs slot and her 75-min abs bonus, back extension in his L glute bonus and her C, never in an abs slot',
+  abs.hisB.includes('dsu')&&!abs.hisB.includes('bex')&&abs.herY.includes('dsu')&&!abs.herY.includes('bex')&&abs.hisL.includes('bex')&&abs.herC.includes('bex'),JSON.stringify(abs));
+ok('…their own rep range (10–15), not the plank\'s 20–40 when they take its slot',abs.rM==='10,15|10,15'&&abs.rF==='10-15',abs.rM+' '+abs.rF);
 // a pair is tried before an accessory goes: when the time is that short, the arm pair is done as a superset, not dropped
 const pr=await E(()=>{const ex=[['idp',3,8,12,120,2,2,0],['lpd',3,8,12,120,2,2.5,1],['bcc',2,10,12,60,1,1,5],['oce',2,10,15,60,1,2.5,6]];return pairOne(ex,[5,6])&&ex[2][8]===1&&ex[3][8]===2&&ex[2][4]===15});
 ok('pairOne(): biceps then triceps back to back, 15 s between them',pr);

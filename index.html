@@ -85,8 +85,11 @@ dlr:["DB lateral raise","Élévation latérale haltères","Side delts","Deltoïd
 rpd:["Rope pushdown","Extension triceps corde","Triceps","Triceps","C",0,"Elbows pinned to ribs, spread rope at bottom.","Coudes collés au corps, écarter la corde en bas.","Elbows drifting forward.","Coudes qui avancent.",["oce"]],
 oce:["Overhead cable extension","Extension triceps au-dessus de la tête","Triceps","Triceps","C",1,"Slight hinge, elbows by ears, extend and stretch.","Buste un peu penché, coudes près des oreilles, tendre puis étirer.","Arching back.","Cambrer le dos.",["rpd"]],
 cc:["Cable crunch","Crunch à la poulie","Abs","Abdos","C",0,"Kneel, curl ribs toward pelvis; hips still.","À genoux, enrouler les côtes vers le bassin ; hanches fixes.","Pulling with arms.","Tirer avec les bras.",["pl"]],
-  // v2026-12-07m (asked by Invictus, with a photo): the 45° back-extension bench ("relevé de buste" for the lower back)
-  bex:["45° back extension","Extension lombaire au banc à 45°","Lower back, glutes","Lombaires, fessiers","BW",0,"Pad just below the hips, ankles locked: lower the trunk with a flat back, come up until body and legs are in line, no higher. Harder: hold a plate on the chest.","Coussin juste sous les hanches, chevilles calées : descendre le buste dos droit, remonter jusqu'à l'alignement buste-jambes, pas plus haut. Plus dur : un disque contre la poitrine.","Arching above the line, or swinging up.","Se cambrer au-dessus de l'alignement, ou monter avec élan.",["dbg","pl"]],
+  // v2026-12-07m (asked by Invictus): the inclined ab bench, and the 45° back-extension bench of his photo ("relevé de buste"
+  // for the lower back). The sit-up is an abs exercise (core list); the back extension is hip extension with a flat back —
+  // glutes, hamstrings, lower back — so it sits with the glute accessories, not in the abs
+  dsu:["Decline bench sit-up","Relevé de buste au banc incliné","Abs","Abdos","BW",0,"Feet hooked under the pads: curl up vertebra by vertebra to halfway, then lower in 2-3 s. Harder: steeper bench, then a plate on the chest.","Pieds calés sous les boudins : enrouler le buste vertèbre par vertèbre jusqu'à mi-hauteur, redescendre en 2-3 s. Plus dur : banc plus incliné, puis un disque sur la poitrine.","Pulling on the neck, or dropping back down.","Tirer sur la nuque, ou se laisser retomber.",["cc","pl"]],
+  bex:["45° back extension","Extension lombaire au banc à 45°","Glutes, hamstrings, lower back","Fessiers, ischios, lombaires","BW",0,"Pad just below the hips, ankles locked: lower the trunk with a flat back, come up until body and legs are in line, no higher. Harder: hold a plate on the chest.","Coussin juste sous les hanches, chevilles calées : descendre le buste dos droit, remonter jusqu'à l'alignement buste-jambes, pas plus haut. Plus dur : un disque contre la poitrine.","Arching above the line, or swinging up.","Se cambrer au-dessus de l'alignement, ou monter avec élan.",["gkm","ckb","qhe"]],
 pl:["Plank (seconds)","Gainage (secondes)","Core","Sangle abdominale","BW",0,"Forearms down, glutes tight, ribs down, straight line.","Avant-bras au sol, fessiers serrés, côtes basses, corps aligné.","Sagging hips.","Bassin qui s'affaisse.",["cc"]],
 lpd:["Lat pulldown","Tirage vertical","Lats, biceps","Grand dorsal, biceps","C",0,"Sit with thighs anchored and a slight, steady backward lean. Drive the elbows down to bring the bar in front towards the upper chest.","Assis, cuisses calées, buste légèrement incliné en arrière et stable. Descendre les coudes pour amener la barre devant soi vers le haut de la poitrine.","Pulling behind neck; swinging.","Tirer derrière la nuque ; balancer.",["scr"]],
 csr:["Chest-supported row","Rowing poitrine appuyée","Mid back, lats","Milieu du dos, dorsaux","M",0,"For the version shown, face the inclined chest pad with feet planted. Pull the handles towards the ribs with the chest supported.","Sur la variante illustrée, prendre appui face au coussin incliné, pieds stables. Tirer les poignées vers les côtes sans décoller la poitrine.","Chest leaving pad.","Décoller la poitrine.",["scr"]],
@@ -1339,6 +1342,16 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
     head(160,145);return
   }
   rail([40,220],[280,220]);
+  if(id==='dsu'){ // side view: bench lower at the head end, feet hooked under the pads, the trunk curls up to halfway and back
+    rail([96,183],[96,219]);rail([220,152],[220,219]);pad([84,186],[232,151]);
+    dot(steel,7,240,139);dot(steel,7,240,157);
+    const hip=[176,160],th=(166+62*q)*Math.PI/180,u=[Math.cos(th),Math.sin(th)],sh=P(hip,58*u[0],58*u[1]),h=P(sh,22*u[0],22*u[1]);
+    leg(hip,[210,124],[238,148],[250,146]);
+    line(gold,2,...Array.from({length:9},(_,k)=>{const a=(166+62*k/8)*Math.PI/180;return P(hip,58*Math.cos(a),58*Math.sin(a))}));
+    body(hip,sh,h);
+    const c=P(mix(sh,hip,.3),-6*u[1],6*u[0]),b=P(mix(sh,c,.5),-9*u[1],9*u[0]);arm(sh,b,c);
+    mark(hip);return
+  }
   if(id==='bex'){ // side view of the 45° bench: feet on the plate, ankles under the roller, thighs on the pad; the hips stay put,
     // the trunk goes down with a flat back and comes up until it is in line with the legs (no higher)
     const F=[86,204],L=[Math.cos(-40*Math.PI/180),Math.sin(-40*Math.PI/180)],N=[-L[1],L[0]],H=P(F,140*L[0],140*L[1]);
@@ -2360,7 +2373,7 @@ function planFlex(){const k=li(),now=Date.now(),p=wkPlan(now),nx=wfOf(nextWkIso(
   [4,3,2,1].map(n=>`<div class="c wft${n===p.n?" on":""}" data-n="${n}"><b>${t("wfN")(n)}</b>${n===p.n?` <span class=xtg>${t("wfCur")}</span>`:""}${freqT()[n].map(w=>`<div class=exl><b>${wl(w)}</b> ${prog()[w].n[k]}</div>`).join("")}<p class=mu>${wfYn(n)}</p><p class=mu>${setsLbl()} : ${weekSets(freqT()[n])}</p></div>`).join("")+
   `<p class="mu spw">${t("wfOld")}</p><button class=w onclick="flexOff()">${t("wfBack")}</button>`}
 // not drawn for a back-sensitive profile: axial loading, hinging, or repeated loaded flexion (cable crunch)
-const AX=["ssq","dsp","hsq","rdl","cc","bex"];
+const AX=["ssq","dsp","hsq","rdl","cc","dsu","bex"];
 function lib(){const k=li(),o=(v,l,cur)=>`<option value="${v}" ${cur==v?"selected":""}>${l}</option>`,fu=key=>`U.${key}=this.value;document.getElementById('ll').innerHTML=ll()`;
 return`<h1>${t("lib")}</h1><input id=lq style=width:100% placeholder="${t("search")}" value="${escapeHtml(U.q)}" oninput="U.q=this.value;document.getElementById('ll').innerHTML=ll()">
 <div class=lf><select aria-label="${t("allm")}" onchange="${fu("fm")}">${o("",t("allm"),U.fm)}${Object.keys(GN).map(g=>o(g,GN[g][k],U.fm)).join("")}</select><select aria-label="${t("alle")}" onchange="${fu("fe")}">${o("",t("alle"),U.fe)}${Object.keys(EQ).map(q=>o(q,EQ[q][k],U.fe)).join("")}</select><select aria-label="${t("alll")}" onchange="${fu("fl")}">${o("",t("alll"),U.fl)}${LV.map((l,i)=>o(String(i),l[k],U.fl)).join("")}</select></div>
@@ -2409,7 +2422,7 @@ function impH(){
   mergeH(rows);save();go();notice(t("ok")+" · "+rows.length);
 }
 
-const GR={bex:"co",apu:"bk",adp:"ch",bbp:"ch",ibb:"ch",cgb:"ar",ezc:"ar",ezs:"ar",ezp:"ar",dbf:"ch",cfh:"ch",czc:"ar",spc:"ar",crc:"ar",crd:"sh",dpo:"bk",mpo:"bk",mtr:"ar",hsr:"bk",kbr:"bk",barpd:"ar",ibpu:"ch",qhe:"gl",step:"lg",ms:"sh",dsp:"sh",clr:"sh",dlr:"sh",rdf:"sh",idp:"ch",lip:"ch",cp:"ch",pd:"ch",lpd:"bk",csr:"bk",scr:"bk",rpd:"ar",oce:"ar",idc:"ar",lp:"lg",slc:"lg",le:"lg",ssq:"lg",hp:"gl",gb:"gl",ckb:"gl",cc:"co",pl:"co",fdp:"ch",sip:"ch",cfl:"ch",mlr:"sh",lrr:"sh",cyr:"sh",fpl:"sh",rcf:"sh",lpn:"bk",slp:"bk",tbr:"bk",sdr:"bk",mrw:"bk",ocr:"bk",sap:"bk",
+const GR={dsu:"co",bex:"gl",apu:"bk",adp:"ch",bbp:"ch",ibb:"ch",cgb:"ar",ezc:"ar",ezs:"ar",ezp:"ar",dbf:"ch",cfh:"ch",czc:"ar",spc:"ar",crc:"ar",crd:"sh",dpo:"bk",mpo:"bk",mtr:"ar",hsr:"bk",kbr:"bk",barpd:"ar",ibpu:"ch",qhe:"gl",step:"lg",ms:"sh",dsp:"sh",clr:"sh",dlr:"sh",rdf:"sh",idp:"ch",lip:"ch",cp:"ch",pd:"ch",lpd:"bk",csr:"bk",scr:"bk",rpd:"ar",oce:"ar",idc:"ar",lp:"lg",slc:"lg",le:"lg",ssq:"lg",hp:"gl",gb:"gl",ckb:"gl",cc:"co",pl:"co",fdp:"ch",sip:"ch",cfl:"ch",mlr:"sh",lrr:"sh",cyr:"sh",fpl:"sh",rcf:"sh",lpn:"bk",slp:"bk",tbr:"bk",sdr:"bk",mrw:"bk",ocr:"bk",sap:"bk",
 bcc:"ar",pcm:"ar",hmc:"ar",bcu:"ar",ske:"ar",tdm:"ar",bsq:"lg",ulp:"lg",hsq:"lg",llc:"lg",rdl:"lg",add:"lg",scm:"lg",lpc:"lg",sht:"gl",gkm:"gl",abd:"gl",sp:"co",dbg:"co",pal:"co"};
 const GN={sh:["Shoulders","Épaules"],ch:["Chest","Pectoraux"],bk:["Back","Dos"],ar:["Arms","Bras"],lg:["Legs","Jambes"],gl:["Glutes","Fessiers"],co:["Core","Abdos/gainage"]};
 
@@ -2417,7 +2430,7 @@ const GN={sh:["Shoulders","Épaules"],ch:["Chest","Pectoraux"],bk:["Back","Dos"]
 // pools by movement pattern, best first; filtered per profile (back sensitivity, level, "not in my gym")
 const PAT={vpush:["ms","dsp"],ipress:["idp","lip","sip","ibb"],hpress:["cp","fdp","lip","bbp"],fly:["pd","cfl","dbf","cfh"],lat:["clr","dlr","mlr","lrr","cyr"],rear:["rdf","rcf","fpl","crd"],
  tri:["rpd","oce","ske","tdm","barpd","mtr","cgb","ezs"],bi:["idc","bcc","pcm","hmc","bcu","czc","spc","crc","ezc","ezp"],vpull:["lpd","lpn","slp"],rowS:["csr","tbr","sdr","mrw","kbr"],row:["scr","csr","mrw","ocr","sdr"],lats:["sap","dpo","mpo"],
- quad:["lp","bsq","ulp","hsq"],qiso:["le"],ham:["slc","llc","rdl"],glute:["hp","sht","gb"],gluiso:["ckb","gkm"],uni:["ssq","ulp"],hip:["abd","add"],calf:["scm","lpc"],core:["pl","dbg","pal","sp","cc","bex"]};
+ quad:["lp","bsq","ulp","hsq"],qiso:["le"],ham:["slc","llc","rdl"],glute:["hp","sht","gb"],gluiso:["ckb","gkm","bex"],uni:["ssq","ulp"],hip:["abd","add"],calf:["scm","lpc"],core:["pl","dbg","pal","sp","cc","dsu"]};
 // slots aligned with P[profile][workout].ex: [pattern, role] — m = main lift (kept for a whole block), a = accessory (changes every session)
 // His A/B/C (v2026-12-04f): arms 2–3 times a week and a 2nd back exercise, within the same 60 min — A ends with biceps and C
 // with triceps (they ended with core), B with a 2nd back exercise instead of a 2nd lateral raise (side delts: A and C, plus
@@ -2449,7 +2462,7 @@ const BON={M:{A:[["rear",["rdf",3,12,20,60,1,2.5]]],B:[["lat",["clr",3,15,20,45,
  F:{A:[["hip",["abd",2,12,15,60,2,2.5]]],B:[["bi",["bcc",2,10,15,60,2,2.5]],["tri",["rpd",2,10,15,60,2,2.5]]],C:[["hip",["abd",2,12,15,60,2,2.5]]],
  D:[["hip",["abd",2,12,15,60,2,2.5]]],X:[["hip",["abd",2,12,15,60,2,2.5]]],Y:[["core",["pl",2,20,40,45,2,5]]],Z:[["hip",["abd",2,12,15,60,2,2.5]]]}};
 // rep ranges that belong to the exercise rather than the slot (timed holds, reps per side): [standard, beginner]
-const XR={apu:[[6,10],[8,12]],adp:[[6,10],[8,12]],pl:[[30,60],[20,40]],sp:[[20,45],[15,30]],dbg:[[8,12],[6,10]],pal:[[10,15],[10,12]],cc:[[10,15],[12,15]],scm:[[10,15],[12,15]],lpc:[[10,15],[12,15]]};
+const XR={apu:[[6,10],[8,12]],adp:[[6,10],[8,12]],pl:[[30,60],[20,40]],sp:[[20,45],[15,30]],dbg:[[8,12],[6,10]],pal:[[10,15],[10,12]],cc:[[10,15],[12,15]],dsu:[[10,15],[8,12]],bex:[[10,15],[10,12]],scm:[[10,15],[12,15]],lpc:[[10,15],[12,15]]};
 const TM=["pl","sp"],isT=id=>TM.includes(id);
 // warm-up drills: [name EN, name FR, dose EN, dose FR, how EN, how FR, regions: g general, u upper push, p upper pull, l lower, b spine-sparing (McGill)]
 const WU={
