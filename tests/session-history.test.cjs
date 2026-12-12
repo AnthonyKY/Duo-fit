@@ -178,6 +178,10 @@ test("repeat B outside the suggested week, preview from fixed days, leave the pl
     assert.equal(h.run('U.pick==="B"&&!cur()&&split()==="ulu"&&wkPlan().n===1'),true);
     h.run("delete D().wf;D().pf.flex=0;chooseDay('B')");
     assert.equal(h.run('JSON.stringify([D().sched,D().wf,D().sub])'),before);
+    assert.equal(h.run('base3().join("")'),"ULV");
+    assert.equal(h.run('toSplit("D")'),"E");
+    assert.match(h.el("v").innerHTML,/B · ABC/);
+    assert.match(h.el("v").innerHTML,/B · Bas/);
     assert.equal(h.run('coverW(["A","B","C"],[{wk:"B",ex:{}},{wk:"B",ex:{}}]).size'),1);
   }
 });
