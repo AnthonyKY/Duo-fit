@@ -217,10 +217,10 @@ ok(tag+'13. 4: H3 "Haut : Épaules, Pecs & Bras" instead of D',JSON.stringify(aw
 await E(()=>{navigate('plan')});
 ok(tag+'13. Plan: the Upper/Lower/Upper programmes, their sets at 60 min, the compatibility note',(await p.locator('.wft[data-n="3"]').textContent()).includes('H1 Haut : Pecs & Dos')&&(await p.locator('.wft[data-n="3"]').textContent()).includes('séances de 60 min')&&(await p.locator('.wft[data-n="3"]').textContent()).includes(`Dos ${(await planned(['U','L','V'])).bk} `)&&(await p.locator('.wft[data-n="4"]').textContent()).includes('H3 Haut : Épaules, Pecs & Bras')&&(await txt()).includes('ne sont lisibles que par cette version'));
 await E(()=>{const x=JSON.parse(localStorage.getItem('duofit'));x.d.F.pf.split='ulu';x.d.M.sched={'1':'U','3':'L','5':'V'};localStorage.setItem('duofit',JSON.stringify(x))});await p.reload();await E(()=>{go()});
-ok(tag+'13. Reopened: kept for Lui, never for Elle',await E(()=>S.d.M.pf.split==='ulu'&&S.d.F.pf.split===undefined));
+ok(tag+'13. Reopened: kept for both profiles',await E(()=>S.d.M.pf.split==='ulu'&&S.d.F.pf.split==='ulu'));
 ok(tag+'13. Fixed days saved by the first build of this PR (U/L/V) read back as A/B/C',await E(()=>JSON.stringify(D().sched))==='{"1":"A","3":"B","5":"C"}');
 await E(()=>{S.p='F';save();navigate('set')});
-ok(tag+'13. Elle: no programme switch',!(await p.locator('#splitc').count()));
+ok(tag+'13. Elle: programme switch available',await p.locator('#splitc .sg button.on').count()===1);
 await E(()=>{S.p='M';save();navigate('set')});
 await tap(p.locator('#splitc .sg button',{hasText:'A / B / C'}));
 ok(tag+'13. Back to his A/B/C any time, fixed days untouched',await E(()=>D().pf.split===undefined&&JSON.stringify(D().sched))==='{"1":"A","3":"B","5":"C"}');

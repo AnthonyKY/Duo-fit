@@ -110,6 +110,19 @@ ok(tag+'3. Reopened: what was taken off kept, bad entries removed',await E(()=>J
 await E(()=>{S.lg='en';go()});
 ok(tag+'English',await E(()=>t('xSub')('0:30','1:10','9:00').includes('rest 0:30 · total 1:10 / 9:00 planned')&&t('compQ').includes('make up for it')&&t('setOne')==='set'));
 await E(()=>{S.lg='fr';go()});
+for(const guided of [false,true]){
+  const anchor=await E(g=>{
+    S.gm=g;D().pf.erm=false;const i=cx().length-2;
+    U.gi=i;cur().ex[i]=Array.from({length:3},()=>({w:10,r:"",ok:0}));go();
+    const tools=()=>document.querySelector('[data-sets="'+i+'"]');
+    tools().scrollIntoView({block:"center"});const y=tools().getBoundingClientRect().top;
+    tools().querySelector('[onclick^="dropSet"]').click();
+    const top=tools().getBoundingClientRect().top,inPlace=tools().nextElementSibling?.classList.contains('compc');
+    document.querySelector('.compc button[onclick^="compUndo"]').click();
+    return {y,top,final:tools().getBoundingClientRect().top,inPlace,scrollY,n:cur().ex[i].length}
+  },guided);
+  ok(tag+'4. −1 and undo stay by this exercise, guided='+guided,anchor.inPlace&&anchor.n===3&&anchor.scrollY>0&&Math.abs(anchor.y-anchor.top)<3&&Math.abs(anchor.y-anchor.final)<3,JSON.stringify(anchor));
+}
 ok(tag+'No errors, no native dialogs',!errs.length&&await E(()=>window.__nd.length===0),errs.join(' | '));
 await ctx.close();
 }

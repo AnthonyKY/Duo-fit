@@ -167,3 +167,37 @@ test('an exercise added after one was removed does not take over its timer',()=>
   h.run("start('A',0);addEx('bcc');{const i=cx().length-1,k=xkey(i);xTap(i);cur().xt[k].ms=95000;cur().xt[k].at=null;removeEx(i)}addEx('pal')");
   assert.equal(h.run("(()=>{const k=xkey(cx().length-1);return String(!!(cur().xt&&cur().xt[k]&&cur().xt[k].ms>0))})()"),'false');
 });
+
+test("repeat B outside the suggested week, preview from fixed days, leave the plan unchanged",()=>{
+  const h=loadApp();
+  for(const p of ["M","F"]){
+    h.run(`switchProfile('${p}');D().pf.flex=0;setSplit('ulu');navigate('plan')`);
+    assert.match(h.el("v").innerHTML,/data-day="V"/);
+    const before=h.run('JSON.stringify([D().sched,D().wf,D().sub])');
+    h.run("D().pf.flex=1;D().wf={[wkIso(Date.now())]:1};chooseDay('B')");
+    assert.equal(h.run('U.pick==="B"&&!cur()&&split()==="ulu"&&wkPlan().n===1'),true);
+    h.run("delete D().wf;D().pf.flex=0;chooseDay('B')");
+    assert.equal(h.run('JSON.stringify([D().sched,D().wf,D().sub])'),before);
+    assert.equal(h.run('base3().join("")'),"ULV");
+    assert.equal(h.run('toSplit("D")'),"E");
+    assert.match(h.el("v").innerHTML,/B · ABC/);
+    assert.match(h.el("v").innerHTML,/B · Bas/);
+    assert.equal(h.run('coverW(["A","B","C"],[{wk:"B",ex:{}},{wk:"B",ex:{}}]).size'),1);
+  }
+});
+
+test("free workout respects exclusions and check-in, resumes, logs, repeats and stays on its profile",()=>{
+  let h=loadApp();
+  h.run(`D().pf.back=true;openFree();freeAdd("rdl");freeAdd("lp");freeAdd("lp");freeAdd("lpd");freeEdit(1,"up");freeEdit(0,1);begin(freePlan().wk)`);
+  assert.equal(h.run('!!U.chk&&!cur()&&U.free.rows.length===2'),true);
+  h.run("start(U.chk,1)");
+  assert.equal(h.run('cur().free===1&&cur().back===1&&cur().ex[0].length===3&&sid(0)==="lpd"&&sid(1)==="lp"'),true);
+  h=loadApp({raw:h.state()});
+  assert.match(h.el("v").innerHTML,/Séance libre/);
+  h.run(`setv(0,0,'w','20');setv(0,0,'r','10');done(0,0);fin()`);accept(h);
+  assert.equal(h.state().d.M.logs.at(-1).free,1);
+  h.run("navigate('hist')");assert.match(h.el("v").innerHTML,/Séance libre/);
+  h.run("navigate('today');openFree();repeatFree()");
+  assert.equal(h.run('U.free.rows.length===1&&U.free.rows[0].id==="lpd"&&U.free.rows[0].n===1'),true);
+  h.run("switchProfile('F')");assert.equal(h.run("!U.free&&!cur()"),true);
+});
