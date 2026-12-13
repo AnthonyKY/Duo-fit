@@ -269,7 +269,7 @@ test("mixed temporary and regular sets remain associated across resume and compl
   assert.equal(r.run('last("ms").ms.ms[0]===mDef("ms")'),true);
   assert.equal(r.run('start("A",0);cur().ex[0][0].w'),30);
 });
-test("a one-off counterweight keeps assistance semantics, including zero",()=>{
+test("a one-off counterweight keeps assistance semantics after reload",()=>{
   const h=machineSession();
   h.run('mQuick(i);machs()[mNow("ms")].as=1;mPick(i,mOnce("ms"))');
   saveFirst(h,20);
@@ -278,4 +278,42 @@ test("a one-off counterweight keeps assistance semantics, including zero",()=>{
   assert.equal(r.run('D().logs.at(-1).mc.ms'),"onceAs");
   assert.equal(r.run('D().logs.at(-1).sets'),1);
   assert.equal(r.run('Object.keys(D().logs.at(-1).nx).length'),0)
+});
+test("adding a set after moving to another machine starts on the new machine",()=>{
+  const h=machineSession();
+  h.run('mQuick(i);var a=cur().ex[i];a.forEach(s=>Object.assign(s,{ok:1,w:40,r:8}));mPick(i,"once");addSet(i)');
+  assert.equal(h.run('setMachine(i,a.at(-1))'),"once");
+  assert.equal(h.run('a.at(-1).w'),"");
+  assert.equal(h.run('a[0].w'),40);
+  assert.equal(h.run('setMachine(i,a[0])'),h.run('mDef("ms")'))
+});
+test("a failed finish does not persist a pending machine and retry makes a single one",()=>{
+  const h=machineSession();
+  h.run('setv(i,0,"w",30);setv(i,0,"r",8);fin()');h.fail(true);accept(h);
+  assert.equal(h.run('Object.keys(machs()).length'),0);
+  assert.equal(h.run('mNow("ms")'),"g1");
+  h.fail(false);h.run('fin()');accept(h);
+  assert.equal(h.run('Object.keys(machs()).length'),1);
+  assert.equal(h.run('D().logs.at(-1).mc.ms'),h.run('mDef("ms")'))
+});
+test("colour, cue and machine selection are scoped to a profile and restored safely",()=>{
+  const h=machineSession();
+  h.run('mQuick(i);var x=machs()[mNow("ms")];x.set="<b>3</b>";x.hue=4;save()');
+  const r=harness({raw:h.state()});
+  assert.match(r.run('mLine(0)'),/🩷 Machine 1/);
+  assert.match(r.run('mLine(0)'),/&lt;b&gt;3&lt;\/b&gt;/);
+  assert.equal(r.run('switchProfile("F");Object.keys(machs()).length'),0);
+  const old=h.state();old.d.M.mach[old.d.M.cur.mc.ms].hue=42;
+  old.d.M.lm['g1|ms']='once';
+  assert.equal(harness({raw:old}).run('Object.values(machs())[0].hue'),undefined);
+  assert.equal(harness({raw:old}).run('D().lm["g1|ms"]'),undefined)
+});
+test("creating a gym mid-exercise preserves the earlier unspecified machine",()=>{
+  const h=harness();
+  h.run('start("A",0);setv(0,0,"w",35);setv(0,0,"r",10);done(0,0)');
+  for(const [k,v] of Object.entries({n:"Red",g:"+",gn:"West",i:"5"}))h.el("mc-"+k).value=v;
+  h.run('mAdd(0);setv(0,1,"w",60);setv(0,1,"r",8);fin()');accept(h);
+  const l=h.state().d.M.logs.at(-1);
+  assert.deepEqual(l.ms.ms,["",l.mc.ms]);
+  assert.equal(h.run('mName(mDef("ms"))'),"Red")
 });

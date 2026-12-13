@@ -693,7 +693,10 @@ function readState(raw){
       // slot index, superset flag, original rest: what the app writes, nothing else (the index becomes a timer key in the page)
       requireData(plan.every(e=>e.length<=10&&(e[7]==null||(Number.isInteger(e[7])&&e[7]>=0&&e[7]<=9999))&&(e[8]==null||[0,1,2].includes(e[8]))&&(e[9]==null||nonnegative(e[9]))));
       if(c.mc!=null){if(!isRecord(c.mc))delete c.mc;else for(const [id,m] of Object.entries(c.mc))if(!(m===""||loggedM(m,id)||(isMachEx(id)&&gids.has(m))))delete c.mc[id]}
-      if(isRecord(c.ex))for(const a of Object.values(c.ex))if(Array.isArray(a))for(const s of a)if(isRecord(s)&&s.m!=null&&!(s.m===""||oneOff(s.m)||gids.has(s.m)||(typeof s.m==="string"&&MID.test(s.m)&&isRecord(profile.mach)&&profile.mach[s.m])))delete s.m;
+      plan.forEach((e,i)=>{
+        const o=e[7]??i,id=(isRecord(c.swp)&&c.swp[o])||(!c.snapshot&&profile.sub[c.wk+o])||e[0];
+        for(const s of c.ex[i])if(s.m!=null&&s.m!==""&&!loggedM(s.m,id)&&!(isMachEx(id)&&gids.has(s.m)))delete s.m
+      });
       if(c.lost!=null)c.lost=Array.isArray(c.lost)?c.lost.filter(x=>isRecord(x)&&known(E,x.id)&&Array.isArray(x.sets)).slice(-20).map(x=>({id:x.id,sets:x.sets.filter(isRecord).slice(0,20).map(q=>({w:nonnegative(+q.w)&&q.w!==""?+q.w:"",r:Number.isInteger(+q.r)&&+q.r>0&&q.r!==""?+q.r:""}))})):[];
       c.note=String(c.note??"");if(c.swp!=null){requireData(isRecord(c.swp));for(const [k,v] of Object.entries(c.swp))if(!/^\d{1,4}$/.test(k)||!known(E,v))delete c.swp[k]}if(c.back!=null&&![0,1,2].includes(c.back))c.back=null;if(c.xt!=null){if(!isRecord(c.xt))delete c.xt;else for(const [k,x] of Object.entries(c.xt)){if(!XK.test(k)||!isRecord(x)||!nonnegative(x.ms)||(x.at!=null&&!Number.isFinite(x.at)))delete c.xt[k];else if(x.rs!=null&&!nonnegative(x.rs))delete x.rs}}if(c.xr!=null&&!(c.xt&&c.xt[c.xr]))c.xr=null;if(c.xf!=null&&!isRecord(c.xf))delete c.xf;if(c.xf)for(const k of Object.keys(c.xf))if(!XK.test(k))delete c.xf[k];if(c.rk!=null&&!XK.test(c.rk))delete c.rk;if(c.cut!=null){if(!isRecord(c.cut))delete c.cut;else for(const [k,v] of Object.entries(c.cut))if(!/^\d{1,2}$/.test(k)||!Number.isInteger(v)||v<1||v>10)delete c.cut[k]}
       if(c.wd!=null&&!(isRecord(c.wd)&&Array.isArray(c.wd.d)&&c.wd.d.every(x=>known(WU,x))&&known(WU,c.wd.g)))delete c.wd;if(c.pre!=null&&!(isRecord(c.pre)&&PRE_A.includes(c.pre.a)))delete c.pre;if(c.pre0!=null&&!(isRecord(c.pre0)&&Number.isFinite(c.pre0.gm)&&Array.isArray(c.pre0.d)&&c.pre0.d.every(x=>known(WU,x))))delete c.pre0;if(c.hold!=null&&!(isRecord(c.hold)&&Number.isInteger(c.hold.i)&&Number.isInteger(c.hold.j)&&["ready","hold","switch"].includes(c.hold.ph)&&Number.isFinite(c.hold.t0)&&[1,2].includes(c.hold.side)&&Array.isArray(c.hold.held)&&c.hold.held.every(x=>Number.isFinite(x)&&x>=0)&&nonnegative(c.hold.tg)))delete c.hold;if(c.rest&&!(nonnegative(c.rest.totalMs)&&nonnegative(c.rest.remainingMs)&&(c.rest.end==null||Number.isFinite(c.rest.end))))delete c.rest;
@@ -1227,7 +1230,9 @@ const gymName=g=>{const x=gyms().find(y=>y.id===g);return x?x.n:""};
 const mName=m=>oneOff(m)?t("mTemp"):m&&machs()[m]?machs()[m].n:t("mNone");
 function mLabel(m){
   const x=machs()[m],g=gymName(x?.g);
-  return mName(m)+(g?" · "+g:"")
+  // Only disambiguate generic labels or duplicates. Preserve compact user-defined names.
+  const show=g&&(/^machine [0-9]+$/i.test(x.n)||Object.values(machs()).some(y=>y!==x&&y.ex===x.ex&&y.n===x.n));
+  return mName(m)+(show?" · "+g:"")
 }
 function quickInfo(id,g=D().gym||null){
   const names=new Set(Object.values(machs()).filter(x=>x.ex===id&&x.g===g).map(x=>x.n.toLowerCase()));
@@ -1761,12 +1766,7 @@ function showMotion(id,m){
   const setup=warm?WU[id][4+fr]:E[id][6+fr];
   d.id='movement';d.setAttribute('aria-label',title);
   d.style.cssText='position:fixed;inset:0;margin:auto;width:min(92vw,400px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid #7187a5;border-radius:18px;background:#121e33;color:white;overflow-wrap:anywhere';
-  d.innerHTML=`<style>#movement::backdrop{background:#070e1acc}#movement button{min-height:44px;color:white;background:#243754}/* Short equipment choices, including narrow phones with large text */
-.mcp button,.mhint button{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:44px}
-.mcp .mq,.mhint .mq{margin:6px 0}.mcp .mcr small,.mhint .mcr small{display:block;font-weight:400;margin-top:3px}
-.mhint:not(:empty){border:1px solid var(--bd);background:var(--c2);border-radius:14px;padding:10px;margin:8px 0;font-size:14px}
-.mhint .sg button{flex:1 1 100px;padding:8px;font-size:14px}.mhint .sg{margin-top:8px}
-</style>
+  d.innerHTML=`<style>#movement::backdrop{background:#070e1acc}#movement button{min-height:44px;color:white;background:#243754}</style>
     <button style="float:right" aria-label="${say('Fermer','Close')}">✕</button><strong>${title}</strong>
     <svg aria-hidden="true" viewBox="0 0 320 235" style="display:block;width:100%;clear:both"></svg>
     <small><span style="color:#ffd368">● ${say('Repères','Markers')}</span> · <span style="color:#55edc9">● ${say('Appuis','Contact points')}</span></small>
@@ -1849,16 +1849,19 @@ function mHint(i,other=false){
 function mHintBox(i){return isMachEx(sid(i))?`<div class=mhint aria-live=polite id="mh-${i}">${mHint(i)}</div>`:""}
 function mUpdate(i,other=false){const el=$("mh-"+i);if(el)el.innerHTML=mHint(i,other)}
 function mStay(i){const s=cur()?.ex[i]?.[0];if(s){s.mChecked=true;save();mUpdate(i)}}
+const mTimers=new WeakMap();
 function mInput(i,j,key){
   if(j!==0||!isMachEx(sid(i)))return;
   const s=cur().ex[i][0];
+  clearTimeout(mTimers.get(s));
   if(key!=="w"||!mGap(i)){mUpdate(i);return}
   // Do not move the keyboard or mistake the first digit for a complete load.
-  const value=s.w;setTimeout(()=>{if(cur()?.ex[i]?.[0]===s&&s.w===value)mUpdate(i)},450)
+  const value=s.w;mTimers.set(s,setTimeout(()=>{if(cur()?.ex[i]?.[0]===s&&s.w===value)mUpdate(i)},450))
 }
 function mQuick(i,move=false){
   const a=cur()?.ex[i];if(!a||!isMachEx(sid(i))||(move&&!mGap(i)))return;
   const id=sid(i),was=mNow(id);
+  cur().mc={...cur().mc,[id]:was};
   if(pendingM(was)&&a.some(setEntered))materialize(id,was);
   mPick(i,newMachine(quickInfo(id)),move)
 }
@@ -1878,8 +1881,10 @@ function mcRead(){const d=D(),n=String($("mc-n").value||"").trim().slice(0,24);i
   else if(!gyms().some(x=>x.id===g))g=null;const inc=+$("mc-i").value;
   const hue=$("mc-hue").value;
   return{n,g,...(hue!==""&&mHueOK(+hue)?{hue:+hue}:{}),set:String($("mc-s").value||"").trim().slice(0,60),inc:MINC.includes(inc)?inc:null,as:$("mc-a").checked?1:0}}
-function mAdd(i){const c=cur();if(!c||!Number.isInteger(i))return;const id=sid(i);if(!isMachEx(id))return;const v=mcRead();if(!v)return;
-  U.mca=0;mPick(i,newMachine({ex:id,...v}))}
+function mAdd(i){const c=cur();if(!c||!Number.isInteger(i))return;const id=sid(i);if(!isMachEx(id))return;
+  // The form can change the active gym. Keep previously entered sets on their original equipment.
+  const was=mNow(id),v=mcRead();if(!v)return;
+  c.mc={...c.mc,[id]:was};U.mca=0;mPick(i,newMachine({ex:id,...v}))}
 function mEdit(m){const d=D(),x=machs()[m];if(!x)return;const v=mcRead();if(!v)return;
   if(v.g!==x.g&&d.lm?.[mKey(x.ex,x.g)]===m)delete d.lm[mKey(x.ex,x.g)];
   d.mach={...machs(),[m]:{ex:x.ex,...v}};for(const l of d.logs)refreshTotals(l,d);U.mce=null;save();go();notice(t("mSaved"))}
@@ -1888,9 +1893,9 @@ function mPick(i,m,move=false){
   const c=cur(),a=c?.ex[i];if(!a||!Number.isInteger(i))return;
   const id=sid(i);if(!isMachEx(id)||(m&&!canPick(m,id))||(move&&!mGap(i)))return;
   const was=mNow(id);
-  // Only an explicit answer to the load hint moves the already typed set.
+  // An explicit hint choice (or a one-off before validation) can move the first typed set.
   for(const s of a)if(setEntered(s)&&typeof s.m!=="string")s.m=was;
-  if(move||oneOff(m)&&a[0]&&!a[0].ok&&!a.some(s=>s.ok))delete a[0].m;
+  if(move||oneOff(m)&&a[0]&&!a.some(s=>s.ok)&&a[0].m===was)delete a[0].m;
   if(a[0])a[0].mChecked=true;
   c.mc={...c.mc,[id]:m};if(!oneOff(m)&&!pendingM(m))rememberM(id,m);
   const w=startW(id,cx()[i],c.wk,c.back,m);for(const s of a)if(!setEntered(s)){s.w=w;delete s.m}
@@ -1906,7 +1911,9 @@ function gymLine(){if(!gyms().length)return"";const g=D().gym;return`<div class=
 function setGym(g){const d=D();if(g&&!gyms().some(x=>x.id===g))return;if(g)d.gym=g;else delete d.gym;U.gyp=0;save();go();notice(t("gSet")(gymName(g)||t("gNone")))}
 function gymAdd(){const d=D(),n=String($("gy-n").value||"").trim().slice(0,30);if(!n){notice(t("mNeedG"));return}d.gyms=gyms().slice();const g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n});if(!d.gym)d.gym=g;U.gya=0;save();go();notice(t("gAdded"))}
 function gymDel(g){const d=D();if(!gyms().some(x=>x.id===g))return;
-  if(cur())cx().forEach((_,i)=>{if(mNow(sid(i))===g||cur().ex[i].some(s=>s.m===g))materialize(sid(i),g)});
+  if(cur())cx().forEach((_,i)=>{const id=sid(i),a=cur().ex[i];
+    if(a.some(s=>setEntered(s)&&setMachine(i,s)===g))materialize(id,g);
+    else if(cur().mc?.[id]===g)cur().mc[id]=""});
   d.gyms=gyms().filter(x=>x.id!==g);for(const x of Object.values(machs()))if(x.g===g)x.g=null;if(d.gym===g)delete d.gym;
   if(isRecord(d.lm))for(const k of Object.keys(d.lm))if(k.startsWith(g+"|"))delete d.lm[k];save();go()}
 // ---- gyms recognised automatically (v2026-12-07i, asked by Invictus: "en fonction de là où je suis, c'est facile") ----
@@ -2061,7 +2068,7 @@ function swapTo(i,nid,always){const c=cur();if(!c||!known(E,nid))return;ensurePl
   if(always&&oi<100){if(nid===base&&(c.mode||vmode())==="fix")delete D().sub[c.wk+oi];else D().sub[c.wk+oi]=nid}
   c.swp=c.swp||{};
   if(nid===(c.snapshot?base:(D().sub[c.wk+oi]||base)))delete c.swp[oi];else c.swp[oi]=nid;
-  const ne=[...c.pl[i]];fitRange(ne,c.wk,nid);const g=sug(nid,ne,c.wk),fresh=n=>Array.from({length:n},()=>({w:g.w,r:"",ok:0}));
+  const ne=[...c.pl[i]];fitRange(ne,c.wk,nid);const w=startW(nid,ne,c.wk,c.back),fresh=n=>Array.from({length:n},()=>({w,r:"",ok:0}));
   let at=i;
   if(kept.length){let q=100+oi;while(c.pl.some(e=>e[7]===q))q+=100;const dn=[...c.pl[i]];dn[0]=old;dn[1]=kept.length;dn[7]=q;ne[1]=rest;
     // the sets already done stay a row of their own, outside any superset, placed before the pair it belonged to; the new
@@ -2152,7 +2159,9 @@ function renderSets(i){
   if(top!=null&&after!=null&&Math.abs(after-top)>0.5)window.scrollBy(0,after-top)
 }
 function addSet(i,source=i){const c=cur();if(!c?.ex[i])return;const a=c.ex[i];if(a.length>=MAXSETS){notice(t("setMax")(MAXSETS));return}
-  const ls=a[a.length-1]||{},n={w:ls.w??"",r:"",ok:0,add:1};if(typeof ls.m==="string")n.m=ls.m;a.push(n);
+  const ls=a[a.length-1]||{},id=sid(i),m=mNow(id);
+  const w=setMachine(i,ls)===m?(ls.w??""):startW(id,cx()[i],c.wk,c.back,m);
+  a.push({w,r:"",ok:0,add:1});
   if(source===i)U.gi=i;U.comp=null;save();renderSets(source);notice(t("setAdded")(nm(sid(i)),a.length))}
 // v2026-12-07j (asked by Invictus): a planned set still empty can be taken off too ("dans le rush"); the app then offers to
 // put it on another exercise, same muscle first, or to let it go. An added set comes off without a question.
@@ -2183,6 +2192,7 @@ const isGuided=()=>D().pf.erm?S.gmE!==false:S.gm===true;
 function setGuided(v){if(D().pf.erm)S.gmE=v;else S.gm=v;save();go();if(v)scrollTo(0,0)}
 function modeBar(){const g=isGuided();return`<div class="r modeb"><button class="${g?"on":""}" aria-pressed="${g}" onclick="setGuided(true)">🎯 ${t("gmOn")}</button><button class="${g?"":"on"}" aria-pressed="${!g}" onclick="setGuided(false)">☰ ${t("gmOff")}</button></div>`}
 function seriesReference(id,m,previous,set){
+  if(oneOff(m))return `<div class=mu>${t("mTempX")}</div>`;
   if(set)return `<div class=mu>${t("last")} · ${fs(id,set)} · ${fd(previous.date)}</div>`;
   if(m)return `<div class=mu>${li()?"Première séance sur cette machine":"First session on this machine"}</div>`;
   return ""
