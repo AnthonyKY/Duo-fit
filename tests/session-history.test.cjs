@@ -201,3 +201,81 @@ test("free workout respects exclusions and check-in, resumes, logs, repeats and 
   assert.equal(h.run('U.free.rows.length===1&&U.free.rows[0].id==="lpd"&&U.free.rows[0].n===1'),true);
   h.run("switchProfile('F')");assert.equal(h.run("!U.free&&!cur()"),true);
 });
+
+function machineSession(){
+  const h=harness();
+  h.run(`const d=D();d.gyms=[{id:"g1",n:"North"},{id:"g2",n:"South"}];d.gym="g1";
+    d.logs=[{date:Date.now()-864e5,wk:"A",ex:{ms:[{w:80,r:8}]},pr:[],note:"",dur:4}];
+    start("A",0);var i=cx().findIndex((e,j)=>sid(j)==="ms")`);
+  assert.equal(h.run('cur().ex[i][0].w'),"");
+  return h;
+}
+function saveFirst(h,w){
+  h.run("setv(i,0,'w',"+w+");setv(i,0,'r',9);done(i,0);fin()");accept(h);h.tick(60000)
+}
+test("a first machine is saved only for work done, and suggestions stay in each gym",()=>{
+  const h=machineSession();
+  assert.equal(h.run('Object.keys(machs()).length'),0);
+  saveFirst(h,40);
+  assert.equal(h.run('Object.keys(machs()).length'),1);
+  h.run("setGym('g2');start('A',0)");
+  assert.equal(h.run('cur().ex[i][0].w'),"");
+  saveFirst(h,25);
+  const reopened=harness({raw:h.state()});
+  assert.equal(reopened.run('mLabel(mDef("ms"))'),"Machine 1 · South");
+  assert.equal(reopened.run('start("A",0);cur().ex[0][0].w'),25);
+  assert.equal(reopened.run('D().cur=null;setGym("g1");start("A",0);cur().ex[0][0].w'),40);
+  assert.equal(reopened.run('mDef("idp")'),"");
+  assert.equal(reopened.run('Object.keys(machs()).length'),2);
+  assert.equal(reopened.run('mOf(D().logs[0],"ms")'),"")
+});
+test("temporary sets survive reload and count towards volume only, even when repeated",()=>{
+  const h=machineSession();saveFirst(h,40);
+  for(const w of [65,90]){
+    h.run("start('A',0);setv(i,0,'w',"+w+");mPick(i,'once',true)");
+    assert.equal(h.run('mNow("ms")'),"once");
+    assert.equal(h.run('cur().ex[i][0].w'),w);
+    saveFirst(h,w);
+    const l=h.state().d.M.logs.at(-1);
+    assert.deepEqual([l.mc.ms,l.vol,l.sets,l.pr,l.nx],["once",w*9,1,[],{}]);
+    assert.match(h.run('workoutSummary()'),/Juste aujourd’hui/);
+  }
+  const r=harness({raw:h.state()});
+  assert.equal(r.run('last("ms",0,"A","once")'),undefined);
+  assert.equal(r.run('Object.keys(machs()).length'),1);
+  assert.equal(r.run('asgCands("ms").length'),1);
+  assert.doesNotMatch(r.run("prg()"),/Juste aujourd’hui/);
+  assert.equal(r.run('start("A",0);cur().ex[0][0].w'),40)
+});
+test("first set hint uses the adjusted target, respects an explicit choice and keeps the entry",()=>{
+  const h=machineSession();saveFirst(h,50);
+  h.run("start('A',2);var ref=cur().ex[i][0].w;setv(i,0,'w',ref)");
+  assert.equal(h.run('mGap(i)'),undefined);
+  assert.equal(h.run('setv(i,0,"w",ref*1.19);mGap(i)'),undefined);
+  assert.equal(h.run('setv(i,0,"w",ref*.8);mGap(i)'),h.run('ref'));
+  h.run('setv(i,0,"r","11");mQuick(i,true)');
+  assert.equal(h.run('mName(mNow("ms"))'),"Machine 2");
+  assert.equal(h.run('cur().ex[i][0].w'),h.run('ref*.8'));
+  assert.equal(h.run('cur().ex[i][0].r'),"11");
+  assert.equal(h.run('mGap(i)'),undefined);
+  assert.equal(h.run('cur().ex[i][1].w'),"")
+});
+test("mixed temporary and regular sets remain associated across resume and completion",()=>{
+  const h=machineSession();
+  h.run('setv(i,0,"w",30);setv(i,0,"r",8);done(i,0);mPick(i,"once");setv(i,1,"w",60);setv(i,1,"r",8)');
+  const r=harness({raw:h.state()});r.run('done(0,1);fin()');accept(r);
+  const l=r.state().d.M.logs.at(-1);
+  assert.equal(l.ms.ms[1],"once");assert.equal(l.vol,720);
+  assert.equal(r.run('last("ms").ms.ms[0]===mDef("ms")'),true);
+  assert.equal(r.run('start("A",0);cur().ex[0][0].w'),30);
+});
+test("a one-off counterweight keeps assistance semantics, including zero",()=>{
+  const h=machineSession();
+  h.run('mQuick(i);machs()[mNow("ms")].as=1;mPick(i,mOnce("ms"))');
+  saveFirst(h,20);
+  const r=harness({raw:h.state()});
+  assert.equal(r.run('D().logs.at(-1).vol'),0);
+  assert.equal(r.run('D().logs.at(-1).mc.ms'),"onceAs");
+  assert.equal(r.run('D().logs.at(-1).sets'),1);
+  assert.equal(r.run('Object.keys(D().logs.at(-1).nx).length'),0)
+});

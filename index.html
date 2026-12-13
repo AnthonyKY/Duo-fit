@@ -77,6 +77,11 @@ dialog::backdrop{background:rgb(0 0 0 / .58)}dialog .r{margin-top:18px}
 .manual .step{display:flex;align-items:center;gap:6px}.manual .step button{font-size:18px}
 .freepick .sg button{flex-basis:40%}.freepick [aria-pressed=true]{color:var(--ac)}
 .compc{margin-top:8px;background:var(--c2)}
+/* Short equipment choices, including narrow phones with large text */
+.mcp button,.mhint button{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:44px}
+.mcp .mq,.mhint .mq{margin:6px 0}.mcp .mcr small,.mhint .mcr small{display:block;font-weight:400;margin-top:3px}
+.mhint:not(:empty){border:1px solid var(--bd);background:var(--c2);border-radius:14px;padding:10px;margin:8px 0;font-size:14px}
+.mhint .sg button{flex:1 1 100px;padding:8px;font-size:14px}.mhint .sg{margin-top:8px}
 </style></head><body><div id="upb" style="display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:9;background:var(--ac);color:var(--on);font-weight:700;text-align:center;padding:12px;border-radius:12px;cursor:pointer"></div><div id="storage-warning" role="alert" hidden></div><main id="v"></main><div id="notice" role="status" hidden></div><div id="tm" hidden></div><nav id="nv"></nav>
 <dialog id="action-dialog" aria-labelledby="action-title" aria-describedby="action-detail">
   <h2 id="action-title"></h2><p id="action-detail"></p><input id="action-word" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" hidden><div class="r">
@@ -492,9 +497,10 @@ Object.assign(L.fr,{
   spN:x=>`Programme à 3 séances : ${x}.`,
   wfSetsT:m=>`≈ séries par semaine avec tes séances de ${m} min`,s_rng:(lo,hi)=>`(fourchette du jour : ${lo}–${hi})`,
   // machines
+  mQuick:"Nouvelle machine",mTemp:"Juste aujourd’hui",mTempX:"Séries et volume gardés. Aucun record ni objectif pour cette machine.",mUsual:"Habituelle",mSame:"Même machine",mOther:"Autre machine",mCheck:w=>`Tu as changé de machine ? Charge prévue aujourd’hui · ${w} kg`,mAuto:"Créée à la fin si tu l’utilises.",mHue:"Couleur",mColors:["Bleu","Orange","Vert","Violet","Rose","Jaune"],
   mT:"Machine utilisée",mX:"Chaque machine garde ses propres charges, objectifs et records. Le volume par muscle reste compté ensemble.",
   mNone:"Machine non précisée",cpT:"Copies automatiques (sur ce téléphone)",cpX:"Gardées avant une mise à jour de l'appli et avant chaque import. Télécharge-la, ou reviens-y si quelque chose manque.",cpMaj:"Avant la mise à jour",cpImp:"Avant le dernier import",cpOld:"version précédente",cpGet:"Télécharger",cpBack:"Revenir à cette copie",cpFail:"⚠️ Copie automatique impossible (mémoire du téléphone pleine) : télécharge une sauvegarde maintenant.",cpNoRoom:"Import annulé : pas de place pour garder une copie de tes données actuelles. Télécharge d'abord une sauvegarde.",asgB:n=>`🔗 Rattacher l'historique sans machine (${n} séance${n>1?"s":""})`,asgT:(e,m)=>`Rattacher à « ${m} » des séances de ${e} enregistrées sans machine`,asgX:"Coche les séances faites sur cette machine. Rien d'autre ne change : les autres exercices, les autres machines et les séances déjà rattachées restent tels quels.",asgPrev:(n,k,a,b,d1,d2,m)=>`Aperçu : ${n} séance${n>1?"s":""}, ${k} série${k>1?"s":""}, ${a===b?"à "+a:"de "+a+" à "+b} kg, ${d1===d2?"le "+d1:"du "+d1+" au "+d2} → « ${m} ».`,asgNone:"Aucune séance cochée.",asgAs:"Machine à contrepoids : ces charges seront lues comme de l'assistance.",asgDo:n=>`Rattacher (${n})`,asgQ:"Rattacher ces séances ?",asgQd:(n,e,m)=>`${n} séance${n>1?"s":""} de ${e} passeront de « Machine non précisée » à « ${m} ». Tu pourras détacher ensuite.`,asgOk:"Rattacher",asgDone:(n,m)=>`${n} séance${n>1?"s":""} rattachée${n>1?"s":""} à « ${m} ».`,asgMan:n=>`${n} séance${n>1?"s":""} rattachée${n>1?"s":""} à la main`,asgUndoB:"Détacher",asgUQ:"Détacher ces séances ?",asgUQd:(n,m)=>`${n} séance${n>1?"s":""} rattachée${n>1?"s":""} à la main à « ${m} » repasseront en « Machine non précisée ».`,asgUOk:"Détacher",asgUDone:n=>`${n} séance${n>1?"s":""} détachée${n>1?"s":""}.`,asgGo:"🔗 Des séances de cet exercice n'ont pas de machine : tu peux les rattacher dans Profil → Machines.",mNoneX:"tes séances d'avant",mAdd:"Ajouter une machine",mN:"Nom court",mNph:"ex. Technogym grise",
-  mG:"Salle (facultatif)",gNone:"Aucune salle",mGnew:"Nouvelle salle…",mGn:"Nom de la salle",mS:"Réglages (facultatif)",mSph:"ex. siège 4, dossier 2",
+  mG:"Salle (facultatif)",gNone:"Aucune salle",mGnew:"Nouvelle salle…",mGn:"Nom de la salle",mS:"Repère ou réglages (facultatif)",mSph:"ex. siège 4, dossier 2",
   mI:"Plus petit écart de charge",mAs:"Machine à contrepoids (assistance)",mAsX:"Sur ces machines, moins de poids = plus dur : la progression va vers moins d'assistance.",mAsS:"assistance",
   mSave:"Enregistrer",mNeedN:"Donne un nom court à la machine.",mNeedG:"Donne un nom à la salle.",mSaved:"Machine enregistrée.",
   mSet:x=>`Machine : ${x}. Charges proposées pour cette machine.`,mGone2:"Machine supprimée.",
@@ -576,9 +582,10 @@ Object.assign(L.en,{
   spX:"Also applies to 4 sessions (U3 Shoulders, Chest & Arms instead of D); 1 and 2 sessions do not change. History, loads and records kept: shared exercises pick up where you left off. You can switch back any time.",
   spN:x=>`3-session programme: ${x}.`,
   wfSetsT:m=>`≈ sets per week with your ${m}-min sessions`,s_rng:(lo,hi)=>`(today's range: ${lo}–${hi})`,
+  mQuick:"New machine",mTemp:"Just for today",mTempX:"Sets and volume count. No records or targets for this machine.",mUsual:"Usual",mSame:"Same machine",mOther:"Other machine",mCheck:w=>`Different machine? Today’s suggested load · ${w} kg`,mAuto:"Saved at the end if you use it.",mHue:"Colour",mColors:["Blue","Orange","Green","Purple","Pink","Yellow"],
   mT:"Machine used",mX:"Each machine keeps its own loads, targets and records. Volume per muscle is still counted together.",
   mNone:"Machine not specified",cpT:"Automatic copies (on this phone)",cpX:"Kept before an app update and before each import. Download it, or go back to it if something is missing.",cpMaj:"Before the update",cpImp:"Before the last import",cpOld:"earlier version",cpGet:"Download",cpBack:"Go back to this copy",cpFail:"⚠️ Automatic copy impossible (phone storage full): download a backup now.",cpNoRoom:"Import cancelled: no room to keep a copy of your current data. Download a backup first.",asgB:n=>`🔗 Link the history without a machine (${n} workout${n>1?"s":""})`,asgT:(e,m)=>`Link to “${m}” workouts of ${e} saved without a machine`,asgX:"Tick the workouts done on this machine. Nothing else changes: other exercises, other machines and workouts already linked stay as they are.",asgPrev:(n,k,a,b,d1,d2,m)=>`Preview: ${n} workout${n>1?"s":""}, ${k} set${k>1?"s":""}, ${a===b?"at "+a:a+" to "+b} kg, ${d1===d2?d1:d1+" to "+d2} → “${m}”.`,asgNone:"No workout ticked.",asgAs:"Counterweight machine: these loads will be read as assistance.",asgDo:n=>`Link (${n})`,asgQ:"Link these workouts?",asgQd:(n,e,m)=>`${n} workout${n>1?"s":""} of ${e} will go from “Machine not specified” to “${m}”. You can unlink them afterwards.`,asgOk:"Link",asgDone:(n,m)=>`${n} workout${n>1?"s":""} linked to “${m}”.`,asgMan:n=>`${n} workout${n>1?"s":""} linked by hand`,asgUndoB:"Unlink",asgUQ:"Unlink these workouts?",asgUQd:(n,m)=>`${n} workout${n>1?"s":""} linked by hand to “${m}” will go back to “Machine not specified”.`,asgUOk:"Unlink",asgUDone:n=>`${n} workout${n>1?"s":""} unlinked.`,asgGo:"🔗 Some workouts of this exercise have no machine: you can link them in Profile → Machines.",mNoneX:"your earlier workouts",mAdd:"Add a machine",mN:"Short name",mNph:"e.g. grey Technogym",
-  mG:"Gym (optional)",gNone:"No gym",mGnew:"New gym…",mGn:"Gym name",mS:"Settings (optional)",mSph:"e.g. seat 4, back 2",
+  mG:"Gym (optional)",gNone:"No gym",mGnew:"New gym…",mGn:"Gym name",mS:"Cue or settings (optional)",mSph:"e.g. seat 4, back 2",
   mI:"Smallest load step",mAs:"Counterweight machine (assisted)",mAsX:"On these machines less weight = harder: progress means less assistance.",mAsS:"assistance",
   mSave:"Save",mNeedN:"Give the machine a short name.",mNeedG:"Give the gym a name.",mSaved:"Machine saved.",
   mSet:x=>`Machine: ${x}. Loads suggested for this machine.`,mGone2:"Machine deleted.",
@@ -624,8 +631,9 @@ function readState(raw){
     const gids=new Set((profile.gyms||[]).map(g=>g.id));
     if(profile.mach!=null){if(!isRecord(profile.mach))profile.mach={};for(const [m,x] of Object.entries(profile.mach)){
       if(!MID.test(m)||!isRecord(x)||!isMachEx(x.ex)||typeof x.n!=="string"||!x.n.trim()){delete profile.mach[m];continue}
-      profile.mach[m]={ex:x.ex,n:x.n.trim().slice(0,24),g:gids.has(x.g)?x.g:null,set:typeof x.set==="string"?x.set.slice(0,60):"",inc:MINC.includes(x.inc)?x.inc:null,as:x.as===1?1:0}}}
+      profile.mach[m]={ex:x.ex,n:x.n.trim().slice(0,24),g:gids.has(x.g)?x.g:null,set:typeof x.set==="string"?x.set.slice(0,60):"",inc:MINC.includes(x.inc)?x.inc:null,as:x.as===1?1:0,...(mHueOK(x.hue)?{hue:x.hue}:{})}}}
     const mk2=(m,id)=>typeof m==="string"&&MID.test(m)&&isRecord(profile.mach)&&profile.mach[m]?.ex===id;
+    const loggedM=(m,id)=>mk2(m,id)||(isMachEx(id)&&oneOff(m));
     if(profile.gym!=null&&!gids.has(profile.gym))delete profile.gym;
     if(profile.lm!=null){if(!isRecord(profile.lm))profile.lm={};for(const [k,m] of Object.entries(profile.lm)){const [g,id]=k.split("|");if(!(k.split("|").length===2&&(g===""||gids.has(g))&&isMachEx(id)&&(m===""||mk2(m,id))))delete profile.lm[k]}}
     for(const day of Object.keys(profile.sched)){const i=["U","L","V","E"].indexOf(profile.sched[day]);if(i>=0)profile.sched[day]="ABCD"[i]}
@@ -667,10 +675,10 @@ function readState(raw){
       for(const k of ["xs","wu","clock","durSec"])if(log[k]!=null&&!nonnegative(log[k]))delete log[k];
       if(log.cardio!=null){requireData(nonnegative(+log.cardio));log.cardio=+log.cardio}
       if(log.off){log.off=1;log.mg=Array.isArray(log.mg)?[...new Set(log.mg.filter(g=>OFF_G.includes(g)))]:[];if(!log.mg.length)log.mg=["co"]}else{delete log.off;delete log.mg}
-      if(log.nx!=null&&!isRecord(log.nx))delete log.nx;if(log.mc!=null){if(!isRecord(log.mc))delete log.mc;else for(const [id,m] of Object.entries(log.mc))if(!mk2(m,id))delete log.mc[id]}
+      if(log.nx!=null&&!isRecord(log.nx))delete log.nx;if(log.mc!=null){if(!isRecord(log.mc))delete log.mc;else for(const [id,m] of Object.entries(log.mc))if(!loggedM(m,id))delete log.mc[id]}
       if(log.bw!=null&&!(Number.isFinite(log.bw)&&log.bw>=20&&log.bw<=400))delete log.bw;
       if(log.ma!=null){if(!isRecord(log.ma))delete log.ma;else{for(const [id,v] of Object.entries(log.ma))if(!(v===1&&isRecord(log.mc)&&known(log.mc,id)))delete log.ma[id];if(!Object.keys(log.ma).length)delete log.ma}}
-      if(log.ms!=null){if(!isRecord(log.ms))delete log.ms;else for(const [id,a] of Object.entries(log.ms))if(!(Array.isArray(a)&&Array.isArray(log.ex[id])&&a.length===log.ex[id].length&&a.every(m=>m===""||mk2(m,id))))delete log.ms[id]}if(log.xt!=null&&!(Array.isArray(log.xt)&&log.xt.every(q=>isRecord(q)&&Array.isArray(q.ids)&&q.ids.every(x=>known(E,x))&&nonnegative(q.sec)&&nonnegative(q.plan))))delete log.xt;
+      if(log.ms!=null){if(!isRecord(log.ms))delete log.ms;else for(const [id,a] of Object.entries(log.ms))if(!(Array.isArray(a)&&Array.isArray(log.ex[id])&&a.length===log.ex[id].length&&a.every(m=>m===""||loggedM(m,id))))delete log.ms[id]}if(log.xt!=null&&!(Array.isArray(log.xt)&&log.xt.every(q=>isRecord(q)&&Array.isArray(q.ids)&&q.ids.every(x=>known(E,x))&&nonnegative(q.sec)&&nonnegative(q.plan))))delete log.xt;
       refreshTotals(log,profile);
     }
     profile.logs.sort((a,b)=>a.date-b.date);profile.body=cleanBody(profile.body);
@@ -684,8 +692,8 @@ function readState(raw){
       requireData(Array.isArray(plan)&&plan.length&&plan.every((entry,i)=>Array.isArray(entry)&&known(E,entry[0])&&entry.slice(1,7).length===6&&entry.slice(1,7).every(nonnegative)&&Array.isArray(c.ex[i])&&c.ex[i].every(isRecord)));
       // slot index, superset flag, original rest: what the app writes, nothing else (the index becomes a timer key in the page)
       requireData(plan.every(e=>e.length<=10&&(e[7]==null||(Number.isInteger(e[7])&&e[7]>=0&&e[7]<=9999))&&(e[8]==null||[0,1,2].includes(e[8]))&&(e[9]==null||nonnegative(e[9]))));
-      if(c.mc!=null){if(!isRecord(c.mc))delete c.mc;else for(const [id,m] of Object.entries(c.mc))if(!(m===""||mk2(m,id)))delete c.mc[id]}
-      if(isRecord(c.ex))for(const a of Object.values(c.ex))if(Array.isArray(a))for(const s of a)if(isRecord(s)&&s.m!=null&&!(s.m===""||(typeof s.m==="string"&&MID.test(s.m)&&isRecord(profile.mach)&&profile.mach[s.m])))delete s.m;
+      if(c.mc!=null){if(!isRecord(c.mc))delete c.mc;else for(const [id,m] of Object.entries(c.mc))if(!(m===""||loggedM(m,id)||(isMachEx(id)&&gids.has(m))))delete c.mc[id]}
+      if(isRecord(c.ex))for(const a of Object.values(c.ex))if(Array.isArray(a))for(const s of a)if(isRecord(s)&&s.m!=null&&!(s.m===""||oneOff(s.m)||gids.has(s.m)||(typeof s.m==="string"&&MID.test(s.m)&&isRecord(profile.mach)&&profile.mach[s.m])))delete s.m;
       if(c.lost!=null)c.lost=Array.isArray(c.lost)?c.lost.filter(x=>isRecord(x)&&known(E,x.id)&&Array.isArray(x.sets)).slice(-20).map(x=>({id:x.id,sets:x.sets.filter(isRecord).slice(0,20).map(q=>({w:nonnegative(+q.w)&&q.w!==""?+q.w:"",r:Number.isInteger(+q.r)&&+q.r>0&&q.r!==""?+q.r:""}))})):[];
       c.note=String(c.note??"");if(c.swp!=null){requireData(isRecord(c.swp));for(const [k,v] of Object.entries(c.swp))if(!/^\d{1,4}$/.test(k)||!known(E,v))delete c.swp[k]}if(c.back!=null&&![0,1,2].includes(c.back))c.back=null;if(c.xt!=null){if(!isRecord(c.xt))delete c.xt;else for(const [k,x] of Object.entries(c.xt)){if(!XK.test(k)||!isRecord(x)||!nonnegative(x.ms)||(x.at!=null&&!Number.isFinite(x.at)))delete c.xt[k];else if(x.rs!=null&&!nonnegative(x.rs))delete x.rs}}if(c.xr!=null&&!(c.xt&&c.xt[c.xr]))c.xr=null;if(c.xf!=null&&!isRecord(c.xf))delete c.xf;if(c.xf)for(const k of Object.keys(c.xf))if(!XK.test(k))delete c.xf[k];if(c.rk!=null&&!XK.test(c.rk))delete c.rk;if(c.cut!=null){if(!isRecord(c.cut))delete c.cut;else for(const [k,v] of Object.entries(c.cut))if(!/^\d{1,2}$/.test(k)||!Number.isInteger(v)||v<1||v>10)delete c.cut[k]}
       if(c.wd!=null&&!(isRecord(c.wd)&&Array.isArray(c.wd.d)&&c.wd.d.every(x=>known(WU,x))&&known(WU,c.wd.g)))delete c.wd;if(c.pre!=null&&!(isRecord(c.pre)&&PRE_A.includes(c.pre.a)))delete c.pre;if(c.pre0!=null&&!(isRecord(c.pre0)&&Number.isFinite(c.pre0.gm)&&Array.isArray(c.pre0.d)&&c.pre0.d.every(x=>known(WU,x))))delete c.pre0;if(c.hold!=null&&!(isRecord(c.hold)&&Number.isInteger(c.hold.i)&&Number.isInteger(c.hold.j)&&["ready","hold","switch"].includes(c.hold.ph)&&Number.isFinite(c.hold.t0)&&[1,2].includes(c.hold.side)&&Array.isArray(c.hold.held)&&c.hold.held.every(x=>Number.isFinite(x)&&x>=0)&&nonnegative(c.hold.tg)))delete c.hold;if(c.rest&&!(nonnegative(c.rest.totalMs)&&nonnegative(c.rest.remainingMs)&&(c.rest.end==null||Number.isFinite(c.rest.end))))delete c.rest;
@@ -974,7 +982,7 @@ const prog=()=>P[S.p],wkd=()=>{const v=D().sched[new Date().getDay()];return v&&
 // the last time an exercise was done: in the same workout first (it can have another role elsewhere in the same programme),
 // unless it was done since in another programme (A/B/C ↔ Upper/Lower/Upper ↔ full body): then the most recent load carries over
 const FAM={A:"abc",B:"abc",C:"abc",D:"abc",U:"ulu",L:"ulu",V:"ulu",E:"ulu",X:"fb",Y:"fb",Z:"fb"},fam=w=>FAM[w]||w;
-function last(id,n=0,wk,m=mNow(id)){let l=D().logs.filter(x=>x.ex[id]&&setsOn(x,id,m).length);if(wk&&l.length&&!l.at(-1).free&&!cur()?.free&&!U.free&&fam(l.at(-1).wk)===fam(wk)){const m=l.filter(x=>!x.free&&x.wk==wk);if(m.length>n)l=m}return l[l.length-1-n]}
+function last(id,n=0,wk,m=mNow(id)){if(oneOff(m)||pendingM(m))return;let l=D().logs.filter(x=>x.ex[id]&&setsOn(x,id,m).length);if(wk&&l.length&&!l.at(-1).free&&!cur()?.free&&!U.free&&fam(l.at(-1).wk)===fam(wk)){const m=l.filter(x=>!x.free&&x.wk==wk);if(m.length>n)l=m}return l[l.length-1-n]}
 const isBW=id=>E[id][4]=="BW",tday=(ms=Date.now())=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},
 fs=(id,x)=>isBW(id)?(x.w?fw(x.w)+" kg × ":"")+x.r+(isT(id)?" s":" reps"):fw(x.w)+" × "+x.r;
 function rph(id,e,j,wk,m=mNow(id)){const l=last(id,0,wk,m);if(l){const a=setsOn(l,id,m);return(a[j]||a[a.length-1]).r}return e[2]}
@@ -1017,15 +1025,16 @@ function rqFit(w,ex){if(!D().pf.erm)return;
   for(const e of ex)if(rqOn(e[0]))e[4]=Math.min(180,Math.max(120,(+e[4]||0)+30))} // strength comes back with full rests
 const rqLeft=q=>q.b?Math.max(1,Math.ceil(Math.log(q.R/q.b.v)/Math.log(1.035))):null;
 // what the history says: exercises whose best set (estimated) is at least 5 % above the latest one, three weeks apart or more
-function rqFromHistory(){const out={};for(const l of D().logs)for(const id of Object.keys(l.ex||{}))for(const m of machsIn(l,id)){if(!known(E,id)||isBW(id)||isT(id)||asOf(id,m))continue;const b=bestSet(setsOn(l,id,m));if(!b)continue;
+function rqFromHistory(){const out={};for(const l of D().logs)for(const id of Object.keys(l.ex||{}))for(const m of machsIn(l,id)){if(oneOff(m)||!known(E,id)||isBW(id)||isT(id)||asOf(id,m))continue;const b=bestSet(setsOn(l,id,m));if(!b)continue;
     const k=rqKey(id,m),o=out[k]||(out[k]={best:null,now:null});if(!o.best||b.v>o.best.v)o.best={...b,d:l.date};o.now={...b,d:l.date}}
   return Object.entries(out).filter(([id,o])=>!rqRef(id)&&o.best&&o.now&&o.now.v<o.best.v*.95&&o.now.d-o.best.d>=21*864e5)
     .sort((a,b)=>b[1].best.v/b[1].now.v-a[1].best.v/a[1].now.v).slice(0,6)}
 // key: the exercise, on a machine when the history says so ("id@m1") or, typed by hand, on the machine used now for it
-function rqSet(key,w,r,src){const id=rqId(key),m=key.includes("@")?rqM(key):mDef(id);if(!known(E,id)||(m&&!machOk(m,id)))return false;w=num(w);r=Math.round(num(r));if(!(w>0&&r>0&&r<=50))return false;const d=D();
+function rqSet(key,w,r,src){const id=rqId(key);let m=key.includes("@")?rqM(key):mDef(id);if(!known(E,id)||(m&&!machOk(m,id)&&!(pendingM(m)&&m===mDef(id))))return false;w=num(w);r=Math.round(num(r));if(!(w>0&&r>0&&r<=50))return false;const d=D();
+  if(pendingM(m))m=materialize(id,m);
   const k=rqKey(id,m),bx=rqBox(k);d[bx]=isRecord(d[bx])?d[bx]:{};d[bx][k]={w:r2(w),r,src:src==="hist"?"hist":"man",at:Date.now()};save();return true}
 function rqDel(key){const d=D(),bx=rqBox(key);if(isRecord(d[bx]))delete d[bx][key];save();go()}
-const rqName=k=>escapeHtml(nm(rqId(k)))+(rqM(k)?` <span class=mu>· ${escapeHtml(mName(rqM(k)))}</span>`:"");
+const rqName=k=>escapeHtml(nm(rqId(k)))+(rqM(k)?` <span class=mu>· ${escapeHtml(mLabel(rqM(k)))}</span>`:"");
 function rqAddForm(){const ids=Object.keys(E).filter(id=>!isBW(id)&&!isT(id)).sort((a,b)=>nm(a).localeCompare(nm(b),S.lg));
   return`<div class="rqf"><select id=rq-ex aria-label="${t("ermEx")}"><option value="">${t("ermEx")}…</option>${ids.map(id=>`<option value="${id}">${escapeHtml(nm(id))}</option>`).join("")}</select>
     <div class="r"><input id=rq-w type=text inputmode=decimal placeholder="${t("ermKg")}" aria-label="${t("ermKg")}"><span>×</span><input id=rq-r type=text inputmode=numeric pattern="[0-9]*" placeholder="${t("ermReps")}" aria-label="${t("ermReps")}"></div>
@@ -1071,6 +1080,7 @@ function start(wk,back){
     ex[i]=Array.from({length:entry[1]},()=>({w,r:"",ok:0}));
   });
   D().cur={wk,start:Date.now(),ex,note:"",pl:plan.ex,cm:back===2?0:plan.cm,cmv:"",cmok:0,back,swp,snapshot:true,budget:plan.budget,mode:vmode(),wu:[],wd:{g:plan.g,gm:plan.gm,m:plan.wm,d:plan.wu,ramp:plan.ramp,ok:[],x:0}};
+  U.mcp=null;U.mca=0;
   if(U.free)D().cur.free=1;
   {const mc={};plan.ex.forEach((e,i)=>{const id=swp[e[7]??i]||e[0],m=mDef(id);if(m)mc[id]=m});if(Object.keys(mc).length)D().cur.mc=mc}
   {const c=D().cur;c.xt={};c.xr=null;c.xf={};c.rk="k"+(plan.ex[0]?.[7]??0)}
@@ -1095,6 +1105,7 @@ function setv(i,j,key,value){
   if(key==="r")s.touchedR=String(value).trim()!=="";
   if(key==="w")s.touchedW=String(value).trim()!=="";
   if(loadChanged)refreshRamp(i);
+  mInput(i,j,key);
   save();
 }
 function setError(i,j,message=t("fieldError")){
@@ -1182,11 +1193,23 @@ const MACH_EQ=["M","C","SM"],ASSIST=new Set(["apu","adp"]),MID=/^m[0-9a-z]{1,8}$
 const isMachEx=id=>known(E,id)&&MACH_EQ.includes(E[id][4]);
 const machs=()=>isRecord(D().mach)?D().mach:{},gyms=()=>Array.isArray(D().gyms)?D().gyms:[];
 const machOk=(m,id)=>typeof m==="string"&&known(machs(),m)&&machs()[m].ex===id;
-const mOf=(l,id)=>{const m=isRecord(l.mc)?l.mc[id]:null;return typeof m==="string"&&MID.test(m)?m:""};
-// the machine of an exercise right now: the one picked in the workout, else the last one used for it in this gym
-function mDef(id){if(!isMachEx(id))return"";const d=D(),m=isRecord(d.lm)?d.lm[(d.gym||"")+"|"+id]:null;return machOk(m,id)?m:""}
-function mNow(id){const c=cur();if(c&&isRecord(c.mc)&&known(c.mc,id))return machOk(c.mc[id],id)?c.mc[id]:"";return mDef(id)}
-const asOf=(id,m)=>ASSIST.has(id)||!!(m&&machs()[m]?.as),isAs=id=>asOf(id,mNow(id));
+// A gym id is a pending first machine. Previewing or abandoning a workout never creates it.
+// Temporary selections are only stored with the workout. They can never be a profile preference.
+const oneOff=m=>m==="once"||m==="onceAs", pendingM=m=>typeof m==="string"&&GID.test(m);
+const mColors=["🔵","🟠","🟢","🟣","🩷","🟡"],mHueOK=h=>Number.isInteger(h)&&h>=0&&h<mColors.length;
+const mOf=(l,id)=>{const m=isRecord(l.mc)?l.mc[id]:null;return typeof m==="string"&&(MID.test(m)||oneOff(m))?m:""};
+const mKey=(id,g=D().gym)=>(g||"")+"|"+id;
+function mDef(id){
+  if(!isMachEx(id))return"";
+  const d=D(),g=d.gym,m=d.lm?.[mKey(id)];
+  if(m===""||machOk(m,id))return m;
+  if(!g||!gyms().some(x=>x.id===g))return"";
+  const local=Object.keys(machs()).filter(k=>machOk(k,id)&&machs()[k].g===g);
+  return local.at(-1)||g
+}
+const canPick=(m,id)=>machOk(m,id)||isMachEx(id)&&(oneOff(m)||pendingM(m)&&gyms().some(x=>x.id===m));
+function mNow(id){const c=cur();if(c&&isRecord(c.mc)&&known(c.mc,id))return canPick(c.mc[id],id)?c.mc[id]:"";return mDef(id)}
+const asOf=(id,m)=>ASSIST.has(id)||m==="onceAs"||!!(m&&machs()[m]?.as),isAs=id=>asOf(id,mNow(id));
 // a workout can mix two machines for one exercise (one was taken mid-exercise): then log.ms[id] gives each set's machine
 const setM=(l,id,k)=>{const a=l.ex[id]||[],ms=isRecord(l.ms)&&Array.isArray(l.ms[id])&&l.ms[id].length===a.length?l.ms[id]:null;return ms?(ms[k]||""):mOf(l,id)};
 function setsOn(l,id,m){const a=l.ex[id]||[];return a.filter((_,k)=>setM(l,id,k)===m)}
@@ -1201,7 +1224,26 @@ function bwLog(l){if(Number.isFinite(l.bw)&&l.bw>0)return l.bw;const d=D(),day=i
 function easier(id,w,f,m=mNow(id)){if(w===""||!(+w>=0))return w;w=+w;if(!asOf(id,m))return w>0?rdn(id,w*f,m):w;const bw=bwAt(Date.now()),st=incOf(id,m)||1;
   return rnd(id,w+(bw>w?(1-f)*(bw-w):Math.max(1,Math.round((1-f)*10))*st),m)}
 const gymName=g=>{const x=gyms().find(y=>y.id===g);return x?x.n:""};
-const mName=m=>m&&machs()[m]?machs()[m].n:t("mNone");
+const mName=m=>oneOff(m)?t("mTemp"):m&&machs()[m]?machs()[m].n:t("mNone");
+function mLabel(m){
+  const x=machs()[m],g=gymName(x?.g);
+  return mName(m)+(g?" · "+g:"")
+}
+function quickInfo(id,g=D().gym||null){
+  const names=new Set(Object.values(machs()).filter(x=>x.ex===id&&x.g===g).map(x=>x.n.toLowerCase()));
+  let n=1;while(names.has("machine "+n))n++;
+  return {ex:id,g,n:"Machine "+n,hue:(n-1)%mColors.length,set:"",inc:null,as:ASSIST.has(id)?1:0}
+}
+function newMachine(x){const m=newKey("m",Object.keys(machs()));D().mach={...machs(),[m]:x};return m}
+function rememberM(id,m,g=D().gym){const d=D();d.lm={...d.lm,[mKey(id,g)]:m}}
+function materialize(id,g,bind=true){
+  const m=newMachine(quickInfo(id,g));
+  if(!known(D().lm||{},mKey(id,g)))rememberM(id,m,g);
+  if(!bind)return m;
+  const c=cur();if(c?.mc?.[id]===g)c.mc[id]=m;
+  if(c)cx().forEach((_,i)=>{if(sid(i)===id)for(const s of c.ex[i])if(s.m===g)s.m=m});
+  return m
+}
 // ids of new machines and gyms: random, not counted from what this tab has — two tabs (or two phones restoring each
 // other's backup) creating one each never pick the same id
 const newKey=(p,ks)=>{let k,r;do{r="";try{const a=new Uint32Array(2);crypto.getRandomValues(a);r=a[0].toString(36)+a[1].toString(36)}catch{r=Math.random().toString(36).slice(2)+Date.now().toString(36)}k=p+r.slice(0,8)}while(!r||ks.includes(k));return k};
@@ -1719,7 +1761,12 @@ function showMotion(id,m){
   const setup=warm?WU[id][4+fr]:E[id][6+fr];
   d.id='movement';d.setAttribute('aria-label',title);
   d.style.cssText='position:fixed;inset:0;margin:auto;width:min(92vw,400px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid #7187a5;border-radius:18px;background:#121e33;color:white;overflow-wrap:anywhere';
-  d.innerHTML=`<style>#movement::backdrop{background:#070e1acc}#movement button{min-height:44px;color:white;background:#243754}</style>
+  d.innerHTML=`<style>#movement::backdrop{background:#070e1acc}#movement button{min-height:44px;color:white;background:#243754}/* Short equipment choices, including narrow phones with large text */
+.mcp button,.mhint button{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:44px}
+.mcp .mq,.mhint .mq{margin:6px 0}.mcp .mcr small,.mhint .mcr small{display:block;font-weight:400;margin-top:3px}
+.mhint:not(:empty){border:1px solid var(--bd);background:var(--c2);border-radius:14px;padding:10px;margin:8px 0;font-size:14px}
+.mhint .sg button{flex:1 1 100px;padding:8px;font-size:14px}.mhint .sg{margin-top:8px}
+</style>
     <button style="float:right" aria-label="${say('Fermer','Close')}">✕</button><strong>${title}</strong>
     <svg aria-hidden="true" viewBox="0 0 320 235" style="display:block;width:100%;clear:both"></svg>
     <small><span style="color:#ffd368">● ${say('Repères','Markers')}</span> · <span style="color:#55edc9">● ${say('Appuis','Contact points')}</span></small>
@@ -1758,18 +1805,70 @@ function showMotion(id,m){
   svg.style.height='min(36dvh,285px)';draw();
   if(!reduced.matches)play.onclick()
 }
-function mLine(i,m=mNow(sid(i))){const id=sid(i),x=machs()[m];
-  return`<div class=mcl><button class="hb mcb" aria-expanded="${U.mcp===i}" onclick="U.mcp=U.mcp===${i}?null:${i};U.mca=0;go()">🏷️ ${escapeHtml(m?x.n:t("mNone"))}${x?.set?` <span class=mu>· ${escapeHtml(x.set)}</span>`:""}${x?.as?` <span class=mu>· ${t("mAsS")}</span>`:""} ▾</button></div>${U.mcp===i?mcPanel(i):""}`}
-function mcPanel(i){const id=sid(i),cm=mNow(id),d=D(),list=Object.entries(machs()).filter(([,x])=>x.ex===id).sort((a,b)=>((b[1].g===d.gym)-(a[1].g===d.gym))||a[1].n.localeCompare(b[1].n,S.lg));
-  const row=(m,label,sub)=>`<button class="mcr${cm===m?" on":""}" aria-pressed="${cm===m}" onclick="mPick(${i},'${m}')"><b>${escapeHtml(label)}</b>${sub?` <span class=mu>· ${escapeHtml(sub)}</span>`:""}</button>`;
-  return`<div class="c mcp"><b>🏷️ ${t("mT")}</b><p class=mu>${t("mX")}</p>${list.map(([m,x])=>row(m,x.n,[gymName(x.g),x.set,x.as?t("mAsS"):""].filter(Boolean).join(" · "))).join("")}${row("",t("mNone"),t("mNoneX"))}
-  ${U.mca?mcForm(id,null):`<button class=w onclick="U.mca=1;go()">➕ ${t("mAdd")}</button>`}<button class=hb onclick="U.mcp=null;U.mca=0;go()">${t("close")}</button></div>`}
+const mDot=x=>mHueOK(x?.hue)?mColors[x.hue]+" ":"";
+const mOnce=id=>asOf(id,mNow(id))?"onceAs":"once";
+function mLine(i,m=mNow(sid(i))){
+  const id=sid(i),x=pendingM(m)?quickInfo(id,m):machs()[m];
+  return `<div class=mcl><button class="hb mcb" aria-expanded="${U.mcp===i}" onclick="U.mcp=U.mcp===${i}?null:${i};U.mca=0;go()">${mDot(x)||"🏷️ "}${escapeHtml(pendingM(m)?x.n+" · "+gymName(m):mLabel(m))}${x?.set?` <span class=mu>· ${escapeHtml(x.set)}</span>`:""}${asOf(id,m)?` <span class=mu>· ${t("mAsS")}</span>`:""} ▾</button></div>${U.mcp===i?mcPanel(i):""}`
+}
+function mChoices(i,move=false){
+  const id=sid(i),cm=mNow(id),usual=mDef(id),g=D().gym||null;
+  const list=Object.entries(machs()).filter(([m,x])=>x.ex===id&&(!move||cm!==m))
+    .sort(([a,x],[b,y])=>(b===usual)-(a===usual)||(y.g===g)-(x.g===g)||x.n.localeCompare(y.n,S.lg,{numeric:true}));
+  const row=(m,label,sub)=>`<button class="mcr${cm===m?" on":""}" aria-pressed="${cm===m}" onclick="mPick(${i},'${m}',${move})"><b>${escapeHtml(label)}</b>${sub?`<small class=mu>${escapeHtml(sub)}</small>`:""}</button>`;
+  const saved=list.map(([m,x])=>{
+    const l=last(id,0,null,m),s=l&&setsOn(l,id,m)[0];
+    return row(m,mDot(x)+x.n,[m===usual?t("mUsual"):"",gymName(x.g),x.set,s?fw(s.w)+" kg × "+s.r:"",asOf(id,m)?t("mAsS"):""].filter(Boolean).join(" · "))
+  }).join("");
+  const first=pendingM(usual)&&!move?quickInfo(id,usual):null;
+  return `${first?row(usual,mDot(first)+first.n,t("mAuto")):""}${saved}
+    <button class="p w mq" onclick="mQuick(${i},${move})">＋ ${t("mQuick")}</button>
+    ${move?"":row(mOnce(id),"↪ "+t("mTemp"),t("mTempX"))+row("",t("mNone"),t("mNoneX"))}`
+}
+function mcPanel(i){
+  const id=sid(i);
+  return `<div class="c mcp"><b>🏷️ ${t("mT")}</b><p class=mu>${t("mX")}</p>${mChoices(i)}
+  ${U.mca?mcForm(id,null):`<button class=w onclick="U.mca=1;go()">➕ ${t("mAdd")} · ${t("mS")}</button>`}<button class=hb onclick="U.mcp=null;U.mca=0;go()">${t("close")}</button></div>`
+}
+// Ask only about the first working set. The reference already includes back and Hermit adjustments.
+function mGap(i){
+  const c=cur(),a=c?.ex[i],s=a?.[0];if(!s||s.mChecked||!s.touchedW||s.add||a.some(q=>q.ok)||U.mcp===i)return;
+  const id=sid(i),m=setMachine(i,s);if(!isMachEx(id)||oneOff(m)||m!==mNow(id))return;
+  const w=num(s.w);if(w===""||w<0||(!w&&!asOf(id,m)))return;
+  const ref=startW(id,cx()[i],c.wk,c.back,m);
+  if(ref>0&&Math.abs(w-ref)+1e-8>=Math.max(.2*ref,incOf(id,m)))return ref
+}
+function mHint(i,other=false){
+  const ref=mGap(i);if(!ref)return"";
+  return `<b>${t("mCheck")(fw(ref))}</b><div class=sg>
+    <button onclick="mStay(${i})">${t("mSame")}</button>
+    <button onclick="mUpdate(${i},true)" aria-expanded="${other}">${t("mOther")}</button>
+    <button onclick="mPick(${i},mOnce(sid(${i})),true)">↪ ${t("mTemp")}</button></div>
+    ${other?mChoices(i,true):""}`
+}
+function mHintBox(i){return isMachEx(sid(i))?`<div class=mhint aria-live=polite id="mh-${i}">${mHint(i)}</div>`:""}
+function mUpdate(i,other=false){const el=$("mh-"+i);if(el)el.innerHTML=mHint(i,other)}
+function mStay(i){const s=cur()?.ex[i]?.[0];if(s){s.mChecked=true;save();mUpdate(i)}}
+function mInput(i,j,key){
+  if(j!==0||!isMachEx(sid(i)))return;
+  const s=cur().ex[i][0];
+  if(key!=="w"||!mGap(i)){mUpdate(i);return}
+  // Do not move the keyboard or mistake the first digit for a complete load.
+  const value=s.w;setTimeout(()=>{if(cur()?.ex[i]?.[0]===s&&s.w===value)mUpdate(i)},450)
+}
+function mQuick(i,move=false){
+  const a=cur()?.ex[i];if(!a||!isMachEx(sid(i))||(move&&!mGap(i)))return;
+  const id=sid(i),was=mNow(id);
+  if(pendingM(was)&&a.some(setEntered))materialize(id,was);
+  mPick(i,newMachine(quickInfo(id)),move)
+}
 // add (or edit, from Profile) a machine: short name, optional gym, settings, load step, counterweight
 function mcForm(id,m){const d=D(),x=m?machs()[m]:null,gi=x?.inc||incGear(id),g0=x?x.g:d.gym;
   return`<div class=mcf data-m="${m||""}"><label>${t("mN")}<input id=mc-n maxlength=24 autocomplete=off placeholder="${t("mNph")}" value="${escapeHtml(x?.n||"")}"></label>
   <label>${t("mG")}<select id=mc-g onchange="$('mc-gw').hidden=this.value!=='+'"><option value="">${t("gNone")}</option>${gyms().map(g=>`<option value="${g.id}" ${g.id===g0?"selected":""}>${escapeHtml(g.n)}</option>`).join("")}<option value="+">${t("mGnew")}</option></select></label>
   <label id=mc-gw hidden>${t("mGn")}<input id=mc-gn maxlength=30 autocomplete=off></label>
   <label>${t("mS")}<input id=mc-s maxlength=60 autocomplete=off placeholder="${t("mSph")}" value="${escapeHtml(x?.set||"")}"></label>
+  <label>${t("mHue")}<select id=mc-hue><option value="">—</option>${mColors.map((v,k)=>`<option value="${k}" ${x?.hue===k?"selected":""}>${v} ${t("mColors")[k]}</option>`).join("")}</select></label>
   <label>${t("mI")}<select id=mc-i>${MINC.map(v=>`<option value="${v}" ${v===gi?"selected":""}>${fw(v)} kg</option>`).join("")}</select></label>
   <label class=tg2><input type=checkbox id=mc-a ${(x?x.as:ASSIST.has(id))?"checked":""}> ${t("mAs")}</label><p class=mu>${t("mAsX")}</p>
   <button class="p w" onclick="${m?`mEdit('${m}')`:"mAdd(U.mcp)"}">${t("mSave")}</button>${m?`<button class=hb onclick="U.mce=null;go()">${t("cancel")}</button>`:""}</div>`}
@@ -1777,17 +1876,27 @@ function mcForm(id,m){const d=D(),x=m?machs()[m]:null,gi=x?.inc||incGear(id),g0=
 function mcRead(){const d=D(),n=String($("mc-n").value||"").trim().slice(0,24);if(!n){notice(t("mNeedN"));return null}
   let g=$("mc-g").value;if(g==="+"){const gn=String($("mc-gn").value||"").trim().slice(0,30);if(!gn){notice(t("mNeedG"));return null}d.gyms=gyms().slice();g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n:gn});if(!d.gym)d.gym=g}
   else if(!gyms().some(x=>x.id===g))g=null;const inc=+$("mc-i").value;
-  return{n,g,set:String($("mc-s").value||"").trim().slice(0,60),inc:MINC.includes(inc)?inc:null,as:$("mc-a").checked?1:0}}
+  const hue=$("mc-hue").value;
+  return{n,g,...(hue!==""&&mHueOK(+hue)?{hue:+hue}:{}),set:String($("mc-s").value||"").trim().slice(0,60),inc:MINC.includes(inc)?inc:null,as:$("mc-a").checked?1:0}}
 function mAdd(i){const c=cur();if(!c||!Number.isInteger(i))return;const id=sid(i);if(!isMachEx(id))return;const v=mcRead();if(!v)return;
-  const d=D(),m=newKey("m",Object.keys(machs()));d.mach={...machs(),[m]:{ex:id,...v}};U.mca=0;mPick(i,m)}
-function mEdit(m){const d=D(),x=machs()[m];if(!x)return;const v=mcRead();if(!v)return;d.mach={...machs(),[m]:{ex:x.ex,...v}};for(const l of d.logs)refreshTotals(l,d);U.mce=null;save();go();notice(t("mSaved"))}
+  U.mca=0;mPick(i,newMachine({ex:id,...v}))}
+function mEdit(m){const d=D(),x=machs()[m];if(!x)return;const v=mcRead();if(!v)return;
+  if(v.g!==x.g&&d.lm?.[mKey(x.ex,x.g)]===m)delete d.lm[mKey(x.ex,x.g)];
+  d.mach={...machs(),[m]:{ex:x.ex,...v}};for(const l of d.logs)refreshTotals(l,d);U.mce=null;save();go();notice(t("mSaved"))}
 // the machine for this exercise in this workout (and next time in this gym); the sets not done yet take its load
-function mPick(i,m){const c=cur();if(!c||!Number.isInteger(i))return;const id=sid(i);if(!isMachEx(id)||(m&&!machOk(m,id)))return;const d=D();
-  const was=mNow(id),entered=s=>s.ok||s.touchedR||s.touchedW||String(s.r??"").trim()!=="";for(const s of c.ex[i])if(entered(s)&&typeof s.m!=="string")s.m=was;
-  c.mc=isRecord(c.mc)?c.mc:{};c.mc[id]=m;d.lm=isRecord(d.lm)?d.lm:{};d.lm[(d.gym||"")+"|"+id]=m;
-  // the load of the new machine for the sets not entered yet, with the back adaptation of this workout (like at the start)
-  const w=startW(id,cx()[i],c.wk,c.back,m);for(const s of c.ex[i])if(!entered(s))s.w=w;
-  U.mcp=null;U.mca=0;save();go();notice(t("mSet")(mName(m)))}
+function mPick(i,m,move=false){
+  const c=cur(),a=c?.ex[i];if(!a||!Number.isInteger(i))return;
+  const id=sid(i);if(!isMachEx(id)||(m&&!canPick(m,id))||(move&&!mGap(i)))return;
+  const was=mNow(id);
+  // Only an explicit answer to the load hint moves the already typed set.
+  for(const s of a)if(setEntered(s)&&typeof s.m!=="string")s.m=was;
+  if(move||oneOff(m)&&a[0]&&!a[0].ok&&!a.some(s=>s.ok))delete a[0].m;
+  if(a[0])a[0].mChecked=true;
+  c.mc={...c.mc,[id]:m};if(!oneOff(m)&&!pendingM(m))rememberM(id,m);
+  const w=startW(id,cx()[i],c.wk,c.back,m);for(const s of a)if(!setEntered(s)){s.w=w;delete s.m}
+  if(was!==m&&i<=1)refreshRamp(i);
+  U.mcp=null;U.mca=0;save();go();notice(t("mSet")(pendingM(m)?quickInfo(id,m).n:mName(m)))
+}
 function mUses(m){const c=cur(),inCur=!!c&&(Object.values(isRecord(c.mc)?c.mc:{}).includes(m)||Object.values(c.ex||{}).some(a=>Array.isArray(a)&&a.some(s=>s&&s.m===m)));
   return D().logs.filter(l=>Object.values(isRecord(l.mc)?l.mc:{}).includes(m)||Object.values(isRecord(l.ms)?l.ms:{}).some(a=>Array.isArray(a)&&a.includes(m))).length+(inCur?1:0)}
 function mDel(m){const d=D();if(!machs()[m]||mUses(m))return;const x={...machs()};delete x[m];d.mach=x;if(isRecord(d.lm))for(const k of Object.keys(d.lm))if(d.lm[k]===m)delete d.lm[k];
@@ -1796,7 +1905,9 @@ function mDel(m){const d=D();if(!machs()[m]||mUses(m))return;const x={...machs()
 function gymLine(){if(!gyms().length)return"";const g=D().gym;return`<div class="r gyl"><button class="hb gyb" aria-expanded="${!!U.gyp}" onclick="U.gyp=!U.gyp;go()">📍 ${escapeHtml(gymName(g)||t("gNone"))} ▾</button></div>${U.gyp?`<div class="c gyp"><b>${t("gT")}</b>${[{id:"",n:t("gNone")},...gyms()].map(x=>`<button class="mcr${(g||"")===x.id?" on":""}" aria-pressed="${(g||"")===x.id}" onclick="setGym('${x.id}')">${escapeHtml(x.n)}</button>`).join("")}${g&&gyms().some(x=>x.id===g)?`<button class=hb onclick="geoHere('${g}')">📍 ${t("geoHereB")(gymName(g))}</button>`:""}</div>`:""}`}
 function setGym(g){const d=D();if(g&&!gyms().some(x=>x.id===g))return;if(g)d.gym=g;else delete d.gym;U.gyp=0;save();go();notice(t("gSet")(gymName(g)||t("gNone")))}
 function gymAdd(){const d=D(),n=String($("gy-n").value||"").trim().slice(0,30);if(!n){notice(t("mNeedG"));return}d.gyms=gyms().slice();const g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n});if(!d.gym)d.gym=g;U.gya=0;save();go();notice(t("gAdded"))}
-function gymDel(g){const d=D();if(!gyms().some(x=>x.id===g))return;d.gyms=gyms().filter(x=>x.id!==g);for(const x of Object.values(machs()))if(x.g===g)x.g=null;if(d.gym===g)delete d.gym;
+function gymDel(g){const d=D();if(!gyms().some(x=>x.id===g))return;
+  if(cur())cx().forEach((_,i)=>{if(mNow(sid(i))===g||cur().ex[i].some(s=>s.m===g))materialize(sid(i),g)});
+  d.gyms=gyms().filter(x=>x.id!==g);for(const x of Object.values(machs()))if(x.g===g)x.g=null;if(d.gym===g)delete d.gym;
   if(isRecord(d.lm))for(const k of Object.keys(d.lm))if(k.startsWith(g+"|"))delete d.lm[k];save();go()}
 // ---- gyms recognised automatically (v2026-12-07i, asked by Invictus: "en fonction de là où je suis, c'est facile") ----
 // Each of the profile's gyms can keep its position, saved on this phone only ("Je suis ici"). When Today opens (at most every
@@ -1866,7 +1977,7 @@ function asgUndo(m){const x=machs()[m];if(!x)return;const id=x.ex,ds=new Set(asg
     save();go();notice(t("asgUDone")(n))})}
 // Profile: machines by exercise, gyms
 function machCard(){const d=D(),ms=Object.entries(machs()).sort((a,b)=>nm(a[1].ex).localeCompare(nm(b[1].ex),S.lg)||a[1].n.localeCompare(b[1].n,S.lg));
-  const row=([m,x])=>U.mce===m?mcForm(x.ex,m):`<div class=mcrow data-m="${m}"><div><b>${escapeHtml(x.n)}</b> <span class=mu>· ${escapeHtml(nm(x.ex))}${x.g?" · "+escapeHtml(gymName(x.g)):""}${x.set?" · "+escapeHtml(x.set):""} · ${fw(x.inc||incGear(x.ex))} kg${x.as?" · "+t("mAsS"):""}</span></div>
+  const row=([m,x])=>U.mce===m?mcForm(x.ex,m):`<div class=mcrow data-m="${m}"><div><b>${mDot(x)}${escapeHtml(x.n)}</b> <span class=mu>· ${escapeHtml(nm(x.ex))}${x.g?" · "+escapeHtml(gymName(x.g)):""}${x.set?" · "+escapeHtml(x.set):""} · ${fw(x.inc||incGear(x.ex))} kg${x.as?" · "+t("mAsS"):""}</span></div>
     <div class=r><button class=hb onclick="U.mce='${m}';go()">✎ ${t("mEditB")}</button>${mUses(m)?`<span class=mu>${t("mUsed")(mUses(m))}</span>`:`<button class=hb onclick="mDel('${m}')">🗑 ${t("mDelB")}</button>`}</div>${asgLine(m)}</div>`;
   return`<div class=c id=machc><b>🏷️ ${t("mCard")}</b><p class=mu>${t("mCardX")}</p><p class="mu spw">${t("mOldEx")}</p>${ms.length?ms.map(row).join(""):`<p class=mu>${t("mNoneYet")}</p>`}
   <p class=lb>${t("gT")}</p>${gyms().length?gyms().map(g=>`<div class="r mcrow"><b style="flex:1">${escapeHtml(g.n)}</b>${d.gym===g.id?`<span class=xtg style="flex:0 0 auto">${t("gCur")}</span>`:""}<button class=hb style="flex:0 0 auto" aria-label="${t("mDelB")} · ${escapeHtml(g.n)}" onclick="gymDel('${g.id}')">🗑</button></div>
@@ -1927,7 +2038,7 @@ function applyBack(lv){const c=cur();if(!c||c.back)return;ensurePl();const f=lv=
 function stp(i,j,k,d){const c=cur(),s=c?.ex[i]?.[j];if(!s||s.ok)return;const id=sid(i),e=cx()[i],m=setMachine(i,s);
   if(k==="w"){const st=incOf(id,m)||1.25;let v=num(s.w);if(v==="")v=isBW(id)?0:(num(sug(id,e,c.wk,m).w)||0);v=Math.max(0,r2(v+d*st));s.w=v;s.touchedW=true}
   else{let v=num(s.r);v=(v===""?(+tgr(id,e,j,c.wk,m)||e[2]):v)+d;v=Math.max(1,Math.round(v));s.r=v;s.touchedR=true}
-  save();const el=$((k==="w"?"w":"r")+i+"_"+j);if(el)el.value=k==="w"?s.w:s.r;if(k==="w"&&i<=1&&j===0){refreshRamp(i);save()}}
+  save();const el=$((k==="w"?"w":"r")+i+"_"+j);if(el)el.value=k==="w"?s.w:s.r;if(k==="w"&&i<=1&&j===0){refreshRamp(i);save()}mInput(i,j,k)}
 // the set to show in guided mode; a superset alternates set by set (A1 → B1 → A2 …), also when the person picked it
 function curPos(){const c=cur(),pl=cx(),next=i=>c.ex[i].findIndex(s=>!s.ok);
   const at=i=>{const j=next(i);if(j<0)return null;if(ssOf(i)===i+1){const k=next(i+1);if(k>=0&&k<j)return[i+1,k]}return[i,j]};
@@ -2089,7 +2200,7 @@ function guidedWorkout(){
     <div class=stp><span class=sl>${bw?t("opt"):t("load")}</span><button aria-label="− ${t("load")}" onclick="stp(${i},${j},'w',-1)">−</button><input id="w${i}_${j}" type=text inputmode=decimal autocomplete=off aria-label="${t("load")}" placeholder="${bw?"0":"kg"}" value="${escapeHtml(s.w===0&&bw?"":s.w)}" oninput="setv(${i},${j},'w',this.value)"><button aria-label="+ ${t("load")}" onclick="stp(${i},${j},'w',1)">+</button></div>
     <div class=stp><span class=sl>${isT(id)?t("seconds"):t("reps")}</span><button aria-label="− ${t("reps")}" onclick="stp(${i},${j},'r',-1)">−</button><input id="r${i}_${j}" type=text inputmode=numeric pattern="[0-9]*" autocomplete=off aria-label="${t("reps")}" placeholder="${tgr(id,e,j,c.wk,sm)}" value="${escapeHtml(s.r)}" oninput="setv(${i},${j},'r',this.value)"><button aria-label="+ ${t("reps")}" onclick="stp(${i},${j},'r',1)">+</button></div>
     ${D().pf.erm&&rqState(id)?.done?`<div class="tip-text rqd">${t("rqDone")(fw(rqState(id).ref.w),rqState(id).ref.r)}</div>`:""}
-    ${holdPanel(i)}<button class="p w big" onclick="done(${i},${j})">✓ ${t("valid")}</button>${D().pf.erm&&!U.more?busyRow(i):exTools(i)}</div>`}
+    ${holdPanel(i)}<button class="p w big" onclick="done(${i},${j})">✓ ${t("valid")}</button>${j===0?mHintBox(i):""}${D().pf.erm&&!U.more?busyRow(i):exTools(i)}</div>`}
   else main=`<div class="c gd"><h2>🎉 ${t("allDone")}</h2><p class=mu>${t("allDoneX")}</p></div>`;
   const list=`<div class=c><b>${t("planT")}</b>${plan.map((e,i)=>{const id=sid(i),a=c.ex[i],fin=a.every(s=>s.ok);return`<div class=plr><button class="pli ${pos&&pos[0]===i?"cur":""}" onclick="U.gi=${i};U.sw=null;U.open=-1;go();scrollTo(0,0)"><span>${nm(id)}${c.swp&&c.swp[oix(i)]?" · "+t("today1"):""}</span><span class=dots>${dotsOf(i)}</span></button>${fin?`<button class="hb plp" aria-label="+ ${t("setAdd")} · ${escapeHtml(nm(id))}" onclick="addSet(${i});scrollTo(0,0)">＋ ${t("setOne")}</button>`:""}</div>`}).join("")}</div>`;
   const cardio=c.cm?`<div class=c><h2>🚶 ${t("cdT")}</h2><p class=mu>${t("cdx")}</p>
@@ -2106,7 +2217,7 @@ function guidedWorkout(){
     <button class="p w" onclick="fin()">${t("fin")}</button><button class=w onclick="abandon()">${t("disc")}</button>`;
 }
 // end-of-session: progress and next target per exercise
-function progLine(id,wk){const a=last(id,0,wk),b=last(id,1,wk);if(!b)return{c:"",x:t("firstEx")};const m=mNow(id),as=asOf(id,m),S2=x=>setsOn(x,id,m);
+function progLine(id,wk,m=mNow(id)){const a=last(id,0,wk,m),b=last(id,1,wk,m);if(!b)return{c:"",x:t("firstEx")};const as=asOf(id,m),S2=x=>setsOn(x,id,m);
   const tw=x=>(as?Math.min:Math.max)(...S2(x).map(s=>s.w)),tr=x=>S2(x).reduce((s,y)=>s+y.r,0),dw=as?r2(tw(b)-tw(a)):r2(tw(a)-tw(b));
   if(as&&dw)return{c:dw>0?"up":"dn",x:(dw>0?"↑ −":"↓ +")+fw(Math.abs(dw))+" kg "+t("mAsS")};
   if(dw>0)return{c:"up",x:"↑ +"+fw(dw)+" kg"};if(dw<0)return{c:"dn",x:"↓ "+fw(dw)+" kg"};
@@ -2124,7 +2235,7 @@ function workoutTotals(exercises,asSet=id=>ASSIST.has(id)){
   return {sets,vol:Math.round(volume)};
 }
 function refreshTotals(log,profile){
-  Object.assign(log,workoutTotals(log.ex,(id,k)=>ASSIST.has(id)||profile.mach?.[setM(log,id,k)]?.as===1))
+  Object.assign(log,workoutTotals(log.ex,(id,k)=>ASSIST.has(id)||setM(log,id,k)==="onceAs"||profile.mach?.[setM(log,id,k)]?.as===1))
 }
 function writeSessionEnd(log){
   const profile=D(),draft=profile.cur;if(!draft)return false;
@@ -2156,7 +2267,7 @@ function fin(){
       }
       const value=readSet(set,id);
       if(!value){setError(i,j);return}
-      (ex[id]??=[]).push(set.add?{...value,add:1}:value);(xm[id]??=[]).push(typeof set.m==="string"&&(set.m===""||machOk(set.m,id))?set.m:mNow(id));if(!set.ok)pending++;
+      (ex[id]??=[]).push(set.add?{...value,add:1}:value);(xm[id]??=[]).push(typeof set.m==="string"&&(set.m===""||canPick(set.m,id))?set.m:mNow(id));if(!set.ok)pending++;
     }
   }
   let cardio=0;
@@ -2170,9 +2281,14 @@ function fin(){
   const detail=totals.sets||cardio?[t("sessT")+" "+timeText(seconds)+(xsNow>0?" · "+t("exTime")+" "+timeText(xsNow):""),unit(totals.sets,"oneSet","sets"),totals.vol.toLocaleString(S.lg)+" kg",cardio?cardio+" min "+t("cdl"):""].filter(Boolean).join(" · ")+(pending?"\n"+t("autoSets")(pending):""):t("emptyFinish");
   askAction(t("finishQ"),detail,t("saveSession"),()=>{
     if(cur()!==c)return;
+    const oldMach=D().mach,oldLm=D().lm;
+    for(const [id,a] of Object.entries(xm))for(const g of new Set(a.filter(pendingM))){
+      const m=materialize(id,g,false);a.forEach((v,k)=>{if(v===g)a[k]=m})
+    }
     const prev=c.free?null:D().logs.filter(l=>l.wk===c.wk&&!l.off&&!l.free).at(-1),prs=[];
     // records machine by machine (an exercise moved to another machine mid-way is compared on each of them)
     for(const [id,sets] of Object.entries(ex))for(const m of [...new Set(xm[id])]){
+      if(oneOff(m))continue;
       const as=asOf(id,m),mine=sets.filter((_,k)=>xm[id][k]===m),past=D().logs.flatMap(l=>setsOn(l,id,m)),done=mine.filter(s=>+s.r>0);if(!done.length)continue;
       const top=as?Math.min(...done.map(s=>s.w)):Math.max(...mine.map(s=>s.w));
       if(past.length&&(as?past.every(s=>s.w>top):past.every(s=>s.w<top)))prs.push(nm(id)+(m?" ("+mName(m)+")":"")+" "+fw(top)+" kg"+(as?" "+t("mAsS"):""));
@@ -2191,8 +2307,11 @@ function fin(){
     if(c.xt){log.clock=seconds;log.xs=xs;log.xt=parts;if(c.xt.wu&&c.xt.wu.ms>0)log.wu=Math.floor(c.xt.wu.ms/1000);log.plan=Math.round(Object.keys(c.xt).reduce((a,k)=>a+xPlan(k),0)/60)}
     if(c.snapshot){log.mode=c.mode;log.budget=c.budget}
     if(cardio)log.cardio=cardio;if(c.back!=null)log.back=c.back;
-    if(!writeSessionEnd(log))return;
-    U.open=-1;U.ed=null;U.sum={lg:log,prs,pv:prev?.vol??null,nx:Object.keys(ex).map(id=>({id,p:progLine(id,c.wk),n:(()=>{const q=D().pf.erm?rqSug(id,ents[id],c.wk):null;return q?`${fw(q.w)} kg × ${q.r} 🧘`:nxTarget(id,nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1)))})(),co:coach(id,fin1(id),ents[id],(l=>l&&setsOn(l,id,xm[id].at(-1)))(last(id,1,c.wk,xm[id].at(-1))),null,c.back,xm[id].at(-1)),x:parts.find(q=>q.ids.includes(id))}))};
+    if(!writeSessionEnd(log)){
+      if(cur()===c){D().mach=oldMach;D().lm=oldLm}
+      return
+    }
+    U.open=-1;U.ed=null;U.sum={lg:log,prs,pv:prev?.vol??null,nx:Object.keys(ex).map(id=>oneOff(xm[id].at(-1))?{id,temp:true,x:parts.find(q=>q.ids.includes(id))}:({id,p:progLine(id,c.wk,xm[id].at(-1)),n:(()=>{const q=D().pf.erm?rqSug(id,ents[id],c.wk,xm[id].at(-1)):null;return q?`${fw(q.w)} kg × ${q.r} 🧘`:nxTarget(id,nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1)))})(),co:coach(id,fin1(id),ents[id],(l=>l&&setsOn(l,id,xm[id].at(-1)))(last(id,1,c.wk,xm[id].at(-1))),null,c.back,xm[id].at(-1)),x:parts.find(q=>q.ids.includes(id))}))};
     go();scrollTo(0,0);
   },t("keepTraining"));
 }
@@ -2238,7 +2357,7 @@ function exerciseCard(entry,i){
       <input type=text inputmode=decimal autocomplete=off aria-label="${prefix}${t("load")}" id="w${i}_${j}" placeholder="${bw?t("opt"):"kg"}" value="${escapeHtml(set.w===0&&bw?"":set.w)}" oninput="setv(${i},${j},'w',this.value)">
       <input type=text inputmode=numeric pattern="[0-9]*" autocomplete=off aria-label="${prefix}${repsLabel}" id="r${i}_${j}" placeholder="${tgr(id,entry,j,c.wk,setMachine(i,set))}${isT(id)?" s":""}" value="${escapeHtml(set.r)}" oninput="setv(${i},${j},'r',this.value)">
       <button class="${set.ok?"ok":""}" aria-label="${t(set.ok?"undoSet":"loggedSet")} ${j+1} · ${nm(id)}" aria-pressed="${!!set.ok}" onclick="done(${i},${j})">✓</button>
-    </div>`;
+    </div>${j===0?mHintBox(i):""}`;
   }).join("");
   return `<div class=c><div class=r><h2 style="flex:3">${nm(id)}</h2><button class=hb onclick="U.open=U.open===${i}?-1:${i};go()">${t("guide")}</button>${canSwap?`<button class=hb aria-label="${t("swap")} · ${nm(id)}" onclick="U.sw=U.sw===${i}?null:${i};go()">⇄</button>`:""}<button class=hb aria-label="${t("busyB")} · ${nm(id)}" onclick="busy(${i})">⏭</button><button class=hb aria-label="${t("rstB")} · ${nm(id)}" title="${t("rstB")}" onclick="resetEx(${i})">↺</button></div>
     ${bkLine(id)}${ssButton(i)?`<div class="r tools">${ssButton(i)}</div>`:""}${U.ss===i?ssPanel(i):""}${isMachEx(id)?mLine(i):""}${motionBtn(id)}
@@ -2265,7 +2384,7 @@ function workoutSummary(){
     ${timeLine(lg)} · ${unit(Object.keys(lg.ex).length,"oneExercise","exs")} · ${unit(lg.sets,"oneSet","sets")} · ${lg.vol.toLocaleString(S.lg)} kg${lg.cardio?" · 🚶 "+lg.cardio+" min":""}
     <p>${pv==null?t("first"):t("prev")+" : "+pv.toLocaleString(S.lg)+" kg ("+(lg.vol>=pv?"+":"")+(lg.vol-pv).toLocaleString(S.lg)+" kg)"}</p>
     ${lg.sets?`<p>${prs.length?t("prs")+" · "+prs.map(escapeHtml).join(", "):t("nopr")}</p>`:""}
-    ${U.sum.nx&&U.sum.nx.length?`<div class=nxt><b>${t("nxT")}</b>${U.sum.nx.map(r=>`<div class=nxr><b>${nm(r.id)}</b>${r.x?` <span class="xt ${xCls(r.x.sec*1000,r.x.plan)}">⏱ ${mmss(r.x.sec)} / ${mmss(r.x.plan)}</span>`:""}<br><span class="${r.p.c}">${r.p.x}</span> · → ${r.n}${r.co&&r.co.length?coachBox("",r.co):""}</div>`).join("")}</div>`:""}
+    ${U.sum.nx&&U.sum.nx.length?`<div class=nxt><b>${t("nxT")}</b>${U.sum.nx.map(r=>`<div class=nxr><b>${nm(r.id)}</b>${r.x?` <span class="xt ${xCls(r.x.sec*1000,r.x.plan)}">⏱ ${mmss(r.x.sec)} / ${mmss(r.x.plan)}</span>`:""}<br>${r.temp?`<span class=mu>${t("mTemp")} · ${t("mTempX")}</span>`:`<span class="${r.p.c}">${r.p.x}</span> · → ${r.n}`}${r.co&&r.co.length?coachBox("",r.co):""}</div>`).join("")}</div>`:""}
     ${lg.sets?aiBox(lg,true):""}
     <button class="p w" onclick="navigate('hist')">${t("seeHistory")}</button><button class=w onclick="navigate('today')">${t("close")}</button></div>`;
 }
@@ -2884,34 +3003,34 @@ const hd=d.hd.map(h=>({...h,x:dms(h.d)})).filter(h=>h.x&&inP(h.x)),bw=hd.filter(
 const vol=L.reduce((a,l)=>a+l.vol,0),prc=L.filter(l=>l.pr&&l.pr.length).length;
 let h=`<h1>${t("prog")}</h1>${rqCard()}${per}<div class=tg>${tile(L.length,t("sess"),f1(avg)+" "+t("perw"))}${tile(f1(vol/1000)+" t",t("vol2"))}${tile(dw==null?"—":(dw>0?"+":"")+f1(dw)+kg,t("dw"))}${tile(L.reduce((a,l)=>a+l.sets,0),t("sets"))}</div>${weeklyFocus()}`;
 // strength
-const ids=[...new Set(L.flatMap(l=>Object.keys(l.ex)))].filter(i=>L.some(l=>l.ex[i]&&l.ex[i].some((s,k)=>e1(s.w,s.r)>0||(asOf(i,setM(l,i,k))&&+s.r>0&&+s.w>=0))));ids.sort((a,b)=>L.filter(l=>l.ex[b]).length-L.filter(l=>l.ex[a]).length);
+const ids=[...new Set(L.flatMap(l=>Object.keys(l.ex)))].filter(i=>L.some(l=>l.ex[i]&&l.ex[i].some((s,k)=>!oneOff(setM(l,i,k))&&(e1(s.w,s.r)>0||(asOf(i,setM(l,i,k))&&+s.r>0&&+s.w>=0)))));ids.sort((a,b)=>L.filter(l=>l.ex[b]).length-L.filter(l=>l.ex[a]).length);
 if(!ids.includes(U.ex))U.ex=ids[0]||"";
 let sc=`<p class=mu>${t("nod")}</p>`,sub="";
-if(U.ex){const X=U.ex,ls=L.filter(l=>l.ex[X]);
+if(U.ex){const X=U.ex,ls=L.filter(l=>l.ex[X]&&machsIn(l,X).some(m=>!oneOff(m)));
   // counterweight: the load moved = body weight on that day (weight history, else Profile) − assistance
   const ew=(l,m,s)=>{if(!asOf(X,m))return e1(s.w,s.r);const bw=bwLog(l);return bw>(+s.w||0)&&+s.r>0?e1(bw-s.w,s.r):0};
-  const noBw=ls.filter(l=>machsIn(l,X).some(m=>asOf(X,m))&&!bwLog(l)).length;
+  const noBw=ls.filter(l=>machsIn(l,X).some(m=>!oneOff(m)&&asOf(X,m))&&!bwLog(l)).length;
   const best=(l,m)=>setsOn(l,X,m).reduce((a,s)=>!a||ew(l,m,s)>ew(l,m,a)?s:a,null);
-  const byM={};for(const l of ls)for(const m of machsIn(l,X))if(best(l,m)&&ew(l,m,best(l,m))>0)(byM[m]=byM[m]||[]).push(l);
+  const byM={};for(const l of ls)for(const m of machsIn(l,X))if(!oneOff(m)&&best(l,m)&&ew(l,m,best(l,m))>0)(byM[m]=byM[m]||[]).push(l);
   const ms=Object.keys(byM).sort((a,b)=>byM[b].length-byM[a].length||byM[b].at(-1).date-byM[a].at(-1).date),u=ms[0];
   // one machine at a time (exact) by default; all machines in the usual one's equivalent only on request, as an estimate
   const v=ms.length>1&&(U.exm==="*"||ms.includes(U.exm))?U.exm:u;
   const ratio={};if(u!=null)ratio[u]=1;if(v==="*")for(const m of ms.slice(1)){let bx=null;for(const a of byM[m])for(const b of byM[u]){const dt=Math.abs(a.date-b.date),va=ew(a,m,best(a,m)),vb=ew(b,u,best(b,u));if(dt<=42*864e5&&va>0&&vb>0&&(!bx||dt<bx.dt))bx={dt,r:va/vb}}if(bx)ratio[m]=bx.r}
   const rows2=v==="*"?ms.filter(m=>ratio[m]).flatMap(m=>byM[m].map(l=>[l,m])).sort((x,y)=>x[0].date-y[0].date):(v!=null?byM[v].map(l=>[l,v]):[]);
   const pts=rows2.map(([l,m])=>{const b=best(l,m),y=ew(l,m,b)/(v==="*"?ratio[m]:1);return{x:l.date,y:Math.round(y*10)/10,top:Math.max(...setsOn(l,X,m).map(s=>s.w)),
-    tip:`<b>${fd(l.date)}</b>${ms.length>1?`<br>${escapeHtml(mName(m))}`:""}<br>${fw(b.w)} kg × ${b.r}${asOf(X,m)?" ("+t("mAsS")+")":""}<br>${t("e1")} ${f1(y)} kg${v==="*"&&m!==u?" ≈":""}`}});
+    tip:`<b>${fd(l.date)}</b>${ms.length>1?`<br>${escapeHtml(mLabel(m))}`:""}<br>${fw(b.w)} kg × ${b.r}${asOf(X,m)?" ("+t("mAsS")+")":""}<br>${t("e1")} ${f1(y)} kg${v==="*"&&m!==u?" ≈":""}`}});
 sc=lc(pts);if(pts.length>1){const a=pts[0].y,z=pts[pts.length-1].y,dd=z-a;sub=`<div class=ts style="margin:2px 0 6px">${dd>=0?"▲":"▼"} ${dd>=0?"+":""}${f1(dd)} kg (${dd>=0?"+":""}${Math.round(dd/a*100)} %)${ms.length>1?"":` · ${t("top")} ${fw(pts[0].top)} → ${fw(pts[pts.length-1].top)} kg`}</div>`}
-  if(ms.length>1){const out=ms.filter(m=>!ratio[m]);sc=`<div class="sg mcv">${[...ms,"*"].map(m=>`<button class="${v===m?"on":""}" aria-pressed="${v===m}" onclick="U.exm='${m}';go()">${m==="*"?t("mAll"):escapeHtml(mName(m))}</button>`).join("")}</div>`+sc+
-    `<p class="mu mconv">${v==="*"?t("mConv")(escapeHtml(mName(u)))+(out.length?" "+t("mNoConv")(out.map(m=>escapeHtml(mName(m))).join(", ")):""):t("mOne")(escapeHtml(mName(v)))}</p>`}
+  if(ms.length>1){const out=ms.filter(m=>!ratio[m]);sc=`<div class="sg mcv">${[...ms,"*"].map(m=>`<button class="${v===m?"on":""}" aria-pressed="${v===m}" onclick="U.exm='${m}';go()">${m==="*"?t("mAll"):escapeHtml(mLabel(m))}</button>`).join("")}</div>`+sc+
+    `<p class="mu mconv">${v==="*"?t("mConv")(escapeHtml(mLabel(u)))+(out.length?" "+t("mNoConv")(out.map(m=>escapeHtml(mLabel(m))).join(", ")):""):t("mOne")(escapeHtml(mLabel(v)))}</p>`}
   if(ms.some(m=>asOf(X,m))||noBw)sc+=`<p class=mu>${t("mAsBw")}</p>`;if(noBw)sc+=`<p class=mu>${t("mAsNoBw")(noBw)}</p>`;if(asOf(X,"")||Object.values(machs()).some(x=>x.ex===X&&x.as))if(!ms.length)sc+=`<p class=mu>${t("mAsNoW")}</p>`;
   if(Object.values(machs()).some(x=>x.ex===X)&&asgCands(X).length)sc+=`<p class="mu asgo">${t("asgGo")}</p>`}
 h+=`<div class=c><b>${t("str")}</b><p class=mu style=margin:2px 0>${t("e1x")}</p><select style="width:100%;margin:6px 0" onchange="U.ex=this.value;go()">${ids.map(i=>`<option value=${i} ${i==U.ex?"selected":""}>${nm(i)}</option>`).join("")}</select>${sub}${sc}</div>`;
 // records table
 // one line per machine (loads of two machines do not compare); counterweight: the best is the least assistance
-const rows=ids.flatMap(i=>{const all=L.filter(l=>l.ex[i]);const ms=[...new Set(all.flatMap(l=>machsIn(l,i)))];return ms.map(m=>{const ls=all.filter(l=>setsOn(l,i,m).length),as=asOf(i,m);if(!ls.length)return null;
+const rows=ids.flatMap(i=>{const all=L.filter(l=>l.ex[i]);const ms=[...new Set(all.flatMap(l=>machsIn(l,i).filter(m=>!oneOff(m))))];return ms.map(m=>{const ls=all.filter(l=>setsOn(l,i,m).length),as=asOf(i,m);if(!ls.length)return null;
   const tw=l=>{const w=setsOn(l,i,m).filter(s=>+s.r>0).map(s=>+s.w||0);return w.length?(as?Math.min:Math.max)(...w):null},vs=ls.map(tw).filter(v=>v!=null);if(!vs.length)return null;const a=vs[0],b=(as?Math.min:Math.max)(...vs);
   return{i,m:ms.length>1||m?m:null,as,a,b,n:ls.length}})}).filter(r=>r&&(r.as?r.b>=0:r.b>0));
-h+=`<div class=c><b>${t("rec")}</b>${rows.length?`<table><tr><th>${t("exn")}</th><th>${t("start2")}</th><th>${t("best")}</th><th>Δ</th></tr>${rows.map(r=>{const g=r.as?r.a-r.b:r.b-r.a;return`<tr><td>${nm(r.i)}${r.m!=null?` <span class=mu>· ${escapeHtml(mName(r.m))}</span>`:""}${r.as?` <span class=mu>· ${t("mAsS")}</span>`:""}</td><td>${fw(r.a)}</td><td><b>${fw(r.b)}</b></td><td class="${g>0?"up":""}">${g>0?(r.as?"−":"+")+fw(g):"="}</td></tr>`}).join("")}</table><p class=mu>kg · ${t("topw")}</p>`:`<p class=mu>${t("nod")}</p>`}</div>`;
+h+=`<div class=c><b>${t("rec")}</b>${rows.length?`<table><tr><th>${t("exn")}</th><th>${t("start2")}</th><th>${t("best")}</th><th>Δ</th></tr>${rows.map(r=>{const g=r.as?r.a-r.b:r.b-r.a;return`<tr><td>${nm(r.i)}${r.m!=null?` <span class=mu>· ${escapeHtml(mLabel(r.m))}</span>`:""}${r.as?` <span class=mu>· ${t("mAsS")}</span>`:""}</td><td>${fw(r.a)}</td><td><b>${fw(r.b)}</b></td><td class="${g>0?"up":""}">${g>0?(r.as?"−":"+")+fw(g):"="}</td></tr>`}).join("")}</table><p class=mu>kg · ${t("topw")}</p>`:`<p class=mu>${t("nod")}</p>`}</div>`;
 // weekly volume & frequency
 h+=`<div class=c><b>${t("vw")}</b>${bc(wks.map(w=>({l:fd(w.s),y:Math.round(w.ls.reduce((a,l)=>a+l.vol,0)),tip:`<b>${t("wof")} ${fd(w.s)}</b><br>${w.ls.reduce((a,l)=>a+l.vol,0).toLocaleString(S.lg)} kg · ${w.ls.length} ${t("sess").toLowerCase()}`})))}</div>`;
 // the weekly goal = the workouts planned in this profile's week (Plan screen); none planned → no goal
@@ -3002,7 +3121,7 @@ function hist(){
     html+=`<div class="c history-entry" id="h${i}"><div class=r><b style="flex:3">${sessionName(log)}</b>
       <button class=hb onclick="U.ed=${i};go();scrollTo(0,0)">${t("edit")}</button><button class=hb onclick="deleteLog(${i})">${t("del")}</button></div>
       <div class=mu>${date} · ${timeText(times(log).wall)} · ${unit(log.sets,"oneSet","sets")} · ${log.vol.toLocaleString(S.lg)} kg${log.back!=null?" · "+t("bkL")+" "+BKI[log.back]:""}</div>
-      ${Object.entries(log.ex).map(([id,sets])=>`<div>${nm(id)}${machsIn(log,id).some(Boolean)?machsIn(log,id).map(m=>` <span class=xtg>${escapeHtml(mName(m))}</span>`).join(""):""} : <span class=mu>${sets.map(s=>fs(id,s)).join(", ")}</span></div>`).join("")}
+      ${Object.entries(log.ex).map(([id,sets])=>`<div>${nm(id)}${machsIn(log,id).some(Boolean)?machsIn(log,id).map(m=>` <span class=xtg>${escapeHtml(mLabel(m))}</span>`).join(""):""} : <span class=mu>${sets.map((s,k)=>fs(id,s)+(log.ms?.[id]?" · "+escapeHtml(mLabel(setM(log,id,k))):"")).join(", ")}</span></div>`).join("")}
       ${log.cardio?`<div>🚶 ${t("cdl")} · ${log.cardio} min</div>`:""}
       ${!log.sets&&!log.cardio?`<div class=mu>${t("timedOnly")}</div>`:""}
       ${log.note?`<p class="mu saved-note">📝 ${escapeHtml(log.note)}</p>`:""}${log.clock!=null?`<details class=bkm><summary>${timeLine(log)}</summary>${(log.xt||[]).map(q=>`<div>${q.ids.map(nm).join(" + ")} · <span class="xt ${xCls(q.sec*1000,q.plan)}">${mmss(q.sec)} / ${mmss(q.plan)}</span></div>`).join("")}</details>`:""}${log.sets?aiBox(log,false):""}</div>`;
@@ -3134,7 +3253,7 @@ function xTick(now){const c=cur();if(!c||!c.xr||!c.xt)return;const ms=xMs(c.xr,n
     for(const z of["xok","xwarn","xover"])el.classList.toggle(z,z===cl);for(const lb of document.querySelectorAll(`[data-xb="${c.xr}"]`)){const v=t("xb_"+cl);if(lb.textContent!==v)lb.textContent=v}}}
 // ===== Next target from what was actually done: the same engine for the advice during the workout, the summary and next time's loads =====
 // working load = the load of the last set; the sets at that load decide; other loads are mentioned (load changed during the exercise)
-function nextOf(id,sets,e,back,m=mNow(id)){if(!e||!sets||!sets.length)return null;{const pl=sets.filter(s=>!s.add);if(pl.length)sets=pl}/* sets added by hand: volume, not verdict */const n=e[1],lo=e[2],hi=e[3],bw=isBW(id),stp=isT(id)?5:1;
+function nextOf(id,sets,e,back,m=mNow(id)){if(oneOff(m)||!e||!sets||!sets.length)return null;{const pl=sets.filter(s=>!s.add);if(pl.length)sets=pl}/* sets added by hand: volume, not verdict */const n=e[1],lo=e[2],hi=e[3],bw=isBW(id),stp=isT(id)?5:1;
   // working load = the last set's, except when the end of the exercise was lightened after at least half of the sets were done
   // in range at a heavier load (fatigue back-off): then the heavier load stays the reference
   const as=asOf(id,m),L=sets.at(-1).w||0,H=Math.max(...sets.map(s=>s.w||0)),hv=sets.filter(s=>(s.w||0)===H),bo=!as&&H>L&&hv.length*2>=sets.length&&Math.min(...hv.map(s=>s.r))>=lo;
@@ -3168,7 +3287,7 @@ const doneSets=(i,m)=>cur().ex[i].filter(s=>s.ok&&(m===undefined||setMachine(i,s
 const setMachine=(i,s)=>typeof s.m==="string"?s.m:mNow(sid(i));
 // the in-workout coach, one box per machine: a change of machine is neither a drop nor a progress
 function coachFor(i){const c=cur(),id=sid(i),ms=[...new Set(c.ex[i].filter(s=>s.ok).map(s=>setMachine(i,s)))];
-  return ms.map(m=>coachBox(nm(id)+(ms.length>1?" · "+escapeHtml(mName(m)):""),coach(id,doneSets(i,m),cx()[i],(l=>l&&setsOn(l,id,m))(last(id,0,c.wk,m)),m===mNow(id)?xFor(i):null,c.back,m))).join("")}
+  return ms.map(m=>coachBox(nm(id)+(ms.length>1?" · "+escapeHtml(mLabel(m)):""),coach(id,doneSets(i,m),cx()[i],(l=>l&&setsOn(l,id,m))(last(id,0,c.wk,m)),m===mNow(id)?xFor(i):null,c.back,m))).join("")}
 function exCoach(i){const c=cur(),k=xkey(i),ok=c.ex[i].some(s=>s.ok);if(!ok||!(c.ex[i].every(s=>s.ok)||(c.xf&&c.xf[k])))return"";const id=sid(i);
   return coachFor(i)}
 function lastCoach(){const c=cur();if(!c.lc||U.lcx)return"";const ii=xIdx(c.lc).filter(i=>c.ex[i].some(s=>s.ok));if(!ii.length)return"";
@@ -3182,7 +3301,7 @@ function aiPrompt(log){const pf=D().pf,fr=S.lg==="fr",L2=[];const sx=pf.sex==="f
   L2.push((fr?"Séance : ":"Workout: ")+sessionName(log)+", "+fd(log.date)+", "+(fr?"durée ":"duration ")+Math.round(times(log).wall/60)+" min"+(times(log).st==="part"||times(log).st==="full"?(fr?", temps d'exercice mesuré ":", measured exercise time ")+Math.round(times(log).ex/60)+" min"+(times(log).st==="part"?(fr?" (mesure partielle)":" (partly measured)"):""):"")+(log.plan?` (${fr?"prévue":"planned"} ${escapeHtml(log.plan)} min)`:"")+".");
   const before=D().logs.filter(l=>l.date<log.date);
   for(const id of Object.keys(log.ex)){const tg=log.tg&&log.tg[id];
-    for(const m of machsIn(log,id)){const sets=setsOn(log,id,m),as=asOf(id,m),pv0=[...before].reverse().find(l=>setsOn(l,id,m).length),pv=pv0?setsOn(pv0,id,m):null,f=s=>fs(id,s)+(as?" "+(fr?"d'assistance":"assistance"):"");
+    for(const m of machsIn(log,id)){const sets=setsOn(log,id,m),as=asOf(id,m),pv0=!oneOff(m)&&[...before].reverse().find(l=>setsOn(l,id,m).length),pv=pv0?setsOn(pv0,id,m):null,f=s=>fs(id,s)+(as?" "+(fr?"d'assistance":"assistance"):"");
       L2.push("- "+E[id][li()]+(m?` [${mName(m)}${as?(fr?", machine à contrepoids":", counterweight machine"):""}]`:"")+(tg?` (${fr?"objectif":"target"} ${tg[0]}×${tg[1]}–${tg[2]}${isT(id)?" s":""}, ${tg[3]} ${fr?"reps en réserve":"reps in reserve"})`:"")+" : "+sets.map(f).join(", ")+(pv?`. ${fr?(m?"Dernière fois sur cette machine":"Dernière fois"):(m?"Last time on this machine":"Last time")} : `+pv.map(f).join(", "):"")+".")}}
   if(log.note)L2.push((fr?"Note : ":"Note: ")+String(log.note).slice(0,200));
   let txt=L2.join("\n");if(txt.length>1900)txt=txt.slice(0,1900)+"…";return txt}
@@ -3663,7 +3782,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-12a";
+const VER="2026-12-13a";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
