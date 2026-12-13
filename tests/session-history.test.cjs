@@ -317,3 +317,86 @@ test("creating a gym mid-exercise preserves the earlier unspecified machine",()=
   assert.deepEqual(l.ms.ms,["",l.mc.ms]);
   assert.equal(h.run('mName(mDef("ms"))'),"Red")
 });
+
+function hermit(){
+  const h=harness();
+  h.run(`D().pf.erm=true;rqSet("fdp",40,10);
+    const press=["fdp",3,8,12,120,2], goal=()=>sug("fdp",press,"A"),
+      logPress=(w,rs,back=0)=>D().logs.push({date:Date.now(),wk:"A",ex:{fdp:rs.map(r=>({w,r}))},pr:[],note:"",dur:4,back})`);
+  return h;
+}
+test("Hermit: one extra rep total, the coach and the saved sets agree, then a single notch",()=>{
+  const h=hermit();
+  h.run('logPress(40,[10,10,10]);start("A",0);var i=cx().findIndex(e=>e[0]==="fdp")');
+  assert.ok(h.run('i>=0 && cx()[i][4]>=120'));
+  assert.equal(h.run('goal().goal'),'40 kg · 11 / 10 / 10 reps');
+  h.run('done(i,0);done(i,1);done(i,2)');
+  assert.equal(h.run('cur().ex[i].map(s=>s.r).join()'),'11,10,10');
+  assert.match(h.run('coachFor(i)'),/11 \/ 11 \/ 10/);
+  h.run('fin()');accept(h);
+  assert.equal(h.run('U.sum.nx[0].n'),h.run('goal().goal'));
+  assert.equal(h.run('U.sum.nx[0].co[0].tg'),h.run('goal().goal'));
+  const restored=harness({shared:h.shared});
+  assert.equal(restored.run('nextLine("fdp",["fdp",3,8,12,120,2],"A")'),'40 kg · 11 / 11 / 10 reps');
+  h.run('logPress(40,[12,12,11])');
+  assert.equal(h.run('goal().goal'),'40 kg · 3 × 12 reps');
+  h.run('logPress(40,[12,12,12])');
+  assert.equal(h.run('goal().goal'),'42 kg · 3 × 8 reps');
+  assert.match(h.run('rqRows()'),/105 %/);
+  h.run('logPress(42,[8,8,8])');
+  assert.equal(h.run('goal().goal'),'42 kg · 9 / 8 / 8 reps');
+  assert.equal(h.run('D().rq.fdp.w'),40);
+  h.run('D().pf.erm=false');assert.equal(h.run('goal().rs'),undefined)
+});
+test("Hermit: historical best, added sets, misses, partial and mixed loads cannot drive a jump",()=>{
+  const h=hermit();
+  h.run('logPress(44,[10,10,10]);logPress(40,[9,9,9])');h.tick(5000);
+  h.run('rqSet("fdp",40,10,"hist");D().logs.at(-1).ex.fdp.push({w:60,r:12,add:1})');
+  assert.equal(h.run('rqState("fdp").done'),false);
+  h.run('logPress(40,[10,10,10]);logPress(40,[12,12])');
+  assert.equal(h.run('goal().w'),40);
+  h.run('logPress(40,[12,12,12]);D().logs.at(-1).ex.fdp[1].w=36');
+  assert.equal(h.run('goal().w'),40);
+  h.run('logPress(40,[10,9,7])');
+  assert.equal(h.run('goal().goal'),'40 kg · 3 × 8 reps');
+  h.run('logPress(40,[6,6,6])');
+  assert.equal(h.run('goal().w'),36);
+  assert.equal(h.run('rqState("fdp").done'),true)
+});
+test("Hermit: back adjustments before and during a workout skip a planned load increase",()=>{
+  for(const mid of [true,false]){
+    const h=hermit();h.run('logPress(40,[12,12,12]);start("A",'+(mid?0:1)+');var i=cx().findIndex(e=>e[0]==="fdp")');
+    if(mid)h.run('applyBack(1)');
+    assert.equal(h.run('cur().ex[i][0].w'),36);
+    assert.equal(h.run('tgr("fdp",press,0,"A")'),8);
+    assert.match(h.run('goal().t'),/Dos sensible/);
+  }
+  const h=hermit();
+  h.run('logPress(40,[10,10,10]);logPress(36,[12,12,12],1)');
+  assert.equal(h.run('goal().w'),36)
+});
+test("Hermit: a large step is bridged gradually, no forced jump, stagnation prompts a recovery check",()=>{
+  const h=hermit();
+  h.run('rqSet("fdp",10,10);logPress(10,[12,12,12])');
+  assert.equal(h.run('goal().goal'),'10 kg · 13 / 12 / 12 reps');
+  h.run('logPress(10,[15,15,15])');
+  assert.equal(h.run('goal().w'),10);
+  assert.match(h.run('goal().t'),/plus petit/);
+  h.run('logPress(10,[10,9,9]);logPress(10,[10,9,9])');
+  assert.doesNotMatch(h.run('goal().t'),/récupération/);
+  h.run('logPress(10,[10,9,9])');
+  assert.match(h.run('goal().t'),/récupération/);
+  h.run('S.lg="en"');assert.match(h.run('goal().t'),/recovery/);
+});
+test("Hermit: a mixed-machine day does not share the milestone, reps or load step",()=>{
+  const h=machineSession();
+  h.run(`D().pf.erm=true;mQuick(i);const ma=mNow("ms");machs()[ma].inc=2.5;
+    rqSet("ms",40,10);mQuick(i);const mb=mNow("ms");rqSet("ms",40,10);
+    D().logs.push({date:Date.now(),wk:"A",ex:{ms:[{w:40,r:12},{w:40,r:12},{w:30,r:10}]},
+    ms:{ms:[ma,ma,mb]},mc:{ms:mb},pr:[],note:"",dur:4})`);
+  assert.equal(h.run('rqState("ms",ma).done'),true);
+  assert.equal(h.run('rqState("ms",mb).done'),false);
+  assert.equal(h.run('rqSug("ms",["ms",2,8,12,120,1],"A",ma).w'),42.5);
+  assert.equal(h.run('rqSug("ms",["ms",3,8,12,120,1],"A",ma).w'),40);
+  h.run('machs()[ma].as=1');assert.equal(h.run('rqState("ms",ma)'),null)
+});

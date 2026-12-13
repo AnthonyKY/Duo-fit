@@ -450,12 +450,14 @@ Object.assign(L.fr,{
   preLegs:"jambes déjà chaudes : balanciers et squats à vide retirés",preHip:"étirement des fléchisseurs de hanche ajouté (après le vélo, avant les fessiers)",preRamp:"séries de montée en charge gardées",
   preSave:n=>`≈ −${n} min`,preTired:"Tes jambes ont déjà bien travaillé : si la 1ʳᵉ série de jambes te paraît lourde, enlève 5 à 10 %.",
   ermT:"🧘 Mode Ermite",ermOn:"Activer le mode Ermite",
-  ermX:"Pour retrouver ta force : chaque séance vise un cran au-dessus de ta dernière performance, jusqu'à ta référence (le niveau à retrouver). Les exercices à reconquérir ont 30 s de repos en plus. Pendant la séance : écran épuré (série, charge, chrono) qui reste allumé. Machine prise : « ⏭ Machine occupée » ou touche un autre exercice dans la liste ; « ☰ Liste » en haut pour tout voir.",
+  ermX:"Retrouve ta référence, puis dépasse-la. Ajoute une seule répétition sur l’ensemble des séries si le geste reste propre et si tu gardes les répétitions en réserve prévues (RIR). Quand toutes les séries atteignent le haut de la fourchette, monte d’un cran et repars en bas. Le pourcentage compare la force estimée de ta meilleure série récente à ta référence. Repos prolongé selon le temps disponible. Pendant la séance : écran épuré (série, charge, chrono) qui reste allumé. Machine prise : « ⏭ Machine occupée » ou touche un autre exercice dans la liste ; « ☰ Liste » en haut pour tout voir.",
   ermRefs:"Références à retrouver",ermNone:"Aucune référence : ajoute-en une (ex. développé couché haltères, 40 kg × 10).",ermAdd:"➕ Ajouter une référence",
   ermEx:"Exercice",ermKg:"kg",ermReps:"reps",ermSave:"Enregistrer la référence",ermBad:"Choisis l'exercice, la charge et les répétitions.",
-  ermFound:"🏆 retrouvé",ermPct:p=>`${p} %`,ermLeft:n=>`≈ ${n} séance${n>1?"s":""}`,ermNoNow:"pas encore refait",ermRm:"Retirer",
+  rqFlat:"Même total trois fois. Vérifie ton repos et ta récupération avant de forcer.",
+  rqRep:"Une rep de plus au total si le geste reste propre",rqUp:"Un cran de plus si tu gardes une bonne technique",rqHold:"Consolide les séries prévues à la même charge",rqEase:"Allège pour retrouver la fourchette",rqLight:"Dos sensible aujourd’hui. Garde de la marge, sans viser de record.",rqRest:"Reprise progressive après une séance adaptée",rqBridge:"Cran supérieur à 10 %. Ajoute une rep au total si tu es à l’aise",rqStep:"Cran trop grand. Garde cette charge ou cherche un cran plus petit.",
+  ermFound:"🏆 Cap franchi",ermPct:p=>`${p} %`,ermLeft:n=>`≈ ${n} séance${n>1?"s":""}`,ermNoNow:"pas encore refait",ermRm:"Retirer",
   ermHist:"Dans ton historique",ermHistX:"Exercices où tu étais plus fort avant :",ermUse:"Prendre comme référence",ermBest:(a,d)=>`meilleur ${a} (${d})`,ermRecent:a=>`récent ${a}`,
-  rqT:(w,r,rw,rr,p)=>`🧘 Reconquête : vise ${w} kg × ${r} — référence ${rw} kg × ${rr} (tu es à ${p} %)`,rqDone:(rw,rr)=>`🏆 Référence retrouvée (${rw} kg × ${rr}) : on continue au-delà.`,
+  rqT:(w,r,rw,rr,p)=>`🧘 Reconquête : vise ${w} kg × ${r} — référence ${rw} kg × ${rr} (tu es à ${p} %)`,rqDone:(rw,rr)=>`🏆 Cap franchi · référence ${rw} kg × ${rr} ou équivalent estimé`,
   ermMore:"⋯ Outils",ermLess:"Masquer les outils",ermBadge:"🧘 Ermite",ermCard:"🧘 Reconquête",
   gearNew:"🆕 Nouveaux exercices aux poids libres (barre, barre EZ, kettlebells) et sur machines. Ta salle a ce matériel ?",gearYes:"Oui, activer barre + barre EZ + kettlebells",gearLater:"Plus tard",
   gearNewX:"Les exercices seront tirés à nouveau à la prochaine séance avec ce matériel. Rien ne charge le bas du dos.",
@@ -538,12 +540,14 @@ Object.assign(L.en,{
   preLegs:"legs already warm: leg swings and bodyweight squats removed",preHip:"hip-flexor stretch added (after the bike, before glute work)",preRamp:"ramp-up sets kept",
   preSave:n=>`≈ −${n} min`,preTired:"Your legs already worked: if the first leg set feels heavy, take off 5 to 10 %.",
   ermT:"🧘 Hermit mode",ermOn:"Turn on hermit mode",
-  ermX:"To get your strength back: every workout aims one notch above your last performance, up to your reference (the level to win back). The exercises to win back get 30 s more rest. During the workout: a stripped-down screen (set, load, timer) that stays on. Machine taken: “⏭ Machine busy” or tap another exercise in the list; “☰ List” at the top to see everything.",
+  ermX:"Regain your reference and build beyond it. Add just one rep across all sets if you can keep good form and the prescribed reps in reserve (RIR). Once every set reaches the top of the range, go up one step and restart at the bottom. The percentage compares estimated strength on your best recent set to your reference. Longer rests when time allows. During the workout: a stripped-down screen (set, load, timer) that stays on. Machine taken: “⏭ Machine busy” or tap another exercise in the list; “☰ List” at the top to see everything.",
   ermRefs:"References to win back",ermNone:"No reference yet: add one (e.g. dumbbell bench press, 40 kg × 10).",ermAdd:"➕ Add a reference",
   ermEx:"Exercise",ermKg:"kg",ermReps:"reps",ermSave:"Save the reference",ermBad:"Pick the exercise, the load and the reps.",
-  ermFound:"🏆 back",ermPct:p=>`${p} %`,ermLeft:n=>`≈ ${n} workout${n>1?"s":""}`,ermNoNow:"not done again yet",ermRm:"Remove",
+  rqFlat:"Same total three times. Check rest and recovery before pushing harder.",
+  rqRep:"One extra rep in total if form stays clean",rqUp:"One step up if form stays clean",rqHold:"Consolidate the planned sets at the same load",rqEase:"Reduce the load to regain the range",rqLight:"Sensitive back today. Leave room and skip the record attempt.",rqRest:"Ease back in after a modified workout",rqBridge:"Step over 10%. Add one rep in total if comfortable",rqStep:"Step too large. Hold here or find a smaller increment.",
+  ermFound:"🏆 Milestone reached",ermPct:p=>`${p} %`,ermLeft:n=>`≈ ${n} workout${n>1?"s":""}`,ermNoNow:"not done again yet",ermRm:"Remove",
   ermHist:"In your history",ermHistX:"Exercises where you used to be stronger:",ermUse:"Use as reference",ermBest:(a,d)=>`best ${a} (${d})`,ermRecent:a=>`recent ${a}`,
-  rqT:(w,r,rw,rr,p)=>`🧘 Reconquest: aim for ${w} kg × ${r} — reference ${rw} kg × ${rr} (you are at ${p} %)`,rqDone:(rw,rr)=>`🏆 Reference reached (${rw} kg × ${rr}): now beyond it.`,
+  rqT:(w,r,rw,rr,p)=>`🧘 Reconquest: aim for ${w} kg × ${r} — reference ${rw} kg × ${rr} (you are at ${p} %)`,rqDone:(rw,rr)=>`🏆 Milestone reached · ${rw} kg × ${rr} or estimated equivalent`,
   ermMore:"⋯ Tools",ermLess:"Hide the tools",ermBadge:"🧘 Hermit",ermCard:"🧘 Reconquest",
   gearNew:"🆕 New free-weight exercises (barbell, EZ bar, kettlebells) and machines. Does your gym have this equipment?",gearYes:"Yes, turn on barbell + EZ bar + kettlebells",gearLater:"Later",
   gearNewX:"Exercises will be drawn again at the next workout with this equipment. Nothing loads the lower back.",
@@ -990,24 +994,82 @@ const isBW=id=>E[id][4]=="BW",tday=(ms=Date.now())=>{const d=new Date(ms);return
 fs=(id,x)=>isBW(id)?(x.w?fw(x.w)+" kg × ":"")+x.r+(isT(id)?" s":" reps"):fw(x.w)+" × "+x.r;
 function rph(id,e,j,wk,m=mNow(id)){const l=last(id,0,wk,m);if(l){const a=setsOn(l,id,m);return(a[j]||a[a.length-1]).r}return e[2]}
 // guided and list modes show — and save when the field is left empty — the target of the day, not last time's reps
-function tgr(id,e,j,wk,m=mNow(id)){const g=sug(id,e,wk,m);return Number.isSafeInteger(g.r)&&g.r>0?g.r:rph(id,e,j,wk,m)}
+function tgr(id,e,j,wk,m=mNow(id)){const g=sug(id,e,wk,m);if(g.rs)return g.rs[j]??e[2];return Number.isSafeInteger(g.r)&&g.r>0?g.r:rph(id,e,j,wk,m)}
 // ===== Mode Ermite — winning back a former level (v2026-11-25a). A reference per exercise (typed by the person, or taken
 // from the history) = load × reps to find again, compared with the best set of the last workout (estimated one-rep max,
 // Epley). Each workout aims a notch higher — 4 % of estimated strength below 90 % of the reference, 2.5 % above — at the
 // reference's reps (kept within the exercise's range), never a lighter load unless the last workout missed the range.
-// From 98 % of the reference on, the usual progression takes over and goes beyond.
+// After the reference, use one additional rep across the planned sets, then one equipment step.
 // e1 (estimated one-rep max, Epley, reps capped at 15) is the one the progress curves use
 function bestSet(sets){let b=null;for(const x of sets||[]){const w=+x.w,r=+x.r;if(w>0&&r>0){const v=e1(w,r);if(!b||v>b.v)b={w,r,v}}}return b}
 // references on a machine are kept apart (rqm, "id@m1"): versions before machines keep that field untouched
 const rqKey=(id,m=mNow(id))=>m?id+"@"+m:id,rqId=k=>String(k).split("@")[0],rqM=k=>String(k).split("@")[1]||"",rqBox=k=>String(k).includes("@")?"rqm":"rq";
 const rqKeys=()=>[...Object.keys(isRecord(D().rq)?D().rq:{}),...Object.keys(isRecord(D().rqm)?D().rqm:{})];
 function rqRef(key){const z=D()[rqBox(key)],v=isRecord(z)&&known(z,key)?z[key]:null;return isRecord(v)&&Number.isFinite(v.w)&&v.w>0&&Number.isInteger(v.r)&&v.r>0&&known(E,rqId(key))?v:null}
-function rqState(id,m=mNow(id)){const ref=rqRef(rqKey(id,m));if(!ref||isBW(id)||isT(id)||asOf(id,m))return null;const R=e1(ref.w,ref.r),l=last(id,0,undefined,m),b=l?bestSet(setsOn(l,id,m)):null;
-  return{ref,R,l,b,pct:b?b.v/R:null,done:!!b&&b.v>=R*.98}}
-function rqSug(id,c,wk,m=mNow(id)){if(!D().pf.erm||!Array.isArray(c))return null;const q=rqState(id,m);if(!q||q.done)return null;
+// Keep the original marker. A lighter day does not undo a milestone. The last
+// performance at setup is the baseline, never a much older personal best.
+const rqWork=sets=>sets.filter(x=>!x.add);
+function rqReached(q,sets){
+  return sets.some(x=>x.w>=q.ref.w&&x.r>=q.ref.r||
+    (q.ref.r<=15&&e1(x.w,x.r)+1e-8>=q.R))
+}
+function rqState(id,m=mNow(id)){
+  const ref=rqRef(rqKey(id,m));if(!ref||isBW(id)||isT(id)||asOf(id,m)||oneOff(m)||pendingM(m))return null;
+  const q={ref,R:e1(ref.w,ref.r),l:null,b:null,pct:null,done:false,sets:[]};
+  const logs=D().logs;
+  for(let i=logs.length-1;i>=0;i--){
+    const l=logs[i];if(!l.ex[id])continue;
+    const sets=rqWork(setsOn(l,id,m));if(!sets.length)continue;
+    if(!q.l){q.l=l;q.sets=sets;q.b=bestSet(sets);if(q.b)q.pct=q.b.v/q.R}
+    if(!l.back&&rqReached(q,sets)){q.done=true;break}
+    if(!Number.isFinite(ref.at)||l.date<ref.at)break
+  }
+  return q
+}
+// Same prescription for the coach, the recap, the preview and blank rep fields.
+// The increment and the history always belong to this machine.
+function rqFlat(id,c,m,sets,logged){
+  const total=a=>a.reduce((v,s)=>v+s.r,0),logs=D().logs;
+  let left=2;
+  for(let i=logs.length-1;i>=0;i--){
+    const l=logs[i];if(l===logged||!l.ex[id])continue;
+    const a=rqWork(setsOn(l,id,m));if(!a.length)continue;
+    const tg=l.tg?.[id];
+    if(l.back||a.length!==sets.length||a.some(s=>s.w!==sets[0].w||s.r<c[2])||
+       total(a)!==total(sets)||tg&&(tg[0]!==c[1]||tg[1]!==c[2]||tg[2]!==c[3]))return false;
+    if(!--left)return true
+  }
+  return false
+}
+function rqBeyond(id,c,m,sets,back,light,logged){
+  const o=nextOf(id,sets,c,back,m);if(!o||!(o.W>0))return null;
+  const {lo,hi,n,W}=o,base=rdn(id,W,m),step=incOf(id,m),up=r2(base+step);
+  let w=base,rs=Array(n).fill(lo),msg="rqHold";
+  const complete=sets.length===n&&!o.mix&&o.minR>=lo;
+  if(light){if(o.k==="heavy"&&o.w)w=o.w;msg="rqLight"}
+  else if(back)msg="rqRest";
+  else if(o.k==="heavy"){w=o.w||base;msg="rqEase"}
+  else if(complete){
+    const large=up>W*1.1+1e-8,cap=large?hi+3:hi;
+    rs=sets.map(s=>Math.min(cap,s.r));
+    if(o.minR<cap){
+      rs[rs.indexOf(o.minR)]++;
+      msg=large&&o.minR>=hi?"rqBridge":"rqRep"
+    }else if(large)msg="rqStep";
+    else{w=up;rs.fill(lo);msg="rqUp"}
+  }else if(!o.mix&&o.minR>=lo)rs=rs.map((_,j)=>Math.min(hi,sets[j]?.r??lo));
+  const reps=rs.every(r=>r===rs[0])?n+" × "+rs[0]:rs.join(" / ");
+  const goal=`${fw(w)} kg · ${reps} reps`;
+  const plateau=(msg==="rqRep"||msg==="rqBridge")&&rqFlat(id,c,m,sets,logged);
+  const tip=t(msg)+(msg==="rqRep"||msg==="rqBridge"||msg==="rqUp"?" · RIR "+c[5]:"")+(plateau?" · "+t("rqFlat"):"");
+  return{w,r:rs[0],rs,goal,tip,rep:1,t:light?tip:`🧘 ${goal} — ${tip}`}
+}
+function rqSug(id,c,wk,m=mNow(id),light=cur()?.back){
+  if(!D().pf.erm||!Array.isArray(c))return null;const q=rqState(id,m);if(!q)return null;
+  if(q.done)return rqBeyond(id,c,m,q.sets,q.l.back,light,q.l);
   const lo=+c[2]||1,hi=Math.max(lo,+c[3]||lo),r=Math.min(hi,Math.max(lo,q.ref.r)),inc=incOf(id,m)||1;let w;
   if(!q.b)w=rdn(id,q.R*.85/(1+r/30),m);
-  else{const s=setsOn(q.l,id,m),top=Math.max(...s.map(x=>+x.w||0)),failed=s.some(x=>(+x.r||0)<lo),hit=s.every(x=>(+x.r||0)>=r);
+  else{const s=q.sets,top=Math.max(...s.map(x=>+x.w||0)),failed=s.some(x=>(+x.r||0)<lo),hit=s.every(x=>(+x.r||0)>=r);
     if(failed)w=top;
     else{w=rdn(id,Math.min(q.R,q.b.v*(1+(q.b.v/q.R<.9?.04:.025)))/(1+r/30),m);if(w<=top)w=hit?r2(top+inc):top}
     if(r>=q.ref.r&&w>q.ref.w)w=q.ref.w}
@@ -1019,12 +1081,12 @@ function rqSug(id,c,wk,m=mNow(id)){if(!D().pf.erm||!Array.isArray(c))return null
 // Mode Ermite, inside the plan so that the time budget counts it (preview = workout): an exercise being won back takes the
 // place of an accessory of the same muscle (reps around its reference) and gets full rests (+30 s, 120 to 180 s); what then
 // no longer fits is trimmed like the rest, Ermite exercises last
-const rqOn=id=>{if(!D().pf.erm)return false;const q=rqState(id);return!!q&&!q.done};
+const rqOn=id=>!!D().pf.erm&&!!rqState(id);
 function rqFit(w,ex){if(!D().pf.erm)return;
-  const ids=[...new Set(rqKeys().map(rqId))].filter(id=>{const q=rqState(id);return q&&!q.done&&eligible(id,id)});
+  const ids=[...new Set(rqKeys().map(rqId))].filter(id=>eligible(id,id)&&rqOn(id)).sort((a,b)=>rqState(a).done-rqState(b).done);
   for(const id of ids){if(ex.some(e=>e[0]===id))continue;
-    const k=ex.map((e,i)=>i).reverse().find(i=>{const sl=slotOf(w,ex[i][7]??i);return sl&&sl[1]==="a"&&GR[ex[i][0]]===GR[id]&&!ex[i][8]&&!ids.includes(ex[i][0])});
-    if(k==null)continue;const rr=rqRef(rqKey(id)).r;ex[k][0]=id;ex[k][2]=Math.max(5,rr-2);ex[k][3]=Math.min(20,rr+2);ex[k].length=Math.min(ex[k].length,8)} // reps around the reference's
+    const k=ex.map((e,i)=>i).reverse().find(i=>{const sl=slotOf(w,ex[i][7]??i);return sl&&!D().sub[w+(ex[i][7]??i)]&&sl[1]==="a"&&GR[ex[i][0]]===GR[id]&&!ex[i][8]&&!ids.includes(ex[i][0])});
+    if(k==null)continue;const rr=Math.min(18,Math.max(5,rqRef(rqKey(id)).r));ex[k][0]=id;ex[k][2]=Math.max(5,rr-2);ex[k][3]=Math.min(20,rr+2);ex[k].length=Math.min(ex[k].length,8)} // reps around the reference's
   for(const e of ex)if(rqOn(e[0]))e[4]=Math.min(180,Math.max(120,(+e[4]||0)+30))} // strength comes back with full rests
 const rqLeft=q=>q.b?Math.max(1,Math.ceil(Math.log(q.R/q.b.v)/Math.log(1.035))):null;
 // what the history says: exercises whose best set (estimated) is at least 5 % above the latest one, three weeks apart or more
@@ -1043,16 +1105,16 @@ function rqAddForm(){const ids=Object.keys(E).filter(id=>!isBW(id)&&!isT(id)).so
     <div class="r"><input id=rq-w type=text inputmode=decimal placeholder="${t("ermKg")}" aria-label="${t("ermKg")}"><span>×</span><input id=rq-r type=text inputmode=numeric pattern="[0-9]*" placeholder="${t("ermReps")}" aria-label="${t("ermReps")}"></div>
     <button class="p w" onclick="if(rqSet($('rq-ex').value,$('rq-w').value,$('rq-r').value,'man')){U.rqa=0;go()}else notice(t('ermBad'))">${t("ermSave")}</button></div>`}
 function rqRows(){const z=rqKeys().filter(rqRef);if(!z.length)return`<p class=mu>${t("ermNone")}</p>`;
-  return z.map(key=>{const q=rqState(rqId(key),rqM(key));if(!q)return"";const pct=q.b?Math.min(100,Math.round(q.pct*100)):0;
+  return z.map(key=>{const q=rqState(rqId(key),rqM(key));if(!q)return"";const pct=q.b?Math.min(q.done?Infinity:99,Math.round(q.pct*100)):0;
     return`<div class=rqr data-rq="${key}"><div class=r><b style="flex:1">${rqName(key)}</b><span>${fw(q.ref.w)} kg × ${q.ref.r}</span><button class=hb aria-label="${t("ermRm")} · ${escapeHtml(nm(rqId(key)))}" onclick="rqDel('${key}')">✕</button></div>
-      <div class=bar><i style="width:${pct}%"></i></div><p class=mu>${q.b?(q.done?t("ermFound"):`${t("ermRecent")(fw(q.b.w)+" kg × "+q.b.r)} · ${t("ermPct")(pct)} · ${t("ermLeft")(rqLeft(q))}`):t("ermNoNow")}</p></div>`}).join("")}
+      <div class=bar><i style="width:${Math.min(100,pct)}%"></i></div><p class=mu>${q.b?(q.done?`${t("ermFound")} · ${t("ermRecent")(fw(q.b.w)+" kg × "+q.b.r)} · ≈ ${t("ermPct")(pct)}`:`${t("ermRecent")(fw(q.b.w)+" kg × "+q.b.r)} · ${t("ermPct")(pct)} · ${t("ermLeft")(rqLeft(q))}`):t("ermNoNow")}</p></div>`}).join("")}
 function ermCard(){const pf=D().pf,h=rqFromHistory();
   return`<div class="c erm" id=erm><b>${t("ermT")}</b><label class=tg2><input type=checkbox ${pf.erm?"checked":""} onclick="spf('erm',this.checked)"> ${t("ermOn")}</label><p class=mu>${t("ermX")}</p>
     <p class=lb>${t("ermRefs")}</p>${rqRows()}${U.rqa?rqAddForm():`<button class=w onclick="U.rqa=1;go()">${t("ermAdd")}</button>`}
     ${h.length?`<p class=lb>${t("ermHist")}</p><p class=mu>${t("ermHistX")}</p>${h.map(([id,o])=>`<div class=rqr><b>${rqName(id)}</b><p class=mu>${t("ermBest")(fw(o.best.w)+" kg × "+o.best.r,fd(o.best.d))} · ${t("ermRecent")(fw(o.now.w)+" kg × "+o.now.r)}</p><button class=hb onclick="rqSet('${id}',${o.best.w},${o.best.r},'hist');go()">${t("ermUse")}</button></div>`).join("")}`:""}</div>`}
 // Progress tab: where each reconquest stands
 function rqCard(){if(!D().pf.erm)return"";const z=rqKeys().filter(rqRef);if(!z.length)return"";return`<div class="c erm"><h2>${t("ermCard")}</h2>${rqRows()}</div>`}
-function sug(id,c,wk,m=mNow(id)){{const rq=rqSug(id,c,wk,m);if(rq)return rq}const l=last(id,0,wk,m),bw=isBW(id);
+function sug(id,c,wk,m=mNow(id),light=cur()?.back){{const rq=rqSug(id,c,wk,m,light);if(rq)return rq}const l=last(id,0,wk,m),bw=isBW(id);
 // first time on this machine while the exercise was done on another one: a reference set by feel, no conversion guessed
 if(!l&&m&&D().logs.some(x=>x.ex[id]))return{w:"",t:t("s1m")(c[2],c[3],c[5])};if(!l)return{w:bw?0:"",t:bw?t("s1b"):t("s1")(c[5])};const mm=m,own=setsOn(l,id,mm);let q=mOf(l,id)===mm&&isRecord(l.nx)&&isRecord(l.nx[id])?l.nx[id]:null;
 // the target saved last time was computed for that day's rep range: with another range today (other workout, other programme),
@@ -1069,7 +1131,7 @@ if(s.length>=c[1]&&s.every(x=>x.r>=c[3])){const st=incOf(id,mm),up=rnd(id,w+st,m
 return{w,t:t("s3")(fw(w),c[3])}}
 // the load put in sets not entered yet: the target on that machine, made easier on a "gêne au dos" day (more help on a
 // counterweight machine). Start, machine change, added exercise and "start the exercise again" all use it
-function startW(id,e,wk,back,m=mNow(id)){let w=sug(id,e,wk,m).w;const f=back===2?.8:back>=1?.9:1;if(f<1&&w!==""&&!isBW(id)&&(w>0||asOf(id,m)))w=easier(id,w,f,m);return w}
+function startW(id,e,wk,back,m=mNow(id)){let w=sug(id,e,wk,m,back).w;const f=back===2?.8:back>=1?.9:1;if(f<1&&w!==""&&!isBW(id)&&(w>0||asOf(id,m)))w=easier(id,w,f,m);return w}
 function begin(wk){if(cur()||!known(prog(),wk))return;if((U.free?freePlan():eff(wk)).unavailable)return;if(D().pf.back){U.chk=wk;go();scrollTo(0,0);return}start(wk)}
 function start(wk,back){
   if(cur()||!known(prog(),wk))return;
@@ -2039,7 +2101,7 @@ function applyBack(lv){const c=cur();if(!c||c.back)return;ensurePl();const f=lv=
   c.pl=c.pl.map(e=>{const n=[...e];n[5]=Math.min(4,n[5]+1);return n});
   c.pl.forEach((e,i)=>{const a=c.ex[i];
     if(lv===2&&!a.some(s=>s.ok||s.touchedR||s.touchedW)){const next=painReplacement(sid(i),c.wk,oix(i),cx().map((_,k)=>sid(k)));if(next){c.swp=c.swp||{};c.swp[oix(i)]=next;fitRange(e,c.wk,next);const g=sug(next,e,c.wk);a.forEach(s=>{s.w=g.w;s.r=""})}}
-    const id=sid(i);if(isBW(id))return;a.forEach(s=>{if(!s.ok&&!s.touchedW){const m=setMachine(i,s),w=num(s.w);if(w>0||(asOf(id,m)&&s.w!==""&&w>=0))s.w=easier(id,w,f,m)}})});
+    const id=sid(i);if(isBW(id))return;a.forEach(s=>{if(!s.ok&&!s.touchedW){const m=setMachine(i,s),g=D().pf.erm&&sug(id,e,c.wk,m),w=g?.rs?Math.min(num(s.w),g.w):num(s.w);if(w>0||(asOf(id,m)&&s.w!==""&&w>=0))s.w=easier(id,w,f,m)}})});
   if(lv===2&&!c.cmok&&!num(c.cmv))c.cm=0;U.bk=false;save();go();scrollTo(0,0)}
 // steppers (guided mode)
 function stp(i,j,k,d){const c=cur(),s=c?.ex[i]?.[j];if(!s||s.ok)return;const id=sid(i),e=cx()[i],m=setMachine(i,s);
@@ -2209,7 +2271,7 @@ function guidedWorkout(){
     ${noteLine(id)}${j===0?`<div id="ramp-${i}">${wuHtml(i)}</div>`:""}
     <div class=stp><span class=sl>${bw?t("opt"):t("load")}</span><button aria-label="− ${t("load")}" onclick="stp(${i},${j},'w',-1)">−</button><input id="w${i}_${j}" type=text inputmode=decimal autocomplete=off aria-label="${t("load")}" placeholder="${bw?"0":"kg"}" value="${escapeHtml(s.w===0&&bw?"":s.w)}" oninput="setv(${i},${j},'w',this.value)"><button aria-label="+ ${t("load")}" onclick="stp(${i},${j},'w',1)">+</button></div>
     <div class=stp><span class=sl>${isT(id)?t("seconds"):t("reps")}</span><button aria-label="− ${t("reps")}" onclick="stp(${i},${j},'r',-1)">−</button><input id="r${i}_${j}" type=text inputmode=numeric pattern="[0-9]*" autocomplete=off aria-label="${t("reps")}" placeholder="${tgr(id,e,j,c.wk,sm)}" value="${escapeHtml(s.r)}" oninput="setv(${i},${j},'r',this.value)"><button aria-label="+ ${t("reps")}" onclick="stp(${i},${j},'r',1)">+</button></div>
-    ${D().pf.erm&&rqState(id)?.done?`<div class="tip-text rqd">${t("rqDone")(fw(rqState(id).ref.w),rqState(id).ref.r)}</div>`:""}
+    ${D().pf.erm&&rqState(id,sm)?.done?`<div class="tip-text rqd">${t("rqDone")(fw(rqState(id,sm).ref.w),rqState(id,sm).ref.r)}</div>`:""}
     ${holdPanel(i)}<button class="p w big" onclick="done(${i},${j})">✓ ${t("valid")}</button>${j===0?mHintBox(i):""}${D().pf.erm&&!U.more?busyRow(i):exTools(i)}</div>`}
   else main=`<div class="c gd"><h2>🎉 ${t("allDone")}</h2><p class=mu>${t("allDoneX")}</p></div>`;
   const list=`<div class=c><b>${t("planT")}</b>${plan.map((e,i)=>{const id=sid(i),a=c.ex[i],fin=a.every(s=>s.ok);return`<div class=plr><button class="pli ${pos&&pos[0]===i?"cur":""}" onclick="U.gi=${i};U.sw=null;U.open=-1;go();scrollTo(0,0)"><span>${nm(id)}${c.swp&&c.swp[oix(i)]?" · "+t("today1"):""}</span><span class=dots>${dotsOf(i)}</span></button>${fin?`<button class="hb plp" aria-label="+ ${t("setAdd")} · ${escapeHtml(nm(id))}" onclick="addSet(${i});scrollTo(0,0)">＋ ${t("setOne")}</button>`:""}</div>`}).join("")}</div>`;
@@ -2233,6 +2295,7 @@ function progLine(id,wk,m=mNow(id)){const a=last(id,0,wk,m),b=last(id,1,wk,m);if
   if(dw>0)return{c:"up",x:"↑ +"+fw(dw)+" kg"};if(dw<0)return{c:"dn",x:"↓ "+fw(dw)+" kg"};
   const dr=tr(a)-tr(b);return dr>0?{c:"up",x:"↑ +"+dr+" "+t("repsW")}:dr<0?{c:"dn",x:"↓ "+dr+" "+t("repsW")}:{c:"",x:"= "+t("same")}}
 function nextLine(id,e,wk){const g=sug(id,e,wk),bw=isBW(id),rng=g.rep?String(g.r??e[3]+3):e[2]+"–"+e[3];
+  if(g.goal)return g.goal;
   return bw?`${g.w?fw(g.w)+" kg × ":""}${rng}${isT(id)?" s":" reps"}`:`${fw(g.w)} kg × ${rng}`}
 function gymCard(){const pf=D().pf,inc={...INC0,...(pf.inc||{})},k=li();
  return`<div class=c><b>${t("gymT")}</b><label class=tg2><input type=checkbox ${pf.back?"checked":""} onclick="spf('back',this.checked)"> ${t("backOpt")}</label><p class=mu>${t("backOptX")}</p>
@@ -2321,7 +2384,7 @@ function fin(){
       if(cur()===c){D().mach=oldMach;D().lm=oldLm}
       return
     }
-    U.open=-1;U.ed=null;U.sum={lg:log,prs,pv:prev?.vol??null,nx:Object.keys(ex).map(id=>oneOff(xm[id].at(-1))?{id,temp:true,x:parts.find(q=>q.ids.includes(id))}:({id,p:progLine(id,c.wk,xm[id].at(-1)),n:(()=>{const q=D().pf.erm?rqSug(id,ents[id],c.wk,xm[id].at(-1)):null;return q?`${fw(q.w)} kg × ${q.r} 🧘`:nxTarget(id,nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1)))})(),co:coach(id,fin1(id),ents[id],(l=>l&&setsOn(l,id,xm[id].at(-1)))(last(id,1,c.wk,xm[id].at(-1))),null,c.back,xm[id].at(-1)),x:parts.find(q=>q.ids.includes(id))}))};
+    U.open=-1;U.ed=null;U.sum={lg:log,prs,pv:prev?.vol??null,nx:Object.keys(ex).map(id=>oneOff(xm[id].at(-1))?{id,temp:true,x:parts.find(q=>q.ids.includes(id))}:({id,p:progLine(id,c.wk,xm[id].at(-1)),n:(()=>{const q=D().pf.erm?rqSug(id,ents[id],c.wk,xm[id].at(-1)):null;return q?q.goal||`${fw(q.w)} kg × ${q.r} 🧘`:nxTarget(id,nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1)))})(),co:coach(id,fin1(id),ents[id],(l=>l&&setsOn(l,id,xm[id].at(-1)))(last(id,1,c.wk,xm[id].at(-1))),null,c.back,xm[id].at(-1)),x:parts.find(q=>q.ids.includes(id))}))};
     go();scrollTo(0,0);
   },t("keepTraining"));
 }
@@ -3284,7 +3347,9 @@ function nxText(id,o){if(!o)return"";const u=nxUnit(id),W=fw(o.W),at=o.W>0?t(o.a
 function nxTarget(id,o){return o?`${o.w>0?fw(o.w)+" kg · ":""}${o.r}${nxUnit(id)} × ${o.n}`:""}
 // review lines: the next target (from the engine), vs last time, time over target
 function coach(id,sets,e,prev,tm,back,m=mNow(id)){const o=nextOf(id,sets,e,back,m);if(!o)return[];const warn=["heavy","hardbw","fatigue","partial","back","asMore"].includes(o.k);
-  const out=[{k:warn?"warn":"ok",x:nxText(id,o),tg:nxTarget(id,o)}],bw=isBW(id),as=asOf(id,m);
+  const q=D().pf.erm&&rqState(id,m),work=q&&rqWork(sets);
+  const target=q&&(q.done||(!back&&rqReached(q,work)))&&rqBeyond(id,e,m,work,back,false,cur()?null:q.l);
+  const out=[{k:warn?"warn":"ok",x:target?target.tip:nxText(id,o),tg:target?target.goal:nxTarget(id,o)}],bw=isBW(id),as=asOf(id,m);
   // counterweight: the load moved is bodyweight − assistance (without a weight, a nominal one only orders the sets)
   const B=as?(bwAt(Date.now())||Math.max(80,...[...sets,...(prev||[])].map(s=>(+s.w||0)+40))):0,ld=s=>as?Math.max(0,B-(+s.w||0)):(s.w||0);
   if(prev&&prev.length){const sc=a=>Math.max(...a.map(s=>bw?s.r:ld(s)*(1+Math.min(s.r,15)/30))),a=sc(sets),b=sc(prev);
@@ -3292,7 +3357,7 @@ function coach(id,sets,e,prev,tm,back,m=mNow(id)){const o=nextOf(id,sets,e,back,
   if(tm&&tm.plan>0&&Math.floor(tm.sec)>tm.plan*1.1)out.push({k:"warn",x:t("c_slow")(mmss(tm.sec),mmss(tm.plan))});
   return out}
 function coachBox(title,lines){return lines&&lines.length?`<div class=coach>${title?`<b>${t("coachT")} · ${title}</b>`:""}${lines.map(l=>`<div class="cl c${l.k}">${l.k==="ok"?"✅":"⚠️"} ${l.x}</div>`).join("")}${lines[0].tg?`<div class=ctg>🎯 ${t("nxT")} : <b>${lines[0].tg}</b></div>`:""}</div>`:""}
-const doneSets=(i,m)=>cur().ex[i].filter(s=>s.ok&&(m===undefined||setMachine(i,s)===m)).map(s=>({w:num(s.w)||0,r:num(s.r)}));
+const doneSets=(i,m)=>cur().ex[i].filter(s=>s.ok&&(m===undefined||setMachine(i,s)===m)).map(s=>({w:num(s.w)||0,r:num(s.r),add:s.add}));
 // the machine of a set in the workout: stamped when another machine was picked after it, else the one in use
 const setMachine=(i,s)=>typeof s.m==="string"?s.m:mNow(sid(i));
 // the in-workout coach, one box per machine: a change of machine is neither a drop nor a progress
@@ -3485,7 +3550,7 @@ function eff(w){
   }
   while(cm>0&&over())cm=Math.max(0,cm-5);
   // short workouts: an accessory done one side at a time takes twice as long, so use a two-sided variant when the slot has one (pins are kept)
-  if(budget<=30)for(const e of ex){if(main(e[7])||!BOTH_SIDES.has(e[0])||D().sub[w+e[7]]===e[0])continue;const sl=slotOf(w,e[7]);if(!sl)continue;
+  if(budget<=30)for(const e of ex){if(main(e[7])||rqOn(e[0])||!BOTH_SIDES.has(e[0])||D().sub[w+e[7]]===e[0])continue;const sl=slotOf(w,e[7]);if(!sl)continue;
     const alt=allowed(sl[0],sl[2]).find(x=>!BOTH_SIDES.has(x)&&!ex.some(o=>o[0]===x));if(alt){e[0]=alt;const r=rangeFor(w,e[7],alt);if(r){e[2]=r[0];e[3]=r[1]}}}
   if(budget<=30)pairUp(ex,w);
   while(ex.length&&over()){
@@ -3792,7 +3857,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-13a";
+const VER="2026-12-13b";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
