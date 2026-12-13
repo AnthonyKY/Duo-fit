@@ -327,7 +327,9 @@ function hermit(){
 }
 test("Hermit: one extra rep total, the coach and the saved sets agree, then a single notch",()=>{
   const h=hermit();
-  h.run('logPress(40,[10,10,10]);start("A",0);var i=cx().findIndex(e=>e[0]==="fdp")');
+  h.run('logPress(40,[10,10,10]);U.pick="A";go()');
+  assert.match(h.el("v").innerHTML,/🎯 40 kg · 11 \/ 10 \/ 10 reps/);
+  h.run('start("A",0);var i=cx().findIndex(e=>e[0]==="fdp")');
   assert.ok(h.run('i>=0 && cx()[i][4]>=120'));
   assert.equal(h.run('goal().goal'),'40 kg · 11 / 10 / 10 reps');
   h.run('done(i,0);done(i,1);done(i,2)');
@@ -399,4 +401,21 @@ test("Hermit: a mixed-machine day does not share the milestone, reps or load ste
   assert.equal(h.run('rqSug("ms",["ms",2,8,12,120,1],"A",ma).w'),42.5);
   assert.equal(h.run('rqSug("ms",["ms",3,8,12,120,1],"A",ma).w'),40);
   h.run('machs()[ma].as=1');assert.equal(h.run('rqState("ms",ma)'),null)
+});
+test("Hermit: long references require the actual reps at the same weight but accept a stronger equivalent",()=>{
+  const h=hermit();
+  h.run('rqSet("fdp",40,20);logPress(40,[15,15,15])');
+  assert.equal(h.run('rqState("fdp").done'),false);
+  h.run('logPress(44,[12,12,12])');
+  assert.equal(h.run('rqState("fdp").done'),true);
+  assert.equal(h.run('goal().goal'),'46 kg · 3 × 8 reps');
+  h.run('logPress(44,[8,8,8])');
+  assert.equal(h.run('goal().goal'),'44 kg · 9 / 8 / 8 reps');
+});
+test("Hermit: changing the increment to more than the load cannot force a heavier target",()=>{
+  const h=hermit();
+  h.run('rqSet("fdp",2,10);logPress(2,[12,12,12]);D().pf.inc={DB:5}');
+  assert.equal(h.run('goal().w'),2);
+  assert.match(h.run('goal().t'),/plus petit/);
+  assert.equal(h.run('startW("fdp",press,"A",1)'),2)
 });

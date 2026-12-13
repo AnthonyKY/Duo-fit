@@ -1010,8 +1010,8 @@ function rqRef(key){const z=D()[rqBox(key)],v=isRecord(z)&&known(z,key)?z[key]:n
 // performance at setup is the baseline, never a much older personal best.
 const rqWork=sets=>sets.filter(x=>!x.add);
 function rqReached(q,sets){
-  return sets.some(x=>x.w>=q.ref.w&&x.r>=q.ref.r||
-    (q.ref.r<=15&&e1(x.w,x.r)+1e-8>=q.R))
+  // At identical weight an Epley tie above 15 reps is not proof of the requested reps.
+  return sets.some(x=>x.w===q.ref.w?x.r>=q.ref.r:e1(x.w,x.r)+1e-8>=q.R)
 }
 function rqState(id,m=mNow(id)){
   const ref=rqRef(rqKey(id,m));if(!ref||isBW(id)||isT(id)||asOf(id,m)||oneOff(m)||pendingM(m))return null;
@@ -1044,10 +1044,11 @@ function rqFlat(id,c,m,sets,logged){
 function rqBeyond(id,c,m,sets,back,light,logged){
   const o=nextOf(id,sets,c,back,m);if(!o||!(o.W>0))return null;
   const {lo,hi,n,W}=o,base=rdn(id,W,m),step=incOf(id,m),up=r2(base+step);
-  let w=base,rs=Array(n).fill(lo),msg="rqHold";
+  let w=Math.min(W,base),rs=Array(n).fill(lo),msg="rqHold";
   const complete=sets.length===n&&!o.mix&&o.minR>=lo;
   if(light){if(o.k==="heavy"&&o.w)w=o.w;msg="rqLight"}
   else if(back)msg="rqRest";
+  else if(base>W+1e-8)msg="rqStep";
   else if(o.k==="heavy"){w=o.w||base;msg="rqEase"}
   else if(complete){
     const large=up>W*1.1+1e-8,cap=large?hi+3:hi;
@@ -1066,15 +1067,15 @@ function rqBeyond(id,c,m,sets,back,light,logged){
 }
 function rqSug(id,c,wk,m=mNow(id),light=cur()?.back){
   if(!D().pf.erm||!Array.isArray(c))return null;const q=rqState(id,m);if(!q)return null;
-  if(q.done)return rqBeyond(id,c,m,q.sets,q.l.back,light,q.l);
+  if(q.done||q.b&&(light||q.l.back))return rqBeyond(id,c,m,q.sets,q.l.back,light,q.l);
   const lo=+c[2]||1,hi=Math.max(lo,+c[3]||lo),r=Math.min(hi,Math.max(lo,q.ref.r)),inc=incOf(id,m)||1;let w;
-  if(!q.b)w=rdn(id,q.R*.85/(1+r/30),m);
+  if(!q.b)w=rdn(id,q.R*.85/(1+Math.min(r,15)/30),m);
   else{const s=q.sets,top=Math.max(...s.map(x=>+x.w||0)),failed=s.some(x=>(+x.r||0)<lo),hit=s.every(x=>(+x.r||0)>=r);
     if(failed)w=top;
-    else{w=rdn(id,Math.min(q.R,q.b.v*(1+(q.b.v/q.R<.9?.04:.025)))/(1+r/30),m);if(w<=top)w=hit?r2(top+inc):top}
+    else{w=rdn(id,Math.min(q.R,q.b.v*(1+(q.b.v/q.R<.9?.04:.025)))/(1+Math.min(r,15)/30),m);if(w<=top)w=hit?r2(top+inc):top}
     if(r>=q.ref.r&&w>q.ref.w)w=q.ref.w}
   w=Math.max(w,inc);
-  return{w,r,rep:1,t:t("rqT")(fw(w),r,fw(q.ref.w),q.ref.r,Math.round((q.b?q.pct:.85)*100))}}
+  return{w,r,rep:1,t:t("rqT")(fw(w),r,fw(q.ref.w),q.ref.r,Math.min(99,Math.round((q.b?q.pct:.85)*100)))}}
 // an exercise being won back that is in none of the slots of this workout takes the place of an accessory of the same
 // muscle group (e.g. the flat dumbbell press instead of the cable fly on the chest day): same length of workout, applied
 // to the preview and to the workout that starts (they stay identical); nothing is pinned, the programme is unchanged
@@ -1286,7 +1287,7 @@ function bwAt(ms){const d=D(),day=isoDay(ms),h=(Array.isArray(d.hd)?d.hd:[]).fil
 function bwLog(l){if(Number.isFinite(l.bw)&&l.bw>0)return l.bw;const d=D(),day=isoDay(l.date),from=isoDay(l.date-30*864e5);
   const h=(Array.isArray(d.hd)?d.hd:[]).filter(x=>x&&x.d<=day&&x.d>=from&&+x.w>0).sort((a,b)=>a.d<b.d?-1:1).at(-1);return h?+h.w:0}
 // an easier day (back, warm-up): a resistance gets lighter; a counterweight gets heavier — by the same share of the load moved
-function easier(id,w,f,m=mNow(id)){if(w===""||!(+w>=0))return w;w=+w;if(!asOf(id,m))return w>0?rdn(id,w*f,m):w;const bw=bwAt(Date.now()),st=incOf(id,m)||1;
+function easier(id,w,f,m=mNow(id)){if(w===""||!(+w>=0))return w;w=+w;if(!asOf(id,m))return w>0?Math.min(w,rdn(id,w*f,m)):w;const bw=bwAt(Date.now()),st=incOf(id,m)||1;
   return rnd(id,w+(bw>w?(1-f)*(bw-w):Math.max(1,Math.round((1-f)*10))*st),m)}
 const gymName=g=>{const x=gyms().find(y=>y.id===g);return x?x.n:""};
 const mName=m=>oneOff(m)?t("mTemp"):m&&machs()[m]?machs()[m].n:t("mNone");
@@ -2561,7 +2562,7 @@ function previewWarm(p){
 function today(){const d=D(),k=li();if(U.sum)return workoutSummary();if(cur())return lostCard()+activeWorkout();if(U.chk)return checkIn(U.chk);if(U.free)return freeEditor();if(geoOn())setTimeout(geoCheck,0);
 const fx=flexOn()?wkPlan():null,wd=fx?fx.next:wkd(),picks=fx?[...new Set([...freqT()[fx.n],...fx.plan])]:[...base3()],w=(U.pick&&known(prog(),U.pick)?U.pick:null)||wd||picks[0],c=prog()[w],ef=eff(w),nn=nut();if(!picks.includes(w))picks.push(w);
 const head=fx?(wd?(fx.trainedToday?t("wfTodayDone"):t("wfNext"))+" : "+wl(wd)+" — "+prog()[wd].n[k]:fx.done.length>=fx.n?t("wfDone")(fx.done.length,fx.n):t("wfNoDay")):wd?t("tod")+" : "+wl(wd)+" — "+prog()[wd].n[k]:t("recday");
-return`<h1>${t("hi")}</h1>${quickWorkouts()}<p class=mu>${head}</p>${undoLine()}${bkRemind()}${geoCard()}${gearNewCard()}${wfAsk()}${fx?wkCard(fx):""}${(()=>{const m=!fx&&wd?fixMissed():null;return m&&m!==wd?`<div class="c r fxm"><span style="flex:1">${t("fxMissed")(wl(m)+" "+prog()[m].n[k])}</span>${w!==m?`<button onclick="U.pick='${m}';go()">${t("fxDo")(wl(m))}</button>`:""}</div>`:""})()}${gymLine()}<div id=preview>${U.fromPlan!=null?`<button class="hb returnbtn" onclick="backToPlan()">← ${t("plan")}</button>`:""}<div class=r style="flex-wrap:wrap">${picks.map(x=>`<button class="${x==w?"p":""}" aria-pressed="${x===w}" onclick="chooseDay('${x}')">${picks.includes("L")&&picks.includes("B")&&k?(x==="B"?"B · ABC":x==="L"?"B · Bas":wl(x)):wl(x)}</button>`).join("")}</div>${ef.unavailable?`<div class=c><h2>${c.n[k]}</h2><p role=status>${t(ef.tooShort?"tooLittle":"noPlan")}</p><button class=w onclick="fromToday('set')">${t("editProfile")}</button></div>`:`<div class=c><h2>${c.n[k]}</h2><p class=mu>${t("selectionMode")} <button class=hb onclick="fromToday('set','varc')">${t("var_"+vmode())}</button></p>${previewWarm(ef)}${ef.ex.map((e,i)=>{const o=e[7]??i,id=e[0],g=sug(id,e,w),sl=slotOf(w,o),fresh=d.logs.length>0&&!d.logs.some(l=>l.ex[id]);return`<div class="exl preview" data-planned="${id}"><span>${nm(id)}${bkTag(id)} <span class=mu>${e[1]}×${e[2]}–${e[3]}${isT(id)?' s':''}${g.w>0?" · "+fw(g.w)+" kg":""}</span>${d.sub[w+o]===id?` <span class=xtg title="${t("pinT")}">📌</span>`:""}${sl&&sl[1]==="m"&&vmode()!=="fix"?` <span class=xtg>${t("mainT")}</span>`:""}${fresh?` <span class="xtg nw">${t("newT")}</span>`:""}${e[8]?` <span class=xtg>🔁 ${t("ssT")}</span>`:""}</span>${previewMotion(id)}</div>`}).join("")}${ef.cm?`<div>🚶 ${t("cdT")} <span class=mu>${ef.cm} min</span></div>`:""}<p class=mu>${t("durE")(ef.dur,ef.wm)}${ef.ss?" "+t("ssS"):""}${ef.red?" "+t("redS")(+d.pf.time||60):""}${ef.cut?" "+t("trim")(ef.cut,+d.pf.time||60):""}${ef.add?" "+t("addS"):""}${ef.bon?" "+t("bonS")(ef.bon):""}${d.pf.lvl=="beg"?" "+t("begx"):""}</p>${vmode()!=="fix"?`<button class="w rr" onclick="reroll('${w}')">🎲 ${t("reroll")}</button><p class=mu>${vmode()==="bal"?t("blkL")(fd(blkInfo().end))+" ":""}${t("rrX")}</p>`:""}${ef.missing.length?`<p class=mu>${t("missingSlots")}: ${ef.missing.map(o=>nm(slotOf(w,o)[2])).join(", ")}</p>`:""}${budgetPanel(ef)}<button class="p w" onclick="begin('${w}')">${t("start")}</button><button class="lnk offl" onclick="offOpen('${w}')">${t("offToday")}</button></div>`}</div>${nn?`<div class=c><span class=ts>${t("todN")(nn.kc.toLocaleString(S.lg),nn.P)}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`:`<div class=c><span class=mu>${t("nutNo2")}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`}<div class=c>${fx?`<b>${fx.done.length}/${fx.n}</b> <span class=mu>${t("wfThisWk")} · `:`<b>${d.logs.filter(l=>Date.now()-l.date<6048e5).length}/3</b> <span class=mu>${t("wk7")} · `}${d.logs.length} ${t("totalLogs")} · 🔥 ${streak()} ${t("streak")}</span></div>`}
+return`<h1>${t("hi")}</h1>${quickWorkouts()}<p class=mu>${head}</p>${undoLine()}${bkRemind()}${geoCard()}${gearNewCard()}${wfAsk()}${fx?wkCard(fx):""}${(()=>{const m=!fx&&wd?fixMissed():null;return m&&m!==wd?`<div class="c r fxm"><span style="flex:1">${t("fxMissed")(wl(m)+" "+prog()[m].n[k])}</span>${w!==m?`<button onclick="U.pick='${m}';go()">${t("fxDo")(wl(m))}</button>`:""}</div>`:""})()}${gymLine()}<div id=preview>${U.fromPlan!=null?`<button class="hb returnbtn" onclick="backToPlan()">← ${t("plan")}</button>`:""}<div class=r style="flex-wrap:wrap">${picks.map(x=>`<button class="${x==w?"p":""}" aria-pressed="${x===w}" onclick="chooseDay('${x}')">${picks.includes("L")&&picks.includes("B")&&k?(x==="B"?"B · ABC":x==="L"?"B · Bas":wl(x)):wl(x)}</button>`).join("")}</div>${ef.unavailable?`<div class=c><h2>${c.n[k]}</h2><p role=status>${t(ef.tooShort?"tooLittle":"noPlan")}</p><button class=w onclick="fromToday('set')">${t("editProfile")}</button></div>`:`<div class=c><h2>${c.n[k]}</h2><p class=mu>${t("selectionMode")} <button class=hb onclick="fromToday('set','varc')">${t("var_"+vmode())}</button></p>${previewWarm(ef)}${ef.ex.map((e,i)=>{const o=e[7]??i,id=e[0],g=sug(id,e,w),sl=slotOf(w,o),fresh=d.logs.length>0&&!d.logs.some(l=>l.ex[id]);return`<div class="exl preview" data-planned="${id}"><span>${nm(id)}${bkTag(id)} <span class=mu>${e[1]}×${e[2]}–${e[3]}${isT(id)?' s':''}${g.goal?"<br>🎯 "+g.goal:g.w>0?" · "+fw(g.w)+" kg":""}</span>${d.sub[w+o]===id?` <span class=xtg title="${t("pinT")}">📌</span>`:""}${sl&&sl[1]==="m"&&vmode()!=="fix"?` <span class=xtg>${t("mainT")}</span>`:""}${fresh?` <span class="xtg nw">${t("newT")}</span>`:""}${e[8]?` <span class=xtg>🔁 ${t("ssT")}</span>`:""}</span>${previewMotion(id)}</div>`}).join("")}${ef.cm?`<div>🚶 ${t("cdT")} <span class=mu>${ef.cm} min</span></div>`:""}<p class=mu>${t("durE")(ef.dur,ef.wm)}${ef.ss?" "+t("ssS"):""}${ef.red?" "+t("redS")(+d.pf.time||60):""}${ef.cut?" "+t("trim")(ef.cut,+d.pf.time||60):""}${ef.add?" "+t("addS"):""}${ef.bon?" "+t("bonS")(ef.bon):""}${d.pf.lvl=="beg"?" "+t("begx"):""}</p>${vmode()!=="fix"?`<button class="w rr" onclick="reroll('${w}')">🎲 ${t("reroll")}</button><p class=mu>${vmode()==="bal"?t("blkL")(fd(blkInfo().end))+" ":""}${t("rrX")}</p>`:""}${ef.missing.length?`<p class=mu>${t("missingSlots")}: ${ef.missing.map(o=>nm(slotOf(w,o)[2])).join(", ")}</p>`:""}${budgetPanel(ef)}<button class="p w" onclick="begin('${w}')">${t("start")}</button><button class="lnk offl" onclick="offOpen('${w}')">${t("offToday")}</button></div>`}</div>${nn?`<div class=c><span class=ts>${t("todN")(nn.kc.toLocaleString(S.lg),nn.P)}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`:`<div class=c><span class=mu>${t("nutNo2")}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`}<div class=c>${fx?`<b>${fx.done.length}/${fx.n}</b> <span class=mu>${t("wfThisWk")} · `:`<b>${d.logs.filter(l=>Date.now()-l.date<6048e5).length}/3</b> <span class=mu>${t("wk7")} · `}${d.logs.length} ${t("totalLogs")} · 🔥 ${streak()} ${t("streak")}</span></div>`}
 function planShortcuts(){
   return `<button class="hb returnbtn" onclick="navigate('today')">← ${t("tab")[0]}</button>
     <div class=sg>${["abc","ulu"].map(x=>`<button aria-pressed="${split()===x}" class="${split()===x?"on":""}" onclick="setSplit('${x}')">${t("spS_"+x)}</button>`).join("")}</div>
@@ -3348,7 +3349,7 @@ function nxTarget(id,o){return o?`${o.w>0?fw(o.w)+" kg · ":""}${o.r}${nxUnit(id
 // review lines: the next target (from the engine), vs last time, time over target
 function coach(id,sets,e,prev,tm,back,m=mNow(id)){const o=nextOf(id,sets,e,back,m);if(!o)return[];const warn=["heavy","hardbw","fatigue","partial","back","asMore"].includes(o.k);
   const q=D().pf.erm&&rqState(id,m),work=q&&rqWork(sets);
-  const target=q&&(q.done||(!back&&rqReached(q,work)))&&rqBeyond(id,e,m,work,back,false,cur()?null:q.l);
+  const target=q&&(q.done||back||rqReached(q,work))&&rqBeyond(id,e,m,work,back,false,cur()?null:q.l);
   const out=[{k:warn?"warn":"ok",x:target?target.tip:nxText(id,o),tg:target?target.goal:nxTarget(id,o)}],bw=isBW(id),as=asOf(id,m);
   // counterweight: the load moved is bodyweight − assistance (without a weight, a nominal one only orders the sets)
   const B=as?(bwAt(Date.now())||Math.max(80,...[...sets,...(prev||[])].map(s=>(+s.w||0)+40))):0,ld=s=>as?Math.max(0,B-(+s.w||0)):(s.w||0);
