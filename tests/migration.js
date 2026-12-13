@@ -152,13 +152,24 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   await E(p,()=>{const d=D();d.cur=null;d.gyms=[{id:'g1',n:'Salle test'}];d.gym='g1';d.mach={m1:{ex:'ms',n:'Rouge',g:'g1',set:'siège 3',inc:2.5,as:0},m2:{ex:'ms',n:'Bleue',g:'g1',set:'',inc:5,as:0}};d.lm={'g1|ms':'m1'};save();
     start('A',0);const i=cx().findIndex((e,k)=>sid(k)==='ms'),a=cur().ex[i];a[0].w=30;a[0].r='10';a[0].touchedR=true;done(i,0);mPick(i,'m2');
     for(const j of [1,2]){a[j].w=35;a[j].r='9';a[j].touchedR=true;done(i,j)}cx().forEach((e,k)=>{if(k!==i)cur().ex[k].forEach((q,j)=>{q.w=q.w||10;q.r='10';q.touchedR=true;done(k,j)})});fin()});await accept(p);
+  // The gym now remembers a first machine for each other machine exercise actually done.
+  // Check exact contents before and after the round trip, including colours and last choices.
+  const machineState=()=>{const d=D();return {mach:d.mach,lm:d.lm,mc:d.logs.at(-1).mc}};
+  const before=await E(p,machineState);
+  ok('F. Exactly the two named machines plus one per other machine exercise, none for free weights',await E(p,()=>{
+    const d=D(),l=d.logs.at(-1),ids=Object.keys(l.ex).filter(isMachEx),others=ids.filter(id=>id!=='ms');
+    return Object.keys(d.mach).length===2+others.length&&Object.keys(l.mc).length===ids.length&&
+      l.mc.ms==='m2'&&d.mach.m1.n==='Rouge'&&d.mach.m2.n==='Bleue'&&others.every(id=>{
+        const m=l.mc[id],x=d.mach[m];return x?.ex===id&&x.g==='g1'&&x.n==='Machine 1'&&x.hue===0&&d.lm['g1|'+id]===m
+      })
+  }));
   const n=await E(p,()=>D().logs.length),po=await page(ctx,T+7200e3);await po.goto(oldUrl('2026-11-25a'));
   const ov=await E(po,()=>{const w=!$('storage-warning').hidden;mergeH([{d:'2026-11-18',w:81.2,st:null,hr:null,sl:null}]);save();return{w,n:S.d.M.logs.length,last:S.d.M.logs.at(-1).ex.ms.map(q=>q.w),F:S.d.F.logs.length}});
   ok('F. 2026-11-25a (on main before PRs #12–#14) opens what this one wrote (two machines, set by set): no warning, the workout with its loads, Elle too',!ov.w&&ov.n===n&&same(ov.last,[30,35,35])&&ov.F===F25.d.F.logs.length&&!po.errs.length,JSON.stringify(ov)+po.errs.join(' | '));
   await po.close();await p.reload();
   const ag=await E(p,()=>{const d=D(),l=d.logs.at(-1);return{ms:l.ms?.ms,m1:setsOn(l,'ms','m1').map(q=>q.w),m2:setsOn(l,'ms','m2').map(q=>q.w),mach:Object.keys(d.mach||{}).length,set:d.mach?.m1?.set,hd:d.hd.length,warn:!$('storage-warning').hidden}});
   ok('F. …and after it saved, this version gets every machine, setting and machine of each set back, plus the weigh-in made meanwhile',
-    same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===2&&ag.set==='siège 3'&&ag.hd===F25.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
+    same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===Object.keys(before.mach).length&&require('node:util').isDeepStrictEqual(before,await E(p,machineState))&&ag.set==='siège 3'&&ag.hd===F25.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
   // the announced limit: a workout this version added (assisted pull-up on a counterweight machine) cannot be read there
   await E(p,()=>{const d=D(),ex={apu:[{w:30,r:8}]};d.logs.push({pr:[],date:Date.now(),wk:'B',dur:20,ex,note:'',sets:1,vol:0,bw:80,tg:{},nx:{}});save()});
   const withNew=await E(p,()=>localStorage.getItem('duofit')),po3=await page(ctx,T+9000e3);await po3.goto(oldUrl('2026-11-25a'));
