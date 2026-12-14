@@ -10,7 +10,7 @@
 // already has data: replaced, with a copy of the replaced data to go back to; C. export → restore → reopen: identical.
 // Then: D. linking old history to a machine (preview, confirmation, only what was ticked, undo); E. invalid files refused,
 // nothing overwritten; F. 2026-11-25a (on main before PRs #12–#14) reads what this one writes and gives it back intact;
-// G. the oldest body-weight list format still read; H. no room for the copy; I. small iPhone; J. the version on main now
+// G. the oldest body-weight list format still read; H. no room for the copy; I. small iPhone; J. the earlier version
 // (2026-12-04e), data as it stores it on the phone (internal mark), both ways, with his new B (trunk block).
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFileSync}=require('node:child_process');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
@@ -20,6 +20,8 @@ const COMMIT={'2026-11-13g':'a5d2a33','2026-11-13h':'7b42182','2026-11-14a':'f85
 const R=[];let fails=0;const ok=(n,c,x='')=>{const l=(c?'PASS ':'FAIL ')+n+(x&&!c?' — '+String(x).replace(/\s+/g,' ').slice(0,400):'');R.push(l);console.log(l);if(!c)fails++};
 (async()=>{
 const fx=Object.keys(COMMIT).map(v=>{const raw=fs.readFileSync(path.join(__dirname,'fixtures',`v${v}.json`),'utf8');return{v,raw:JSON.stringify(JSON.parse(raw)),F0:JSON.parse(raw)}});
+// Use the last release before the gym migration as a real writer too.
+COMMIT['2026-12-07m']='ee3b0bd';
 const old={};for(const v of Object.keys(COMMIT))try{old[v]=execFileSync('git',['show',COMMIT[v]+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:1<<26})}catch{}
 ok(`Setup: the ${Object.keys(COMMIT).length} earlier versions are available to open their own data (CI needs fetch-depth: 0)`,Object.keys(COMMIT).every(v=>(old[v]||'').includes(`const VER="${v}"`)),Object.keys(COMMIT).filter(v=>!old[v]).join(' '));
 // earlier versions are served on the same address (so they share the phone's storage) at /Duo-fit-old/<version>/
@@ -210,12 +212,12 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   const sumOk=await E(p,()=>{const s=document.querySelector('#bkc summary');s.scrollIntoView({block:'center'});const r=s.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!e&&(e===s||s.contains(e))});
   ok('I. iPhone SE, wider font: the copies and the linking panel fit (no sideways overflow, nothing covering "Copier / coller en texte")',o1.doc<=0&&!o1.rows&&o2.doc<=0&&!o2.rows&&sumOk,JSON.stringify({o1,o2,sumOk}));
   await ctx.close()}
-// ======================================================================= J. the version on main now (2026-12-04e) ↔ this one
+// ======================================================================= J. the earlier version (2026-12-04e) ↔ this one
 {const {raw,F0}=fx.find(x=>x.v==='2026-12-04e');const ctx=await fresh();let po=await page(ctx);await po.goto(oldUrl('2026-12-04e'));
   await E(po,r=>{localStorage.setItem('duofit',r)},raw);await po.reload();
   // that version writes as it does on the phone: with its internal mark
   await E(po,()=>{mergeH([{d:'2026-11-18',w:81.3,st:null,hr:null,sl:null}]);save()});const phone=await E(po,()=>localStorage.getItem('duofit'));
-  ok('J. Setup: 2026-12-04e stored the data with its own internal mark (as on the phone today)',phone.includes('"_w"')&&!po.errs.length,po.errs.join(' | '));await po.close();
+  ok('J. Setup: 2026-12-04e stored the data with its own internal mark (as stored on a phone)',phone.includes('"_w"')&&!po.errs.length,po.errs.join(' | '));await po.close();
   let p=await page(ctx,T+3600e3);await p.goto(url);
   const j1=await E(p,()=>({w:!$('storage-warning').hidden,cp:copyOf('maj'),hd:D().hd.length,cur:cx().map((e,i)=>sid(i))}));
   ok('J. Opened by this version: no warning, the weigh-in it just added, the workout in progress (its A) carries on, a copy kept "from 2026-12-04e"',
@@ -237,6 +239,35 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   const j3=await E(p,()=>({w:!$('storage-warning').hidden,last:D().logs.at(-1),hd:D().hd.length}));
   ok('J. …and this version gets the B back set for set, plus the weigh-in made there',!j3.w&&same(j3.last,mine.last)&&j3.hd===F0.d.M.hd.length+2,JSON.stringify({w:j3.w,hd:j3.hd,same:same(j3.last,mine.last)}));
   ok('J. No error',!p.errs.length,p.errs.join(' | '));await ctx.close()}
+// K. On 07m, set a gym with unnamed history in both profiles. Exercise real
+// storage migration, file restoration and idempotence after a second reload.
+{
+  const ctx=await fresh(),po=await page(ctx);
+  await po.goto(oldUrl('2026-12-07m'));
+  await E(po,r=>localStorage.setItem('duofit',r),fx.at(-1).raw);await po.reload();
+  const base07=await E(po,()=>{
+    for(const d of Object.values(S.d)){
+      d.cur=null;d.pf.var="fix";d.gym="g1";d.gyms=[{id:"g1",n:"North"},{id:"g2",n:"South"}]
+    }
+    go();save();return {phone:localStorage.getItem('duofit'),file:backupText()}
+  });
+  ok('K. Marked by 07m on both profiles',JSON.parse(base07.phone)._w.v==='2026-12-07m'&&!po.errs.length);
+  await po.close();
+  const p=await page(ctx);await p.goto(url);
+  const a=await E(p,()=>({cp:copyOf('maj'),data:JSON.parse(backupText())}));
+  ok('K. The automatic copy precedes the first gym write',a.cp?.raw===base07.phone&&a.cp.from==='2026-12-07m');
+  const before=JSON.parse(base07.file),exact=require("node:util").isDeepStrictEqual;
+  for(const key of ['M','F']){
+    const d=a.data.d[key],lm=d.lm;
+    ok('K. '+key+' inherits only the original gym and all past measurements and sets survive',
+      lm?.['g1|lp']===''&&Object.keys(lm).every(k=>k.startsWith('g1|'))&&!diff(d,before.d[key],key).length);
+  }
+  await p.reload();
+  ok('K. Two launches give the same backup',exact(await E(p,()=>JSON.parse(backupText())),a.data));
+  await restore(p,base07.file);
+  ok('K. File import gives the same result immediately',exact(await E(p,()=>JSON.parse(backupText())),a.data)&&!p.errs.length,p.errs.join(' | '));
+  await ctx.close()
+}
 console.log(`\n${R.length-fails}/${R.length} passed`);
 await b.close();server.close();process.exit(fails?1:0);
 })().catch(e=>{console.log('CRASH '+(e.stack||e));process.exit(1)});

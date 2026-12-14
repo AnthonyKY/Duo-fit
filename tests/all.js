@@ -70,17 +70,21 @@ await tap(p.locator('#r0_0').locator('xpath=..').locator('button'));await p.cloc
 await tap(p.locator('#v >> text=Abandonner'));await tap(p.locator('#action-accept'));ok('Abandon hides end message too',!(await p.isVisible('#tm')));
 
 // Repeat the tab change on a separate draft, preserving all three original checks.
+// Do not race real and simulated time. WebKit once advanced Date.now by
+// 9,983 ms on a 10,000 ms runFor when the simulated clock also ran freely.
+await p.clock.pauseAt(await E(()=>Date.now()+1500));
 await E(()=>start("A",0));
 const restFaults=[];
 for(let i=0;i<12;i++){
   const before=await E(()=>{manualRest(0);return {end:cur().rest.end,now:Date.now()}});
   await nav(4);await p.clock.runFor(10000);
   const a=await E(()=>({end:cur().rest.end,now:Date.now(),text:$("rest-clock")?.textContent,vis:document.visibilityState}));
-  if(a.end!==before.end||a.now-before.now<10000||!["01:50","01:51"].includes(a.text))restFaults.push({i,before,a});
+  if(a.end!==before.end||a.now-before.now!==10000||!["01:50","01:51"].includes(a.text))restFaults.push({i,before,a});
   await nav(0);
 }
 ok("Rest timer after 12 repeated tab switches",!restFaults.length,JSON.stringify(restFaults));
 await E(()=>abandon());await tap(p.locator('#action-accept'));
+await p.clock.resume();
 
 // ===== 5. Library =====
 await nav(2);const all=await p.locator('#ll .c').count();const NE=await E(()=>Object.keys(E).length);ok('Library lists all '+NE+' exercises',all==NE&&NE>=59,String(all));
