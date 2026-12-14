@@ -11,6 +11,7 @@
 // 9. her Upper / Lower / Upper: her own glutes-and-legs lower day; the split card says what she gives up
 // 10. Today: one row to choose (⋯ other workout, ✦ free), no bar repeating it at the top
 // 11. a store from before these versions loads and saves back without losing or changing a set
+// 12. a workout in progress when the update arrives keeps its unnamed machine history until it ends (then bound)
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
 const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
@@ -117,6 +118,15 @@ await E(()=>{U.chooser=false;go()});
 const legacy=await E(()=>{const raw=JSON.stringify({p:'M',lg:'fr',d:{M:{logs:[{wk:'A',date:Date.now()-5*864e5,dur:55,ex:{ms:[{w:40,r:10},{w:40,r:9}],lp:[{w:100,r:12}]},sets:3,vol:1300,nx:{ms:{w:40,r:10,k:'keep'}}}],sched:{1:'A',3:'B',5:'C'},hd:[],ms:[],body:[],sub:{},notes:{},draw:{},cur:null,pf:{}},F:{logs:[],sched:{1:'A',3:'B',5:'C'},hd:[],ms:[],body:[],sub:{},notes:{},draw:{},cur:null,pf:{}}}});
   const before=JSON.parse(raw).d.M.logs[0].ex;const st=readState(raw);const after=st.d.M.logs[0].ex;return{same:JSON.stringify(before)===JSON.stringify(after),sched:JSON.stringify(st.d.M.sched)}});
 ok(tag+'11. A store from before machines/gyms loads with every set unchanged and the same schedule',legacy.same&&legacy.sched==='{"1":"A","3":"B","5":"C"}',JSON.stringify(legacy));
+
+// ===== 12. a workout in progress when the update arrives (v2026-12-14d)
+await reset({d:{gyms:[{id:'g1',n:'Salle fictive'}],gym:'g1'}});await add(4,'C',{lp:S3(100,10,10,10)});
+const wip=await E(()=>{U.pick='C';start('C');const c=cur(),i=cx().findIndex((_,k)=>sid(k)==='lp');delete c.mc;const a=c.ex[i];a[0].w=100;a[0].r=10;a[0].ok=1; // as an older version left it
+  localStorage.setItem('duofit',JSON.stringify(S));initialLoad();go();return{i,m:mNow('lp'),bound:D().lm?.['g1|lp']}});
+ok(tag+'12. Workout in progress at the update: the leg press stays on its history ("Machine non précisée"), nothing bound mid-workout',wip.m===''&&wip.bound===undefined,JSON.stringify(wip));
+await E(i=>{Object.values(cur().ex).forEach(a=>a.forEach(q=>{q.w=q.w===''?100:q.w;q.r=q.r||10;q.ok=1}));fin()},wip.i);await tap(p.locator('#action-accept'));
+const end=await E(()=>{U.sum=null;go();return{mc:D().logs.at(-1).mc?.lp??'',mach:Object.values(D().mach||{}).some(x=>x.ex==='lp'),bound:D().lm?.['g1|lp'],w:sug('lp',['lp',3,8,12,120,2],'C').w}});
+ok(tag+'12. …saved on that same history (no "Machine 1" splitting it), then bound to the gym; next load ≥ 100 kg',end.mc===''&&!end.mach&&end.bound===''&&end.w>=100,JSON.stringify(end));
 
 ok(tag+'No page error',!errs.length,errs.join(' | '));
 await ctx.close()}

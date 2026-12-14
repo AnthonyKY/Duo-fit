@@ -1325,7 +1325,11 @@ function mDef(id){
   if(m===""||machOk(m,id))return m;
   if(!g||!gyms().some(x=>x.id===g))return"";
   const local=Object.keys(machs()).filter(k=>machOk(k,id)&&machs()[k].g===g);
-  return local.at(-1)||g
+  if(local.length)return local.at(-1);
+  // v2026-12-14d: a workout in progress when the binding was deferred (opened by an older version, or gym picked mid-workout)
+  // goes on with the history it started with — no "Machine 1" created for it, so that history is not split in two
+  if(d.cur&&deferredGym.has(d.cur)&&unboundLegacy(d).has(id))return"";
+  return g
 }
 // v2026-12-14a (Claude review): history saved without a machine (older versions, or no gym selected) has no gym either.
 // It is bound once, exercise by exercise, to the gym in use when this version opens the data — or to the very first gym
@@ -1334,15 +1338,19 @@ function mDef(id){
 // still start apart; a wrong guess is undone in one tap (🏷️ → the machine, or "Machine non précisée" at the right gym).
 const deferredGym=new WeakMap();
 function bindProfiles(s){return ["M","F"].map(p=>bindLegacy(s.d[p])).some(Boolean)}
+// exercises with history saved without a machine and no machine choice anywhere yet (none skipped after a gym was deleted)
+function unboundLegacy(d){const lm=isRecord(d.lm)?d.lm:{},bound=new Set(Object.keys(lm).filter(k=>!k.startsWith("|")).map(k=>k.split("|")[1])),out=new Set();
+  for(const x of Object.values(isRecord(d.mach)?d.mach:{}))bound.add(x?.ex);
+  for(const id of Object.keys(isRecord(d.legacySkip)?d.legacySkip:{}))bound.add(id);
+  for(const l of Array.isArray(d.logs)?d.logs:[])for(const id of Object.keys(l.ex||{})){if(bound.has(id)||out.has(id)||!isMachEx(id)||!Array.isArray(l.ex[id]))continue;const a=l.ex[id];
+    const ms=isRecord(l.ms)&&Array.isArray(l.ms[id])&&l.ms[id].length===a.length?l.ms[id]:null,m0=isRecord(l.mc)&&typeof l.mc[id]==="string"&&(MID.test(l.mc[id])||oneOff(l.mc[id]))?l.mc[id]:"";
+    if(a.some((_,k)=>(ms?(ms[k]||""):m0)===""))out.add(id)}
+  return out}
 function bindLegacy(d,g=d?.gym){if(!g||!Array.isArray(d.gyms)||!d.gyms.some(x=>x.id===g)||!Array.isArray(d.logs))return false;
   if(d.cur){if(!deferredGym.has(d.cur))deferredGym.set(d.cur,g);return false}
   // an exercise already given a machine choice at any gym keeps it: the unnamed history is only bound where nothing was chosen
-  const lm=isRecord(d.lm)?{...d.lm}:{},bound=new Set(Object.keys(lm).filter(k=>!k.startsWith("|")).map(k=>k.split("|")[1]));let ch=false;
-  for(const x of Object.values(d.mach||{}))bound.add(x.ex);
-  for(const id of Object.keys(d.legacySkip||{}))bound.add(id);
-  for(const l of d.logs)for(const id of Object.keys(l.ex||{})){if(bound.has(id)||!isMachEx(id)||!Array.isArray(l.ex[id]))continue;const a=l.ex[id];
-    const ms=isRecord(l.ms)&&Array.isArray(l.ms[id])&&l.ms[id].length===a.length?l.ms[id]:null,m0=isRecord(l.mc)&&typeof l.mc[id]==="string"&&(MID.test(l.mc[id])||oneOff(l.mc[id]))?l.mc[id]:"";
-    if(!a.some((_,k)=>(ms?(ms[k]||""):m0)===""))continue;bound.add(id);const k=g+"|"+id;if(!known(lm,k)){lm[k]="";ch=true}}
+  const lm=isRecord(d.lm)?{...d.lm}:{};let ch=false;
+  for(const id of unboundLegacy(d)){const k=g+"|"+id;if(!known(lm,k)){lm[k]="";ch=true}}
   if(ch)d.lm=lm;return ch}
 // Evaluate each exercise independently, including partially migrated profiles.
 const firstGym=d=>bindLegacy(d);
@@ -3953,7 +3961,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-14c";
+const VER="2026-12-14d";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
