@@ -156,6 +156,14 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   // Check exact contents before and after the round trip, including colours and last choices.
   const machineState=()=>{const d=D();return {mach:d.mach,lm:d.lm,mc:d.logs.at(-1).mc}};
   const before=await E(p,machineState);
+  const expectedLm=await E(p,()=>{
+    const d=D(),lm={...d.lm};
+    for(const l of d.logs)for(const id of Object.keys(l.ex)){
+      if(isMachEx(id)&&!Object.values(d.mach).some(x=>x.ex===id)&&!Object.keys(lm).some(k=>k.endsWith('|'+id))&&setsOn(l,id,"").length)
+        lm['g1|'+id]="";
+    }
+    return lm
+  });
   ok('F. Exactly the two named machines plus one per other machine exercise, none for free weights',await E(p,()=>{
     const d=D(),l=d.logs.at(-1),ids=Object.keys(l.ex).filter(isMachEx),others=ids.filter(id=>id!=='ms');
     return Object.keys(d.mach).length===2+others.length&&Object.keys(l.mc).length===ids.length&&
@@ -170,8 +178,7 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   const ag=await E(p,()=>{const d=D(),l=d.logs.at(-1);return{ms:l.ms?.ms,m1:setsOn(l,'ms','m1').map(q=>q.w),m2:setsOn(l,'ms','m2').map(q=>q.w),mach:Object.keys(d.mach||{}).length,set:d.mach?.m1?.set,hd:d.hd.length,warn:!$('storage-warning').hidden}});
   // v2026-12-14a: machines, colours and each set's machine come back exactly; the last choices too, plus — at the reload —
   // only the binding of the history saved without a machine to the gym in use ("" = "Machine non précisée", read by old versions)
-  const keptMachines=async b=>{const a=await E(p,machineState),u=require('node:util');
-    return u.isDeepStrictEqual(a.mach,b.mach)&&u.isDeepStrictEqual(a.mc,b.mc)&&Object.entries(b.lm).every(([k,v])=>a.lm[k]===v)&&Object.entries(a.lm).every(([k,v])=>k in b.lm||v==="")};
+  const keptMachines=async b=>require("node:util").isDeepStrictEqual(await E(p,machineState),{...b,lm:expectedLm});
   ok('F. …and after it saved, this version gets every machine, setting and machine of each set back, plus the weigh-in made meanwhile',
     same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===Object.keys(before.mach).length&&await keptMachines(before)&&ag.set==='siège 3'&&ag.hd===F25.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
   // the announced limit: a workout this version added (assisted pull-up on a counterweight machine) cannot be read there

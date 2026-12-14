@@ -421,3 +421,77 @@ test("Hermit: changing the increment to more than the load cannot force a heavie
   assert.match(h.run('goal().t'),/plus petit/);
   assert.equal(h.run('startW("fdp",press,"A",1)'),2)
 });
+
+// #31 counter-review: use synthetic backups, including the exact bytes on disk.
+function oldGym(){
+  const h=harness();return JSON.parse(h.run(`Object.assign(D(),{gym:"g1",gyms:[{id:"g1",n:"North"},{id:"g2",n:"South"}],
+    logs:[{wk:"C",date:Date.now()-864e5,pr:[],note:"",dur:4,ex:{lp:[{w:100,r:10}]}}]});JSON.stringify(S)`))
+}
+test("legacy gym: copy before migrating a marked store",()=>{
+  const h=harness(),raw=h.run("pack("+JSON.stringify(JSON.stringify(oldGym()))+",null)").replace(/"v":"[^"]+"/,'"v":"2026-12-13b"');
+  const r=harness({shared:new Map([["duofit",raw]])});
+  assert.equal(r.run('copyOf("maj")?.raw===lastStored'),false);
+  assert.equal(r.run('copyOf("maj")?.from'),"2026-12-13b");
+  assert.ok(r.run('copyOf("maj").raw')===raw);
+  assert.equal(r.run('mDef("lp")'),"")
+});
+test("legacy gym: import applies before switching to another gym",()=>{
+  const h=harness();h.run("restoreBackup("+JSON.stringify(JSON.stringify(oldGym()))+")");accept(h);
+  h.run('setGym("g2")');assert.equal(h.run('mDef("lp")'),"g2");
+  assert.equal(h.run('D().lm["g1|lp"]'),"")
+});
+test("legacy gym: a real machine without a last choice beats unnamed history",()=>{
+  const raw=oldGym();raw.d.M.mach={m1:{ex:"lp",n:"Blue",g:"g1",inc:5}};
+  assert.equal(harness({raw}).run('mDef("lp")'),"m1")
+});
+test("legacy gym: selecting the first gym works independently per exercise",()=>{
+  const raw=oldGym();delete raw.d.M.gym;raw.d.M.lm={"g2|ms":""};
+  const h=harness({raw});h.run('setGym("g1")');
+  assert.equal(h.run('mDef("lp")'),"");h.run('setGym("g2")');assert.equal(h.run('mDef("lp")'),"g2")
+});
+test("legacy gym: deleting the original gym does not reassign its history",()=>{
+  const h=harness({raw:oldGym()});h.run('gymDel("g1");setGym("g2")');
+  assert.equal(harness({shared:h.shared}).run('mDef("lp")'),"g2")
+});
+test("legacy gym: resume then discard a draft before binding",()=>{
+  const raw=oldGym(),h=harness();h.run('start("A",0)');raw.d.M.cur=h.state().d.M.cur;
+  const r=harness({raw});assert.equal(r.run('D().lm?.["g1|lp"]'),undefined);
+  r.run("abandon()");accept(r);assert.equal(r.run('mDef("lp")'),"")
+});
+test("return: after 28 days the load is based on actual sets, not an untested increase",()=>{
+  const h=hermit();h.run('logPress(40,[12,12,12])');h.tick(28*864e5);
+  assert.equal(h.run("goal().w"),36)
+});
+test("return: the smallest load never turns into zero",()=>{
+  const h=hermit();h.run('D().pf.erm=false;logPress(2,[9,9,9])');h.tick(35*864e5);
+  assert.equal(h.run("goal().w"),2)
+});
+test("return: untested load cannot rise on a coarse increment after a break",()=>{
+  const h=hermit();h.run('D().pf.erm=false;logPress(6,[15,15,15]);D().pf.inc.DB=2');h.tick(35*864e5);
+  assert.equal(h.run("goal().w"),4)
+});
+test("Hermit: short free workout does not earn an increase during reconquest",()=>{
+  const h=hermit();h.run('logPress(34,[10,10]);D().logs.at(-1).free=1');
+  assert.equal(h.run("goal().w"),34)
+});
+test("Hermit: one miss after a light day is not two misses",()=>{
+  const h=hermit();h.run('logPress(42,[10,10,10]);logPress(36,[7,7,7],1);logPress(42,[6,6,6])');
+  assert.equal(h.run("goal().w"),40)
+});
+test("Hermit: an increase in today's rep range lightens a previously successful heavy load",()=>{
+  const h=hermit();h.run('logPress(46,[6,6,6]);D().logs.at(-1).tg={fdp:[3,5,8,2]}');
+  assert.equal(h.run("goal().w"),40)
+});
+test("ordinary: the previous day met its own range, so only one notch after a miss",()=>{
+  const h=hermit();h.run('D().pf.erm=false;logPress(46,[6,6,6]);D().logs.at(-1).tg={fdp:[3,5,8,2]};logPress(42,[6,6,6]);D().logs.at(-1).nx={fdp:{w:40,r:8,k:"heavy",lo:8,hi:12}}');
+  assert.equal(h.run("goal().w"),40)
+});
+test("ordinary: a second miss ignores an added low-load set",()=>{
+  const h=hermit();h.run('D().pf.erm=false;logPress(42,[6,6,6]);logPress(40,[6,6,6]);const l=D().logs.at(-1);l.ex.fdp.push({w:10,r:20,add:1});l.nx={fdp:{w:38,r:8,k:"heavy",lo:8,hi:12}}');
+  assert.equal(h.run("goal().w"),36)
+});
+test("back day: coach, summary and next normal workout agree",()=>{
+  const h=hermit();h.run('logPress(40,[10,10,10]);start("A",1);var i=cx().findIndex(e=>e[0]==="fdp");done(i,0);done(i,1);done(i,2);fin()');accept(h);
+  assert.equal(h.run('U.sum.nx[0].n'),h.run('goal().goal'));
+  assert.equal(h.run('U.sum.nx[0].co[0].tg'),h.run('goal().goal'))
+});

@@ -69,6 +69,19 @@ await nav(0);await tap(p.locator('#r0_0').locator('xpath=..').locator('button'))
 await tap(p.locator('#r0_0').locator('xpath=..').locator('button'));await p.clock.runFor(121000);ok('Timer end message',(await p.textContent('#tm')).includes('Repos terminé'));
 await tap(p.locator('#v >> text=Abandonner'));await tap(p.locator('#action-accept'));ok('Abandon hides end message too',!(await p.isVisible('#tm')));
 
+// Repeat the tab change on a separate draft, preserving all three original checks.
+await E(()=>start("A",0));
+const restFaults=[];
+for(let i=0;i<12;i++){
+  const before=await E(()=>{manualRest(0);return {end:cur().rest.end,now:Date.now()}});
+  await nav(4);await p.clock.runFor(10000);
+  const a=await E(()=>({end:cur().rest.end,now:Date.now(),text:$("rest-clock")?.textContent,vis:document.visibilityState}));
+  if(a.end!==before.end||a.now-before.now<10000||!["01:50","01:51"].includes(a.text))restFaults.push({i,before,a});
+  await nav(0);
+}
+ok("Rest timer after 12 repeated tab switches",!restFaults.length,JSON.stringify(restFaults));
+await E(()=>abandon());await tap(p.locator('#action-accept'));
+
 // ===== 5. Library =====
 await nav(2);const all=await p.locator('#ll .c').count();const NE=await E(()=>Object.keys(E).length);ok('Library lists all '+NE+' exercises',all==NE&&NE>=59,String(all));
 for(const [q,min] of [['fessiers',3],['poulie',7],['machine',8],['haltères',3],['débutant',1],['zzz',0]]){await typ(p.locator('#lq'),q);const n=await p.locator('#ll .c').count();ok(`Library search "${q}" → ${n}`,q=='zzz'?n==0:n>=min)}

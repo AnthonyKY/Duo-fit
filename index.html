@@ -492,7 +492,7 @@ Object.assign(L.fr,{
   wfY:{4:"Le plus efficace pour ton objectif : 2 passages par semaine pour le dos, les pecs et les bras.",3:"Ton programme habituel : bras 2 à 3 fois par semaine, épaules bien servies, dos en une séance.",2:"Chaque muscle 2 fois par semaine avec moins de séries : la progression continue sur les exercices principaux.",1:"Semaine chargée ou vacances : de quoi garder ta force et tes muscles."},
   fwGoalW:n=>`objectif ${n} cette semaine`,
   wfLegendU:"4 : H1, B, H2 + H3 (épaules, pecs et bras en plus) · 3 : H1 haut, B bas, H2 haut · 2 : deux corps entier · 1 : corps entier, l'essentiel",wfLegendF:"4 : A, B, C + D (dos, pecs, ischios et fessiers en plus) · 3 : A, B, C · 2 : deux corps entier · 1 : corps entier, l'essentiel",wfYF:{4:"Le plus complet : dos et pecs 2 fois par semaine, plus ischios et fessiers.",3:"Ton programme habituel : fessiers et jambes 2 fois par semaine, haut du corps 1 fois.",2:"Chaque séance travaille jambes, fessiers et dos : la progression continue sur les exercices principaux.",1:"Semaine chargée ou vacances : de quoi garder ta force et tes muscles."},
-  s_bkret:(w,r)=>`Après la séance « dos sensible » : on reprend ta charge d’avant, ${w} kg × ${r}, sans viser plus aujourd’hui.`,s_pause:(n,w,r)=>`Reprise après ${n} semaines : ${w} kg × ${r}, un peu plus léger. Ça remonte vite.`,
+  s_bkret:(w,r)=>`Après la séance « dos sensible » : on reprend ta charge d’avant, ${w} kg × ${r}, sans viser plus aujourd’hui.`,s_pause:(n,w,r)=>`Reprise après ${n} semaines : ${w} kg × ${r}, reprends progressivement selon ton ressenti.`,
   wfYUF:"Haut du corps 2 fois, fessiers et jambes 1 fois par semaine. Ton A / B / C (bas, haut, bas) fait travailler fessiers et jambes 2 fois : mieux pour l’objectif fessiers.",
   wfYU:{4:"Le plus complet : en plus, une séance épaules, haut des pecs et bras pour les finitions du V.",3:"Pecs, dos et bras 2 fois par semaine, épaules 3 fois, jambes 1 fois."},
   spT:"Programme à 3 séances",spS_abc:"A / B / C",spS_ulu:"Haut / Bas / Haut",sp_abc:"Mes séances (A / B / C)",sp_ulu:"Haut / Bas / Haut",spCur:"actuel",
@@ -582,7 +582,7 @@ Object.assign(L.en,{
   wfY:{4:"Most effective for your goal: back, chest and arms twice a week.",3:"Your usual programme: arms 2 to 3 times a week, plenty of shoulder work, back in one session.",2:"Every muscle twice a week with fewer sets: the main lifts keep progressing.",1:"Busy week or holidays: enough to keep your strength and muscle."},
   fwGoalW:n=>`goal ${n} this week`,
   wfLegendU:"4: U1, L, U2 + U3 (more shoulders, chest and arms) · 3: U1, L, U2 · 2: two full-body · 1: full body, the essentials",wfLegendF:"4: A, B, C + D (more back, chest, hamstrings and glutes) · 3: A, B, C · 2: two full-body · 1: full body, the essentials",wfYF:{4:"The most complete: back and chest twice a week, plus hamstrings and glutes.",3:"Your usual programme: glutes and legs twice a week, upper body once.",2:"Each session trains legs, glutes and back: the main lifts keep progressing.",1:"Busy week or holidays: enough to keep your strength and muscle."},
-  s_bkret:(w,r)=>`After the “sensitive back” workout: back to your load from before, ${w} kg × ${r}, no more today.`,s_pause:(n,w,r)=>`Back after ${n} weeks: ${w} kg × ${r}, a little lighter. It comes back fast.`,
+  s_bkret:(w,r)=>`After the “sensitive back” workout: back to your load from before, ${w} kg × ${r}, no more today.`,s_pause:(n,w,r)=>`Back after ${n} weeks: ${w} kg × ${r}, ease back in based on how you feel.`,
   wfYUF:"Upper body twice, glutes and legs once a week. Your A / B / C (lower, upper, lower) trains glutes and legs twice: better for the glutes goal.",
   wfYU:{4:"The most complete: plus a shoulders, upper chest and arms session for the details of the V.",3:"Chest, back and arms twice a week, shoulders 3 times, legs once."},
   spT:"3-session programme",spS_abc:"A / B / C",spS_ulu:"Upper / Lower / Upper",sp_abc:"My workouts (A / B / C)",sp_ulu:"Upper / Lower / Upper",spCur:"current",
@@ -644,6 +644,10 @@ function readState(raw){
     const mk2=(m,id)=>typeof m==="string"&&MID.test(m)&&isRecord(profile.mach)&&profile.mach[m]?.ex===id;
     const loggedM=(m,id)=>mk2(m,id)||(isMachEx(id)&&oneOff(m));
     if(profile.gym!=null&&!gids.has(profile.gym))delete profile.gym;
+    if(profile.legacySkip!=null){
+      if(!isRecord(profile.legacySkip))delete profile.legacySkip;
+      else for(const [id,v] of Object.entries(profile.legacySkip))if(!isMachEx(id)||v!==1)delete profile.legacySkip[id]
+    }
     if(profile.lm!=null){if(!isRecord(profile.lm))profile.lm={};for(const [k,m] of Object.entries(profile.lm)){const [g,id]=k.split("|");if(!(k.split("|").length===2&&(g===""||gids.has(g))&&isMachEx(id)&&(m===""||mk2(m,id))))delete profile.lm[k]}}
     for(const day of Object.keys(profile.sched)){const i=["U","L","V","E"].indexOf(profile.sched[day]);if(i>=0)profile.sched[day]="ABCD"[i]}
     const pf=profile.pf;
@@ -841,9 +845,11 @@ function save(){
   }catch{storageWarning("savedLocalError");return false}
 }
 function initialLoad(){
-  try{lastStored=localStorage.getItem("duofit");applyStorage(lastStored);if(!unreadable&&["M","F"].map(p=>bindLegacy(S.d[p])).some(Boolean))save()}
+  try{lastStored=localStorage.getItem("duofit");applyStorage(lastStored);
+    migrationCopy(lastStored);
+    if(bindProfiles(S)&&!U.copyFail)save()}
   catch{for(const p of ["M","F"])S.d[p].pf={...PFD[p]};unreadable=lastStored!==null;storageWarning(unreadable?"invalidStore":"savedLocalError")}
-  try{migrationCopy(lastStored)}catch{}
+
 }
 window.addEventListener("storage",event=>{
   if(event.key!=="duofit"&&event.key!==null)return;
@@ -1047,7 +1053,7 @@ function rqFlat(id,c,m,sets,logged){
   return false
 }
 function rqBeyond(id,c,m,sets,back,light,logged){
-  const o=nextOf(id,sets,c,back,m);if(!o||!(o.W>0))return null;
+  const o=nextOf(id,sets,c,back,m,logged);if(!o||!(o.W>0))return null;
   const {lo,hi,n,W}=o,base=rdn(id,W,m),step=incOf(id,m),up=r2(base+step);
   let w=Math.min(W,base),rs=Array(n).fill(lo),msg="rqHold";
   const complete=sets.length===n&&!o.mix&&o.minR>=lo;
@@ -1055,8 +1061,7 @@ function rqBeyond(id,c,m,sets,back,light,logged){
   else if(back)msg="rqRest";
   else if(base>W+1e-8)msg="rqStep";
   else if(o.k==="heavy"){w=o.w||base;msg="rqEase";
-    const L=D().logs,at=logged?L.indexOf(logged):L.length,pv=L.slice(0,at<0?L.length:at).reverse().find(l=>l.ex[id]&&rqWork(setsOn(l,id,m)).length);
-    if(pv&&rqWork(setsOn(pv,id,m)).some(x=>+x.r<lo))w=Math.min(w,rdn(id,W*.9,m))}
+  }
   else if(complete){
     const large=up>W*1.1+1e-8,cap=large?hi+3:hi;
     rs=sets.map(s=>Math.min(cap,s.r));
@@ -1074,7 +1079,7 @@ function rqBeyond(id,c,m,sets,back,light,logged){
 }
 function rqSug(id,c,wk,m=mNow(id),light=cur()?.back){
   if(!D().pf.erm||!Array.isArray(c))return null;const q=rqState(id,m);if(!q)return null;
-  if(q.done||q.b&&(light||q.l.back))return rqBeyond(id,c,m,q.sets,q.l.back,light,q.l);
+  if(q.done||q.b&&(light||q.l.back||q.l.free&&q.sets.length<c[1]))return rqBeyond(id,c,m,q.sets,q.l.back,light,q.l);
   const lo=+c[2]||1,hi=Math.max(lo,+c[3]||lo),r=Math.min(hi,Math.max(lo,q.ref.r)),inc=incOf(id,m)||1;let w;
   if(!q.b)w=rdn(id,q.R*.85/(1+Math.min(r,15)/30),m);
   else{const s=q.sets,top=Math.max(...s.map(x=>+x.w||0)),failed=s.some(x=>(+x.r||0)<lo),hit=s.every(x=>(+x.r||0)>=r);
@@ -1129,17 +1134,33 @@ function rqCard(){if(!D().pf.erm)return"";const z=rqKeys().filter(rqRef);if(!z.l
 // 2. ≥ 4 weeks without this exercise (on this machine): one step lighter or ≈ −10 %, bottom of the range, then it climbs fast
 // 3. a free workout with fewer sets than planned today proves less: its "all sets at the top" does not add load (sug0)
 const PAUSE_D=28;
-function lastNormal(id,m,since){const L=D().logs;for(let i=L.length-1;i>=0;i--){const l=L[i];if(!l.ex[id]||!setsOn(l,id,m).length)continue;if(l.back>=1)continue;return since-l.date<=42*864e5?l:null}return null}
+function lastWork(id,m,before,normal=false){
+  if(oneOff(m)||pendingM(m))return null;
+  const logs=D().logs,at=before?logs.indexOf(before):-1;
+  for(let i=(at<0?logs.length:at)-1;i>=0;i--){
+    const l=logs[i];if(!l.ex[id]||normal&&l.back>=1)continue;
+    if(rqWork(setsOn(l,id,m)).length)return l
+  }
+  return null
+}
+function afterBack(id,c,m,date){
+  if(isBW(id)||asOf(id,m))return null;
+  const p=lastWork(id,m,null,true);if(!p||date-p.date>42*864e5)return null;
+  const o=nextOf(id,rqWork(setsOn(p,id,m)),c,1,m);if(!(o?.W>0))return null;
+  const w=o.W,r=o.r,rs=Array(c[1]).fill(r);
+  const goal=D().pf.erm&&rqRef(rqKey(id,m))?`${fw(w)} kg · ${c[1]} × ${r} reps`:nxTarget(id,o);
+  return{w,r,rs,rep:1,goal,t:t("s_bkret")(fw(w),r)}
+}
 function sug(id,c,wk,m=mNow(id),light=cur()?.back){
-  const L=D().logs,l=L.findLast?.(x=>x.ex[id]&&setsOn(x,id,m).length)||[...L].reverse().find(x=>x.ex[id]&&setsOn(x,id,m).length);
-  let g=null;
-  if(l&&l.back>=1&&!isBW(id)&&!asOf(id,m)&&!oneOff(m)){const p=lastNormal(id,m,l.date),o=p&&nextOf(id,rqWork(setsOn(p,id,m)),c,1,m);
-    if(o&&o.W>0){const rs=Array(c[1]).fill(o.r);g={w:o.W,r:o.r,rs,rep:1,goal:D().pf.erm&&rqRef(rqKey(id,m))?`${fw(o.W)} kg · ${c[1]} × ${o.r} reps`:undefined,t:t("s_bkret")(fw(o.W),o.r)}}}
-  g=g||sug0(id,c,wk,m,light);
-  if(l&&Date.now()-l.date>=PAUSE_D*864e5&&g.w!==""&&+g.w>0&&!isBW(id)&&!asOf(id,m)){
-    const st=incOf(id,m)||1;let d=rdn(id,+g.w*.9,m);if(!(d<+g.w))d=Math.max(0,r2(+g.w-st));const wks=Math.floor((Date.now()-l.date)/(7*864e5));
-    g={...g,w:d,r:c[2],rs:g.rs?g.rs.map(()=>c[2]):undefined,rep:1,goal:g.goal?`${fw(d)} kg · ${c[1]} × ${c[2]} reps`:undefined,t:t("s_pause")(wks,fw(d),c[2])}}
-  return g}
+  const l=lastWork(id,m);
+  const g=(l?.back>=1&&afterBack(id,c,m,l.date))||sug0(id,c,wk,m,light);
+  if(!l||Date.now()-l.date<PAUSE_D*864e5||isBW(id)||asOf(id,m))return g;
+  // A suggested increase was never lifted. Base a return on actual working sets.
+  const W=nextOf(id,rqWork(setsOn(l,id,m)),c,1,m)?.W;
+  if(!(W>0))return g;
+  const d=Math.min(W,rdn(id,W*.9,m)),wks=Math.floor((Date.now()-l.date)/(7*864e5));
+  return{w:d,r:c[2],rs:Array(c[1]).fill(c[2]),rep:1,goal:g.goal?`${fw(d)} kg · ${c[1]} × ${c[2]} reps`:undefined,t:t("s_pause")(wks,fw(d),c[2])}
+}
 function sug0(id,c,wk,m=mNow(id),light=cur()?.back){{const rq=rqSug(id,c,wk,m,light);if(rq)return rq}const l=last(id,0,wk,m),bw=isBW(id);
 // first time on this machine while the exercise was done on another one: a reference set by feel, no conversion guessed
 if(!l&&m&&D().logs.some(x=>x.ex[id]))return{w:"",t:t("s1m")(c[2],c[3],c[5])};if(!l)return{w:bw?0:"",t:bw?t("s1b"):t("s1")(c[5])};const mm=m,own=setsOn(l,id,mm);let q=mOf(l,id)===mm&&isRecord(l.nx)&&isRecord(l.nx[id])?l.nx[id]:null;
@@ -1148,13 +1169,12 @@ if(!l&&m&&D().logs.some(x=>x.ex[id]))return{w:"",t:t("s1m")(c[2],c[3],c[5])};if(
 // a workout linked to this machine by hand (Profil → Machines) kept the target computed without the machine (another load
 // step): recomputed from its sets with this machine's step; the history itself is not changed
 {const moved=!!q&&((Number.isFinite(q.lo)&&Number.isFinite(q.hi)&&(q.lo!==c[2]||q.hi!==c[3]))||q.r<c[2]||q.r>c[3]+3||(!!l.free&&own.filter(x=>!x.add).length<c[1])),linked=mOf(l,id)===mm&&isRecord(l.ma)&&l.ma[id]===1;
-if((moved||linked)&&own.length){
-  const o=nextOf(id,own,[id,c[1],c[2],c[3],c[4],c[5]],l.back,mm);if(o){if(o.k==="keep")o.r=Math.max(c[2],Math.min(c[3],o.minR));
-    // "too heavy" only because today's range is higher (40 × 8 → today 12–15): a range change, not a bad day → ≈ −10 %
-    if(o.k==="heavy"&&moved)o.w=Math.min(o.w,rdn(id,o.W*.9,mm));q={w:o.w,r:o.r,k:o.k,rng:moved?1:0}}}}
-// v2026-12-14a: one workout below the range costs one step; the second in a row (same machine) ≈ −10 % (deload)
-if(q&&q.k==="heavy"&&own.length){const p2=last(id,1,wk,mm),pp2=p2?setsOn(p2,id,mm).filter(x=>!x.add):null;
-  if(pp2&&pp2.some(x=>+x.r<c[2])){const W0=+own.at(-1).w||0,d=rdn(id,W0*.9,mm);if(W0>0&&d<q.w)q={...q,w:d}}}
+if((moved||linked||q?.k==="heavy")&&own.length){
+  const o=nextOf(id,own,c,l.back,mm,l);if(o){
+    if(o.k==="keep")o.r=Math.max(c[2],Math.min(c[3],o.minR));
+    q={w:o.w,r:o.r,k:o.k,rng:moved?1:0}
+  }
+}}
 if(q&&Number.isFinite(q.w)&&Number.isFinite(q.r)&&q.w>=0&&q.r>0)return{w:bw&&!q.w?0:q.w,t:t("s_nx")(q.w>0?fw(q.w)+" kg":"",q.r+nxUnit(id),q.k)+(q.rng?" "+t("s_rng")(c[2],c[3]+(isT(id)?" s":"")):""),rep:q.k==="reps"?1:0,r:q.r};const as=asOf(id,mm),s=own,w=(as?Math.min:Math.max)(...s.map(x=>x.w)),p=last(id,1,wk,mm),pp=p?setsOn(p,id,mm):null;if(bw)return{w,t:s.length>=c[1]&&s.every(x=>x.r>=c[3])?t("s2b"):t("s3b")(c[3])};
 if(as){const st=incOf(id,mm);if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2]))return{w:rnd(id,w+Math.max(st,w*.1),mm),t:t("s4a")};if(s.length>=c[1]&&s.every(x=>x.r>=c[3]))return{w:Math.max(0,r2(w-st)),t:t("s2a")(fw(Math.min(st,w)))};return{w,t:t("s3")(fw(w),c[3])}}
 if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2])){const d=rnd(id,w*.9,mm);return{w:d<w?d:Math.max(0,r2(w-incOf(id,mm))),t:t("s4")}}
@@ -1308,15 +1328,20 @@ function mDef(id){
 // created later — as that gym's usual choice ("Machine non précisée", lm[gym|id] = "", a value older versions read).
 // Without it every machine exercise lost its load at the gym already in use ("Nouvelle machine", empty load). Other gyms
 // still start apart; a wrong guess is undone in one tap (🏷️ → the machine, or "Machine non précisée" at the right gym).
-function bindLegacy(d){const g=d?.gym;if(d?.cur||!g||!Array.isArray(d.gyms)||!d.gyms.some(x=>x.id===g)||!Array.isArray(d.logs))return false;
+const deferredGym=new WeakMap();
+function bindProfiles(s){return ["M","F"].map(p=>bindLegacy(s.d[p])).some(Boolean)}
+function bindLegacy(d,g=d?.gym){if(!g||!Array.isArray(d.gyms)||!d.gyms.some(x=>x.id===g)||!Array.isArray(d.logs))return false;
+  if(d.cur){if(!deferredGym.has(d.cur))deferredGym.set(d.cur,g);return false}
   // an exercise already given a machine choice at any gym keeps it: the unnamed history is only bound where nothing was chosen
-  const lm=isRecord(d.lm)?d.lm:{},bound=new Set(Object.keys(lm).filter(k=>!k.startsWith("|")).map(k=>k.split("|")[1]));let ch=false;
+  const lm=isRecord(d.lm)?{...d.lm}:{},bound=new Set(Object.keys(lm).filter(k=>!k.startsWith("|")).map(k=>k.split("|")[1]));let ch=false;
+  for(const x of Object.values(d.mach||{}))bound.add(x.ex);
+  for(const id of Object.keys(d.legacySkip||{}))bound.add(id);
   for(const l of d.logs)for(const id of Object.keys(l.ex||{})){if(bound.has(id)||!isMachEx(id)||!Array.isArray(l.ex[id]))continue;const a=l.ex[id];
     const ms=isRecord(l.ms)&&Array.isArray(l.ms[id])&&l.ms[id].length===a.length?l.ms[id]:null,m0=isRecord(l.mc)&&typeof l.mc[id]==="string"&&(MID.test(l.mc[id])||oneOff(l.mc[id]))?l.mc[id]:"";
     if(!a.some((_,k)=>(ms?(ms[k]||""):m0)===""))continue;bound.add(id);const k=g+"|"+id;if(!known(lm,k)){lm[k]="";ch=true}}
   if(ch)d.lm=lm;return ch}
-// a gym picked or created when nothing was ever bound (first gym, or gyms without one in use at the update)
-const firstGym=d=>!Object.entries(isRecord(d.lm)?d.lm:{}).some(([k,v])=>v===""&&!k.startsWith("|"))&&bindLegacy(d);
+// Evaluate each exercise independently, including partially migrated profiles.
+const firstGym=d=>bindLegacy(d);
 const canPick=(m,id)=>machOk(m,id)||isMachEx(id)&&(oneOff(m)||pendingM(m)&&gyms().some(x=>x.id===m));
 function mNow(id){const c=cur();if(c&&isRecord(c.mc)&&known(c.mc,id))return canPick(c.mc[id],id)?c.mc[id]:"";return mDef(id)}
 const asOf=(id,m)=>ASSIST.has(id)||m==="onceAs"||!!(m&&machs()[m]?.as),isAs=id=>asOf(id,mNow(id));
@@ -2024,7 +2049,12 @@ function gymDel(g){const d=D();if(!gyms().some(x=>x.id===g))return;
     if(a.some(s=>setEntered(s)&&setMachine(i,s)===g))materialize(id,g);
     else if(cur().mc?.[id]===g)cur().mc[id]=""});
   d.gyms=gyms().filter(x=>x.id!==g);for(const x of Object.values(machs()))if(x.g===g)x.g=null;if(d.gym===g)delete d.gym;
-  if(isRecord(d.lm))for(const k of Object.keys(d.lm))if(k.startsWith(g+"|"))delete d.lm[k];save();go()}
+  if(isRecord(d.lm))for(const k of Object.keys(d.lm))if(k.startsWith(g+"|")){
+    // Removing a gym is not consent to transfer its old loads to the next gym.
+    if(d.lm[k]==="")d.legacySkip={...d.legacySkip,[k.split("|")[1]]:1};
+    delete d.lm[k]
+  }
+  save();go()}
 // ---- gyms recognised automatically (v2026-12-07i, asked by Invictus: "en fonction de là où je suis, c'est facile") ----
 // Each of the profile's gyms can keep its position, saved on this phone only ("Je suis ici"). When Today opens (at most every
 // 15 min, never in the background, never sent anywhere), the position is read once: within about 200 m of exactly one gym, it is
@@ -2362,9 +2392,11 @@ function writeSessionEnd(log){
   // a saved workout consumes its draw: next time this day gets new accessories
   // a free workout borrows a day key only for its warm-up: it leaves that day's draw alone (v2026-12-14a)
   const drawn=log&&!log.free&&isRecord(profile.draw)?profile.draw[log.wk]:undefined;
-  if(log){profile.logs.push(log);if(drawn)delete profile.draw[log.wk]}profile.cur=null;
+  const oldLm=profile.lm;profile.cur=null;
+  if(deferredGym.has(draft))bindLegacy(profile,deferredGym.get(draft));
+  if(log){profile.logs.push(log);if(drawn)delete profile.draw[log.wk]}
   if(save())return true;
-  if(D()===profile){profile.cur=draft;if(log){profile.logs.pop();if(drawn)profile.draw[log.wk]=drawn}}
+  if(D()===profile){profile.lm=oldLm;profile.cur=draft;if(log){profile.logs.pop();if(drawn)profile.draw[log.wk]=drawn}}
   return false;
 }
 function abandon(){
@@ -2432,7 +2464,7 @@ function fin(){
       if(cur()===c){D().mach=oldMach;D().lm=oldLm}
       return
     }
-    U.open=-1;U.ed=null;U.sum={lg:log,prs,pv:prev?.vol??null,nx:Object.keys(ex).map(id=>oneOff(xm[id].at(-1))?{id,temp:true,x:parts.find(q=>q.ids.includes(id))}:({id,p:progLine(id,c.wk,xm[id].at(-1)),n:(()=>{const q=D().pf.erm?rqSug(id,ents[id],c.wk,xm[id].at(-1)):null;return q?q.goal||`${fw(q.w)} kg × ${q.r} 🧘`:nxTarget(id,nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1)))})(),co:coach(id,fin1(id),ents[id],(l=>l&&setsOn(l,id,xm[id].at(-1)))(last(id,1,c.wk,xm[id].at(-1))),null,c.back,xm[id].at(-1)),x:parts.find(q=>q.ids.includes(id))}))};
+    U.open=-1;U.ed=null;U.sum={lg:log,prs,pv:prev?.vol??null,nx:Object.keys(ex).map(id=>oneOff(xm[id].at(-1))?{id,temp:true,x:parts.find(q=>q.ids.includes(id))}:({id,p:progLine(id,c.wk,xm[id].at(-1)),n:(()=>{const q=(c.back&&afterBack(id,ents[id],xm[id].at(-1),log.date))||(D().pf.erm&&rqSug(id,ents[id],c.wk,xm[id].at(-1)));return q?q.goal||`${fw(q.w)} kg × ${q.r} 🧘`:nxTarget(id,nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1),log))})(),co:coach(id,fin1(id),ents[id],(l=>l&&setsOn(l,id,xm[id].at(-1)))(last(id,1,c.wk,xm[id].at(-1))),null,c.back,xm[id].at(-1)),x:parts.find(q=>q.ids.includes(id))}))};
     go();scrollTo(0,0);
   },t("keepTraining"));
 }
@@ -3281,7 +3313,7 @@ function sved(){
     for(const id of new Set([...Object.keys(original.ex),...Object.keys(ex)])){
       if(JSON.stringify(original.ex[id]||[])===JSON.stringify(ex[id]||[]))continue;
       const tg=isRecord(original.tg)&&Array.isArray(original.tg[id])?original.tg[id]:null,
-        fm=ex[id]?mOf(log,id):"",o=ex[id]&&tg?nextOf(id,setsOn(log,id,fm),[id,tg[0],tg[1],tg[2],0,tg[3]],original.back,fm):null;
+        fm=ex[id]?mOf(log,id):"",o=ex[id]&&tg?nextOf(id,setsOn(log,id,fm),[id,tg[0],tg[1],tg[2],0,tg[3]],original.back,fm,original):null;
       if(o)nx[id]={w:o.w,r:o.r,k:o.k,n:o.n,lo:o.lo,hi:o.hi};else delete nx[id];
     }
     log.nx=nx}
@@ -3307,7 +3339,7 @@ function restoreBackup(raw=$("jx")?.value){
   askAction(t("restoreQ"),t("restoreDetail"),t("imp"),()=>{
     const previous=S,bad=unreadable;let was=null;try{was=localStorage.getItem("duofit")}catch{}
     if(was!==null&&!keepCopy("imp",was,(mark(was)||{}).v||"")){notice(t("cpNoRoom"));return}
-    S=next;unreadable=false;
+    bindProfiles(next);S=next;unreadable=false;
     if(!save()){if(S===next){S=previous;unreadable=bad}return}
     clearView();go();notice(t("ok"));
   });
@@ -3330,7 +3362,7 @@ function eraseProfile(){
 }
 function undoErase(){const key=S.p,u=undoOf(key);if(!u)return;
   const apply=()=>{const previous=S.d[key];try{S.d[key]=readState(JSON.stringify({p:key,d:{...S.d,[key]:u.d}})).d[key]}catch{notice(t("bad"));return}
-    if(!save()){S.d[key]=previous;return}setUndo(key,null);clearView();go();notice(t("undone"))};
+    bindLegacy(S.d[key]);if(!save()){S.d[key]=previous;return}setUndo(key,null);clearView();go();notice(t("undone"))};
   if(S.d[key].logs.length)askAction(t("undoQ"),t("undoQd"),t("undoB"),apply);else apply()}
 function undoLine(){const u=undoOf(S.p);return u?`<div class="bkr"><span>🗑️ ${t("erasedL")(fd(u.at))}</span><button class=hb onclick="undoErase()">↩︎ ${t("undoB")}</button></div>`:""}
 // ===== Per-exercise timers =====
@@ -3374,14 +3406,25 @@ function xTick(now){const c=cur();if(!c||!c.xr||!c.xt)return;const ms=xMs(c.xr,n
     for(const z of["xok","xwarn","xover"])el.classList.toggle(z,z===cl);for(const lb of document.querySelectorAll(`[data-xb="${c.xr}"]`)){const v=t("xb_"+cl);if(lb.textContent!==v)lb.textContent=v}}}
 // ===== Next target from what was actually done: the same engine for the advice during the workout, the summary and next time's loads =====
 // working load = the load of the last set; the sets at that load decide; other loads are mentioned (load changed during the exercise)
-function nextOf(id,sets,e,back,m=mNow(id)){if(oneOff(m)||!e||!sets||!sets.length)return null;{const pl=sets.filter(s=>!s.add);if(pl.length)sets=pl}/* sets added by hand: volume, not verdict */const n=e[1],lo=e[2],hi=e[3],bw=isBW(id),stp=isT(id)?5:1;
+// A failed opening set is assessed against that workout's own range. Do not
+// count light days or added sets as a previous miss.
+function missedLoad(id,m,W,lo,logged){
+  const step=incOf(id,m)||1,prior=lastWork(id,m,logged);
+  const oldLo=logged?.tg?.[id]?.[1]??logged?.nx?.[id]?.lo;
+  const priorLo=prior?.tg?.[id]?.[1]??prior?.nx?.[id]?.lo??lo;
+  const a=prior&&!prior.back?rqWork(setsOn(prior,id,m)):[];
+  const reduce=oldLo<lo||a.some(s=>s.r<priorLo);
+  const down=rdn(id,W*.9,m);
+  return Math.min(W,reduce?down:Math.max(down,rdn(id,W-step,m)))
+}
+function nextOf(id,sets,e,back,m=mNow(id),logged=null){if(oneOff(m)||!e||!sets||!sets.length)return null;{const pl=sets.filter(s=>!s.add);if(pl.length)sets=pl}/* sets added by hand: volume, not verdict */const n=e[1],lo=e[2],hi=e[3],bw=isBW(id),stp=isT(id)?5:1;
   // working load = the last set's, except when the end of the exercise was lightened after at least half of the sets were done
   // in range at a heavier load (fatigue back-off): then the heavier load stays the reference
   const as=asOf(id,m),L=sets.at(-1).w||0,H=Math.max(...sets.map(s=>s.w||0)),hv=sets.filter(s=>(s.w||0)===H),bo=!as&&H>L&&hv.length*2>=sets.length&&Math.min(...hv.map(s=>s.r))>=lo;
   const W=bo?H:L,atW=sets.filter(s=>(s.w||0)===W),rs=atW.map(s=>s.r),first=rs[0],minR=Math.min(...rs),maxR=Math.max(...rs),oth=sets.filter(s=>(s.w||0)!==W);
   const o={w:W,r:lo,k:"keep",as:!!as,W,n,lo,hi,done:sets.length,minR,maxR,first,rest:e[4],mix:oth.length?{w:oth[0].w||0,r:Math.min(...oth.map(s=>s.r)),up:W>(oth[0].w||0),bo}:null};
   if(back>=1){o.k="back";o.r=Math.max(lo,Math.min(hi,minR))}
-  else if(first<lo){if(as){o.w=rnd(id,W+Math.max(incOf(id,m),W*.1),m);o.k="asMore"}else if(bw||!W){o.k="hardbw";o.r=lo}else{const st=incOf(id,m)||1;let d=Math.max(rdn(id,W*.9,m),rdn(id,W-st,m));if(!(d<W))d=Math.max(0,r2(W-st));o.w=d;o.k="heavy"}}
+  else if(first<lo){if(as){o.w=rnd(id,W+Math.max(incOf(id,m),W*.1),m);o.k="asMore"}else if(bw||!W){o.k="hardbw";o.r=lo}else{o.w=missedLoad(id,m,W,lo,logged);o.k="heavy"}}
   else if(minR<lo){o.k="fatigue"}
   else if(sets.length<n){o.k="partial";o.r=Math.max(lo,Math.min(hi,minR))}
   else if(atW.length>=n&&rs.every(r=>r>=hi)){if(bw||!W){o.k="topbw";o.r=hi+stp}else if(as){o.w=Math.max(0,r2(W-incOf(id,m)));o.k="asLess"}else{const st=incOf(id,m),up=rnd(id,W+st,m),nx=up>W?up:r2(W+st);
@@ -3394,9 +3437,10 @@ function nxText(id,o){if(!o)return"";const u=nxUnit(id),W=fw(o.W),at=o.W>0?t(o.a
   return pre+t("nx_"+o.k)({...o,u,at,Wt:W,wt:fw(o.w),nxt:o.nx?fw(o.nx):""})}
 function nxTarget(id,o){return o?`${o.w>0?fw(o.w)+" kg · ":""}${o.r}${nxUnit(id)} × ${o.n}`:""}
 // review lines: the next target (from the engine), vs last time, time over target
-function coach(id,sets,e,prev,tm,back,m=mNow(id)){const o=nextOf(id,sets,e,back,m);if(!o)return[];const warn=["heavy","hardbw","fatigue","partial","back","asMore"].includes(o.k);
+function coach(id,sets,e,prev,tm,back,m=mNow(id)){const logged=cur()?null:lastWork(id,m),o=nextOf(id,sets,e,back,m,logged);if(!o)return[];const warn=["heavy","hardbw","fatigue","partial","back","asMore"].includes(o.k);
   const q=D().pf.erm&&rqState(id,m),work=q&&rqWork(sets);
-  const target=q&&(q.done||back||rqReached(q,work))&&rqBeyond(id,e,m,work,back,false,cur()?null:q.l);
+  const ret=back&&afterBack(id,e,m,logged?.date??Date.now());
+  const target=ret?{goal:ret.goal,tip:ret.t}:q&&(q.done||back||rqReached(q,work))&&rqBeyond(id,e,m,work,back,false,logged);
   const out=[{k:warn?"warn":"ok",x:target?target.tip:nxText(id,o),tg:target?target.goal:nxTarget(id,o)}],bw=isBW(id),as=asOf(id,m);
   // counterweight: the load moved is bodyweight − assistance (without a weight, a nominal one only orders the sets)
   const B=as?(bwAt(Date.now())||Math.max(80,...[...sets,...(prev||[])].map(s=>(+s.w||0)+40))):0,ld=s=>as?Math.max(0,B-(+s.w||0)):(s.w||0);
@@ -3905,7 +3949,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-14a";
+const VER="2026-12-14b";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
