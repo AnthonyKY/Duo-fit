@@ -249,7 +249,10 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
     for(const d of Object.values(S.d)){
       d.cur=null;d.pf.var="fix";d.gym="g1";d.gyms=[{id:"g1",n:"North"},{id:"g2",n:"South"}]
     }
-    go();save();return {phone:localStorage.getItem('duofit'),file:backupText()}
+    // Import happens on Profile, which prepares the weekly previews. Prepare
+    // them on 07m too so both paths compare the same draws, field for field.
+    for(const wk of ["A","B","C"])eff(wk);
+    navigate("set");save();return {phone:localStorage.getItem('duofit'),file:backupText()}
   });
   ok('K. Marked by 07m on both profiles',JSON.parse(base07.phone)._w.v==='2026-12-07m'&&!po.errs.length);
   await po.close();
@@ -265,7 +268,9 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   await p.reload();
   ok('K. Two launches give the same backup',exact(await E(p,()=>JSON.parse(backupText())),a.data));
   await restore(p,base07.file);
-  ok('K. File import gives the same result immediately',exact(await E(p,()=>JSON.parse(backupText())),a.data)&&!p.errs.length,p.errs.join(' | '));
+  const imported=await E(p,()=>JSON.parse(backupText()));
+  ok('K. File import gives the same result immediately',exact(imported,a.data)&&!p.errs.length,
+    [...p.errs,...diff(imported,a.data,"import"),...diff(a.data,imported,"disk")].join(' | '));
   await ctx.close()
 }
 console.log(`\n${R.length-fails}/${R.length} passed`);
