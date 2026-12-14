@@ -121,9 +121,22 @@ ok(tag+'3. One set short of 10 reps (34 × 9) → stay at 34 until every set get
 await E(()=>{const l=D().logs.at(-1);l.ex.fdp[2].r=10;save()});
 const logFdp=(w,r)=>E(([w,r])=>{const d=D(),ex={fdp:[{w,r},{w,r},{w,r}]};d.logs.push({pr:[],date:Date.now(),wk:'A',dur:50,durSec:3000,ex,note:'',...workoutTotals(ex),tg:{},nx:{}});save()},[w,r]);
 await logFdp(36,10);g=await tg();ok(tag+'3. 36 × 10 done → 38 × 10',g.w===38&&g.r===10,JSON.stringify(g));
-await logFdp(38,7);g=await tg();ok(tag+'3. 38 × 7 (below the range) → stay at 38, no jump',g.w===38,JSON.stringify(g));
+await logFdp(38,7);g=await tg();ok(tag+'3. 38 × 7 on the opening set → one notch off in reconquest too',g.w===36&&g.r===8&&g.t.includes('Allège'),JSON.stringify(g));
 await logFdp(38,10);g=await tg();ok(tag+'3. 38 × 10 → 40 × 10, never above the reference',g.w===40&&g.r===10,JSON.stringify(g));
-await logFdp(40,10);g=await tg();ok(tag+'3. 40 × 10 done: reference won back, the usual progression takes over',!g.t.includes('Reconquête'),JSON.stringify(g));
+await logFdp(40,10);g=await tg();ok(tag+'3. 40 × 10 done: reference won back, the next phase starts',!g.t.includes('Reconquête'),JSON.stringify(g));
+ok(tag+'3. Beyond the reference: one rep across the whole exercise',g.w===40&&g.t.includes('11 / 10 / 10')&&g.t.includes('RIR 2'),JSON.stringify(g));
+const afterRef=await E(()=>{
+  const plan=eff('A'),press=plan.ex.find(e=>e[0]==='fdp');
+  const ph=press?[0,1,2].map(j=>tgr('fdp',press,j,'A')):[];
+  S.lg='en';const english=press&&sug('fdp',press,'A').t;S.lg='fr';
+  return{ph,english,rest:press?.[4],fits:plan.timing.total<=plan.budget*60}
+});
+ok(tag+'3. The exercise stays with its rest, time budget and individual targets',afterRef.ph.join()==='11,10,10'&&afterRef.rest>=120&&afterRef.fits,JSON.stringify(afterRef));
+ok(tag+'3. English progression cue',afterRef.english?.includes('At least one more rep in total'),JSON.stringify(afterRef));
+await logFdp(40,12);g=await tg();
+ok(tag+'3. All sets at the ceiling: smallest step and reset to eight',g.w===42&&g.r===8,JSON.stringify(g));
+await E(()=>go());
+ok(tag+'3. Above 100% in Profile without overflow',await E(()=>document.querySelector('#erm .rqr[data-rq="fdp"]')?.innerText.includes('105 %')&&document.documentElement.scrollWidth<=innerWidth+1));
 await E(()=>{D().logs=D().logs.filter(l=>!(l.date>=Date.now()-1000));save()});
 ok(tag+'3. Off: the usual targets come back',await E(()=>{D().pf.erm=false;const r=!sug('fdp',['fdp',3,8,12,120,2],'A').t.includes('Reconquête');D().pf.erm=true;save();return r}));
 // the reference goes into the right workout

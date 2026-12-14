@@ -327,6 +327,32 @@ const g14=await E(()=>{const g=sug('ms',['ms',3,8,12,90,2],'A');return{w:g.w,r:g
 ok(tag+'14.2 40 × 12 × 3 saved without a machine (target then: 45 × 8), linked to a 2.5 kg-step machine: next target 42.5 × 8, history untouched',l14.g0===''&&g14.mc==='m1'&&g14.w===42.5&&g14.r===8&&g14.nx===45,JSON.stringify({g0:l14.g0,...g14}));
 await E(()=>asgUndo('m1'));await tap(p.locator('#action-accept'));
 ok(tag+'14.2 "Détacher": the workout is exactly as before (its old target included)',await E(()=>JSON.stringify(D().logs))===l14.logs);
+// 15. Quick selection, unobtrusive load check and temporary history.
+await setup13();await E(()=>{S.gm=false;U.tab='today';start('A',0);go()});
+const k15=await i13(),weight15='#w'+k15+'_0',hint15='#mh-'+k15;
+await p.fill(weight15,'52,5');await p.clock.runFor(550);
+ok(tag+'15. First set gap in list mode leaves keyboard focus, entry and machine intact',await E(i=>document.activeElement?.id==='w'+i+'_0'&&cur().ex[i][0].w==='52,5'&&mNow('ms')==='m1',k15)&&(await p.textContent(hint15)).includes('40 kg')&&await fits());
+await tap(p.locator(hint15+' button',{hasText:'Autre machine'}));
+ok(tag+'15. Another machine shows existing choices without assigning one',await p.locator(hint15+' .mcr').count()===2&&await E(()=>mNow('ms')==='m1'));
+await tap(p.locator(hint15+' .mq'));
+ok(tag+'15. One tap creates and selects Machine 1 with no keyboard, carrying the typed load',await E(i=>{const x=machs()[mNow('ms')];return x.g==='g1'&&x.n==='Machine 1'&&x.hue===0&&cur().ex[i][0].w==='52,5'&&cur().ex[i][1].w===''},k15));
+await tap(p.locator('.mcb').first());
+ok(tag+'15. Current selection, previous working load and temporary option fit',await fits()&&(await p.textContent('.mcp')).includes('40 kg')&&(await p.textContent('.mcp')).includes('Juste aujourd’hui'));
+await E(()=>{D().cur=null;U.mcp=null;S.lg='en';S.gm=true;start('A',0);go()});
+ok(tag+'15. Guided mode remembers the new machine',await E(()=>mName(mNow('ms'))==='Machine 1')&&(await p.textContent('.mcb')).includes('Machine 1'));
+await tap(p.locator('.mcb').first());await tap(p.locator('.mcp .mq'));
+ok(tag+'15. Second quick machine is numbered and coloured separately',await E(()=>mName(mNow('ms'))==='Machine 2'&&machs()[mNow('ms')].hue===1)&&await fits());
+await setup13();await E(()=>{S.lg='en';S.gm=true;U.tab='today';start('A',0);go()});
+await p.fill(weight15,'48');await p.clock.runFor(550);
+ok(tag+'15. Exactly 20% in English, guided mode', (await p.textContent(hint15)).includes('Different machine')&&await fits());
+await tap(p.locator(hint15+' button',{hasText:'Just for today'}));
+await p.fill('#r'+k15+'_0','10');await E(i=>done(i,0),k15);await finish();
+ok(tag+'15. One-off kept in the log only, no target, PR or new preference',await E(()=>{const l=D().logs.at(-1);return l.mc.ms==='once'&&l.vol===480&&!l.pr.length&&!l.nx.ms&&mDef('ms')==='m1'&&Object.keys(machs()).length===3}));
+await p.reload();
+ok(tag+'15. After reload, next workout uses the usual machine and load',await E(()=>{start('A',0);return mNow('ms')==='m1'&&cur().ex[0][0].w===40}));
+await p.fill(weight15,'60');await p.clock.runFor(550);
+await tap(p.locator(hint15+' button',{hasText:'Same machine'}));
+ok(tag+'15. Staying dismisses the hint and keeps the entry',await E(()=>mNow('ms')==='m1'&&cur().ex[0][0].w==='60')&&!(await p.textContent(hint15)));
 ok(tag+'No errors',!errs.length,errs.join(' | '));
 await ctx.close();
 }

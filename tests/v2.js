@@ -88,12 +88,14 @@ ok('G. "15 min left" trims the rest of the session ('+rm.n+' exercises, ≈'+rm.
 // ===== H. Finish: progress + next targets =====
 await tap(p.locator('text=Terminer la séance'));await accept();tx=await txt();
 ok('H. Summary lists progress per exercise (45 vs 50 kg → ↓ -5 kg)',tx.includes('La prochaine fois')&&tx.includes('↓ -5 kg'),(tx.match(/La prochaine fois.{0,200}/)||[''])[0]);
-ok('H. Next target for shoulder press shown in real weights (45 kg, reps and sets)',/→ 45 kg · \d+ reps × \d/.test(tx),tx.match(/→ [^\n]{0,30}/)?.[0]);
+// The adapted day's 45 kg stays in history. The normal target is based on the prior 50 kg.
+ok('H. Summary promises the previous normal 50 kg × 12 × 3',tx.includes('→ 50 kg · 12 reps × 3'),tx.match(/→ [^\n]{0,30}/)?.[0]);
 let log=await E(()=>S.d.M.logs.at(-1));
-ok('B. Back level saved in the log, warm-up not counted',log.back===1&&log.ex.ms.length===3&&log.sets>=3);
+ok('B. Back level saved in the log, warm-up not counted',log.back===1&&log.ex.ms.length===3&&log.ex.ms.every(s=>s.w===45)&&log.sets>=3);
 await tap(p.locator('button',{hasText:"Voir l’historique"}));ok('B. History shows "Dos 😐"',(await txt()).includes('Dos 😐'));
 // next session: today-replacement forgotten, settings remembered
 await nav(0);await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Commencer la séance'));await tap(p.locator('#v button.bkx',{hasText:'Ça va'}));
+ok('H. The actual next session agrees with the exact summary',await p.inputValue('#w0_0')==='50'&&await E(()=>cur().ex[0].length===3&&[0,1,2].every(j=>tgr('ms',cx()[0],j,'A')===12)));
 ok('G. Next session: original lateral raise is back (today-only swap)',await E(()=>cx().some((e,i)=>sid(i)==='clr')&&!cx().some((e,i)=>sid(i)==='dlr')));
 ok('D. Settings remembered next session',(await txt()).includes('siège 4, dossier 2'));
 ok('F. Guided choice remembered for the next session',await p.isVisible('.gd'));
@@ -105,7 +107,8 @@ tx=await txt();const ids=await E(()=>cx().map((e,i)=>sid(i)));
 ok('B. Pain: banner tells when to stop',tx.includes('descend dans la jambe'));
 // v2026-12-04f: his A ends with biceps (no core slot): the core work for his back is the warm-up's bird dog
 ok('B. Pain: no loaded spinal flexion or axial exercise, no cardio; core work = bird dog in the warm-up',!ids.some(x=>['cc','dsp','ssq','hsq','rdl'].includes(x))&&await E(()=>!cur().cm&&(cur().wd?.d||[]).includes('bdg')),ids.join(',')+' / '+await E(()=>JSON.stringify(cur().wd)));
-ok('B. Pain: shoulder press suggestion −20 % (45 → 35 kg)',await p.inputValue('#w0_0')==='35',await p.inputValue('#w0_0'));
+// v2026-12-14a (Claude review): the earlier back day (45 kg) is not the base: −20 % from the last normal load, 50 → 40 kg
+ok('B. Pain: shoulder press suggestion −20 % from the last normal workout (50 → 40 kg), not from the lightened day (→ 35)',await p.inputValue('#w0_0')==='40',await p.inputValue('#w0_0'));
 await tap(p.locator('#v >> text=Abandonner'));await accept();await E(()=>{S.d.M.pf.goal='gain';save()});
 // Her: back check-in off by default → starts directly
 await tap(p.locator('.pf >> text=Elle'));await tap(p.locator('text=Commencer la séance'));

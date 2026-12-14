@@ -10,7 +10,7 @@
 // already has data: replaced, with a copy of the replaced data to go back to; C. export → restore → reopen: identical.
 // Then: D. linking old history to a machine (preview, confirmation, only what was ticked, undo); E. invalid files refused,
 // nothing overwritten; F. 2026-11-25a (on main before PRs #12–#14) reads what this one writes and gives it back intact;
-// G. the oldest body-weight list format still read; H. no room for the copy; I. small iPhone; J. the version on main now
+// G. the oldest body-weight list format still read; H. no room for the copy; I. small iPhone; J. the earlier version
 // (2026-12-04e), data as it stores it on the phone (internal mark), both ways, with his new B (trunk block).
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFileSync}=require('node:child_process');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
@@ -20,6 +20,8 @@ const COMMIT={'2026-11-13g':'a5d2a33','2026-11-13h':'7b42182','2026-11-14a':'f85
 const R=[];let fails=0;const ok=(n,c,x='')=>{const l=(c?'PASS ':'FAIL ')+n+(x&&!c?' — '+String(x).replace(/\s+/g,' ').slice(0,400):'');R.push(l);console.log(l);if(!c)fails++};
 (async()=>{
 const fx=Object.keys(COMMIT).map(v=>{const raw=fs.readFileSync(path.join(__dirname,'fixtures',`v${v}.json`),'utf8');return{v,raw:JSON.stringify(JSON.parse(raw)),F0:JSON.parse(raw)}});
+// Use the last release before the gym migration as a real writer too.
+COMMIT['2026-12-07m']='ee3b0bd';
 const old={};for(const v of Object.keys(COMMIT))try{old[v]=execFileSync('git',['show',COMMIT[v]+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:1<<26})}catch{}
 ok(`Setup: the ${Object.keys(COMMIT).length} earlier versions are available to open their own data (CI needs fetch-depth: 0)`,Object.keys(COMMIT).every(v=>(old[v]||'').includes(`const VER="${v}"`)),Object.keys(COMMIT).filter(v=>!old[v]).join(' '));
 // earlier versions are served on the same address (so they share the phone's storage) at /Duo-fit-old/<version>/
@@ -152,13 +154,35 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   await E(p,()=>{const d=D();d.cur=null;d.gyms=[{id:'g1',n:'Salle test'}];d.gym='g1';d.mach={m1:{ex:'ms',n:'Rouge',g:'g1',set:'siège 3',inc:2.5,as:0},m2:{ex:'ms',n:'Bleue',g:'g1',set:'',inc:5,as:0}};d.lm={'g1|ms':'m1'};save();
     start('A',0);const i=cx().findIndex((e,k)=>sid(k)==='ms'),a=cur().ex[i];a[0].w=30;a[0].r='10';a[0].touchedR=true;done(i,0);mPick(i,'m2');
     for(const j of [1,2]){a[j].w=35;a[j].r='9';a[j].touchedR=true;done(i,j)}cx().forEach((e,k)=>{if(k!==i)cur().ex[k].forEach((q,j)=>{q.w=q.w||10;q.r='10';q.touchedR=true;done(k,j)})});fin()});await accept(p);
+  // The gym now remembers a first machine for each other machine exercise actually done.
+  // Check exact contents before and after the round trip, including colours and last choices.
+  const machineState=()=>{const d=D();return {mach:d.mach,lm:d.lm,mc:d.logs.at(-1).mc}};
+  const before=await E(p,machineState);
+  const expectedLm=await E(p,()=>{
+    const d=D(),lm={...d.lm};
+    for(const l of d.logs)for(const id of Object.keys(l.ex)){
+      if(isMachEx(id)&&!Object.values(d.mach).some(x=>x.ex===id)&&!Object.keys(lm).some(k=>k.endsWith('|'+id))&&setsOn(l,id,"").length)
+        lm['g1|'+id]="";
+    }
+    return lm
+  });
+  ok('F. Exactly the two named machines plus one per other machine exercise, none for free weights',await E(p,()=>{
+    const d=D(),l=d.logs.at(-1),ids=Object.keys(l.ex).filter(isMachEx),others=ids.filter(id=>id!=='ms');
+    return Object.keys(d.mach).length===2+others.length&&Object.keys(l.mc).length===ids.length&&
+      l.mc.ms==='m2'&&d.mach.m1.n==='Rouge'&&d.mach.m2.n==='Bleue'&&others.every(id=>{
+        const m=l.mc[id],x=d.mach[m];return x?.ex===id&&x.g==='g1'&&x.n==='Machine 1'&&x.hue===0&&d.lm['g1|'+id]===m
+      })
+  }));
   const n=await E(p,()=>D().logs.length),po=await page(ctx,T+7200e3);await po.goto(oldUrl('2026-11-25a'));
   const ov=await E(po,()=>{const w=!$('storage-warning').hidden;mergeH([{d:'2026-11-18',w:81.2,st:null,hr:null,sl:null}]);save();return{w,n:S.d.M.logs.length,last:S.d.M.logs.at(-1).ex.ms.map(q=>q.w),F:S.d.F.logs.length}});
   ok('F. 2026-11-25a (on main before PRs #12–#14) opens what this one wrote (two machines, set by set): no warning, the workout with its loads, Elle too',!ov.w&&ov.n===n&&same(ov.last,[30,35,35])&&ov.F===F25.d.F.logs.length&&!po.errs.length,JSON.stringify(ov)+po.errs.join(' | '));
   await po.close();await p.reload();
   const ag=await E(p,()=>{const d=D(),l=d.logs.at(-1);return{ms:l.ms?.ms,m1:setsOn(l,'ms','m1').map(q=>q.w),m2:setsOn(l,'ms','m2').map(q=>q.w),mach:Object.keys(d.mach||{}).length,set:d.mach?.m1?.set,hd:d.hd.length,warn:!$('storage-warning').hidden}});
+  // v2026-12-14a: machines, colours and each set's machine come back exactly; the last choices too, plus — at the reload —
+  // only the binding of the history saved without a machine to the gym in use ("" = "Machine non précisée", read by old versions)
+  const keptMachines=async b=>require("node:util").isDeepStrictEqual(await E(p,machineState),{...b,lm:expectedLm});
   ok('F. …and after it saved, this version gets every machine, setting and machine of each set back, plus the weigh-in made meanwhile',
-    same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===2&&ag.set==='siège 3'&&ag.hd===F25.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
+    same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===Object.keys(before.mach).length&&await keptMachines(before)&&ag.set==='siège 3'&&ag.hd===F25.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
   // the announced limit: a workout this version added (assisted pull-up on a counterweight machine) cannot be read there
   await E(p,()=>{const d=D(),ex={apu:[{w:30,r:8}]};d.logs.push({pr:[],date:Date.now(),wk:'B',dur:20,ex,note:'',sets:1,vol:0,bw:80,tg:{},nx:{}});save()});
   const withNew=await E(p,()=>localStorage.getItem('duofit')),po3=await page(ctx,T+9000e3);await po3.goto(oldUrl('2026-11-25a'));
@@ -188,12 +212,12 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   const sumOk=await E(p,()=>{const s=document.querySelector('#bkc summary');s.scrollIntoView({block:'center'});const r=s.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!e&&(e===s||s.contains(e))});
   ok('I. iPhone SE, wider font: the copies and the linking panel fit (no sideways overflow, nothing covering "Copier / coller en texte")',o1.doc<=0&&!o1.rows&&o2.doc<=0&&!o2.rows&&sumOk,JSON.stringify({o1,o2,sumOk}));
   await ctx.close()}
-// ======================================================================= J. the version on main now (2026-12-04e) ↔ this one
+// ======================================================================= J. the earlier version (2026-12-04e) ↔ this one
 {const {raw,F0}=fx.find(x=>x.v==='2026-12-04e');const ctx=await fresh();let po=await page(ctx);await po.goto(oldUrl('2026-12-04e'));
   await E(po,r=>{localStorage.setItem('duofit',r)},raw);await po.reload();
   // that version writes as it does on the phone: with its internal mark
   await E(po,()=>{mergeH([{d:'2026-11-18',w:81.3,st:null,hr:null,sl:null}]);save()});const phone=await E(po,()=>localStorage.getItem('duofit'));
-  ok('J. Setup: 2026-12-04e stored the data with its own internal mark (as on the phone today)',phone.includes('"_w"')&&!po.errs.length,po.errs.join(' | '));await po.close();
+  ok('J. Setup: 2026-12-04e stored the data with its own internal mark (as stored on a phone)',phone.includes('"_w"')&&!po.errs.length,po.errs.join(' | '));await po.close();
   let p=await page(ctx,T+3600e3);await p.goto(url);
   const j1=await E(p,()=>({w:!$('storage-warning').hidden,cp:copyOf('maj'),hd:D().hd.length,cur:cx().map((e,i)=>sid(i))}));
   ok('J. Opened by this version: no warning, the weigh-in it just added, the workout in progress (its A) carries on, a copy kept "from 2026-12-04e"',
@@ -215,6 +239,40 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   const j3=await E(p,()=>({w:!$('storage-warning').hidden,last:D().logs.at(-1),hd:D().hd.length}));
   ok('J. …and this version gets the B back set for set, plus the weigh-in made there',!j3.w&&same(j3.last,mine.last)&&j3.hd===F0.d.M.hd.length+2,JSON.stringify({w:j3.w,hd:j3.hd,same:same(j3.last,mine.last)}));
   ok('J. No error',!p.errs.length,p.errs.join(' | '));await ctx.close()}
+// K. On 07m, set a gym with unnamed history in both profiles. Exercise real
+// storage migration, file restoration and idempotence after a second reload.
+{
+  const ctx=await fresh(),po=await page(ctx);
+  await po.goto(oldUrl('2026-12-07m'));
+  await E(po,r=>localStorage.setItem('duofit',r),fx.at(-1).raw);await po.reload();
+  const base07=await E(po,()=>{
+    for(const d of Object.values(S.d)){
+      d.cur=null;d.pf.var="fix";d.gym="g1";d.gyms=[{id:"g1",n:"North"},{id:"g2",n:"South"}]
+    }
+    // Import happens on Profile, which prepares the weekly previews. Prepare
+    // them on 07m too so both paths compare the same draws, field for field.
+    for(const wk of ["A","B","C"])eff(wk);
+    navigate("set");save();return {phone:localStorage.getItem('duofit'),file:backupText()}
+  });
+  ok('K. Marked by 07m on both profiles',JSON.parse(base07.phone)._w.v==='2026-12-07m'&&!po.errs.length);
+  await po.close();
+  const p=await page(ctx);await p.goto(url);
+  const a=await E(p,()=>({cp:copyOf('maj'),data:JSON.parse(backupText())}));
+  ok('K. The automatic copy precedes the first gym write',a.cp?.raw===base07.phone&&a.cp.from==='2026-12-07m');
+  const before=JSON.parse(base07.file),exact=require("node:util").isDeepStrictEqual;
+  for(const key of ['M','F']){
+    const d=a.data.d[key],lm=d.lm;
+    ok('K. '+key+' inherits only the original gym and all past measurements and sets survive',
+      lm?.['g1|lp']===''&&Object.keys(lm).every(k=>k.startsWith('g1|'))&&!diff(d,before.d[key],key).length);
+  }
+  await p.reload();
+  ok('K. Two launches give the same backup',exact(await E(p,()=>JSON.parse(backupText())),a.data));
+  await restore(p,base07.file);
+  const imported=await E(p,()=>JSON.parse(backupText()));
+  ok('K. File import gives the same result immediately',exact(imported,a.data)&&!p.errs.length,
+    [...p.errs,...diff(imported,a.data,"import"),...diff(a.data,imported,"disk")].join(' | '));
+  await ctx.close()
+}
 console.log(`\n${R.length-fails}/${R.length} passed`);
 await b.close();server.close();process.exit(fails?1:0);
 })().catch(e=>{console.log('CRASH '+(e.stack||e));process.exit(1)});
