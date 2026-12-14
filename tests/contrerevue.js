@@ -6,7 +6,7 @@
 // 4. one workout below the range takes one step off (42 → 40), not −10 % rounded down (42 → 36)
 // 5. a "dos sensible" workout is not the base of the next one; two back days in a row do not compound
 // 6. ≥ 4 weeks without the exercise: a little lighter, bottom of the range
-// 7. Ermite: Epley equivalence only up to 12 reps; consolidating keeps the reps done; "at least" one more rep
+// 7. Ermite: warn about approximate equivalence above 12 reps; consolidating keeps the reps done; "at least" one more rep
 // 8. a free workout with fewer sets than planned does not add load
 // 9. her Upper / Lower / Upper: her own glutes-and-legs lower day; the split card says what she gives up
 // 10. Today: one row to choose (⋯ other workout, ✦ free), no bar repeating it at the top

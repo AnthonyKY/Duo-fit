@@ -88,12 +88,14 @@ ok('G. "15 min left" trims the rest of the session ('+rm.n+' exercises, ≈'+rm.
 // ===== H. Finish: progress + next targets =====
 await tap(p.locator('text=Terminer la séance'));await accept();tx=await txt();
 ok('H. Summary lists progress per exercise (45 vs 50 kg → ↓ -5 kg)',tx.includes('La prochaine fois')&&tx.includes('↓ -5 kg'),(tx.match(/La prochaine fois.{0,200}/)||[''])[0]);
-ok('H. Next target for shoulder press shown in real weights (45 kg, reps and sets)',/→ 45 kg · \d+ reps × \d/.test(tx),tx.match(/→ [^\n]{0,30}/)?.[0]);
+// The adapted day's 45 kg stays in history. The normal target is based on the prior 50 kg.
+ok('H. Summary promises the previous normal 50 kg × 12 × 3',tx.includes('→ 50 kg · 12 reps × 3'),tx.match(/→ [^\n]{0,30}/)?.[0]);
 let log=await E(()=>S.d.M.logs.at(-1));
-ok('B. Back level saved in the log, warm-up not counted',log.back===1&&log.ex.ms.length===3&&log.sets>=3);
+ok('B. Back level saved in the log, warm-up not counted',log.back===1&&log.ex.ms.length===3&&log.ex.ms.every(s=>s.w===45)&&log.sets>=3);
 await tap(p.locator('button',{hasText:"Voir l’historique"}));ok('B. History shows "Dos 😐"',(await txt()).includes('Dos 😐'));
 // next session: today-replacement forgotten, settings remembered
 await nav(0);await tap(p.locator('button:text-is("A")'));await tap(p.locator('text=Commencer la séance'));await tap(p.locator('#v button.bkx',{hasText:'Ça va'}));
+ok('H. The actual next session agrees with the exact summary',await p.inputValue('#w0_0')==='50'&&await E(()=>cur().ex[0].length===3&&[0,1,2].every(j=>tgr('ms',cx()[0],j,'A')===12)));
 ok('G. Next session: original lateral raise is back (today-only swap)',await E(()=>cx().some((e,i)=>sid(i)==='clr')&&!cx().some((e,i)=>sid(i)==='dlr')));
 ok('D. Settings remembered next session',(await txt()).includes('siège 4, dossier 2'));
 ok('F. Guided choice remembered for the next session',await p.isVisible('.gd'));

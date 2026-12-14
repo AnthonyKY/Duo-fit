@@ -495,3 +495,30 @@ test("back day: coach, summary and next normal workout agree",()=>{
   assert.equal(h.run('U.sum.nx[0].n'),h.run('goal().goal'));
   assert.equal(h.run('U.sum.nx[0].co[0].tg'),h.run('goal().goal'))
 });
+test("back day: switching from 5–8 to 12–15 cannot prescribe twelve reps at the old five-rep load",()=>{
+  const h=hermit();h.run('logPress(50,[5,5,5]);D().logs[0].tg={fdp:[3,5,8,2]};logPress(40,[6,6,6],2)');
+  assert.equal(h.run('sug("fdp",["fdp",3,12,15,120,1],"A").w'),44);
+  assert.equal(h.run('sug("fdp",["fdp",3,12,15,120,1],"A").r'),12)
+});
+test("legacy logs: the first miss works without a stored nx, including after reload",()=>{
+  const h=hermit();h.run('D().pf.erm=false;logPress(42,[6,6,6]);save()');
+  assert.equal(harness({shared:h.shared}).run('sug("fdp",["fdp",3,8,12,120,2],"A").w'),40)
+});
+test("Hermit: one miss early in reconquest agrees with nextOf and takes one step off",()=>{
+  const h=hermit();h.run('rqSet("fdp",60,10);logPress(42,[6,6,6])');
+  assert.equal(h.run('goal().w'),40);assert.equal(h.run('goal().r'),8)
+});
+function assistedReturn(){
+  const h=harness();h.run(`D().pf.w=80;D().pf.inc={M:5};
+    const pull=["apu",3,8,12,120,2],addPull=(w,back)=>D().logs.push({date:Date.now(),wk:"A",ex:{apu:[1,2,3].map(()=>({w,r:9}))},pr:[],note:"",dur:4,back})`);return h
+}
+test("counterweight: two light days use the same normal baseline",()=>{
+  const h=assistedReturn();h.run("addPull(40,0);addPull(45,1)");
+  assert.equal(h.run('startW("apu",pull,"A",1)'),45);
+  assert.equal(h.run('sug("apu",pull,"A").w'),40)
+});
+test("counterweight: recovery from a break increases help even from zero",()=>{
+  const h=assistedReturn();h.run("addPull(0,0)");h.tick(28*864e5);
+  assert.equal(h.run('sug("apu",pull,"A").w'),10);
+  assert.match(h.run('sug("apu",pull,"A").t'),/assistance/)
+});

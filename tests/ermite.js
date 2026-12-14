@@ -121,7 +121,7 @@ ok(tag+'3. One set short of 10 reps (34 × 9) → stay at 34 until every set get
 await E(()=>{const l=D().logs.at(-1);l.ex.fdp[2].r=10;save()});
 const logFdp=(w,r)=>E(([w,r])=>{const d=D(),ex={fdp:[{w,r},{w,r},{w,r}]};d.logs.push({pr:[],date:Date.now(),wk:'A',dur:50,durSec:3000,ex,note:'',...workoutTotals(ex),tg:{},nx:{}});save()},[w,r]);
 await logFdp(36,10);g=await tg();ok(tag+'3. 36 × 10 done → 38 × 10',g.w===38&&g.r===10,JSON.stringify(g));
-await logFdp(38,7);g=await tg();ok(tag+'3. 38 × 7 (below the range) → stay at 38, no jump',g.w===38,JSON.stringify(g));
+await logFdp(38,7);g=await tg();ok(tag+'3. 38 × 7 on the opening set → one notch off in reconquest too',g.w===36&&g.r===8&&g.t.includes('Allège'),JSON.stringify(g));
 await logFdp(38,10);g=await tg();ok(tag+'3. 38 × 10 → 40 × 10, never above the reference',g.w===40&&g.r===10,JSON.stringify(g));
 await logFdp(40,10);g=await tg();ok(tag+'3. 40 × 10 done: reference won back, the next phase starts',!g.t.includes('Reconquête'),JSON.stringify(g));
 ok(tag+'3. Beyond the reference: one rep across the whole exercise',g.w===40&&g.t.includes('11 / 10 / 10')&&g.t.includes('RIR 2'),JSON.stringify(g));

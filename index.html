@@ -492,7 +492,7 @@ Object.assign(L.fr,{
   wfY:{4:"Le plus efficace pour ton objectif : 2 passages par semaine pour le dos, les pecs et les bras.",3:"Ton programme habituel : bras 2 à 3 fois par semaine, épaules bien servies, dos en une séance.",2:"Chaque muscle 2 fois par semaine avec moins de séries : la progression continue sur les exercices principaux.",1:"Semaine chargée ou vacances : de quoi garder ta force et tes muscles."},
   fwGoalW:n=>`objectif ${n} cette semaine`,
   wfLegendU:"4 : H1, B, H2 + H3 (épaules, pecs et bras en plus) · 3 : H1 haut, B bas, H2 haut · 2 : deux corps entier · 1 : corps entier, l'essentiel",wfLegendF:"4 : A, B, C + D (dos, pecs, ischios et fessiers en plus) · 3 : A, B, C · 2 : deux corps entier · 1 : corps entier, l'essentiel",wfYF:{4:"Le plus complet : dos et pecs 2 fois par semaine, plus ischios et fessiers.",3:"Ton programme habituel : fessiers et jambes 2 fois par semaine, haut du corps 1 fois.",2:"Chaque séance travaille jambes, fessiers et dos : la progression continue sur les exercices principaux.",1:"Semaine chargée ou vacances : de quoi garder ta force et tes muscles."},
-  s_bkret:(w,r)=>`Après la séance « dos sensible » : on reprend ta charge d’avant, ${w} kg × ${r}, sans viser plus aujourd’hui.`,s_pause:(n,w,r)=>`Reprise après ${n} semaines : ${w} kg × ${r}, reprends progressivement selon ton ressenti.`,
+  s_bkret:(w,r)=>`Après la séance « dos sensible » : on repart prudemment de ta dernière séance normale. Objectif si tout va bien : ${w} × ${r}.`,s_pause:(n,w,r)=>`Reprise après ${n} semaines : ${w} kg × ${r}, reprends progressivement selon ton ressenti.`,
   wfYUF:"Haut du corps 2 fois, fessiers et jambes 1 fois par semaine. Ton A / B / C (bas, haut, bas) fait travailler fessiers et jambes 2 fois : mieux pour l’objectif fessiers.",
   wfYU:{4:"Le plus complet : en plus, une séance épaules, haut des pecs et bras pour les finitions du V.",3:"Pecs, dos et bras 2 fois par semaine, épaules 3 fois, jambes 1 fois."},
   spT:"Programme à 3 séances",spS_abc:"A / B / C",spS_ulu:"Haut / Bas / Haut",sp_abc:"Mes séances (A / B / C)",sp_ulu:"Haut / Bas / Haut",spCur:"actuel",
@@ -582,7 +582,7 @@ Object.assign(L.en,{
   wfY:{4:"Most effective for your goal: back, chest and arms twice a week.",3:"Your usual programme: arms 2 to 3 times a week, plenty of shoulder work, back in one session.",2:"Every muscle twice a week with fewer sets: the main lifts keep progressing.",1:"Busy week or holidays: enough to keep your strength and muscle."},
   fwGoalW:n=>`goal ${n} this week`,
   wfLegendU:"4: U1, L, U2 + U3 (more shoulders, chest and arms) · 3: U1, L, U2 · 2: two full-body · 1: full body, the essentials",wfLegendF:"4: A, B, C + D (more back, chest, hamstrings and glutes) · 3: A, B, C · 2: two full-body · 1: full body, the essentials",wfYF:{4:"The most complete: back and chest twice a week, plus hamstrings and glutes.",3:"Your usual programme: glutes and legs twice a week, upper body once.",2:"Each session trains legs, glutes and back: the main lifts keep progressing.",1:"Busy week or holidays: enough to keep your strength and muscle."},
-  s_bkret:(w,r)=>`After the “sensitive back” workout: back to your load from before, ${w} kg × ${r}, no more today.`,s_pause:(n,w,r)=>`Back after ${n} weeks: ${w} kg × ${r}, ease back in based on how you feel.`,
+  s_bkret:(w,r)=>`After the “sensitive back” workout: ease back in based on your last normal workout. If comfortable, aim for ${w} × ${r}.`,s_pause:(n,w,r)=>`Back after ${n} weeks: ${w} kg × ${r}, ease back in based on how you feel.`,
   wfYUF:"Upper body twice, glutes and legs once a week. Your A / B / C (lower, upper, lower) trains glutes and legs twice: better for the glutes goal.",
   wfYU:{4:"The most complete: plus a shoulders, upper chest and arms session for the details of the V.",3:"Chest, back and arms twice a week, shoulders 3 times, legs once."},
   spT:"3-session programme",spS_abc:"A / B / C",spS_ulu:"Upper / Lower / Upper",sp_abc:"My workouts (A / B / C)",sp_ulu:"Upper / Lower / Upper",spCur:"current",
@@ -1060,8 +1060,7 @@ function rqBeyond(id,c,m,sets,back,light,logged){
   if(light){if(o.k==="heavy"&&o.w)w=o.w;msg="rqLight"}
   else if(back)msg="rqRest";
   else if(base>W+1e-8)msg="rqStep";
-  else if(o.k==="heavy"){w=o.w||base;msg="rqEase";
-  }
+  else if(o.k==="heavy"){w=o.w||base;msg="rqEase"}
   else if(complete){
     const large=up>W*1.1+1e-8,cap=large?hi+3:hi;
     rs=sets.map(s=>Math.min(cap,s.r));
@@ -1079,7 +1078,7 @@ function rqBeyond(id,c,m,sets,back,light,logged){
 }
 function rqSug(id,c,wk,m=mNow(id),light=cur()?.back){
   if(!D().pf.erm||!Array.isArray(c))return null;const q=rqState(id,m);if(!q)return null;
-  if(q.done||q.b&&(light||q.l.back||q.l.free&&q.sets.length<c[1]))return rqBeyond(id,c,m,q.sets,q.l.back,light,q.l);
+  if(q.done||q.b&&(light||q.l.back||q.l.free&&q.sets.length<c[1]||nextOf(id,q.sets,c,0,m,q.l)?.k==="heavy"))return rqBeyond(id,c,m,q.sets,q.l.back,light,q.l);
   const lo=+c[2]||1,hi=Math.max(lo,+c[3]||lo),r=Math.min(hi,Math.max(lo,q.ref.r)),inc=incOf(id,m)||1;let w;
   if(!q.b)w=rdn(id,q.R*.85/(1+Math.min(r,15)/30),m);
   else{const s=q.sets,top=Math.max(...s.map(x=>+x.w||0)),failed=s.some(x=>(+x.r||0)<lo),hit=s.every(x=>(+x.r||0)>=r);
@@ -1144,22 +1143,25 @@ function lastWork(id,m,before,normal=false){
   return null
 }
 function afterBack(id,c,m,date){
-  if(isBW(id)||asOf(id,m))return null;
+  if(isBW(id))return null;
   const p=lastWork(id,m,null,true);if(!p||date-p.date>42*864e5)return null;
-  const o=nextOf(id,rqWork(setsOn(p,id,m)),c,1,m);if(!(o?.W>0))return null;
-  const w=o.W,r=o.r,rs=Array(c[1]).fill(r);
-  const goal=D().pf.erm&&rqRef(rqKey(id,m))?`${fw(w)} kg · ${c[1]} × ${r} reps`:nxTarget(id,o);
-  return{w,r,rs,rep:1,goal,t:t("s_bkret")(fw(w),r)}
+  const o=nextOf(id,rqWork(setsOn(p,id,m)),c,1,m);
+  if(!o||!o.as&&!(o.W>0))return null;
+  const adapt=o.first<c[2],w=adapt?easier(id,o.W,.9,m):o.W,r=o.r,rs=Array(c[1]).fill(r);
+  const load=fw(w)+" kg"+(o.as?" "+t("mAsS"):"");
+  const goal=!o.as&&D().pf.erm&&rqRef(rqKey(id,m))?`${load} · ${c[1]} × ${r} reps`:`${load} · ${r} reps × ${c[1]}`;
+  return{w,r,rs,rep:1,goal,t:t("s_bkret")(load,r)}
 }
 function sug(id,c,wk,m=mNow(id),light=cur()?.back){
   const l=lastWork(id,m);
   const g=(l?.back>=1&&afterBack(id,c,m,l.date))||sug0(id,c,wk,m,light);
-  if(!l||Date.now()-l.date<PAUSE_D*864e5||isBW(id)||asOf(id,m))return g;
+  if(!l||Date.now()-l.date<PAUSE_D*864e5||isBW(id))return g;
   // A suggested increase was never lifted. Base a return on actual working sets.
   const W=nextOf(id,rqWork(setsOn(l,id,m)),c,1,m)?.W;
-  if(!(W>0))return g;
-  const d=Math.min(W,rdn(id,W*.9,m)),wks=Math.floor((Date.now()-l.date)/(7*864e5));
-  return{w:d,r:c[2],rs:Array(c[1]).fill(c[2]),rep:1,goal:g.goal?`${fw(d)} kg · ${c[1]} × ${c[2]} reps`:undefined,t:t("s_pause")(wks,fw(d),c[2])}
+  const as=asOf(id,m);
+  if(!Number.isFinite(W)||!as&&!(W>0))return g;
+  const d=easier(id,W,.9,m),wks=Math.floor((Date.now()-l.date)/(7*864e5));
+  return{w:d,r:c[2],rs:Array(c[1]).fill(c[2]),rep:1,goal:g.goal?`${fw(d)} kg · ${c[1]} × ${c[2]} reps`:undefined,t:t("s_pause")(wks,fw(d),c[2])+(as?" ("+t("mAsS")+")":"")}
 }
 function sug0(id,c,wk,m=mNow(id),light=cur()?.back){{const rq=rqSug(id,c,wk,m,light);if(rq)return rq}const l=last(id,0,wk,m),bw=isBW(id);
 // first time on this machine while the exercise was done on another one: a reference set by feel, no conversion guessed
@@ -1169,8 +1171,10 @@ if(!l&&m&&D().logs.some(x=>x.ex[id]))return{w:"",t:t("s1m")(c[2],c[3],c[5])};if(
 // a workout linked to this machine by hand (Profil → Machines) kept the target computed without the machine (another load
 // step): recomputed from its sets with this machine's step; the history itself is not changed
 {const moved=!!q&&((Number.isFinite(q.lo)&&Number.isFinite(q.hi)&&(q.lo!==c[2]||q.hi!==c[3]))||q.r<c[2]||q.r>c[3]+3||(!!l.free&&own.filter(x=>!x.add).length<c[1])),linked=mOf(l,id)===mm&&isRecord(l.ma)&&l.ma[id]===1;
-if((moved||linked||q?.k==="heavy")&&own.length){
-  const o=nextOf(id,own,c,l.back,mm,l);if(o){
+// Old backups and the first machine of a mixed workout may lack a saved target.
+const missing=!q&&!bw&&!asOf(id,mm)&&!l.back&&rqWork(own).length;
+if((moved||linked||q?.k==="heavy"||missing)&&own.length){
+  const o=nextOf(id,own,c,l.back,mm,l);if(o&&(!missing||linked||o.k==="heavy")){
     if(o.k==="keep")o.r=Math.max(c[2],Math.min(c[3],o.minR));
     q={w:o.w,r:o.r,k:o.k,rng:moved?1:0}
   }
@@ -3949,7 +3953,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-14b";
+const VER="2026-12-14c";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
