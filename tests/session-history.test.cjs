@@ -360,7 +360,8 @@ test("Hermit: historical best, added sets, misses, partial and mixed loads canno
   h.run('logPress(40,[12,12,12]);D().logs.at(-1).ex.fdp[1].w=36');
   assert.equal(h.run('goal().w'),40);
   h.run('logPress(40,[10,9,7])');
-  assert.equal(h.run('goal().goal'),'40 kg · 3 × 8 reps');
+  // v2026-12-14a (Claude review): consolidating keeps the reps already done (10 / 9) and brings the short set to 8
+  assert.equal(h.run('goal().goal'),'40 kg · 10 / 9 / 8 reps');
   h.run('logPress(40,[6,6,6])');
   assert.equal(h.run('goal().w'),36);
   assert.equal(h.run('rqState("fdp").done'),true)
@@ -375,7 +376,8 @@ test("Hermit: back adjustments before and during a workout skip a planned load i
   }
   const h=hermit();
   h.run('logPress(40,[10,10,10]);logPress(36,[12,12,12],1)');
-  assert.equal(h.run('goal().w'),36)
+  // v2026-12-14a (Claude review): the lightened back day is not the base; the next normal day holds the load from before
+  assert.equal(h.run('goal().w'),40);assert.equal(h.run('goal().r'),10)
 });
 test("Hermit: a large step is bridged gradually, no forced jump, stagnation prompts a recovery check",()=>{
   const h=hermit();

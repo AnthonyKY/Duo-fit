@@ -132,7 +132,7 @@ const afterRef=await E(()=>{
   return{ph,english,rest:press?.[4],fits:plan.timing.total<=plan.budget*60}
 });
 ok(tag+'3. The exercise stays with its rest, time budget and individual targets',afterRef.ph.join()==='11,10,10'&&afterRef.rest>=120&&afterRef.fits,JSON.stringify(afterRef));
-ok(tag+'3. English progression cue',afterRef.english?.includes('One extra rep in total'),JSON.stringify(afterRef));
+ok(tag+'3. English progression cue',afterRef.english?.includes('At least one more rep in total'),JSON.stringify(afterRef));
 await logFdp(40,12);g=await tg();
 ok(tag+'3. All sets at the ceiling: smallest step and reset to eight',g.w===42&&g.r===8,JSON.stringify(g));
 await E(()=>go());

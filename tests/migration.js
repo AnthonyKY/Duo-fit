@@ -168,8 +168,12 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   ok('F. 2026-11-25a (on main before PRs #12–#14) opens what this one wrote (two machines, set by set): no warning, the workout with its loads, Elle too',!ov.w&&ov.n===n&&same(ov.last,[30,35,35])&&ov.F===F25.d.F.logs.length&&!po.errs.length,JSON.stringify(ov)+po.errs.join(' | '));
   await po.close();await p.reload();
   const ag=await E(p,()=>{const d=D(),l=d.logs.at(-1);return{ms:l.ms?.ms,m1:setsOn(l,'ms','m1').map(q=>q.w),m2:setsOn(l,'ms','m2').map(q=>q.w),mach:Object.keys(d.mach||{}).length,set:d.mach?.m1?.set,hd:d.hd.length,warn:!$('storage-warning').hidden}});
+  // v2026-12-14a: machines, colours and each set's machine come back exactly; the last choices too, plus — at the reload —
+  // only the binding of the history saved without a machine to the gym in use ("" = "Machine non précisée", read by old versions)
+  const keptMachines=async b=>{const a=await E(p,machineState),u=require('node:util');
+    return u.isDeepStrictEqual(a.mach,b.mach)&&u.isDeepStrictEqual(a.mc,b.mc)&&Object.entries(b.lm).every(([k,v])=>a.lm[k]===v)&&Object.entries(a.lm).every(([k,v])=>k in b.lm||v==="")};
   ok('F. …and after it saved, this version gets every machine, setting and machine of each set back, plus the weigh-in made meanwhile',
-    same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===Object.keys(before.mach).length&&require('node:util').isDeepStrictEqual(before,await E(p,machineState))&&ag.set==='siège 3'&&ag.hd===F25.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
+    same(ag.ms,['m1','m2','m2'])&&same(ag.m1,[30])&&same(ag.m2,[35,35])&&ag.mach===Object.keys(before.mach).length&&await keptMachines(before)&&ag.set==='siège 3'&&ag.hd===F25.d.M.hd.length+1&&!ag.warn,JSON.stringify(ag));
   // the announced limit: a workout this version added (assisted pull-up on a counterweight machine) cannot be read there
   await E(p,()=>{const d=D(),ex={apu:[{w:30,r:8}]};d.logs.push({pr:[],date:Date.now(),wk:'B',dur:20,ex,note:'',sets:1,vol:0,bw:80,tg:{},nx:{}});save()});
   const withNew=await E(p,()=>localStorage.getItem('duofit')),po3=await page(ctx,T+9000e3);await po3.goto(oldUrl('2026-11-25a'));

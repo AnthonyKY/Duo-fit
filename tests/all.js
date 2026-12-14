@@ -62,7 +62,9 @@ await tap(p.locator('.pf >> text=Lui'));
 
 // ===== 4. Rest timer across tabs, untick, end =====
 await pickW('A');await tap(p.locator('text=Commencer la séance'));await typ(p.locator('#w0_0'),'40');await typ(p.locator('#r0_0'),'10');await tap(p.locator('#r0_0').locator('xpath=..').locator('button'));
-await nav(4);await p.clock.runFor(10000);ok('Rest timer keeps running on another tab',await p.isVisible('#rest-clock')&&['01:50','01:51'].includes(await p.textContent('#rest-clock')),await p.textContent('#rest-clock'));
+// v2026-12-14a: a WebKit run once showed 02:00 here (rest not advancing); the state right after the tick is now in the message
+const restAt=await E(()=>({end:D().cur?.rest?.end,total:D().cur?.rest?.totalMs,paused:D().cur?.pausedAt??null,now:Date.now(),vis:document.visibilityState}));
+await nav(4);await p.clock.runFor(10000);ok('Rest timer keeps running on another tab',await p.isVisible('#rest-clock')&&['01:50','01:51'].includes(await p.textContent('#rest-clock')),await p.textContent('#rest-clock')+' '+JSON.stringify(restAt)+' → '+JSON.stringify(await E(()=>({end:D().cur?.rest?.end,now:Date.now(),vis:document.visibilityState}))));
 await nav(0);await tap(p.locator('#r0_0').locator('xpath=..').locator('button'));ok('Untick does not restart timer',(await p.textContent('#rest-clock'))!='02:00');
 await tap(p.locator('#r0_0').locator('xpath=..').locator('button'));await p.clock.runFor(121000);ok('Timer end message',(await p.textContent('#tm')).includes('Repos terminé'));
 await tap(p.locator('#v >> text=Abandonner'));await tap(p.locator('#action-accept'));ok('Abandon hides end message too',!(await p.isVisible('#tm')));

@@ -123,7 +123,7 @@ await p.waitForSelector('#movement',{state:'hidden'});
 await tap(p.locator('#preview .returnbtn'));
 ok(tag+'8. Back where we were in Plan',await E(()=>U.tab==="plan"&&Math.abs(scrollY-200)<3));
 await E(()=>navigate('today'));
-await tap(p.locator('.quick button').first());
+await tap(p.locator('#preview .morew'));
 await tap(p.locator('#choices [data-day="B"]'));
 ok(tag+'8. Choose B from ABC independently of Lower (also B in French)',await E(()=>U.pick==="B"&&split()==="ulu"&&!cur()&&document.querySelector('#preview h2').textContent===prog().B.n[li()]));
 await tap(p.locator('#freebtn'));await tap(p.locator('.freepick .sg button').first());

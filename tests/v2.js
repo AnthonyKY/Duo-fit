@@ -105,7 +105,8 @@ tx=await txt();const ids=await E(()=>cx().map((e,i)=>sid(i)));
 ok('B. Pain: banner tells when to stop',tx.includes('descend dans la jambe'));
 // v2026-12-04f: his A ends with biceps (no core slot): the core work for his back is the warm-up's bird dog
 ok('B. Pain: no loaded spinal flexion or axial exercise, no cardio; core work = bird dog in the warm-up',!ids.some(x=>['cc','dsp','ssq','hsq','rdl'].includes(x))&&await E(()=>!cur().cm&&(cur().wd?.d||[]).includes('bdg')),ids.join(',')+' / '+await E(()=>JSON.stringify(cur().wd)));
-ok('B. Pain: shoulder press suggestion −20 % (45 → 35 kg)',await p.inputValue('#w0_0')==='35',await p.inputValue('#w0_0'));
+// v2026-12-14a (Claude review): the earlier back day (45 kg) is not the base: −20 % from the last normal load, 50 → 40 kg
+ok('B. Pain: shoulder press suggestion −20 % from the last normal workout (50 → 40 kg), not from the lightened day (→ 35)',await p.inputValue('#w0_0')==='40',await p.inputValue('#w0_0'));
 await tap(p.locator('#v >> text=Abandonner'));await accept();await E(()=>{S.d.M.pf.goal='gain';save()});
 // Her: back check-in off by default → starts directly
 await tap(p.locator('.pf >> text=Elle'));await tap(p.locator('text=Commencer la séance'));

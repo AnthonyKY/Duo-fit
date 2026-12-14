@@ -77,6 +77,7 @@ dialog::backdrop{background:rgb(0 0 0 / .58)}dialog .r{margin-top:18px}
 .manual .step{display:flex;align-items:center;gap:6px}.manual .step button{font-size:18px}
 .freepick .sg button{flex-basis:40%}.freepick [aria-pressed=true]{color:var(--ac)}
 .compc{margin-top:8px;background:var(--c2)}
+#preview .morew,#preview #freebtn{flex:0 0 auto;white-space:nowrap;padding-left:14px;padding-right:14px}
 /* Short equipment choices, including narrow phones with large text */
 .mcp button,.mhint button{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:44px}
 .mcp .mq,.mhint .mq{margin:6px 0}.mcp .mcr small,.mhint .mcr small{display:block;font-weight:400;margin-top:3px}
@@ -450,11 +451,11 @@ Object.assign(L.fr,{
   preLegs:"jambes déjà chaudes : balanciers et squats à vide retirés",preHip:"étirement des fléchisseurs de hanche ajouté (après le vélo, avant les fessiers)",preRamp:"séries de montée en charge gardées",
   preSave:n=>`≈ −${n} min`,preTired:"Tes jambes ont déjà bien travaillé : si la 1ʳᵉ série de jambes te paraît lourde, enlève 5 à 10 %.",
   ermT:"🧘 Mode Ermite",ermOn:"Activer le mode Ermite",
-  ermX:"Retrouve ta référence, puis dépasse-la. Ajoute une seule répétition sur l’ensemble des séries si le geste reste propre et si tu gardes les répétitions en réserve prévues (RIR). Quand toutes les séries atteignent le haut de la fourchette, monte d’un cran et repars en bas. Le pourcentage compare la force estimée de ta meilleure série récente à ta référence. Repos prolongé selon le temps disponible. Pendant la séance : écran épuré (série, charge, chrono) qui reste allumé. Machine prise : « ⏭ Machine occupée » ou touche un autre exercice dans la liste ; « ☰ Liste » en haut pour tout voir.",
+  ermX:"Retrouve ta référence, puis dépasse-la. Ajoute au moins une répétition sur l’ensemble des séries, plus si le geste reste propre et que tu gardes les répétitions en réserve prévues (RIR). Quand toutes les séries atteignent le haut de la fourchette, monte d’un cran et repars en bas. Le pourcentage compare la force estimée de ta meilleure série récente à ta référence. Repos prolongé selon le temps disponible. Pendant la séance : écran épuré (série, charge, chrono) qui reste allumé. Machine prise : « ⏭ Machine occupée » ou touche un autre exercice dans la liste ; « ☰ Liste » en haut pour tout voir.",
   ermRefs:"Références à retrouver",ermNone:"Aucune référence : ajoute-en une (ex. développé couché haltères, 40 kg × 10).",ermAdd:"➕ Ajouter une référence",
-  ermEx:"Exercice",ermKg:"kg",ermReps:"reps",ermSave:"Enregistrer la référence",ermBad:"Choisis l'exercice, la charge et les répétitions.",
+  ermEx:"Exercice",ermKg:"kg",ermReps:"reps",ermLong:"Référence enregistrée. Au-delà de 12 reps, l’équivalence avec une autre charge est approximative.",ermLongX:"Le plus fiable : une référence entre 5 et 12 reps.",ermSave:"Enregistrer la référence",ermBad:"Choisis l'exercice, la charge et les répétitions.",
   rqFlat:"Même total trois fois. Vérifie ton repos et ta récupération avant de forcer.",
-  rqRep:"Une rep de plus au total si le geste reste propre",rqUp:"Un cran de plus si tu gardes une bonne technique",rqHold:"Consolide les séries prévues à la même charge",rqEase:"Allège pour retrouver la fourchette",rqLight:"Dos sensible aujourd’hui. Garde de la marge, sans viser de record.",rqRest:"Reprise progressive après une séance adaptée",rqBridge:"Cran supérieur à 10 %. Ajoute une rep au total si tu es à l’aise",rqStep:"Cran trop grand. Garde cette charge ou cherche un cran plus petit.",
+  rqRep:"Au moins une rep de plus au total, geste propre (plus si le RIR le permet)",rqUp:"Un cran de plus si tu gardes une bonne technique",rqHold:"Consolide les séries prévues à la même charge",rqEase:"Allège pour retrouver la fourchette",rqLight:"Dos sensible aujourd’hui. Garde de la marge, sans viser de record.",rqRest:"Reprise progressive après une séance adaptée",rqBridge:"Cran supérieur à 10 %. Ajoute une rep au total si tu es à l’aise",rqStep:"Cran trop grand. Garde cette charge ou cherche un cran plus petit.",
   ermFound:"🏆 Cap franchi",ermPct:p=>`${p} %`,ermLeft:n=>`≈ ${n} séance${n>1?"s":""}`,ermNoNow:"pas encore refait",ermRm:"Retirer",
   ermHist:"Dans ton historique",ermHistX:"Exercices où tu étais plus fort avant :",ermUse:"Prendre comme référence",ermBest:(a,d)=>`meilleur ${a} (${d})`,ermRecent:a=>`récent ${a}`,
   rqT:(w,r,rw,rr,p)=>`🧘 Reconquête : vise ${w} kg × ${r} — référence ${rw} kg × ${rr} (tu es à ${p} %)`,rqDone:(rw,rr)=>`🏆 Cap franchi · référence ${rw} kg × ${rr} ou équivalent estimé`,
@@ -491,6 +492,8 @@ Object.assign(L.fr,{
   wfY:{4:"Le plus efficace pour ton objectif : 2 passages par semaine pour le dos, les pecs et les bras.",3:"Ton programme habituel : bras 2 à 3 fois par semaine, épaules bien servies, dos en une séance.",2:"Chaque muscle 2 fois par semaine avec moins de séries : la progression continue sur les exercices principaux.",1:"Semaine chargée ou vacances : de quoi garder ta force et tes muscles."},
   fwGoalW:n=>`objectif ${n} cette semaine`,
   wfLegendU:"4 : H1, B, H2 + H3 (épaules, pecs et bras en plus) · 3 : H1 haut, B bas, H2 haut · 2 : deux corps entier · 1 : corps entier, l'essentiel",wfLegendF:"4 : A, B, C + D (dos, pecs, ischios et fessiers en plus) · 3 : A, B, C · 2 : deux corps entier · 1 : corps entier, l'essentiel",wfYF:{4:"Le plus complet : dos et pecs 2 fois par semaine, plus ischios et fessiers.",3:"Ton programme habituel : fessiers et jambes 2 fois par semaine, haut du corps 1 fois.",2:"Chaque séance travaille jambes, fessiers et dos : la progression continue sur les exercices principaux.",1:"Semaine chargée ou vacances : de quoi garder ta force et tes muscles."},
+  s_bkret:(w,r)=>`Après la séance « dos sensible » : on reprend ta charge d’avant, ${w} kg × ${r}, sans viser plus aujourd’hui.`,s_pause:(n,w,r)=>`Reprise après ${n} semaines : ${w} kg × ${r}, un peu plus léger. Ça remonte vite.`,
+  wfYUF:"Haut du corps 2 fois, fessiers et jambes 1 fois par semaine. Ton A / B / C (bas, haut, bas) fait travailler fessiers et jambes 2 fois : mieux pour l’objectif fessiers.",
   wfYU:{4:"Le plus complet : en plus, une séance épaules, haut des pecs et bras pour les finitions du V.",3:"Pecs, dos et bras 2 fois par semaine, épaules 3 fois, jambes 1 fois."},
   spT:"Programme à 3 séances",spS_abc:"A / B / C",spS_ulu:"Haut / Bas / Haut",sp_abc:"Mes séances (A / B / C)",sp_ulu:"Haut / Bas / Haut",spCur:"actuel",
   spY_abc:"Bras en priorité : biceps et triceps 2 à 3 fois par semaine. Épaules bien servies, dos en une séance (3 exercices) et un court bloc de gainage en fin de B (retiré en premier si le temps manque). Mollets seulement à partir de 75 min.",
@@ -540,11 +543,11 @@ Object.assign(L.en,{
   preLegs:"legs already warm: leg swings and bodyweight squats removed",preHip:"hip-flexor stretch added (after the bike, before glute work)",preRamp:"ramp-up sets kept",
   preSave:n=>`≈ −${n} min`,preTired:"Your legs already worked: if the first leg set feels heavy, take off 5 to 10 %.",
   ermT:"🧘 Hermit mode",ermOn:"Turn on hermit mode",
-  ermX:"Regain your reference and build beyond it. Add just one rep across all sets if you can keep good form and the prescribed reps in reserve (RIR). Once every set reaches the top of the range, go up one step and restart at the bottom. The percentage compares estimated strength on your best recent set to your reference. Longer rests when time allows. During the workout: a stripped-down screen (set, load, timer) that stays on. Machine taken: “⏭ Machine busy” or tap another exercise in the list; “☰ List” at the top to see everything.",
+  ermX:"Regain your reference and build beyond it. Add at least one rep across all sets, more if form stays clean and you keep the prescribed reps in reserve (RIR). Once every set reaches the top of the range, go up one step and restart at the bottom. The percentage compares estimated strength on your best recent set to your reference. Longer rests when time allows. During the workout: a stripped-down screen (set, load, timer) that stays on. Machine taken: “⏭ Machine busy” or tap another exercise in the list; “☰ List” at the top to see everything.",
   ermRefs:"References to win back",ermNone:"No reference yet: add one (e.g. dumbbell bench press, 40 kg × 10).",ermAdd:"➕ Add a reference",
-  ermEx:"Exercise",ermKg:"kg",ermReps:"reps",ermSave:"Save the reference",ermBad:"Pick the exercise, the load and the reps.",
+  ermEx:"Exercise",ermKg:"kg",ermReps:"reps",ermLong:"Reference saved. Beyond 12 reps, the match with another load is approximate.",ermLongX:"Most reliable: a reference between 5 and 12 reps.",ermSave:"Save the reference",ermBad:"Pick the exercise, the load and the reps.",
   rqFlat:"Same total three times. Check rest and recovery before pushing harder.",
-  rqRep:"One extra rep in total if form stays clean",rqUp:"One step up if form stays clean",rqHold:"Consolidate the planned sets at the same load",rqEase:"Reduce the load to regain the range",rqLight:"Sensitive back today. Leave room and skip the record attempt.",rqRest:"Ease back in after a modified workout",rqBridge:"Step over 10%. Add one rep in total if comfortable",rqStep:"Step too large. Hold here or find a smaller increment.",
+  rqRep:"At least one more rep in total, clean form (more if the RIR allows)",rqUp:"One step up if form stays clean",rqHold:"Consolidate the planned sets at the same load",rqEase:"Reduce the load to regain the range",rqLight:"Sensitive back today. Leave room and skip the record attempt.",rqRest:"Ease back in after a modified workout",rqBridge:"Step over 10%. Add one rep in total if comfortable",rqStep:"Step too large. Hold here or find a smaller increment.",
   ermFound:"🏆 Milestone reached",ermPct:p=>`${p} %`,ermLeft:n=>`≈ ${n} workout${n>1?"s":""}`,ermNoNow:"not done again yet",ermRm:"Remove",
   ermHist:"In your history",ermHistX:"Exercises where you used to be stronger:",ermUse:"Use as reference",ermBest:(a,d)=>`best ${a} (${d})`,ermRecent:a=>`recent ${a}`,
   rqT:(w,r,rw,rr,p)=>`🧘 Reconquest: aim for ${w} kg × ${r} — reference ${rw} kg × ${rr} (you are at ${p} %)`,rqDone:(rw,rr)=>`🏆 Milestone reached · ${rw} kg × ${rr} or estimated equivalent`,
@@ -579,6 +582,8 @@ Object.assign(L.en,{
   wfY:{4:"Most effective for your goal: back, chest and arms twice a week.",3:"Your usual programme: arms 2 to 3 times a week, plenty of shoulder work, back in one session.",2:"Every muscle twice a week with fewer sets: the main lifts keep progressing.",1:"Busy week or holidays: enough to keep your strength and muscle."},
   fwGoalW:n=>`goal ${n} this week`,
   wfLegendU:"4: U1, L, U2 + U3 (more shoulders, chest and arms) · 3: U1, L, U2 · 2: two full-body · 1: full body, the essentials",wfLegendF:"4: A, B, C + D (more back, chest, hamstrings and glutes) · 3: A, B, C · 2: two full-body · 1: full body, the essentials",wfYF:{4:"The most complete: back and chest twice a week, plus hamstrings and glutes.",3:"Your usual programme: glutes and legs twice a week, upper body once.",2:"Each session trains legs, glutes and back: the main lifts keep progressing.",1:"Busy week or holidays: enough to keep your strength and muscle."},
+  s_bkret:(w,r)=>`After the “sensitive back” workout: back to your load from before, ${w} kg × ${r}, no more today.`,s_pause:(n,w,r)=>`Back after ${n} weeks: ${w} kg × ${r}, a little lighter. It comes back fast.`,
+  wfYUF:"Upper body twice, glutes and legs once a week. Your A / B / C (lower, upper, lower) trains glutes and legs twice: better for the glutes goal.",
   wfYU:{4:"The most complete: plus a shoulders, upper chest and arms session for the details of the V.",3:"Chest, back and arms twice a week, shoulders 3 times, legs once."},
   spT:"3-session programme",spS_abc:"A / B / C",spS_ulu:"Upper / Lower / Upper",sp_abc:"My workouts (A / B / C)",sp_ulu:"Upper / Lower / Upper",spCur:"current",
   spY_abc:"Arms first: biceps and triceps 2 to 3 times a week. Plenty of shoulder work, back in one session (3 exercises) and a short trunk block at the end of B (removed first when time is short). Calves only from 75 min.",
@@ -836,7 +841,7 @@ function save(){
   }catch{storageWarning("savedLocalError");return false}
 }
 function initialLoad(){
-  try{lastStored=localStorage.getItem("duofit");applyStorage(lastStored)}
+  try{lastStored=localStorage.getItem("duofit");applyStorage(lastStored);if(!unreadable&&["M","F"].map(p=>bindLegacy(S.d[p])).some(Boolean))save()}
   catch{for(const p of ["M","F"])S.d[p].pf={...PFD[p]};unreadable=lastStored!==null;storageWarning(unreadable?"invalidStore":"savedLocalError")}
   try{migrationCopy(lastStored)}catch{}
 }
@@ -1049,7 +1054,9 @@ function rqBeyond(id,c,m,sets,back,light,logged){
   if(light){if(o.k==="heavy"&&o.w)w=o.w;msg="rqLight"}
   else if(back)msg="rqRest";
   else if(base>W+1e-8)msg="rqStep";
-  else if(o.k==="heavy"){w=o.w||base;msg="rqEase"}
+  else if(o.k==="heavy"){w=o.w||base;msg="rqEase";
+    const L=D().logs,at=logged?L.indexOf(logged):L.length,pv=L.slice(0,at<0?L.length:at).reverse().find(l=>l.ex[id]&&rqWork(setsOn(l,id,m)).length);
+    if(pv&&rqWork(setsOn(pv,id,m)).some(x=>+x.r<lo))w=Math.min(w,rdn(id,W*.9,m))}
   else if(complete){
     const large=up>W*1.1+1e-8,cap=large?hi+3:hi;
     rs=sets.map(s=>Math.min(cap,s.r));
@@ -1058,7 +1065,7 @@ function rqBeyond(id,c,m,sets,back,light,logged){
       msg=large&&o.minR>=hi?"rqBridge":"rqRep"
     }else if(large)msg="rqStep";
     else{w=up;rs.fill(lo);msg="rqUp"}
-  }else if(!o.mix&&o.minR>=lo)rs=rs.map((_,j)=>Math.min(hi,sets[j]?.r??lo));
+  }else if(!o.mix)rs=rs.map((_,j)=>Math.max(lo,Math.min(hi,sets[j]?.r??lo)));
   const reps=rs.every(r=>r===rs[0])?n+" × "+rs[0]:rs.join(" / ");
   const goal=`${fw(w)} kg · ${reps} reps`;
   const plateau=(msg==="rqRep"||msg==="rqBridge")&&rqFlat(id,c,m,sets,logged);
@@ -1104,7 +1111,7 @@ const rqName=k=>escapeHtml(nm(rqId(k)))+(rqM(k)?` <span class=mu>· ${escapeHtml
 function rqAddForm(){const ids=Object.keys(E).filter(id=>!isBW(id)&&!isT(id)).sort((a,b)=>nm(a).localeCompare(nm(b),S.lg));
   return`<div class="rqf"><select id=rq-ex aria-label="${t("ermEx")}"><option value="">${t("ermEx")}…</option>${ids.map(id=>`<option value="${id}">${escapeHtml(nm(id))}</option>`).join("")}</select>
     <div class="r"><input id=rq-w type=text inputmode=decimal placeholder="${t("ermKg")}" aria-label="${t("ermKg")}"><span>×</span><input id=rq-r type=text inputmode=numeric pattern="[0-9]*" placeholder="${t("ermReps")}" aria-label="${t("ermReps")}"></div>
-    <button class="p w" onclick="if(rqSet($('rq-ex').value,$('rq-w').value,$('rq-r').value,'man')){U.rqa=0;go()}else notice(t('ermBad'))">${t("ermSave")}</button></div>`}
+    <button class="p w" onclick="const lr=num($('rq-r').value);if(rqSet($('rq-ex').value,$('rq-w').value,$('rq-r').value,'man')){U.rqa=0;go();if(lr>12)notice(t('ermLong'))}else notice(t('ermBad'))">${t("ermSave")}</button><p class=mu>${t("ermLongX")}</p></div>`}
 function rqRows(){const z=rqKeys().filter(rqRef);if(!z.length)return`<p class=mu>${t("ermNone")}</p>`;
   return z.map(key=>{const q=rqState(rqId(key),rqM(key));if(!q)return"";const pct=q.b?Math.min(q.done?Infinity:99,Math.round(q.pct*100)):0;
     return`<div class=rqr data-rq="${key}"><div class=r><b style="flex:1">${rqName(key)}</b><span>${fw(q.ref.w)} kg × ${q.ref.r}</span><button class=hb aria-label="${t("ermRm")} · ${escapeHtml(nm(rqId(key)))}" onclick="rqDel('${key}')">✕</button></div>
@@ -1115,16 +1122,39 @@ function ermCard(){const pf=D().pf,h=rqFromHistory();
     ${h.length?`<p class=lb>${t("ermHist")}</p><p class=mu>${t("ermHistX")}</p>${h.map(([id,o])=>`<div class=rqr><b>${rqName(id)}</b><p class=mu>${t("ermBest")(fw(o.best.w)+" kg × "+o.best.r,fd(o.best.d))} · ${t("ermRecent")(fw(o.now.w)+" kg × "+o.now.r)}</p><button class=hb onclick="rqSet('${id}',${o.best.w},${o.best.r},'hist');go()">${t("ermUse")}</button></div>`).join("")}`:""}</div>`}
 // Progress tab: where each reconquest stands
 function rqCard(){if(!D().pf.erm)return"";const z=rqKeys().filter(rqRef);if(!z.length)return"";return`<div class="c erm"><h2>${t("ermCard")}</h2>${rqRows()}</div>`}
-function sug(id,c,wk,m=mNow(id),light=cur()?.back){{const rq=rqSug(id,c,wk,m,light);if(rq)return rq}const l=last(id,0,wk,m),bw=isBW(id);
+// ===== v2026-12-14a (Claude review): three cases where one workout used to set the next target too low or too high
+// 1. a "dos sensible" workout is lighter on purpose: it is not a performance. The next normal workout starts again from the
+//    last normal one (same load, same reps: no record attempt right after); a back day again lightens from there, never
+//    from the lightened load (38 → 34 → 31 on three back days in a row)
+// 2. ≥ 4 weeks without this exercise (on this machine): one step lighter or ≈ −10 %, bottom of the range, then it climbs fast
+// 3. a free workout with fewer sets than planned today proves less: its "all sets at the top" does not add load (sug0)
+const PAUSE_D=28;
+function lastNormal(id,m,since){const L=D().logs;for(let i=L.length-1;i>=0;i--){const l=L[i];if(!l.ex[id]||!setsOn(l,id,m).length)continue;if(l.back>=1)continue;return since-l.date<=42*864e5?l:null}return null}
+function sug(id,c,wk,m=mNow(id),light=cur()?.back){
+  const L=D().logs,l=L.findLast?.(x=>x.ex[id]&&setsOn(x,id,m).length)||[...L].reverse().find(x=>x.ex[id]&&setsOn(x,id,m).length);
+  let g=null;
+  if(l&&l.back>=1&&!isBW(id)&&!asOf(id,m)&&!oneOff(m)){const p=lastNormal(id,m,l.date),o=p&&nextOf(id,rqWork(setsOn(p,id,m)),c,1,m);
+    if(o&&o.W>0){const rs=Array(c[1]).fill(o.r);g={w:o.W,r:o.r,rs,rep:1,goal:D().pf.erm&&rqRef(rqKey(id,m))?`${fw(o.W)} kg · ${c[1]} × ${o.r} reps`:undefined,t:t("s_bkret")(fw(o.W),o.r)}}}
+  g=g||sug0(id,c,wk,m,light);
+  if(l&&Date.now()-l.date>=PAUSE_D*864e5&&g.w!==""&&+g.w>0&&!isBW(id)&&!asOf(id,m)){
+    const st=incOf(id,m)||1;let d=rdn(id,+g.w*.9,m);if(!(d<+g.w))d=Math.max(0,r2(+g.w-st));const wks=Math.floor((Date.now()-l.date)/(7*864e5));
+    g={...g,w:d,r:c[2],rs:g.rs?g.rs.map(()=>c[2]):undefined,rep:1,goal:g.goal?`${fw(d)} kg · ${c[1]} × ${c[2]} reps`:undefined,t:t("s_pause")(wks,fw(d),c[2])}}
+  return g}
+function sug0(id,c,wk,m=mNow(id),light=cur()?.back){{const rq=rqSug(id,c,wk,m,light);if(rq)return rq}const l=last(id,0,wk,m),bw=isBW(id);
 // first time on this machine while the exercise was done on another one: a reference set by feel, no conversion guessed
 if(!l&&m&&D().logs.some(x=>x.ex[id]))return{w:"",t:t("s1m")(c[2],c[3],c[5])};if(!l)return{w:bw?0:"",t:bw?t("s1b"):t("s1")(c[5])};const mm=m,own=setsOn(l,id,mm);let q=mOf(l,id)===mm&&isRecord(l.nx)&&isRecord(l.nx[id])?l.nx[id]:null;
 // the target saved last time was computed for that day's rep range: with another range today (other workout, other programme),
 // it is recomputed from the sets done, with today's range — and no extra rep at the same load only because the range moved
 // a workout linked to this machine by hand (Profil → Machines) kept the target computed without the machine (another load
 // step): recomputed from its sets with this machine's step; the history itself is not changed
-{const moved=!!q&&((Number.isFinite(q.lo)&&Number.isFinite(q.hi)&&(q.lo!==c[2]||q.hi!==c[3]))||q.r<c[2]||q.r>c[3]+3),linked=mOf(l,id)===mm&&isRecord(l.ma)&&l.ma[id]===1;
+{const moved=!!q&&((Number.isFinite(q.lo)&&Number.isFinite(q.hi)&&(q.lo!==c[2]||q.hi!==c[3]))||q.r<c[2]||q.r>c[3]+3||(!!l.free&&own.filter(x=>!x.add).length<c[1])),linked=mOf(l,id)===mm&&isRecord(l.ma)&&l.ma[id]===1;
 if((moved||linked)&&own.length){
-  const o=nextOf(id,own,[id,c[1],c[2],c[3],c[4],c[5]],l.back,mm);if(o){if(o.k==="keep")o.r=Math.max(c[2],Math.min(c[3],o.minR));q={w:o.w,r:o.r,k:o.k,rng:moved?1:0}}}}
+  const o=nextOf(id,own,[id,c[1],c[2],c[3],c[4],c[5]],l.back,mm);if(o){if(o.k==="keep")o.r=Math.max(c[2],Math.min(c[3],o.minR));
+    // "too heavy" only because today's range is higher (40 × 8 → today 12–15): a range change, not a bad day → ≈ −10 %
+    if(o.k==="heavy"&&moved)o.w=Math.min(o.w,rdn(id,o.W*.9,mm));q={w:o.w,r:o.r,k:o.k,rng:moved?1:0}}}}
+// v2026-12-14a: one workout below the range costs one step; the second in a row (same machine) ≈ −10 % (deload)
+if(q&&q.k==="heavy"&&own.length){const p2=last(id,1,wk,mm),pp2=p2?setsOn(p2,id,mm).filter(x=>!x.add):null;
+  if(pp2&&pp2.some(x=>+x.r<c[2])){const W0=+own.at(-1).w||0,d=rdn(id,W0*.9,mm);if(W0>0&&d<q.w)q={...q,w:d}}}
 if(q&&Number.isFinite(q.w)&&Number.isFinite(q.r)&&q.w>=0&&q.r>0)return{w:bw&&!q.w?0:q.w,t:t("s_nx")(q.w>0?fw(q.w)+" kg":"",q.r+nxUnit(id),q.k)+(q.rng?" "+t("s_rng")(c[2],c[3]+(isT(id)?" s":"")):""),rep:q.k==="reps"?1:0,r:q.r};const as=asOf(id,mm),s=own,w=(as?Math.min:Math.max)(...s.map(x=>x.w)),p=last(id,1,wk,mm),pp=p?setsOn(p,id,mm):null;if(bw)return{w,t:s.length>=c[1]&&s.every(x=>x.r>=c[3])?t("s2b"):t("s3b")(c[3])};
 if(as){const st=incOf(id,mm);if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2]))return{w:rnd(id,w+Math.max(st,w*.1),mm),t:t("s4a")};if(s.length>=c[1]&&s.every(x=>x.r>=c[3]))return{w:Math.max(0,r2(w-st)),t:t("s2a")(fw(Math.min(st,w)))};return{w,t:t("s3")(fw(w),c[3])}}
 if(s.some(x=>x.r<c[2])&&pp&&pp.some(x=>x.r<c[2])){const d=rnd(id,w*.9,mm);return{w:d<w?d:Math.max(0,r2(w-incOf(id,mm))),t:t("s4")}}
@@ -1273,6 +1303,20 @@ function mDef(id){
   const local=Object.keys(machs()).filter(k=>machOk(k,id)&&machs()[k].g===g);
   return local.at(-1)||g
 }
+// v2026-12-14a (Claude review): history saved without a machine (older versions, or no gym selected) has no gym either.
+// It is bound once, exercise by exercise, to the gym in use when this version opens the data — or to the very first gym
+// created later — as that gym's usual choice ("Machine non précisée", lm[gym|id] = "", a value older versions read).
+// Without it every machine exercise lost its load at the gym already in use ("Nouvelle machine", empty load). Other gyms
+// still start apart; a wrong guess is undone in one tap (🏷️ → the machine, or "Machine non précisée" at the right gym).
+function bindLegacy(d){const g=d?.gym;if(d?.cur||!g||!Array.isArray(d.gyms)||!d.gyms.some(x=>x.id===g)||!Array.isArray(d.logs))return false;
+  // an exercise already given a machine choice at any gym keeps it: the unnamed history is only bound where nothing was chosen
+  const lm=isRecord(d.lm)?d.lm:{},bound=new Set(Object.keys(lm).filter(k=>!k.startsWith("|")).map(k=>k.split("|")[1]));let ch=false;
+  for(const l of d.logs)for(const id of Object.keys(l.ex||{})){if(bound.has(id)||!isMachEx(id)||!Array.isArray(l.ex[id]))continue;const a=l.ex[id];
+    const ms=isRecord(l.ms)&&Array.isArray(l.ms[id])&&l.ms[id].length===a.length?l.ms[id]:null,m0=isRecord(l.mc)&&typeof l.mc[id]==="string"&&(MID.test(l.mc[id])||oneOff(l.mc[id]))?l.mc[id]:"";
+    if(!a.some((_,k)=>(ms?(ms[k]||""):m0)===""))continue;bound.add(id);const k=g+"|"+id;if(!known(lm,k)){lm[k]="";ch=true}}
+  if(ch)d.lm=lm;return ch}
+// a gym picked or created when nothing was ever bound (first gym, or gyms without one in use at the update)
+const firstGym=d=>!Object.entries(isRecord(d.lm)?d.lm:{}).some(([k,v])=>v===""&&!k.startsWith("|"))&&bindLegacy(d);
 const canPick=(m,id)=>machOk(m,id)||isMachEx(id)&&(oneOff(m)||pendingM(m)&&gyms().some(x=>x.id===m));
 function mNow(id){const c=cur();if(c&&isRecord(c.mc)&&known(c.mc,id))return canPick(c.mc[id],id)?c.mc[id]:"";return mDef(id)}
 const asOf=(id,m)=>ASSIST.has(id)||m==="onceAs"||!!(m&&machs()[m]?.as),isAs=id=>asOf(id,mNow(id));
@@ -1899,7 +1943,9 @@ function mGap(i){
   const id=sid(i),m=setMachine(i,s);if(!isMachEx(id)||oneOff(m)||m!==mNow(id))return;
   const w=num(s.w);if(w===""||w<0||(!w&&!asOf(id,m)))return;
   const ref=startW(id,cx()[i],c.wk,c.back,m);
-  if(ref>0&&Math.abs(w-ref)+1e-8>=Math.max(.2*ref,incOf(id,m)))return ref
+  // ≥ 20 % and more than one equipment step (v2026-12-14a): at light loads (5 kg on a cable, 2.5 kg steps) one notch up is
+  // already +50 % and is a progression, not another machine
+  if(ref>0&&Math.abs(w-ref)+1e-8>=.2*ref&&Math.abs(w-ref)>(incOf(id,m)||1)+1e-8)return ref
 }
 function mHint(i,other=false){
   const ref=mGap(i);if(!ref)return"";
@@ -1940,7 +1986,7 @@ function mcForm(id,m){const d=D(),x=m?machs()[m]:null,gi=x?.inc||incGear(id),g0=
   <button class="p w" onclick="${m?`mEdit('${m}')`:"mAdd(U.mcp)"}">${t("mSave")}</button>${m?`<button class=hb onclick="U.mce=null;go()">${t("cancel")}</button>`:""}</div>`}
 // reads the form; a new gym typed there is created with it
 function mcRead(){const d=D(),n=String($("mc-n").value||"").trim().slice(0,24);if(!n){notice(t("mNeedN"));return null}
-  let g=$("mc-g").value;if(g==="+"){const gn=String($("mc-gn").value||"").trim().slice(0,30);if(!gn){notice(t("mNeedG"));return null}d.gyms=gyms().slice();g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n:gn});if(!d.gym)d.gym=g}
+  let g=$("mc-g").value;if(g==="+"){const gn=String($("mc-gn").value||"").trim().slice(0,30);if(!gn){notice(t("mNeedG"));return null}d.gyms=gyms().slice();g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n:gn});if(!d.gym)d.gym=g;firstGym(d)}
   else if(!gyms().some(x=>x.id===g))g=null;const inc=+$("mc-i").value;
   const hue=$("mc-hue").value;
   return{n,g,...(hue!==""&&mHueOK(+hue)?{hue:+hue}:{}),set:String($("mc-s").value||"").trim().slice(0,60),inc:MINC.includes(inc)?inc:null,as:$("mc-a").checked?1:0}}
@@ -1971,8 +2017,8 @@ function mDel(m){const d=D();if(!machs()[m]||mUses(m))return;const x={...machs()
   if(isRecord(d.rqm))for(const k of Object.keys(d.rqm))if(rqM(k)===m)delete d.rqm[k];save();go();notice(t("mGone2"))}
 // the gym: chosen on Today; each gym remembers its machines
 function gymLine(){if(!gyms().length)return"";const g=D().gym;return`<div class="r gyl"><button class="hb gyb" aria-expanded="${!!U.gyp}" onclick="U.gyp=!U.gyp;go()">📍 ${escapeHtml(gymName(g)||t("gNone"))} ▾</button></div>${U.gyp?`<div class="c gyp"><b>${t("gT")}</b>${[{id:"",n:t("gNone")},...gyms()].map(x=>`<button class="mcr${(g||"")===x.id?" on":""}" aria-pressed="${(g||"")===x.id}" onclick="setGym('${x.id}')">${escapeHtml(x.n)}</button>`).join("")}${g&&gyms().some(x=>x.id===g)?`<button class=hb onclick="geoHere('${g}')">📍 ${t("geoHereB")(gymName(g))}</button>`:""}</div>`:""}`}
-function setGym(g){const d=D();if(g&&!gyms().some(x=>x.id===g))return;if(g)d.gym=g;else delete d.gym;U.gyp=0;save();go();notice(t("gSet")(gymName(g)||t("gNone")))}
-function gymAdd(){const d=D(),n=String($("gy-n").value||"").trim().slice(0,30);if(!n){notice(t("mNeedG"));return}d.gyms=gyms().slice();const g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n});if(!d.gym)d.gym=g;U.gya=0;save();go();notice(t("gAdded"))}
+function setGym(g){const d=D();if(g&&!gyms().some(x=>x.id===g))return;if(g)d.gym=g;else delete d.gym;firstGym(d);U.gyp=0;save();go();notice(t("gSet")(gymName(g)||t("gNone")))}
+function gymAdd(){const d=D(),n=String($("gy-n").value||"").trim().slice(0,30);if(!n){notice(t("mNeedG"));return}d.gyms=gyms().slice();const g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n});if(!d.gym)d.gym=g;firstGym(d);U.gya=0;save();go();notice(t("gAdded"))}
 function gymDel(g){const d=D();if(!gyms().some(x=>x.id===g))return;
   if(cur())cx().forEach((_,i)=>{const id=sid(i),a=cur().ex[i];
     if(a.some(s=>setEntered(s)&&setMachine(i,s)===g))materialize(id,g);
@@ -2003,7 +2049,7 @@ async function geoCheck(){if(!geoOn()||cur())return;const at=Date.now(),pf=D().p
   if(S.p!==who||cur())return;const d=D();
   if(pos.err===1){d.pf.geo=0;delete U.geo;save();go();notice(t("geoDenied"));return} // refused: switched off, "Je suis ici" turns it back on
   const r=geoDecide(pos,gyms(),d.pf.geoNo);
-  if(r.k==="set"){delete U.geo;if(d.gym!==r.id){d.gym=r.id;save();go();notice(t("geoSet")(gymName(r.id)))}return}
+  if(r.k==="set"){delete U.geo;if(d.gym!==r.id){d.gym=r.id;firstGym(d);save();go();notice(t("geoSet")(gymName(r.id)))}return}
   if(r.k==="ask"||r.k==="new"){U.geo={...r,pos:{lat:geoRound(pos.lat,5),lon:geoRound(pos.lon,5)}};go()}}
 // "Je suis ici": saves the position of a gym (and turns the recognition on)
 async function geoHere(g){if(!gyms().some(x=>x.id===g))return;if(!(navigator.geolocation&&navigator.geolocation.getCurrentPosition)){notice(t("geoFail"));return}
@@ -2011,12 +2057,12 @@ async function geoHere(g){if(!gyms().some(x=>x.id===g))return;if(!(navigator.geo
   if(pos.err){notice(t(pos.err===1?"geoDenied":"geoFail"));return}
   if(!geoOk(pos)){notice(t("geoFail"));return}
   if(pos.acc>150){notice(t("geoWeak")(Math.round(pos.acc)));return}
-  const d=D();d.gyms=gyms().map(x=>x.id===g?{...x,lat:geoRound(pos.lat,5),lon:geoRound(pos.lon,5)}:x);d.pf.geo=1;d.gym=g;U.geoAt=Date.now();delete U.geo;save();go();notice(t("geoSaved")(gymName(g)))}
+  const d=D();d.gyms=gyms().map(x=>x.id===g?{...x,lat:geoRound(pos.lat,5),lon:geoRound(pos.lon,5)}:x);d.pf.geo=1;d.gym=g;firstGym(d);U.geoAt=Date.now();delete U.geo;save();go();notice(t("geoSaved")(gymName(g)))}
 function geoForget(g){const d=D();d.gyms=gyms().map(x=>{if(x.id!==g)return x;const {lat,lon,...y}=x;return y});save();go()}
 function geoToggle(on){const d=D();d.pf.geo=on?1:0;delete U.geo;if(on)U.geoAt=0;save();go()}
 function geoPick(id){if(!gyms().some(x=>x.id===id))return;delete U.geo;setGym(id)}
 function geoCreate(){const d=D(),g0=U.geo;if(!g0||g0.k!=="new")return;const n=String($("geo-n").value||"").trim().slice(0,30);if(!n){notice(t("mNeedG"));return}
-  if(gyms().length>=20){notice(t("geoFull"));return}d.gyms=gyms().slice();const g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n,lat:g0.pos.lat,lon:g0.pos.lon});d.gym=g;delete U.geo;save();go();notice(t("gSet")(n))}
+  if(gyms().length>=20){notice(t("geoFull"));return}d.gyms=gyms().slice();const g=newKey("g",d.gyms.map(x=>x.id));d.gyms.push({id:g,n,lat:g0.pos.lat,lon:g0.pos.lon});d.gym=g;firstGym(d);delete U.geo;save();go();notice(t("gSet")(n))}
 function geoNot(){const d=D(),g0=U.geo;if(!g0||g0.k!=="new")return;const no=Array.isArray(d.pf.geoNo)?d.pf.geoNo.slice(-4):[];
   no.push({lat:geoRound(g0.pos.lat,3),lon:geoRound(g0.pos.lon,3)});d.pf.geoNo=no;delete U.geo;save();go();notice(t("geoNoOk"))} // the gym chosen stays
 function geoCard(){const g=U.geo;if(!g||cur())return"";
@@ -2314,7 +2360,8 @@ function refreshTotals(log,profile){
 function writeSessionEnd(log){
   const profile=D(),draft=profile.cur;if(!draft)return false;
   // a saved workout consumes its draw: next time this day gets new accessories
-  const drawn=log&&isRecord(profile.draw)?profile.draw[log.wk]:undefined;
+  // a free workout borrows a day key only for its warm-up: it leaves that day's draw alone (v2026-12-14a)
+  const drawn=log&&!log.free&&isRecord(profile.draw)?profile.draw[log.wk]:undefined;
   if(log){profile.logs.push(log);if(drawn)delete profile.draw[log.wk]}profile.cur=null;
   if(save())return true;
   if(D()===profile){profile.cur=draft;if(log){profile.logs.pop();if(drawn)profile.draw[log.wk]=drawn}}
@@ -2456,7 +2503,7 @@ function workoutSummary(){
   const {lg,prs,pv}=U.sum;
   return `<h1>${t("done")}</h1><div class=c><h2>${sessionName(lg)}</h2>
     ${timeLine(lg)} · ${unit(Object.keys(lg.ex).length,"oneExercise","exs")} · ${unit(lg.sets,"oneSet","sets")} · ${lg.vol.toLocaleString(S.lg)} kg${lg.cardio?" · 🚶 "+lg.cardio+" min":""}
-    <p>${pv==null?t("first"):t("prev")+" : "+pv.toLocaleString(S.lg)+" kg ("+(lg.vol>=pv?"+":"")+(lg.vol-pv).toLocaleString(S.lg)+" kg)"}</p>
+    ${lg.free?"":`<p>${pv==null?t("first"):t("prev")+" : "+pv.toLocaleString(S.lg)+" kg ("+(lg.vol>=pv?"+":"")+(lg.vol-pv).toLocaleString(S.lg)+" kg)"}</p>`}
     ${lg.sets?`<p>${prs.length?t("prs")+" · "+prs.map(escapeHtml).join(", "):t("nopr")}</p>`:""}
     ${U.sum.nx&&U.sum.nx.length?`<div class=nxt><b>${t("nxT")}</b>${U.sum.nx.map(r=>`<div class=nxr><b>${nm(r.id)}</b>${r.x?` <span class="xt ${xCls(r.x.sec*1000,r.x.plan)}">⏱ ${mmss(r.x.sec)} / ${mmss(r.x.plan)}</span>`:""}<br>${r.temp?`<span class=mu>${t("mTemp")} · ${t("mTempX")}</span>`:`<span class="${r.p.c}">${r.p.x}</span> · → ${r.n}`}${r.co&&r.co.length?coachBox("",r.co):""}</div>`).join("")}</div>`:""}
     ${lg.sets?aiBox(lg,true):""}
@@ -2541,19 +2588,19 @@ function repeatFree(){
   U.free.rows=Object.entries(l.ex).filter(([,a])=>a.length).map(([id,a])=>({id,n:Math.min(MAXSETS,a.length)}));
   go()
 }
-function quickWorkouts(){
-  const fr=li();
-  return `<div class=quick><button aria-expanded="${!!U.chooser}" onclick="U.chooser=!U.chooser;go()">${fr?"Choisir la séance":"Choose workout"}</button>
-    <button id=freebtn onclick="openFree()">${U.draft?.rows.length?"↺ ":""}${freeTitle()}</button>
-    <button onclick="fromToday('plan')">${t("plan")}</button></div>`+
-    (U.chooser?`<div class=c id=choices><p class=mu>${fr?"Choix pour aujourd’hui, même si tu as déjà fait cette séance. Ton planning reste inchangé.":"Choose for today, even if you already did this workout. Your schedule stays the same."}</p>
+// v2026-12-14a (Claude review): one place to choose — the row of workouts above the preview, with "⋯" for any other
+// workout and "✦ Libre" to build one. The top bar is gone: it repeated these buttons and the Planning tab of the bottom bar,
+// and pushed "Commencer" one more screen down.
+function pickExtras(){const fr=li();
+  return `<button class="morew${U.chooser?" p":""}" aria-expanded="${!!U.chooser}" aria-label="${fr?"Autre séance":"Other workout"}" onclick="U.chooser=!U.chooser;go()">⋯</button><button id=freebtn onclick="openFree()">${U.draft?.rows.length?"↺":"✦"} ${fr?"Libre":"Free"}</button>`}
+function chooserPanel(){const fr=li();if(!U.chooser)return"";
+  return `<div class=c id=choices><p class=mu>${fr?"Choix pour aujourd’hui, même si tu as déjà fait cette séance. Ton planning reste inchangé.":"Choose for today, even if you already did this workout. Your schedule stays the same."}</p>
       ${[split(),split()==="ulu"?"abc":"ulu"].map(x=>`<p class=lb>${t("spS_"+x)}</p>${FREQ[S.p][x][4].map(dayLink).join("")}`).join("")}
       <p class=lb>${fr?"Corps entier":"Full body"}</p>${["X","Y","Z"].map(dayLink).join("")}
-      <button class=w onclick="U.chooser=false;go()">${t("close")}</button></div>`:"")
-}
+      <button class=w onclick="U.chooser=false;go()">${t("close")}</button></div>`}
 function previewMotion(id){
   const fr=li(),warm=known(WU,id),title=warm?nmW(id):nm(id);
-  return `<button class=hb data-demo="${id}" aria-label="${fr?"Voir le mouvement":"Watch movement"} · ${escapeHtml(title)}" onclick="showMotion('${id}',${warm?"''":"mNow('"+id+"')"})">▶ ${fr?"Voir":"Watch"}</button>`
+  return `<button class=hb data-demo="${id}" aria-label="${fr?"Voir le mouvement":"Watch movement"} · ${escapeHtml(title)}" onclick="showMotion('${id}',${warm?"''":"mNow('"+id+"')"})">▶</button>`
 }
 function previewWarm(p){
   return `<details class=wul><summary>🔥 <b>${t("wuT")}</b> <span class=mu>≈ ${p.wm} min · ${nmW(p.g)} ${p.gm} min · ${p.wu.map(nmW).join(" · ")} · ${t("rampT")} ${p.ramp} min</span></summary>
@@ -2562,7 +2609,7 @@ function previewWarm(p){
 function today(){const d=D(),k=li();if(U.sum)return workoutSummary();if(cur())return lostCard()+activeWorkout();if(U.chk)return checkIn(U.chk);if(U.free)return freeEditor();if(geoOn())setTimeout(geoCheck,0);
 const fx=flexOn()?wkPlan():null,wd=fx?fx.next:wkd(),picks=fx?[...new Set([...freqT()[fx.n],...fx.plan])]:[...base3()],w=(U.pick&&known(prog(),U.pick)?U.pick:null)||wd||picks[0],c=prog()[w],ef=eff(w),nn=nut();if(!picks.includes(w))picks.push(w);
 const head=fx?(wd?(fx.trainedToday?t("wfTodayDone"):t("wfNext"))+" : "+wl(wd)+" — "+prog()[wd].n[k]:fx.done.length>=fx.n?t("wfDone")(fx.done.length,fx.n):t("wfNoDay")):wd?t("tod")+" : "+wl(wd)+" — "+prog()[wd].n[k]:t("recday");
-return`<h1>${t("hi")}</h1>${quickWorkouts()}<p class=mu>${head}</p>${undoLine()}${bkRemind()}${geoCard()}${gearNewCard()}${wfAsk()}${fx?wkCard(fx):""}${(()=>{const m=!fx&&wd?fixMissed():null;return m&&m!==wd?`<div class="c r fxm"><span style="flex:1">${t("fxMissed")(wl(m)+" "+prog()[m].n[k])}</span>${w!==m?`<button onclick="U.pick='${m}';go()">${t("fxDo")(wl(m))}</button>`:""}</div>`:""})()}${gymLine()}<div id=preview>${U.fromPlan!=null?`<button class="hb returnbtn" onclick="backToPlan()">← ${t("plan")}</button>`:""}<div class=r style="flex-wrap:wrap">${picks.map(x=>`<button class="${x==w?"p":""}" aria-pressed="${x===w}" onclick="chooseDay('${x}')">${picks.includes("L")&&picks.includes("B")&&k?(x==="B"?"B · ABC":x==="L"?"B · Bas":wl(x)):wl(x)}</button>`).join("")}</div>${ef.unavailable?`<div class=c><h2>${c.n[k]}</h2><p role=status>${t(ef.tooShort?"tooLittle":"noPlan")}</p><button class=w onclick="fromToday('set')">${t("editProfile")}</button></div>`:`<div class=c><h2>${c.n[k]}</h2><p class=mu>${t("selectionMode")} <button class=hb onclick="fromToday('set','varc')">${t("var_"+vmode())}</button></p>${previewWarm(ef)}${ef.ex.map((e,i)=>{const o=e[7]??i,id=e[0],g=sug(id,e,w),sl=slotOf(w,o),fresh=d.logs.length>0&&!d.logs.some(l=>l.ex[id]);return`<div class="exl preview" data-planned="${id}"><span>${nm(id)}${bkTag(id)} <span class=mu>${e[1]}×${e[2]}–${e[3]}${isT(id)?' s':''}${g.goal?"<br>🎯 "+g.goal:g.w>0?" · "+fw(g.w)+" kg":""}</span>${d.sub[w+o]===id?` <span class=xtg title="${t("pinT")}">📌</span>`:""}${sl&&sl[1]==="m"&&vmode()!=="fix"?` <span class=xtg>${t("mainT")}</span>`:""}${fresh?` <span class="xtg nw">${t("newT")}</span>`:""}${e[8]?` <span class=xtg>🔁 ${t("ssT")}</span>`:""}</span>${previewMotion(id)}</div>`}).join("")}${ef.cm?`<div>🚶 ${t("cdT")} <span class=mu>${ef.cm} min</span></div>`:""}<p class=mu>${t("durE")(ef.dur,ef.wm)}${ef.ss?" "+t("ssS"):""}${ef.red?" "+t("redS")(+d.pf.time||60):""}${ef.cut?" "+t("trim")(ef.cut,+d.pf.time||60):""}${ef.add?" "+t("addS"):""}${ef.bon?" "+t("bonS")(ef.bon):""}${d.pf.lvl=="beg"?" "+t("begx"):""}</p>${vmode()!=="fix"?`<button class="w rr" onclick="reroll('${w}')">🎲 ${t("reroll")}</button><p class=mu>${vmode()==="bal"?t("blkL")(fd(blkInfo().end))+" ":""}${t("rrX")}</p>`:""}${ef.missing.length?`<p class=mu>${t("missingSlots")}: ${ef.missing.map(o=>nm(slotOf(w,o)[2])).join(", ")}</p>`:""}${budgetPanel(ef)}<button class="p w" onclick="begin('${w}')">${t("start")}</button><button class="lnk offl" onclick="offOpen('${w}')">${t("offToday")}</button></div>`}</div>${nn?`<div class=c><span class=ts>${t("todN")(nn.kc.toLocaleString(S.lg),nn.P)}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`:`<div class=c><span class=mu>${t("nutNo2")}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`}<div class=c>${fx?`<b>${fx.done.length}/${fx.n}</b> <span class=mu>${t("wfThisWk")} · `:`<b>${d.logs.filter(l=>Date.now()-l.date<6048e5).length}/3</b> <span class=mu>${t("wk7")} · `}${d.logs.length} ${t("totalLogs")} · 🔥 ${streak()} ${t("streak")}</span></div>`}
+return`<h1>${t("hi")}</h1><p class=mu>${head}</p>${undoLine()}${bkRemind()}${geoCard()}${gearNewCard()}${wfAsk()}${fx?wkCard(fx):""}${(()=>{const m=!fx&&wd?fixMissed():null;return m&&m!==wd?`<div class="c r fxm"><span style="flex:1">${t("fxMissed")(wl(m)+" "+prog()[m].n[k])}</span>${w!==m?`<button onclick="U.pick='${m}';go()">${t("fxDo")(wl(m))}</button>`:""}</div>`:""})()}${gymLine()}<div id=preview>${U.fromPlan!=null?`<button class="hb returnbtn" onclick="backToPlan()">← ${t("plan")}</button>`:""}<div class=r style="flex-wrap:wrap">${picks.map(x=>`<button class="${x==w?"p":""}" aria-pressed="${x===w}" onclick="chooseDay('${x}')">${picks.includes("L")&&picks.includes("B")&&k?(x==="B"?"B · ABC":x==="L"?"B · Bas":wl(x)):wl(x)}</button>`).join("")}${pickExtras()}</div>${chooserPanel()}${ef.unavailable?`<div class=c><h2>${c.n[k]}</h2><p role=status>${t(ef.tooShort?"tooLittle":"noPlan")}</p><button class=w onclick="fromToday('set')">${t("editProfile")}</button></div>`:`<div class=c><h2>${c.n[k]}</h2><p class=mu>${t("selectionMode")} <button class=hb onclick="fromToday('set','varc')">${t("var_"+vmode())}</button></p>${previewWarm(ef)}${ef.ex.map((e,i)=>{const o=e[7]??i,id=e[0],g=sug(id,e,w),sl=slotOf(w,o),fresh=d.logs.length>0&&!d.logs.some(l=>l.ex[id]);return`<div class="exl preview" data-planned="${id}"><span>${nm(id)}${bkTag(id)} <span class=mu>${e[1]}×${e[2]}–${e[3]}${isT(id)?' s':''}${g.goal?"<br>🎯 "+g.goal:g.w>0?" · "+fw(g.w)+" kg":""}</span>${d.sub[w+o]===id?` <span class=xtg title="${t("pinT")}">📌</span>`:""}${sl&&sl[1]==="m"&&vmode()!=="fix"?` <span class=xtg>${t("mainT")}</span>`:""}${fresh?` <span class="xtg nw">${t("newT")}</span>`:""}${e[8]?` <span class=xtg>🔁 ${t("ssT")}</span>`:""}</span>${previewMotion(id)}</div>`}).join("")}${ef.cm?`<div>🚶 ${t("cdT")} <span class=mu>${ef.cm} min</span></div>`:""}<p class=mu>${t("durE")(ef.dur,ef.wm)}${ef.ss?" "+t("ssS"):""}${ef.red?" "+t("redS")(+d.pf.time||60):""}${ef.cut?" "+t("trim")(ef.cut,+d.pf.time||60):""}${ef.add?" "+t("addS"):""}${ef.bon?" "+t("bonS")(ef.bon):""}${d.pf.lvl=="beg"?" "+t("begx"):""}</p>${vmode()!=="fix"?`<button class="w rr" onclick="reroll('${w}')">🎲 ${t("reroll")}</button><p class=mu>${vmode()==="bal"?t("blkL")(fd(blkInfo().end))+" ":""}${t("rrX")}</p>`:""}${ef.missing.length?`<p class=mu>${t("missingSlots")}: ${ef.missing.map(o=>nm(slotOf(w,o)[2])).join(", ")}</p>`:""}${budgetPanel(ef)}<button class="p w" onclick="begin('${w}')">${t("start")}</button><button class="lnk offl" onclick="offOpen('${w}')">${t("offToday")}</button></div>`}</div>${nn?`<div class=c><span class=ts>${t("todN")(nn.kc.toLocaleString(S.lg),nn.P)}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`:`<div class=c><span class=mu>${t("nutNo2")}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`}<div class=c>${fx?`<b>${fx.done.length}/${fx.n}</b> <span class=mu>${t("wfThisWk")} · `:`<b>${d.logs.filter(l=>Date.now()-l.date<6048e5).length}/3</b> <span class=mu>${t("wk7")} · `}${d.logs.length} ${t("totalLogs")} · 🔥 ${streak()} ${t("streak")}</span></div>`}
 function planShortcuts(){
   return `<button class="hb returnbtn" onclick="navigate('today')">← ${t("tab")[0]}</button>
     <div class=sg>${["abc","ulu"].map(x=>`<button aria-pressed="${split()===x}" class="${split()===x?"on":""}" onclick="setSplit('${x}')">${t("spS_"+x)}</button>`).join("")}</div>
@@ -2665,7 +2712,7 @@ function wfYn(n){return(split()==="ulu"&&t("wfYU")[n])||t(S.p==="F"?"wfYF":"wfY"
 const wfLeg=()=>split()==="ulu"?"wfLegendU":S.p==="F"?"wfLegendF":"wfLegend";
 function splitCard(){if(!FREQ[S.p]?.ulu)return"";const k=li(),cur=split();
   return`<div class=c id=splitc><b>🗓️ ${t("spT")}</b><div class=sg>${["abc","ulu"].map(x=>`<button class="${cur===x?"on":""}" aria-pressed="${cur===x}" onclick="setSplit('${x}')">${t("spS_"+x)}</button>`).join("")}</div>
-  ${["abc","ulu"].map(x=>`<div class="spo${cur===x?" on":""}" data-sp="${x}"><b>${t("sp_"+x)}</b>${cur===x?` <span class=xtg>${t("spCur")}</span>`:""}<div>${FREQ[S.p][x][3].map(w=>`<b>${wl(w)}</b> ${prog()[w].n[k]}`).join(" · ")}</div><p class=mu>${setsLbl()} : ${weekSets(FREQ[S.p][x][3])}</p><p class=mu>${S.p==="F"?(x==="abc"?t("wfYF")[3]:t("wfYU")[3]):t("spY_"+x)}</p>${x==="ulu"?`<p class="mu spw">${t("spOld")}</p>`:""}</div>`).join("")}
+  ${["abc","ulu"].map(x=>`<div class="spo${cur===x?" on":""}" data-sp="${x}"><b>${t("sp_"+x)}</b>${cur===x?` <span class=xtg>${t("spCur")}</span>`:""}<div>${FREQ[S.p][x][3].map(w=>`<b>${wl(w)}</b> ${prog()[w].n[k]}`).join(" · ")}</div><p class=mu>${setsLbl()} : ${weekSets(FREQ[S.p][x][3])}</p><p class=mu>${S.p==="F"?(x==="abc"?t("wfYF")[3]:t("wfYUF")):t("spY_"+x)}</p>${x==="ulu"?`<p class="mu spw">${t("spOld")}</p>`:""}</div>`).join("")}
   <p class=mu>${t("spX")}</p></div>`}
 // fixed days follow without being rewritten (A/B/C read as H1/B/H2): switching alone keeps the data readable by older versions
 function setSplit(v){const d=D();if(!FREQ[S.p]?.ulu||!["abc","ulu"].includes(v)||split()===v)return;
@@ -3334,7 +3381,7 @@ function nextOf(id,sets,e,back,m=mNow(id)){if(oneOff(m)||!e||!sets||!sets.length
   const W=bo?H:L,atW=sets.filter(s=>(s.w||0)===W),rs=atW.map(s=>s.r),first=rs[0],minR=Math.min(...rs),maxR=Math.max(...rs),oth=sets.filter(s=>(s.w||0)!==W);
   const o={w:W,r:lo,k:"keep",as:!!as,W,n,lo,hi,done:sets.length,minR,maxR,first,rest:e[4],mix:oth.length?{w:oth[0].w||0,r:Math.min(...oth.map(s=>s.r)),up:W>(oth[0].w||0),bo}:null};
   if(back>=1){o.k="back";o.r=Math.max(lo,Math.min(hi,minR))}
-  else if(first<lo){if(as){o.w=rnd(id,W+Math.max(incOf(id,m),W*.1),m);o.k="asMore"}else if(bw||!W){o.k="hardbw";o.r=lo}else{let d=rdn(id,W*.9,m);if(!(d<W))d=Math.max(0,r2(W-incOf(id,m)));o.w=d;o.k="heavy"}}
+  else if(first<lo){if(as){o.w=rnd(id,W+Math.max(incOf(id,m),W*.1),m);o.k="asMore"}else if(bw||!W){o.k="hardbw";o.r=lo}else{const st=incOf(id,m)||1;let d=Math.max(rdn(id,W*.9,m),rdn(id,W-st,m));if(!(d<W))d=Math.max(0,r2(W-st));o.w=d;o.k="heavy"}}
   else if(minR<lo){o.k="fatigue"}
   else if(sets.length<n){o.k="partial";o.r=Math.max(lo,Math.min(hi,minR))}
   else if(atW.length>=n&&rs.every(r=>r>=hi)){if(bw||!W){o.k="topbw";o.r=hi+stp}else if(as){o.w=Math.max(0,r2(W-incOf(id,m)));o.k="asLess"}else{const st=incOf(id,m),up=rnd(id,W+st,m),nx=up>W?up:r2(W+st);
@@ -3858,7 +3905,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-13b";
+const VER="2026-12-14a";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
@@ -3877,5 +3924,8 @@ if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.se
 FREQ.F.ulu={...FREQ.F.abc,3:FREQ.M.ulu[3],4:FREQ.M.ulu[4]};
 for(const table of [P,SL,BON,REG,FOCUS_GROUPS,KEY_SLOTS,SSP])
   for(const w of FREQ.F.ulu[4])table.F[w]=table.M[w];
+// v2026-12-14a (Claude review): her lower day is her own glutes-and-legs workout (hip thrust first), not his quads-and-hams
+// day with glutes only as a 75-min bonus — Upper / Lower / Upper already trains her lower body once a week instead of twice
+for(const table of [P,SL,BON,REG,FOCUS_GROUPS,KEY_SLOTS,SSP])table.F.L=table.F.C;
 initialLoad();go();tick();setInterval(tick,250);setTimeout(upd,1500);
 </script></body></html>
