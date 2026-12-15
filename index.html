@@ -83,7 +83,7 @@ dialog::backdrop{background:rgb(0 0 0 / .58)}dialog .r{margin-top:18px}
 .mcp .mq,.mhint .mq{margin:6px 0}.mcp .mcr small,.mhint .mcr small{display:block;font-weight:400;margin-top:3px}
 .mhint:not(:empty){border:1px solid var(--bd);background:var(--c2);border-radius:14px;padding:10px;margin:8px 0;font-size:14px}
 .mhint .sg button{flex:1 1 100px;padding:8px;font-size:14px}.mhint .sg{margin-top:8px}
-.mzb{flex:none;width:56px;height:46px;min-height:46px;padding:2px;border:0;border-radius:10px;background:var(--c2)}.mzb svg{width:100%;height:100%}.mzr{float:right;margin:0 0 6px 8px}.mzs{display:block;stroke:var(--cd);stroke-width:1.1;stroke-linejoin:round}.mzb .mzs{stroke:var(--c2)}.mzt path,.mzt circle{cursor:pointer}.mzx:empty{display:none}.mzx{clear:both}.mzz{display:flex;gap:12px;align-items:center;margin:6px 0 10px}.mzf{flex:0 0 55%;min-width:0}.mzl{flex:1;min-width:0;font-size:13px}.mzl div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:2px 0}.mzl p{margin:6px 0 0;font-size:12px}.mzd{color:#d04545;letter-spacing:1px;white-space:nowrap;font-weight:400}.mzd i{font-style:normal;color:var(--mu)}.mzc .mzs,.mzp .mzs,.mzc .mzv,.mzp .mzv{max-width:340px;margin-left:auto;margin-right:auto}.mzv{display:flex;justify-content:space-around;font-size:12px;color:var(--mu);margin-top:2px}.mzdt{font-size:14px;line-height:1.55;margin-top:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;min-height:44px}.mzlg{font-size:12px;margin:4px 0 6px}.mzm button{flex:1 1 28%}.mzp{margin-top:10px}.mzp summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ac);font-size:14px}
+.mzb{flex:none;width:56px;height:46px;min-height:46px;padding:2px;border:0;border-radius:10px;background:var(--c2)}.mzb svg{width:100%;height:100%}.mzr{float:right;margin:0 0 6px 8px}.mzs{display:block;stroke:var(--cd);stroke-width:1.1;stroke-linejoin:round}.mzb .mzs{stroke:var(--c2)}.mzt path,.mzt circle{cursor:pointer}.mzx:empty{display:none}.mzx{clear:both}.mzz{display:flex;gap:12px;align-items:center;margin:6px 0 10px}.mzf{flex:0 0 55%;min-width:0}.mzsel{min-height:44px;width:100%;margin-top:8px;font-size:16px}.mzl div>span,.mzdt{overflow-wrap:anywhere}.mzl{flex:1;min-width:0;font-size:13px}.mzl div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:2px 0}.mzl p{margin:6px 0 0;font-size:12px}.mzd{color:#d04545;letter-spacing:1px;white-space:nowrap;font-weight:400}.mzd i{font-style:normal;color:var(--mu)}.mzc .mzs,.mzp .mzs,.mzc .mzv,.mzp .mzv{max-width:340px;margin-left:auto;margin-right:auto}.mzv{display:flex;justify-content:space-around;font-size:12px;color:var(--mu);margin-top:2px}.mzdt{font-size:14px;line-height:1.55;margin-top:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;min-height:44px}.mzlg{font-size:12px;margin:4px 0 6px}.mzm button{flex:1 1 28%}.mzp{margin-top:10px}.mzp summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ac);font-size:14px}
 </style></head><body><div id="upb" style="display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:9;background:var(--ac);color:var(--on);font-weight:700;text-align:center;padding:12px;border-radius:12px;cursor:pointer"></div><div id="storage-warning" role="alert" hidden></div><main id="v"></main><div id="notice" role="status" hidden></div><div id="tm" hidden></div><nav id="nv"></nav>
 <dialog id="action-dialog" aria-labelledby="action-title" aria-describedby="action-detail">
   <h2 id="action-title"></h2><p id="action-detail"></p><input id="action-word" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" hidden><div class="r">
@@ -200,18 +200,18 @@ Object.assign(E,{
 // Read-only everywhere: nothing here is saved, the maps are computed from the history and the plan at display time.
 const MZ={ms:"da3 dl2 tr2 tu1 pu1",dsp:"da3 dl2 tr2 tu1 pu1",idp:"pu3 pm2 da2 tr2 pb1",lip:"pu3 pm2 da2 tr2 pb1",
   apu:"la3 bi2 tl2 tm1 dp1 fa1",adp:"pb3 tr3 pm2 da2 pu1",cp:"pm3 pu2 pb2 da2 tr2",pd:"pm3 pu2 pb2 da1",
-  clr:"dl3 da1 tu1",dlr:"dl3 da1 tu1",rpd:"tr3 fa1",oce:"tr3 fa1",cc:"ab3 ob1",dsu:"ab3 ob1",bex:"gl3 lb3 ha2",
+  clr:"dl3 da1 tu1",dlr:"dl3 da1 tu1",rpd:"tr3 fa1",oce:"tr3 fa1",cc:"ab3 ob1",dsu:"ab3 ob1",bex:"gl3 ha3 lb2",
   pl:"ab3 ob2 da1 gl1",lpd:"la3 bi2 tl2 tm1 dp1 fa1",csr:"tm3 la2 dp2 bi2 tl1 fa1",scr:"la3 tm2 dp2 bi2 lb1 fa1",
   rdf:"dp3 tm2",idc:"bi3 fa1",lp:"qu3 gl2 ad2 ha1",slc:"ha3 ca1",le:"qu3",hp:"gl3 ha2 qu1 ad1",gb:"gl3 ha2",
   ssq:"qu3 gl2 ad2 ha1",ckb:"gl3 ha1 gm1",fdp:"pm3 pu2 pb2 da2 tr2",sip:"pu3 pm2 da2 tr2 pb1",cfl:"pu3 pm2 da2 bi1",
   mlr:"dl3 da1 tu1",lrr:"dl3 dp2 tm1",cyr:"dl3 dp2 tl2 tm1",fpl:"dp3 tm2 tl2 tu1 bi1",rcf:"dp3 tm2",
-  lpn:"la3 bi2 tl2 tm1 dp1 fa1",slp:"la3 bi2 tl1 dp1",tbr:"tm3 la2 dp2 bi2 tl1 fa1",sdr:"tm3 la2 dp2 bi2 fa1",
+  lpn:"la3 bi2 tl2 tm1 dp1 fa1",slp:"la3 bi2 tl1 dp1",tbr:"tm3 la2 dp2 bi2 tl1 fa1",sdr:"la3 tm2 dp2 bi2 fa1",
   mrw:"la3 tm2 dp2 bi2 fa1",ocr:"la3 tm2 bi2 dp1 ob1",sap:"la3 tr1 pb1",bcc:"bi3 fa1",pcm:"bi3 fa1",hmc:"bi3 fa2",
   bcu:"bi3 fa1",ske:"tr3",tdm:"tr3 pb2 pm1 da1",bsq:"qu3 gl2 ad2 ha1",ulp:"qu3 gl2 ad2 ha1",hsq:"qu3 gl2 ad1",
   llc:"ha3 ca1",rdl:"ha3 gl2 lb2 ad1 fa1",sht:"gl3 ha2 qu1 ad1",gkm:"gl3 ha1 gm1",abd:"gm3 gl2",add:"ad3",
   scm:"ca3",lpc:"ca3",sp:"ob3 gm2 ab1",dbg:"ab3 ob1",pal:"ob3 ab2",bbp:"pm3 pu2 pb2 da2 tr2",
   ibb:"pu3 pm2 da2 tr2 pb1",cgb:"tr3 pm2 da2 pu1 pb1",ezc:"bi3 fa1",ezs:"tr3",ezp:"bi3 fa1",dbf:"pm3 pu2 pb2 da1",
-  cfh:"pb3 pm2 pu1 da1",czc:"bi3",spc:"bi3",crc:"bi3 fa2",crd:"dp3 tm2",dpo:"la3 pm2 pb2 tr1",mpo:"la3 tr1 pb1",
+  cfh:"pb3 pm2 pu1 da1",czc:"bi3",spc:"bi3",crc:"bi3 fa2",crd:"dp3 tm2",dpo:"la3 pm3 pb2 tr1",mpo:"la3 tr1 pb1",
   mtr:"tr3",hsr:"la3 tm2 tl2 bi2 dp1",kbr:"la3 tm2 dp2 bi2 fa1",barpd:"tr3 fa1",ibpu:"pm3 pb2 tr2 da1 ab1",
   qhe:"gl3 ha1",step:"qu3 gl2 ad1 ca1"};
 const MZN={tu:["Upper traps","Trapèzes (haut)"],tm:["Mid traps & rhomboids","Trapèzes moyens, rhomboïdes"],tl:["Lower traps","Trapèzes (bas)"],
@@ -246,10 +246,12 @@ const MZ_BOX={f:{},b:{}};
 for(const [v,A,c] of [["f",MZ_F,95],["b",MZ_B,285]])for(const [z,d] of A){const n=d.match(/-?[\d.]+/g).map(Number),b=MZ_BOX[v][z]||=[1e9,1e9,-1e9,-1e9];
   for(let i=0;i+1<n.length;i+=2)for(const x of [n[i],2*c-n[i]]){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],n[i+1]);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],n[i+1])}}
 function mzSvg(fill,o={}){
-  const sel=o.sel,half=A=>A.map(([z,d])=>`<path data-z="${z}" d="${d}" style="fill:${z==="x"?MZ_NEU:fill(z)}${sel&&sel===z?";stroke:var(--tx);stroke-width:1.6":""}"/>`).join(""),
+  // Only thumbnails are cropped. Bounds include all control points and a stroke margin.
+  const visible=([z])=>{if(!o.view)return true;const b=MZ_BOX[o.view][z];return b[3]>=o.top-3&&b[1]<=o.bottom+3};
+  const sel=o.sel,half=A=>A.filter(visible).map(([z,d])=>`<path data-z="${z}" d="${d}" style="fill:${z==="x"?MZ_NEU:fill(z)}${sel&&sel===z?";stroke:var(--tx);stroke-width:1.6":""}"/>`).join(""),
     f=o.view!=="b"?`${MZ_HEAD(95)}<g>${half(MZ_F)}</g><g transform="matrix(-1 0 0 1 190 0)">${half(MZ_F)}</g>`:"",
     b=o.view!=="f"?`${MZ_HEAD(285)}<g>${half(MZ_B)}</g><g transform="matrix(-1 0 0 1 570 0)">${half(MZ_B)}</g>`:"";
-  return`<svg class="mzs${o.tap?" mzt":""}" viewBox="${o.vb||"40 16 300 306"}" ${o.tap?`onclick="mzTap(event,'${o.tap}')" role="img"`:`aria-hidden="true"`} ${o.label?`aria-label="${o.label}"`:""} focusable="false">${f}${b}</svg>`}
+  return`<svg class="mzs${o.tap?" mzt":""}" viewBox="${o.vb||"40 16 300 306"}" ${o.tap?`onclick="mzTap(event,'${o.tap}')" role="img"`:o.label?'role="img"':'aria-hidden="true"'} ${o.label?`aria-label="${o.label}"`:""} focusable="false">${f}${b}</svg>`}
 // thumbnail: the side (front or back) where the exercise works most, framed on its main and secondary muscles
 const MZ_TH={};
 function mzThumb(id){if(MZ_TH[id])return MZ_TH[id];
@@ -258,14 +260,14 @@ function mzThumb(id){if(MZ_TH[id])return MZ_TH[id];
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const z of zs){const b=MZ_BOX[v][z];x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}
   if(!zs.length){x0=v==="f"?50:240;x1=x0+90;y0=40;y1=140}
   let w=x1-x0+12,h=y1-y0+12;const cx=(x0+x1)/2,cy=(y0+y1)/2;w=Math.max(w,h*1.2,56);h=w/1.2;
-  return MZ_TH[id]=mzSvg(z=>mzCol(MZ_LT[m[z]||0]),{view:v,vb:`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`})}
-const mzDots=l=>`<b class=mzd>${"●".repeat(l)}<i>${"○".repeat(3-l)}</i></b>`;
+  return MZ_TH[id]=mzSvg(z=>mzCol(MZ_LT[m[z]||0]),{view:v,top:cy-h/2,bottom:cy+h/2,vb:`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`})}
+const mzDots=l=>`<b class=mzd role="img" aria-label="${(li()?["","Aide","Secondaire","Principal"]:["","Assisting","Secondary","Main"])[l]}">${"●".repeat(l)}<i>${"○".repeat(3-l)}</i></b>`;
 // full map of one exercise (A: exercise card; B: a session line opened)
 function mzZoom(id){const m=mzOf(id),fr=li(),zs=Object.keys(m).sort((a,b)=>m[b]-m[a]);
   return`<div class=mzz><div class=mzf>${mzSvg(z=>mzCol(MZ_LT[m[z]||0]),{label:(fr?"Muscles travaillés : ":"Muscles worked: ")+zs.map(mzName).join(", ")})}<div class=mzv><span>${fr?"Face":"Front"}</span><span>${fr?"Dos":"Back"}</span></div></div>
-  <div class=mzl>${zs.map(z=>`<div><span>${mzName(z)}</span>${mzDots(m[z])}</div>`).join("")}<p class=mu>${fr?"●●● principal · ●●○ secondaire · ●○○ aide":"●●● main · ●●○ secondary · ●○○ helps"}</p></div></div>`}
+  <div class=mzl>${zs.map(z=>`<div><span>${mzName(z)}</span>${mzDots(m[z])}</div>`).join("")}<p class=mu>${fr?"●●● principal · ●●○ secondaire · ●○○ aide. Rôles indicatifs selon le geste et l’angle.":"●●● main · ●●○ secondary · ●○○ helps. Roles vary with technique and angle."}</p></div></div>`}
 function mzBtn(ctx,id,cls=""){const open=U.mzx===ctx+":"+id,fr=li();
-  return`<button class="mzb ${cls}" id="mzb-${ctx}-${id}" aria-expanded="${open}" aria-label="${(fr?"Muscles travaillés · ":"Muscles worked · ")+nm(id)}" onclick="mzToggle('${ctx}','${id}')">${mzThumb(id)}</button>`}
+  return`<button class="mzb ${cls}" id="mzb-${ctx}-${id}" aria-controls="mzx-${ctx}-${id}" aria-expanded="${open}" aria-label="${(fr?"Muscles travaillés · ":"Muscles worked · ")+nm(id)}" onclick="mzToggle('${ctx}','${id}')">${mzThumb(id)}</button>`}
 const mzBox=(ctx,id)=>`<div class=mzx id="mzx-${ctx}-${id}">${U.mzx===ctx+":"+id?mzZoom(id):""}</div>`;
 function mzToggle(ctx,id){const key=ctx+":"+id,prev=U.mzx;
   if(prev){const [c,i]=prev.split(":"),box=document.getElementById(`mzx-${c}-${i}`),b=document.getElementById(`mzb-${c}-${i}`);if(box)box.innerHTML="";if(b)b.setAttribute("aria-expanded","false")}
@@ -273,8 +275,8 @@ function mzToggle(ctx,id){const key=ctx+":"+id,prev=U.mzx;
 // ---- maps computed from the plan or the history (C: this workout, 7 days, recovery; D: progress) ----
 let MZ_W=null; // workout shown on the Séance screen, set by today()
 const mzSets=sets=>(Array.isArray(sets)?sets:[]).filter(s=>+s?.r>0).length;
-function mzSession(){const fr=li(),s={},by={},any={};if(!MZ_W||!known(prog(),MZ_W))return null;
-  for(const e of eff(MZ_W).ex){const m=mzOf(e[0]);for(const z in m){s[z]=(s[z]||0)+e[1]*MZ_WT[m[z]];any[z]=1;(by[z]||=[]).push([e[0],m[z]])}}
+function mzSession(){const fr=li(),s={},by={},any={};if(!Array.isArray(MZ_W))return null;
+  for(const e of MZ_W){const m=mzOf(e[0]);for(const z in m){s[z]=(s[z]||0)+e[1]*MZ_WT[m[z]];any[z]=1;(by[z]||=[]).push([e[0],m[z]])}}
   const mx=Math.max(1,...Object.values(s)),top=Object.keys(s).sort((a,b)=>s[b]-s[a])[0];
   return{lg:fr?"Rouge foncé = le muscle le plus sollicité sur toute la séance (séries prévues : principal 1, secondaire ½).":"Dark red = the muscle this workout works most (planned sets: main 1, secondary ½).",
     t:z=>s[z]>0?.25+.75*s[z]/mx:any[z]?.15:0,
@@ -283,41 +285,45 @@ function mzSession(){const fr=li(),s={},by={},any={};if(!MZ_W||!known(prog(),MZ_
 function mzWeek(){const fr=li(),now=Date.now(),c={},by={},ls=D().logs.filter(l=>l.date>now-7*864e5&&l.date<=now),off=ls.filter(l=>l.off).length;let pec=0;
   for(const l of ls)if(!l.off)for(const [id,sets] of Object.entries(l.ex||{})){if(!E[id])continue;const n=mzSets(sets),m=mzOf(id);if(!n)continue;
     pec+=n*MZ_WT[mzPecOf(m)];for(const z in m){c[z]=(c[z]||0)+n*MZ_WT[m[z]];const b=by[z]||={};b[id]=(b[id]||0)+n}}
-  const val=z=>MZ_PEC.includes(z)?pec:c[z]||0,ref=v=>v<10?(fr?"sous le repère de 10":"below the 10-set mark"):v>20?(fr?"au-dessus de 20":"above 20"):(fr?"dans le repère 10–20":"within the 10–20 mark");
+  const ref=v=>v<10?(fr?"sous le repère de 10":"below the 10-set mark"):v>20?(fr?"au-dessus de 20":"above 20"):(fr?"dans le repère 10–20":"within the 10–20 mark");
   const low=MZ_MAIN.map(z=>[z,z==="pec"?pec:c[z]||0]).filter(x=>x[1]<10).sort((a,b)=>a[1]-b[1]);
-  return{lg:fr?"Séries des 7 derniers jours : gris = 0, rouge foncé = 20 et plus (principal 1, secondaire ½). Repère courant : 10 à 20 par muscle.":"Sets in the last 7 days: grey = 0, dark red = 20 or more (main 1, secondary ½). Common mark: 10 to 20 per muscle.",
-    t:z=>Math.min(val(z)/20,1),
-    d:z=>{const v=c[z]||0,main=MZ_MAIN.includes(z)||MZ_PEC.includes(z);return`${f1(v)} ${fr?"séries (7 jours)":"sets (7 days)"}${MZ_PEC.includes(z)?`<br>${fr?"Pectoraux au total":"Whole chest"}${fr?" :":":"} ${f1(pec)} · ${ref(pec)}`:main?` · ${ref(v)}`:""}${by[z]?"<br>"+Object.entries(by[z]).filter(([id])=>mzOf(id)[z]>=2).map(([id,n])=>`${nm(id)} · ${n} ${fr?"séries":"sets"} ${mzDots(mzOf(id)[z])}`).join("<br>"):""}`},
-    sum:()=>(ls.length-off?`<span class=mu>${fr?"Sous 10 séries":"Under 10 sets"}${fr?" :":":"}</span> ${low.length?low.map(([z,v])=>`${mzName(z)} ${f1(v)}`).join(" · "):fr?"aucun":"none"}`:`<span class=mu>${fr?"Aucune séance dans l’appli ces 7 derniers jours.":"No workout in the app in the last 7 days."}</span>`)+(off?`<br><span class=mu>${fr?`${off} séance(s) faite(s) sans l’appli : séries inconnues, non comptées.`:`${off} workout(s) done without the app: sets unknown, not counted.`}</span>`:"")}}
+  const note=(off?`<br><span class=mu>${fr?`${off} séance(s) faite(s) sans l’appli : séries inconnues, non comptées.`:`${off} workout(s) done without the app: sets unknown, not counted.`}</span>`:"");
+  return{lg:fr?"Séries des 7 derniers jours : gris = 0, rouge foncé = 20 et plus (principal 1, secondaire ½). Aide = 0. 10–20 par groupe est un repère indicatif, variable selon le niveau. Pectoraux comptés une seule fois au total.":"Sets in the last 7 days: grey = 0, dark red = 20 or more (main 1, secondary ½). Assistance = 0. 10–20 per group is a rough guide, depending on experience. Each set counts only once for the whole chest.",
+    t:z=>Math.min((c[z]||0)/20,1),
+    d:z=>{const v=c[z]||0,main=MZ_MAIN.includes(z)||MZ_PEC.includes(z);return`${f1(v)} ${fr?"séries (7 jours)":"sets (7 days)"}${MZ_PEC.includes(z)?`<br>${fr?"Pectoraux au total":"Whole chest"}${fr?" :":":"} ${f1(pec)} · ${ref(pec)}`:main?` · ${ref(v)}`:""}${by[z]?"<br>"+Object.entries(by[z]).filter(([id])=>mzOf(id)[z]>=2).map(([id,n])=>`${nm(id)} · ${n} ${fr?"séries":"sets"}${mzOf(id)[z]===2?" × ½":""} ${mzDots(mzOf(id)[z])}`).join("<br>"):""}${note}`},
+    sum:()=>(ls.length-off?`<span class=mu>${fr?"Sous 10 séries":"Under 10 sets"}${fr?" :":":"}</span> ${low.length?low.map(([z,v])=>`${mzName(z)} ${f1(v)}`).join(" · "):fr?"aucun":"none"}`:`<span class=mu>${fr?"Aucune séance dans l’appli ces 7 derniers jours.":"No workout in the app in the last 7 days."}</span>`)+note}}
 // recovery: an estimate, not a measurement. Each workout tires a muscle in proportion to its sets (main 1, secondary ½):
 // 3 such sets or more = fully tired, then it fades linearly over 24 h + 16 h per set, at most 72 h.
 // A workout done without the app counts as 2 sets for every muscle of the groups ticked.
 const MZ_OFF={ch:["pu","pm","pb"],bk:["la","tm","tl","dp"],sh:["da","dl","dp"],ar:["bi","tr","fa"],lg:["qu","ha","ad","ca"],gl:["gl","gm","ha"],co:["ab","ob","lb"]};
 function mzRecovery(){const fr=li(),now=Date.now(),f={},ready={},last={};
-  for(const l of D().logs){if(!(l.date<=now&&now-l.date<96*36e5))continue;const w={};
+  for(const l of D().logs){if(!(l.date<=now&&now-l.date<72*36e5))continue;const w={};
     if(l.off){for(const g of l.mg||[])for(const z of MZ_OFF[g]||[])w[z]=2}
     else for(const [id,sets] of Object.entries(l.ex||{})){if(!E[id])continue;const n=mzSets(sets),m=mzOf(id);for(const z in m)w[z]=(w[z]||0)+n*MZ_WT[m[z]]}
-    for(const z in w){if(!(w[z]>0))continue;const win=Math.min(72,24+16*w[z])*36e5,left=1-(now-l.date)/win;if(left<=0)continue;
-      f[z]=Math.max(f[z]||0,Math.min(1,w[z]/3)*left);ready[z]=Math.max(ready[z]||0,l.date+win);if(!last[z]||l.date>last[z])last[z]=l.date}}
-  const tired=Object.keys(f).filter(z=>f[z]>.15).sort((a,b)=>f[b]-f[a]),h=ms=>Math.max(1,Math.round(ms/36e5));
-  return{lg:fr?"Rouge = encore fatigué, gris = récupéré. Estimation : jusqu’à 72 h selon le nombre de séries, pas une mesure.":"Red = still tired, grey = recovered. Estimate: up to 72 h depending on the sets, not a measurement.",
+    for(const z in w){if(!(w[z]>0))continue;last[z]=Math.max(last[z]||0,l.date);const win=Math.min(72,24+16*w[z])*36e5,left=1-(now-l.date)/win;if(left<=0)continue;
+      f[z]=Math.max(f[z]||0,Math.min(1,w[z]/3)*left);ready[z]=Math.max(ready[z]||0,l.date+win)}}
+  const tired=Object.keys(f).sort((a,b)=>f[b]-f[a]),h=ms=>ms<36e5?"&lt; 1":Math.round(ms/36e5);
+  return{lg:fr?"Rouge = sollicitation récente. Gris = hors fenêtre ou aucune donnée. Repère théorique par séance, 24 h + 16 h par série pondérée, maximum 72 h. Hors appli, 2 séries supposées par muscle coché. La récupération réelle peut varier.":"Red = recent work. Grey = outside the window or no data. Rough guide per workout, 24 h + 16 h per weighted set, up to 72 h. Off-app workouts assume 2 sets per selected muscle. Actual recovery varies.",
     t:z=>f[z]||0,
-    d:z=>last[z]?`${fr?"Travaillé il y a":"Worked"} ${h(now-last[z])} h${fr?"":" ago"} · ${ready[z]>now?(fr?"≈ récupéré dans ":"≈ recovered in ")+h(ready[z]-now)+" h":(fr?"récupéré":"recovered")}`:`<span class=mu>${fr?"Pas de fatigue estimée (rien ces 3 derniers jours).":"No estimated fatigue (nothing in the last 3 days)."}</span>`,
-    sum:()=>`<span class=mu>${fr?"Encore fatigués":"Still tired"}${fr?" :":":"}</span> ${tired.length?tired.map(mzName).join(", "):fr?"aucun, tout est récupéré":"none, all recovered"}`}}
+    d:z=>last[z]?`${fr?"Travaillé il y a":"Worked"} ${h(now-last[z])} h${fr?"":" ago"} · ${ready[z]>now?(fr?"fin du repère dans ≈ ":"window ends in ≈ ")+h(ready[z]-now)+" h":(fr?"fenêtre terminée":"window ended")}`:`<span class=mu>${fr?"Aucune série comptée ces 3 derniers jours.":"No sets counted in the last 3 days."}</span>`,
+    sum:()=>`<span class=mu>${fr?"Fenêtre en cours":"Active window"}${fr?" :":":"}</span> ${tired.length?tired.map(mzName).join(", "):fr?"aucune":"none"}`}}
 // progress: per exercise, the best estimated 1-rep max (e1) of each workout on the machine used most, over the period
 // chosen on this screen; the trend = mean of the last 2 workouts vs the first 2 (≥ 3 workouts over ≥ 14 days).
 // Counterweight machines (less assistance = better), timed holds and sets without load are left out.
 function mzTrend(id,L){if(isT(id))return null;const byM={};
-  for(const l of L)if(!l.off&&l.ex&&l.ex[id])for(const m of machsIn(l,id)){if(oneOff(m)||asOf(id,m))continue;const b=bestSet(setsOn(l,id,m));if(b)(byM[m]||=[]).push({x:l.date,v:b.v})}
-  const best=Object.values(byM).sort((a,b)=>b.length-a.length||b.at(-1).x-a.at(-1).x)[0];if(!best||best.length<3)return null;
-  const p=[...best].sort((a,b)=>a.x-b.x);if(p.at(-1).x-p[0].x<14*864e5)return null;
+  for(const l of L)if(!l.off&&!l.back&&l.date<=Date.now()&&l.ex&&l.ex[id])for(const m of machsIn(l,id)){if(oneOff(m)||asOf(id,m))continue;const b=bestSet(rqWork(setsOn(l,id,m)));if(b)(byM[m]||=[]).push({x:l.date,v:b.v})}
+  const p=Object.values(byM).map(a=>a.sort((x,y)=>x.x-y.x))
+    .filter(a=>a.length>=3&&a.at(-1).x-a[0].x>=14*864e5)
+    .sort((a,b)=>b.length-a.length||b.at(-1).x-a.at(-1).x)[0];
+  if(!p)return null;
   const a=(p[0].v+p[1].v)/2,z=(p.at(-1).v+p.at(-2).v)/2;return a>0?{pct:(z-a)/a*100,n:p.length}:null}
 function mzProgress(){const fr=li(),L=D().logs.filter(l=>inP(l.date)),tr={},s={},wt={},by={};
   for(const id of new Set(L.flatMap(l=>Object.keys(l.ex||{}))))if(E[id]){const r=mzTrend(id,L);if(r)tr[id]=r}
   for(const [id,r] of Object.entries(tr)){const m=mzOf(id);for(const z in m){const k=MZ_WT[m[z]];if(!k)continue;s[z]=(s[z]||0)+k*r.pct;wt[z]=(wt[z]||0)+k;(by[z]||=[]).push(id)}}
-  const pc=z=>wt[z]?s[z]/wt[z]:null,sg=v=>(v>0?"+":v<0?"−":"±")+Math.abs(Math.round(v))+" %",
+  const pc=z=>wt[z]?Number((s[z]/wt[z]).toFixed(9)):null,
+    sg=v=>{const n=Math.round(Math.abs(v)*10)/10;return(n===0?"±":v>0?"+":"−")+(n===2.5&&Math.abs(v)<2.5?"< "+f1(n):f1(n))+" %"},
     up=Object.keys(wt).filter(z=>pc(z)>=2.5).sort((a,b)=>pc(b)-pc(a)),dn=Object.keys(wt).filter(z=>pc(z)<=-2.5).sort((a,b)=>pc(a)-pc(b));
-  return{lg:fr?"Vert = charges en hausse, ambre = en baisse, gris = stable (±2,5 %), estompé = pas assez de séances. Selon la période choisie plus haut.":"Green = loads going up, amber = going down, grey = steady (±2.5 %), faded = not enough workouts. Over the period chosen above.",
+  return{lg:fr?"Force estimée sur la période, pas gain de muscle. Vert dès +2,5 %, ambre dès −2,5 %, gris entre les deux, estompé si données insuffisantes. Meilleur 1RM estimé par séance (Epley, 15 reps max), 2 dernières contre 2 premières sur la machine admissible la plus utilisée. Séances libres incluses, adaptations dos et séries bonus exclues. Une semaine légère peut fausser la tendance.":"Estimated strength over this period, not muscle growth. Green from +2.5%, amber from −2.5%, grey in between, faded for insufficient data. Best estimated 1RM per workout (Epley, reps capped at 15), last two vs first two on the most used eligible machine. Custom workouts included, back adjustments and extra sets excluded. Deloads can distort trends.",
     fill:z=>{const v=pc(z);return v==null?MZ_NEU:v>=2.5?mzCol(.35+.65*Math.min(v,15)/15,[25,173,120]):v<=-2.5?mzCol(.35+.65*Math.min(-v,15)/15,[230,150,30]):mzCol(0)},
     d:z=>{const v=pc(z);return v==null?`<span class=mu>${fr?"Pas assez de séances : il faut 3 séances sur au moins 2 semaines, sur la même machine.":"Not enough workouts: 3 workouts over at least 2 weeks, on the same machine."}</span>`:
       `${sg(v)} ${fr?"(moyenne des exercices, principal compté double)":"(mean of the exercises, main counted twice)"}<br>${by[z].sort((a,b)=>tr[b].pct-tr[a].pct).map(id=>`${nm(id)} ${sg(tr[id].pct)} ${mzDots(mzOf(id)[z])}`).join("<br>")}`},
@@ -328,10 +334,22 @@ function mzPanel(ctx){const modes=MZ_MODES[ctx],k=li();U.mzm||={};U.mzs||={};con
   if(!data)return"";const sel=U.mzs[ctx],fill=data.fill||(z=>mzCol(data.t(z)));
   return`<div class="sg mzm">${modes.map(([v,l])=>`<button class="${v===cur[0]?"on":""}" aria-pressed="${v===cur[0]}" onclick="mzMode('${ctx}','${v}')">${l[k]}</button>`).join("")}</div>
   <p class="mu mzlg">${data.lg}</p>${mzSvg(fill,{tap:ctx,sel,label:cur[1][k]})}<div class=mzv><span>${k?"Face":"Front"}</span><span>${k?"Dos":"Back"}</span></div>
+  <select class=mzsel aria-label="${k?"Choisir un muscle":"Choose a muscle"}" oninput="mzChoose('${ctx}',this.value)">
+  <option value="">${k?"Vue d’ensemble":"Overview"}</option>${Object.keys(MZN).map(z=>`<option value="${z}" ${sel===z?"selected":""}>${mzName(z)}</option>`).join("")}</select>
   <div class=mzdt aria-live="polite">${sel&&MZN[sel]?`<b>${mzName(sel)}</b><br>${data.d(sel)}`:`${data.sum()}<br><span class=mu>${k?"Touche un muscle pour le détail.":"Tap a muscle for details."}</span>`}</div>`}
 function mzRe(ctx){const el=document.getElementById("mz-"+ctx);if(el)el.innerHTML=mzPanel(ctx)}
-function mzMode(ctx,v){(U.mzm||={})[ctx]=v;mzRe(ctx)}
-function mzTap(ev,ctx){const z=ev.target?.closest?.("[data-z]")?.dataset.z;U.mzs||={};U.mzs[ctx]=z&&z!=="x"&&MZN[z]&&U.mzs[ctx]!==z?z:null;mzRe(ctx)}
+function mzMode(ctx,v){const el=document.getElementById("mz-"+ctx),focus=el?.contains(document.activeElement);
+  (U.mzm||={})[ctx]=v;mzRe(ctx);if(focus)el.querySelector(".mzm .on")?.focus({preventScroll:true})}
+function mzChoose(ctx,z){
+  const el=document.getElementById("mz-"+ctx);if(!el)return;
+  U.mzs[ctx]=known(MZN,z)?z:null;
+  // Keep the native picker and the live region mounted for keyboard and VoiceOver.
+  const tmp=document.createElement("div");tmp.innerHTML=mzPanel(ctx);
+  el.querySelector("svg").replaceWith(tmp.querySelector("svg"));
+  el.querySelector(".mzsel").value=U.mzs[ctx]||"";
+  el.querySelector(".mzdt").innerHTML=tmp.querySelector(".mzdt").innerHTML
+}
+function mzTap(ev,ctx){const z=ev.target?.closest?.("[data-z]")?.dataset.z;mzChoose(ctx,z!==U.mzs[ctx]?z:null)}
 const mzCard=()=>`<div class="c mzc"><b>${li()?"Carte des muscles":"Muscle map"}</b><div id=mz-pg>${mzPanel("pg")}</div></div>`;
 const EQ={M:["Machine","Machine"],DB:["Dumbbells","Haltères"],C:["Cable","Poulie"],BW:["Bodyweight","Poids du corps"],SM:["Smith machine","Smith machine"],BB:["Barbell + rack","Barre + rack"],EZ:["EZ bar","Barre EZ"],KB:["Kettlebells","Kettlebells"]},LV=[["Beginner","Débutant"],["Intermediate","Intermédiaire"]];
 const P={M:{A:{n:["Shoulders & Chest","Épaules & Pecs"],y:["Priority muscles first while fresh. All supported: no spinal loading.","Muscles prioritaires en premier, frais. Tout est guidé ou avec dossier : pas de charge sur la colonne."],ex:[["ms",3,8,12,120,2,2.5],["idp",3,8,12,120,2,2],["clr",4,12,15,60,1,1.25],["pd",3,12,15,75,1,2.5],["rpd",3,10,15,60,1,2.5],["bcc",3,10,12,60,1,1]]},
@@ -2793,7 +2811,7 @@ function previewWarm(p){
     ${[p.g,...p.wu].map(id=>`<div class=preview><span>${nmW(id)}</span>${previewMotion(id)}</div>`).join("")}</details>`
 }
 function today(){const d=D(),k=li();if(U.sum)return workoutSummary();if(cur())return lostCard()+activeWorkout();if(U.chk)return checkIn(U.chk);if(U.free)return freeEditor();if(geoOn())setTimeout(geoCheck,0);
-const fx=flexOn()?wkPlan():null,wd=fx?fx.next:wkd(),picks=fx?[...new Set([...freqT()[fx.n],...fx.plan])]:[...base3()],w=(U.pick&&known(prog(),U.pick)?U.pick:null)||wd||picks[0],c=prog()[w],ef=eff(w),nn=nut();if(!picks.includes(w))picks.push(w);MZ_W=w;
+const fx=flexOn()?wkPlan():null,wd=fx?fx.next:wkd(),picks=fx?[...new Set([...freqT()[fx.n],...fx.plan])]:[...base3()],w=(U.pick&&known(prog(),U.pick)?U.pick:null)||wd||picks[0],c=prog()[w],ef=eff(w),nn=nut();if(!picks.includes(w))picks.push(w);MZ_W=ef.ex;
 const head=fx?(wd?(fx.trainedToday?t("wfTodayDone"):t("wfNext"))+" : "+wl(wd)+" — "+prog()[wd].n[k]:fx.done.length>=fx.n?t("wfDone")(fx.done.length,fx.n):t("wfNoDay")):wd?t("tod")+" : "+wl(wd)+" — "+prog()[wd].n[k]:t("recday");
 return`<h1>${t("hi")}</h1><p class=mu>${head}</p>${undoLine()}${bkRemind()}${geoCard()}${gearNewCard()}${wfAsk()}${fx?wkCard(fx):""}${(()=>{const m=!fx&&wd?fixMissed():null;return m&&m!==wd?`<div class="c r fxm"><span style="flex:1">${t("fxMissed")(wl(m)+" "+prog()[m].n[k])}</span>${w!==m?`<button onclick="U.pick='${m}';go()">${t("fxDo")(wl(m))}</button>`:""}</div>`:""})()}${gymLine()}<div id=preview>${U.fromPlan!=null?`<button class="hb returnbtn" onclick="backToPlan()">← ${t("plan")}</button>`:""}<div class=r style="flex-wrap:wrap">${picks.map(x=>`<button class="${x==w?"p":""}" aria-pressed="${x===w}" onclick="chooseDay('${x}')">${picks.includes("L")&&picks.includes("B")&&k?(x==="B"?"B · ABC":x==="L"?"B · Bas":wl(x)):wl(x)}</button>`).join("")}${pickExtras()}</div>${chooserPanel()}${ef.unavailable?`<div class=c><h2>${c.n[k]}</h2><p role=status>${t(ef.tooShort?"tooLittle":"noPlan")}</p><button class=w onclick="fromToday('set')">${t("editProfile")}</button></div>`:`<div class=c><h2>${c.n[k]}</h2><p class=mu>${t("selectionMode")} <button class=hb onclick="fromToday('set','varc')">${t("var_"+vmode())}</button></p>${previewWarm(ef)}${ef.ex.map((e,i)=>{const o=e[7]??i,id=e[0],g=sug(id,e,w),sl=slotOf(w,o),fresh=d.logs.length>0&&!d.logs.some(l=>l.ex[id]);return`<div class="exl preview" data-planned="${id}">${mzBtn("pv",id)}<span>${nm(id)}${bkTag(id)} <span class=mu>${e[1]}×${e[2]}–${e[3]}${isT(id)?' s':''}${g.goal?"<br>🎯 "+g.goal:g.w>0?" · "+fw(g.w)+" kg":""}</span>${d.sub[w+o]===id?` <span class=xtg title="${t("pinT")}">📌</span>`:""}${sl&&sl[1]==="m"&&vmode()!=="fix"?` <span class=xtg>${t("mainT")}</span>`:""}${fresh?` <span class="xtg nw">${t("newT")}</span>`:""}${e[8]?` <span class=xtg>🔁 ${t("ssT")}</span>`:""}</span>${previewMotion(id)}</div>${mzBox("pv",id)}`}).join("")}${ef.cm?`<div>🚶 ${t("cdT")} <span class=mu>${ef.cm} min</span></div>`:""}<p class=mu>${t("durE")(ef.dur,ef.wm)}${ef.ss?" "+t("ssS"):""}${ef.red?" "+t("redS")(+d.pf.time||60):""}${ef.cut?" "+t("trim")(ef.cut,+d.pf.time||60):""}${ef.add?" "+t("addS"):""}${ef.bon?" "+t("bonS")(ef.bon):""}${d.pf.lvl=="beg"?" "+t("begx"):""}</p>${vmode()!=="fix"?`<button class="w rr" onclick="reroll('${w}')">🎲 ${t("reroll")}</button><p class=mu>${vmode()==="bal"?t("blkL")(fd(blkInfo().end))+" ":""}${t("rrX")}</p>`:""}${ef.missing.length?`<p class=mu>${t("missingSlots")}: ${ef.missing.map(o=>nm(slotOf(w,o)[2])).join(", ")}</p>`:""}${budgetPanel(ef)}<button class="p w" onclick="begin('${w}')">${t("start")}</button><button class="lnk offl" onclick="offOpen('${w}')">${t("offToday")}</button><details class=mzp ${U.mzo?"open":""} ontoggle="U.mzo=this.open"><summary>🗺️ ${k?"Carte des muscles de la séance":"Muscle map of this workout"}</summary><div id=mz-pv>${mzPanel("pv")}</div></details></div>`}</div>${nn?`<div class=c><span class=ts>${t("todN")(nn.kc.toLocaleString(S.lg),nn.P)}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`:`<div class=c><span class=mu>${t("nutNo2")}</span> <a href=# onclick="fromToday('set');return false" class=mu>${t("more")}</a></div>`}<div class=c>${fx?`<b>${fx.done.length}/${fx.n}</b> <span class=mu>${t("wfThisWk")} · `:`<b>${d.logs.filter(l=>Date.now()-l.date<6048e5).length}/3</b> <span class=mu>${t("wk7")} · `}${d.logs.length} ${t("totalLogs")} · 🔥 ${streak()} ${t("streak")}</span></div>`}
 function planShortcuts(){
@@ -4103,7 +4121,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-15a";
+const VER="2026-12-15b";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}

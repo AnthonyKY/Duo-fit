@@ -117,9 +117,9 @@ await add(10,'C',{},{off:1,mg:['gl']});    // glutes: off-app estimate (2 sets �
 const rc=await E(()=>{navigate('prg');U.mzm.pg='r';mzRe('pg');const s=document.getElementById('mz-pg').textContent,r=mzRecovery(),
   det=z=>{mzTap({target:document.querySelector(`#mz-pg path[data-z="${z}"]`)},'pg');const t=document.querySelector('#mz-pg .mzdt').textContent;U.mzs.pg=null;return t};
   return{s,pu:r.t('pu'),la:r.t('la'),gl:r.t('gl'),dpu:det('pu'),dla:det('la'),dgl:det('gl')}});
-ok(tag+'7. 20 h after 3 main sets the upper chest is still tired, ≈ 52 h to go',rc.pu>.6&&rc.pu<.8&&rc.dpu.includes('il y a 20 h')&&rc.dpu.includes('≈ récupéré dans 52 h'),JSON.stringify(rc));
-ok(tag+'7. 80 h after, the lats are recovered (no fatigue left)',rc.la===0&&rc.dla.includes('Pas de fatigue estimée'),rc.dla);
-ok(tag+'7. A workout without the app counts as an estimate on the groups ticked',rc.gl>0&&rc.dgl.includes('il y a 10 h')&&rc.s.includes('Encore fatigués')&&rc.s.includes('Fessiers'),rc.dgl+' / '+rc.s);
+ok(tag+'7. 20 h after 3 main sets the upper chest is still tired, ≈ 52 h to go',rc.pu>.6&&rc.pu<.8&&rc.dpu.includes('il y a 20 h')&&rc.dpu.includes('fin du repère dans ≈ 52 h'),JSON.stringify(rc));
+ok(tag+'7. 80 h after, the lats are recovered (no fatigue left)',rc.la===0&&rc.dla.includes('Aucune série comptée ces 3 derniers jours'),rc.dla);
+ok(tag+'7. A workout without the app counts as an estimate on the groups ticked',rc.gl>0&&rc.dgl.includes('il y a 10 h')&&rc.s.includes('Fenêtre en cours')&&rc.s.includes('Fessiers'),rc.dgl+' / '+rc.s);
 
 // ===== 8. progress
 await reset();
@@ -132,11 +132,11 @@ const pr=await E(()=>{navigate('prg');U.mzm.pg='p';mzRe('pg');const L=D().logs.f
   const t=Object.fromEntries(['fdp','lp','ms','csr','apu'].map(id=>[id,mzTrend(id,L)]));const s=document.getElementById('mz-pg').textContent;
   const det=z=>{mzTap({target:document.querySelector(`#mz-pg path[data-z="${z}"]`)},'pg');const x=document.querySelector('#mz-pg .mzdt').textContent;U.mzs.pg=null;return x};
   const fill=mzProgress().fill;return{t,s,pm:det('pm'),qu:det('qu'),tm:det('tm'),da:det('da'),fpm:fill('pm'),fqu:fill('qu'),fda:fill('da')}});
-ok(tag+'8. Chest press going up (first two 41 → last two 47 kg): middle chest green, +15 %',Math.round(pr.t.fdp.pct)===15&&pr.pm.includes('+15 %')&&/rgb\(\d+,1[5-7]\d,/.test(pr.fpm),JSON.stringify(pr.t.fdp)+' '+pr.pm+' '+pr.fpm);
+ok(tag+'8. Chest press going up (first two 41 → last two 47 kg): middle chest green, +14,6 %',Math.round(pr.t.fdp.pct)===15&&pr.pm.includes('+14,6 %')&&/rgb\(\d+,1[5-7]\d,/.test(pr.fpm),JSON.stringify(pr.t.fdp)+' '+pr.pm+' '+pr.fpm);
 ok(tag+'8. Leg press going down: quads amber, listed under "En baisse"',pr.t.lp.pct<-2.5&&pr.qu.includes('Presse à cuisses −')&&pr.s.includes('En baisse : Quadriceps')&&/^rgb\(2[0-3]\d,1[3-5]\d,/.test(pr.fqu),pr.s+' '+pr.fqu);
 ok(tag+'8. Fewer than 3 workouts: not enough (mid back has only the 2 rows)',pr.t.csr===null&&pr.tm.includes('Pas assez de séances'),pr.tm);
 ok(tag+'8. Counterweight machine left out (less assistance is better, not a drop)',pr.t.apu===null,JSON.stringify(pr.t.apu));
-ok(tag+'8. Steady shoulder press counts ±0 % in the front delts (with the chest press as secondary)',Math.abs(pr.t.ms.pct)<.01&&pr.da.includes('Développé épaules machine ±0 %')&&pr.da.includes('Développé couché haltères +15 %'),pr.da);
+ok(tag+'8. Steady shoulder press counts ±0 % in the front delts (with the chest press as secondary)',Math.abs(pr.t.ms.pct)<.01&&pr.da.includes('Développé épaules machine ±0 %')&&pr.da.includes('Développé couché haltères +14,6 %'),pr.da);
 await reset();await add(24*20,'C',{lp:S3(100,12,12,12)},{ms:{lp:['once','once','once']}});await add(24*12,'C',{lp:S3(100,12,12,12)},{ms:{lp:['once','once','once']}});await add(24*2,'C',{lp:S3(140,12,12,12)},{ms:{lp:['once','once','once']}});
 ok(tag+'8. "Juste aujourd’hui" machines are left out of the trend',await E(()=>mzTrend('lp',D().logs)===null));
 
@@ -147,7 +147,7 @@ const saved=await E(()=>{save();return localStorage.getItem('duofit')});
 await E(()=>{U.tab='today';U.pick='A';go();for(const b of document.querySelectorAll('.mzb'))b.click();const d=document.querySelector('details.mzp');d.open=true;
   for(const m of['s','r']){mzMode('pv',m);for(const z of Object.keys(MZN)){const el=document.querySelector(`#mz-pv path[data-z="${z}"]`);if(el)mzTap({target:el},'pv')}}
   navigate('prg');for(const m of['w','r','p']){mzMode('pg',m);for(const z of Object.keys(MZN)){const el=document.querySelector(`#mz-pg path[data-z="${z}"]`);if(el)mzTap({target:el},'pg')}}
-  navigate('lib');for(const b of [...document.querySelectorAll('#ll .mzb')].slice(0,10))b.click()});
+  navigate('lib');for(const b of [...document.querySelectorAll('#ll .mzb')])b.click()});
 ok(tag+'9. Showing and tapping every map changes nothing saved',await E(()=>localStorage.getItem('duofit'))===saved);
 ok(tag+'9. Opening the app with maps did not touch the original store either',await E(()=>{const s=JSON.parse(localStorage.getItem('duofit'));return Array.isArray(s.d.M.logs)&&!JSON.stringify(s).includes('"mz')}));
 const en=await E(()=>{S.lg='en';U.mzs={};navigate('prg');U.mzm.pg='w';mzRe('pg');const t=document.querySelector('.mzc').textContent;const all=[];
@@ -164,6 +164,67 @@ const elle=await E(()=>{S.p='F';U.tab='today';U.pick='A';go();const n=document.q
 ok(tag+'9. Elle: thumbnails on her workout and her own map in Progrès',elle.n===elle.rows&&elle.rows>0&&elle.card,JSON.stringify(elle));
 const wide=await E(()=>{const r=[];for(const t of ['today','prg','lib']){navigate(t);if(t==='today'){const d=document.querySelector('details.mzp');if(d)d.open=true;const b=document.querySelector('.mzb');b&&b.click()}r.push(document.documentElement.scrollWidth<=innerWidth)}return r});
 ok(tag+'9. No horizontal overflow on Séance, Progrès, Exercices with the maps open',wide.every(Boolean),JSON.stringify(wide));
+// ===== 10. Review of #33. Storage calls as well as end state, including stale draw and deferred saves.
+await reset();
+await E(()=>{U.pick='A';go()});
+await p.clock.runFor(50);
+await E(()=>{D().draw={};draw.pend=0;
+  window.spy33={set:Storage.prototype.setItem,remove:Storage.prototype.removeItem,clear:Storage.prototype.clear,writes:0,raw:JSON.stringify(localStorage)};
+  for(const [k,fn] of [['setItem','set'],['removeItem','remove'],['clear','clear']])Storage.prototype[k]=function(...args){spy33.writes++;return spy33[fn].apply(this,args)};
+  const d=document.querySelector('details.mzp');d.open=true;
+  for(const m of ['r','s'])mzMode('pv',m);
+  for(const b of document.querySelectorAll('#preview .mzb'))b.click();
+  for(const key of Object.keys(MZN))mzChoose('pv',key);
+});
+await p.clock.runFor(50);
+const rw=await E(()=>{const a=spy33;Object.assign(Storage.prototype,{setItem:a.set,removeItem:a.remove,clear:a.clear});delete window.spy33;
+  return [a.writes,a.raw===JSON.stringify(localStorage),Object.keys(D().draw).length,draw.pend]});
+ok(tag+'10. Map interaction never draws, schedules or performs a write',rw[0]===0&&rw[1]&&!rw[2]&&!rw[3],JSON.stringify(rw));
+ok(tag+'10. Hip extension, low-elbow row and DB pullover follow the described variants',await E(()=>mzOf('bex').ha===3&&mzOf('bex').lb===2&&mzOf('sdr').la===3&&mzOf('sdr').tm===2&&mzOf('dpo').pm===3&&mzOf('dpo').la===3));
+await reset();
+await add(2,'A',{cfh:S3(20,10,10,10)},{free:1});await add(168,'A',{idp:[[20,10]]});await add(-1,'A',{idp:[[20,10]]});
+await add(2,'B',{},{off:1,mg:['ch']});
+const pec=await E(()=>{const w=mzWeek();return [w.t('pu'),w.t('pm'),w.t('pb'),w.d('pm')]});
+ok(tag+'10. Free session, rolling 7-day boundary, future ignored and distinct chest intensities',pec[0]===0&&pec[1]===1.5/20&&pec[2]===3/20,JSON.stringify(pec));
+ok(tag+'10. Weighted detail shows half credit, chest total and excluded off-app sets together',pec[3].includes('3 séries × ½')&&pec[3].includes('Pectoraux au total : 3')&&pec[3].includes('non comptées'),pec[3]);
+await reset();
+await add(48,'C',{le:[[30,8]]});await add(65,'A',{idp:S3(30,8,8,8)});await add(0,'C',{slc:[[20,8]]});
+const rec33=await E(()=>{const a=mzRecovery();return [a.d('qu'),a.t('qu'),a.d('pu'),a.sum(),a.d('ha')]});
+ok(tag+'10. Expired 40-hour estimate preserves a session 48 h ago',!rec33[1]&&rec33[0].includes('48 h')&&rec33[0].includes('terminée'),rec33[0]);
+ok(tag+'10. Active 7-hour remainder in summary and detail',rec33[2].includes('7 h')&&rec33[3].includes('Pecs (haut)'),rec33[3]);
+ok(tag+'10. Recent workout is less than an hour old',rec33[4].includes('&lt; 1 h'),rec33[4]);
+await reset();
+const trend33=await E(()=>{
+  const log=(days,w,m='m1',extra={})=>({date:Date.now()-days*864e5,ex:{lp:[{w,r:10}]},mc:{lp:m},...extra});
+  const base=[log(21,100),log(14,100),log(7,105,'m1',{free:1})],short=[1,2,3,4].map(d=>log(d,200,'m2'));
+  const all=[...short,...base,log(-1,180),log(5,45,'m1',{back:1}),log(6,140,'m1',{ex:{lp:[{w:140,r:10,add:1}]}})];
+  const chosen=mzTrend('lp',all),only=mzTrend('lp',base.concat(all.slice(-3)));
+  D().logs=base;const up=mzProgress();D().logs=[...base.slice(0,2),log(7,95)];const dn=mzProgress();
+  D().logs=[];return [chosen,only,up.sum(),dn.sum(),mzTrend('lp',short),mzTrend('lp',[...base,log(1,150,'m1',{back:2})])];
+});
+ok(tag+'10. Most-used eligible machine, unsorted input, 14 days inclusive',trend33[0]?.n===3&&Math.abs(trend33[0].pct-2.5)<1e-8&&!trend33[4],JSON.stringify(trend33));
+ok(tag+'10. Back adjustments, future and extra sets excluded, free workout counted',trend33[1]?.n===3&&trend33[5]?.n===3&&Math.abs(trend33[1].pct-2.5)<1e-8,JSON.stringify(trend33));
+ok(tag+'10. Both exact thresholds have a sign and consistent precision',trend33[2].includes('Quadriceps +2,5 %')&&trend33[3].includes('Quadriceps −2,5 %'),trend33.slice(2,4).join(' / '));
+await reset();
+const themes=await E(()=>{S.p='F';D().pf.split='ulu';D().pf.flex=0;D().pf.gearSeen=true;const res=[];
+  for(const theme of ['light','dark'])for(const w of ['U','L','V']){
+    U.tab='today';U.pick=w;U.mzo=false;go();document.documentElement.dataset.theme=theme;
+    const c=document.querySelector('#preview button.p.w'),d=document.querySelector('details.mzp');
+    c.scrollIntoView({block:'center',behavior:'instant'});const r=c.getBoundingClientRect();
+    const seen=c.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    res.push([theme,w,seen,!d.open&&d.getBoundingClientRect().top>=r.bottom,document.documentElement.scrollWidth<=innerWidth,
+      JSON.stringify([...document.querySelectorAll('.exl[data-planned]')].map(e=>e.dataset.planned))===JSON.stringify(eff(w).ex.map(e=>e[0])),
+      getComputedStyle(document.documentElement).getPropertyValue('--cd')]);
+  }return res});
+ok(tag+'10. Elle U/L/V on both themes: actual exercises, start reachable above collapsed map',themes.every(x=>x.slice(2,6).every(Boolean))&&themes[0][6]!==themes[3][6],JSON.stringify(themes));
+await E(()=>{navigate('prg');const select=document.querySelector('#mz-pg .mzsel');select.focus();select.value='tm';select.dispatchEvent(new Event('input',{bubbles:true}))});
+ok(tag+'10. All 22 regions have an accessible alternative, focus survives selection',await E(()=>{const q=document.querySelector('#mz-pg .mzsel');return q===document.activeElement&&q.options.length===23&&q.getAttribute('aria-label')&&q.value==='tm'&&document.querySelector('#mz-pg .mzdt').textContent.includes(mzName('tm'))}));
+const stamp=Date.now();
+const cost=await E(()=>{navigate('lib');const buttons=[...document.querySelectorAll('#ll .mzb')];const h=document.getElementById('ll').offsetHeight;
+  const paths=document.querySelectorAll('#ll .mzb path').length;
+  return {h,paths,n:buttons.length,named:buttons.every(b=>b.getAttribute('aria-label')&&document.getElementById(b.getAttribute('aria-controls'))),roles:['en','fr'].every(l=>{S.lg=l;buttons[0].click();const el=document.querySelector('#ll .mzd');const valid=el?.getAttribute('aria-label')===(l==='en'?'Main':'Principal');buttons[0].click();return valid})}});
+console.log('Library render + layout + 2 toggles (host ms): '+(Date.now()-stamp));
+ok(tag+'10. Library path budget and named controls, translated levels',cost.n>=84&&cost.h>0&&cost.paths<=cost.n*24&&cost.named&&cost.roles,JSON.stringify(cost));
 ok(tag+'No page error',!errs.length,errs.join(' | '));
 await ctx.close()}
 await b.close();server.close();console.log(`${R.length-fails}/${R.length} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});
