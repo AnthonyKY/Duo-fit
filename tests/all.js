@@ -118,8 +118,8 @@ for(const per of ['4 sem','3 mois','Tout']){await tap(p.locator(`.pf button:text
 let ttIssues=[];const nc=await p.locator('.ch').count();for(let i=0;i<nc;i++){const svg=p.locator('.ch svg').nth(i);await svg.scrollIntoViewIfNeeded();const bb=await svg.boundingBox();await p.mouse.move(bb.x+bb.width*.7,bb.y+bb.height*.5);const t=await p.locator('.ch .tt').nth(i).textContent();if(!t||/undefined|NaN/.test(t))ttIssues.push(i+':'+t)}
 ok(`Tooltips on all ${nc} charts`,!ttIssues.length,ttIssues.join(','));
 // every exercise selectable in strength chart
-const opts=await p.locator('#v select').first().locator('option').count();let selIssues=[];for(let i=0;i<opts;i++){const v=await p.locator('#v select').first().locator('option').nth(i).getAttribute('value');await p.locator('#v select').first().selectOption(v);const t=await txt();if(/NaN|undefined/.test(t))selIssues.push(v)}
-ok(`Strength chart works for all ${opts} exercises`,!selIssues.length,selIssues.join(','));
+const opts=await p.locator('#strength-exercise').locator('option').count();let selIssues=[];for(let i=0;i<opts;i++){const v=await p.locator('#strength-exercise').locator('option').nth(i).getAttribute('value');await p.locator('#strength-exercise').selectOption(v);const t=await txt();if(/NaN|undefined/.test(t))selIssues.push(v)}
+ok(`Strength chart works for all ${opts} exercises`,opts>0&&!selIssues.length,selIssues.join(','));
 
 // ===== 9. Export / bad import / corrupted storage =====
 await nav(5);await tap(p.locator('button:text-is("Exporter")'));const js=await p.inputValue('#jx');ok('Export produces JSON with both profiles',JSON.parse(js).d.M.logs.length==3);

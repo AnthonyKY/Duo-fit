@@ -211,7 +211,7 @@ const MZ={ms:"da3 dl2 tr2 tu1 pu1",dsp:"da3 dl2 tr2 tu1 pu1",idp:"pu3 pm2 da2 tr
   llc:"ha3 ca1",rdl:"ha3 gl2 lb2 ad1 fa1",sht:"gl3 ha2 qu1 ad1",gkm:"gl3 ha1 gm1",abd:"gm3 gl2",add:"ad3",
   scm:"ca3",lpc:"ca3",sp:"ob3 gm2 ab1",dbg:"ab3 ob1",pal:"ob3 ab2",bbp:"pm3 pu2 pb2 da2 tr2",
   ibb:"pu3 pm2 da2 tr2 pb1",cgb:"tr3 pm2 da2 pu1 pb1",ezc:"bi3 fa1",ezs:"tr3",ezp:"bi3 fa1",dbf:"pm3 pu2 pb2 da1",
-  cfh:"pb3 pm2 pu1 da1",czc:"bi3",spc:"bi3",crc:"bi3 fa2",crd:"dp3 tm2",dpo:"la3 pm3 pb2 tr1",mpo:"la3 tr1 pb1",
+  cfh:"pb3 pm2 pu1 da1",czc:"bi3",spc:"bi3",crc:"bi3 fa2",crd:"dp3 tm2",dpo:"pm3 la3 pu2 pb2 tr2",mpo:"la3 tr1 pb1",
   mtr:"tr3",hsr:"la3 tm2 tl2 bi2 dp1",kbr:"la3 tm2 dp2 bi2 fa1",barpd:"tr3 fa1",ibpu:"pm3 pb2 tr2 da1 ab1",
   qhe:"gl3 ha1",step:"qu3 gl2 ad1 ca1"};
 const MZN={tu:["Upper traps","Trapèzes (haut)"],tm:["Mid traps & rhomboids","Trapèzes moyens, rhomboïdes"],tl:["Lower traps","Trapèzes (bas)"],
@@ -303,15 +303,15 @@ function mzRecovery(){const fr=li(),now=Date.now(),f={},ready={},last={};
     for(const z in w){if(!(w[z]>0))continue;last[z]=Math.max(last[z]||0,l.date);const win=Math.min(72,24+16*w[z])*36e5,left=1-(now-l.date)/win;if(left<=0)continue;
       f[z]=Math.max(f[z]||0,Math.min(1,w[z]/3)*left);ready[z]=Math.max(ready[z]||0,l.date+win)}}
   const tired=Object.keys(f).sort((a,b)=>f[b]-f[a]),h=ms=>ms<36e5?"&lt; 1":Math.round(ms/36e5);
-  return{lg:fr?"Rouge = sollicitation récente. Gris = hors fenêtre ou aucune donnée. Repère théorique par séance, 24 h + 16 h par série pondérée, maximum 72 h. Hors appli, 2 séries supposées par muscle coché. La récupération réelle peut varier.":"Red = recent work. Grey = outside the window or no data. Rough guide per workout, 24 h + 16 h per weighted set, up to 72 h. Off-app workouts assume 2 sets per selected muscle. Actual recovery varies.",
+  return{lg:fr?"Rouge = sollicitation récente. Gris = hors fenêtre ou aucune donnée. Repère théorique par séance, 24 h + 16 h par série pondérée, maximum 72 h. Les fenêtres ne s’additionnent pas. Hors appli, 2 séries supposées par muscle coché. La récupération réelle peut varier.":"Red = recent work. Grey = outside the window or no data. Rough guide per workout, 24 h + 16 h per weighted set, up to 72 h. Overlapping windows do not add up. Off-app workouts assume 2 sets per selected muscle. Actual recovery varies.",
     t:z=>f[z]||0,
     d:z=>last[z]?`${fr?"Travaillé il y a":"Worked"} ${h(now-last[z])} h${fr?"":" ago"} · ${ready[z]>now?(fr?"fin du repère dans ≈ ":"window ends in ≈ ")+h(ready[z]-now)+" h":(fr?"fenêtre terminée":"window ended")}`:`<span class=mu>${fr?"Aucune série comptée ces 3 derniers jours.":"No sets counted in the last 3 days."}</span>`,
     sum:()=>`<span class=mu>${fr?"Fenêtre en cours":"Active window"}${fr?" :":":"}</span> ${tired.length?tired.map(mzName).join(", "):fr?"aucune":"none"}`}}
 // progress: per exercise, the best estimated 1-rep max (e1) of each workout on the machine used most, over the period
 // chosen on this screen; the trend = mean of the last 2 workouts vs the first 2 (≥ 3 workouts over ≥ 14 days).
-// Counterweight machines (less assistance = better), timed holds and sets without load are left out.
-function mzTrend(id,L){if(isT(id))return null;const byM={};
-  for(const l of L)if(!l.off&&!l.back&&l.date<=Date.now()&&l.ex&&l.ex[id])for(const m of machsIn(l,id)){if(oneOff(m)||asOf(id,m))continue;const b=bestSet(rqWork(setsOn(l,id,m)));if(b)(byM[m]||=[]).push({x:l.date,v:b.v})}
+// Counterweights, timed holds, bodyweight movements (only extra load is known) and sets without load are left out.
+function mzTrend(id,L){if(isT(id)||isBW(id))return null;const byM={},now=Date.now();
+  for(const l of L)if(!l.off&&!l.back&&l.date<=now&&l.ex&&l.ex[id])for(const m of machsIn(l,id)){if(oneOff(m)||asOf(id,m))continue;const b=bestSet(rqWork(setsOn(l,id,m)));if(b)(byM[m]||=[]).push({x:l.date,v:b.v})}
   const p=Object.values(byM).map(a=>a.sort((x,y)=>x.x-y.x))
     .filter(a=>a.length>=3&&a.at(-1).x-a[0].x>=14*864e5)
     .sort((a,b)=>b.length-a.length||b.at(-1).x-a.at(-1).x)[0];
@@ -321,13 +321,13 @@ function mzProgress(){const fr=li(),L=D().logs.filter(l=>inP(l.date)),tr={},s={}
   for(const id of new Set(L.flatMap(l=>Object.keys(l.ex||{}))))if(E[id]){const r=mzTrend(id,L);if(r)tr[id]=r}
   for(const [id,r] of Object.entries(tr)){const m=mzOf(id);for(const z in m){const k=MZ_WT[m[z]];if(!k)continue;s[z]=(s[z]||0)+k*r.pct;wt[z]=(wt[z]||0)+k;(by[z]||=[]).push(id)}}
   const pc=z=>wt[z]?Number((s[z]/wt[z]).toFixed(9)):null,
-    sg=v=>{const n=Math.round(Math.abs(v)*10)/10;return(n===0?"±":v>0?"+":"−")+(n===2.5&&Math.abs(v)<2.5?"< "+f1(n):f1(n))+" %"},
+    sg=v=>{const n=Math.round(Math.abs(v)*10)/10;if(n===2.5&&Math.abs(v)<2.5)return(v>0?"↑":"↓")+" &lt; "+f1(2.5)+" %";return(n===0?"±":v>0?"+":"−")+f1(n)+" %"},
     up=Object.keys(wt).filter(z=>pc(z)>=2.5).sort((a,b)=>pc(b)-pc(a)),dn=Object.keys(wt).filter(z=>pc(z)<=-2.5).sort((a,b)=>pc(a)-pc(b));
-  return{lg:fr?"Force estimée sur la période, pas gain de muscle. Vert dès +2,5 %, ambre dès −2,5 %, gris entre les deux, estompé si données insuffisantes. Meilleur 1RM estimé par séance (Epley, 15 reps max), 2 dernières contre 2 premières sur la machine admissible la plus utilisée. Séances libres incluses, adaptations dos et séries bonus exclues. Une semaine légère peut fausser la tendance.":"Estimated strength over this period, not muscle growth. Green from +2.5%, amber from −2.5%, grey in between, faded for insufficient data. Best estimated 1RM per workout (Epley, reps capped at 15), last two vs first two on the most used eligible machine. Custom workouts included, back adjustments and extra sets excluded. Deloads can distort trends.",
+  return{lg:fr?"Force estimée sur la période, pas gain de muscle. Vert dès +2,5 %, ambre dès −2,5 %, gris entre les deux, estompé si données insuffisantes. Meilleur 1RM estimé par séance (Epley, 15 reps max), 2 dernières contre 2 premières sur la machine admissible la plus utilisée. Séances libres incluses, hors séances adaptées pour le dos, séries bonus, contrepoids et poids du corps. Une semaine légère peut fausser la tendance.":"Estimated strength over this period, not muscle growth. Green from +2.5%, amber from −2.5%, grey in between, faded for insufficient data. Best estimated 1RM per workout (Epley, reps capped at 15), last two vs first two on the most used eligible machine. Custom workouts included, back-adjusted workouts, extra sets, assisted and bodyweight movements excluded. Deloads can distort trends.",
     fill:z=>{const v=pc(z);return v==null?MZ_NEU:v>=2.5?mzCol(.35+.65*Math.min(v,15)/15,[25,173,120]):v<=-2.5?mzCol(.35+.65*Math.min(-v,15)/15,[230,150,30]):mzCol(0)},
-    d:z=>{const v=pc(z);return v==null?`<span class=mu>${fr?"Pas assez de séances : il faut 3 séances sur au moins 2 semaines, sur la même machine.":"Not enough workouts: 3 workouts over at least 2 weeks, on the same machine."}</span>`:
+    d:z=>{const v=pc(z);return v==null?`<span class=mu>${fr?"Pas assez de séances comparables. Il faut 3 séances chargées sur le même matériel, espacées d’au moins 14 jours entre la première et la dernière.":"Not enough comparable workouts. Log 3 loaded workouts on the same equipment spanning at least 14 days."}</span>`:
       `${sg(v)} ${fr?"(moyenne des exercices, principal compté double)":"(mean of the exercises, main counted twice)"}<br>${by[z].sort((a,b)=>tr[b].pct-tr[a].pct).map(id=>`${nm(id)} ${sg(tr[id].pct)} ${mzDots(mzOf(id)[z])}`).join("<br>")}`},
-    sum:()=>Object.keys(tr).length?`<span class=mu>${fr?"En hausse":"Going up"}${fr?" :":":"}</span> ${up.map(z=>`${mzName(z)} ${sg(pc(z))}`).join(" · ")||"—"}<br><span class=mu>${fr?"En baisse":"Going down"}${fr?" :":":"}</span> ${dn.map(z=>`${mzName(z)} ${sg(pc(z))}`).join(" · ")||"—"}`:`<span class=mu>${fr?"Pas encore assez de séances pour une tendance (3 séances sur 2 semaines par exercice).":"Not enough workouts yet for a trend (3 workouts over 2 weeks per exercise)."}</span>`}}
+    sum:()=>Object.keys(tr).length?`<span class=mu>${fr?"En hausse":"Going up"}${fr?" :":":"}</span> ${up.map(z=>`${mzName(z)} ${sg(pc(z))}`).join(" · ")||"—"}<br><span class=mu>${fr?"En baisse":"Going down"}${fr?" :":":"}</span> ${dn.map(z=>`${mzName(z)} ${sg(pc(z))}`).join(" · ")||"—"}`:`<span class=mu>${fr?"Pas encore assez de séances pour une tendance (3 séances par exercice sur au moins 14 jours).":"Not enough workouts yet for a trend (3 workouts per exercise spanning at least 14 days)."}</span>`}}
 const MZ_MODES={pv:[["s",["This workout","Cette séance"],mzSession],["r",["Recovery","Récupération"],mzRecovery]],
   pg:[["w",["Last 7 days","7 derniers jours"],mzWeek],["r",["Recovery","Récupération"],mzRecovery],["p",["Progress","Progrès"],mzProgress]]};
 function mzPanel(ctx){const modes=MZ_MODES[ctx],k=li();U.mzm||={};U.mzs||={};const cur=modes.find(x=>x[0]===U.mzm[ctx])||modes[0],data=cur[2]();
@@ -3349,7 +3349,7 @@ sc=lc(pts);if(pts.length>1){const a=pts[0].y,z=pts[pts.length-1].y,dd=z-a;sub=`<
     `<p class="mu mconv">${v==="*"?t("mConv")(escapeHtml(mLabel(u)))+(out.length?" "+t("mNoConv")(out.map(m=>escapeHtml(mLabel(m))).join(", ")):""):t("mOne")(escapeHtml(mLabel(v)))}</p>`}
   if(ms.some(m=>asOf(X,m))||noBw)sc+=`<p class=mu>${t("mAsBw")}</p>`;if(noBw)sc+=`<p class=mu>${t("mAsNoBw")(noBw)}</p>`;if(asOf(X,"")||Object.values(machs()).some(x=>x.ex===X&&x.as))if(!ms.length)sc+=`<p class=mu>${t("mAsNoW")}</p>`;
   if(Object.values(machs()).some(x=>x.ex===X)&&asgCands(X).length)sc+=`<p class="mu asgo">${t("asgGo")}</p>`}
-h+=`<div class=c><b>${t("str")}</b><p class=mu style=margin:2px 0>${t("e1x")}</p><select style="width:100%;margin:6px 0" onchange="U.ex=this.value;go()">${ids.map(i=>`<option value=${i} ${i==U.ex?"selected":""}>${nm(i)}</option>`).join("")}</select>${sub}${sc}</div>`;
+h+=`<div class=c><b>${t("str")}</b><p class=mu style=margin:2px 0>${t("e1x")}</p><select id="strength-exercise" style="width:100%;margin:6px 0" onchange="U.ex=this.value;go()">${ids.map(i=>`<option value=${i} ${i==U.ex?"selected":""}>${nm(i)}</option>`).join("")}</select>${sub}${sc}</div>`;
 // records table
 // one line per machine (loads of two machines do not compare); counterweight: the best is the least assistance
 const rows=ids.flatMap(i=>{const all=L.filter(l=>l.ex[i]);const ms=[...new Set(all.flatMap(l=>machsIn(l,i).filter(m=>!oneOff(m))))];return ms.map(m=>{const ls=all.filter(l=>setsOn(l,i,m).length),as=asOf(i,m);if(!ls.length)return null;

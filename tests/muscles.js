@@ -117,8 +117,8 @@ await add(10,'C',{},{off:1,mg:['gl']});    // glutes: off-app estimate (2 sets �
 const rc=await E(()=>{navigate('prg');U.mzm.pg='r';mzRe('pg');const s=document.getElementById('mz-pg').textContent,r=mzRecovery(),
   det=z=>{mzTap({target:document.querySelector(`#mz-pg path[data-z="${z}"]`)},'pg');const t=document.querySelector('#mz-pg .mzdt').textContent;U.mzs.pg=null;return t};
   return{s,pu:r.t('pu'),la:r.t('la'),gl:r.t('gl'),dpu:det('pu'),dla:det('la'),dgl:det('gl')}});
-ok(tag+'7. 20 h after 3 main sets the upper chest is still tired, ≈ 52 h to go',rc.pu>.6&&rc.pu<.8&&rc.dpu.includes('il y a 20 h')&&rc.dpu.includes('fin du repère dans ≈ 52 h'),JSON.stringify(rc));
-ok(tag+'7. 80 h after, the lats are recovered (no fatigue left)',rc.la===0&&rc.dla.includes('Aucune série comptée ces 3 derniers jours'),rc.dla);
+ok(tag+'7. 20 h after 3 main sets the upper chest is within the window, ≈ 52 h to go',rc.pu>.6&&rc.pu<.8&&rc.dpu.includes('il y a 20 h')&&rc.dpu.includes('fin du repère dans ≈ 52 h'),JSON.stringify(rc));
+ok(tag+'7. 80 h after, the lats are outside the window',rc.la===0&&rc.dla.includes('Aucune série comptée ces 3 derniers jours'),rc.dla);
 ok(tag+'7. A workout without the app counts as an estimate on the groups ticked',rc.gl>0&&rc.dgl.includes('il y a 10 h')&&rc.s.includes('Fenêtre en cours')&&rc.s.includes('Fessiers'),rc.dgl+' / '+rc.s);
 
 // ===== 8. progress
@@ -180,7 +180,7 @@ await p.clock.runFor(50);
 const rw=await E(()=>{const a=spy33;Object.assign(Storage.prototype,{setItem:a.set,removeItem:a.remove,clear:a.clear});delete window.spy33;
   return [a.writes,a.raw===JSON.stringify(localStorage),Object.keys(D().draw).length,draw.pend]});
 ok(tag+'10. Map interaction never draws, schedules or performs a write',rw[0]===0&&rw[1]&&!rw[2]&&!rw[3],JSON.stringify(rw));
-ok(tag+'10. Hip extension, low-elbow row and DB pullover follow the described variants',await E(()=>mzOf('bex').ha===3&&mzOf('bex').lb===2&&mzOf('sdr').la===3&&mzOf('sdr').tm===2&&mzOf('dpo').pm===3&&mzOf('dpo').la===3));
+ok(tag+'10. Hip extension, low-elbow row and DB pullover follow the described variants',await E(()=>mzOf('bex').ha===3&&mzOf('bex').lb===2&&mzOf('sdr').la===3&&mzOf('sdr').tm===2&&mzOf('dpo').pm===3&&mzOf('dpo').la===3&&mzOf('dpo').pu===2&&mzOf('dpo').tr===2));
 await reset();
 await add(2,'A',{cfh:S3(20,10,10,10)},{free:1});await add(168,'A',{idp:[[20,10]]});await add(-1,'A',{idp:[[20,10]]});
 await add(2,'B',{},{off:1,mg:['ch']});
@@ -206,6 +206,10 @@ ok(tag+'10. Most-used eligible machine, unsorted input, 14 days inclusive',trend
 ok(tag+'10. Back adjustments, future and extra sets excluded, free workout counted',trend33[1]?.n===3&&trend33[5]?.n===3&&Math.abs(trend33[1].pct-2.5)<1e-8,JSON.stringify(trend33));
 ok(tag+'10. Both exact thresholds have a sign and consistent precision',trend33[2].includes('Quadriceps +2,5 %')&&trend33[3].includes('Quadriceps −2,5 %'),trend33.slice(2,4).join(' / '));
 await reset();
+ok(tag+'10. Bodyweight + external load and timed holds cannot yield a comparable 1RM',await E(()=>['bex','pl'].every(id=>mzTrend(id,[20,10,1].map(d=>({date:Date.now()-d*864e5,ex:{[id]:[{w:d,r:10}]}})))===null)));
+ok(tag+'10. In a split session only sets on the chosen machine enter its 1RM',await E(()=>{
+  const a=[20,10,1].map(d=>({date:Date.now()-d*864e5,ms:{lp:['m1',d===1?'m2':'once']},ex:{lp:[{w:50,r:10},{w:100+d,r:10}]}}));
+  const result=mzTrend('lp',a);return result?.n===3&&result.pct===0}));
 const themes=await E(()=>{S.p='F';D().pf.split='ulu';D().pf.flex=0;D().pf.gearSeen=true;const res=[];
   for(const theme of ['light','dark'])for(const w of ['U','L','V']){
     U.tab='today';U.pick=w;U.mzo=false;go();document.documentElement.dataset.theme=theme;
@@ -225,6 +229,16 @@ const cost=await E(()=>{navigate('lib');const buttons=[...document.querySelector
   return {h,paths,n:buttons.length,named:buttons.every(b=>b.getAttribute('aria-label')&&document.getElementById(b.getAttribute('aria-controls'))),roles:['en','fr'].every(l=>{S.lg=l;buttons[0].click();const el=document.querySelector('#ll .mzd');const valid=el?.getAttribute('aria-label')===(l==='en'?'Main':'Principal');buttons[0].click();return valid})}});
 console.log('Library render + layout + 2 toggles (host ms): '+(Date.now()-stamp));
 ok(tag+'10. Library path budget and named controls, translated levels',cost.n>=84&&cost.h>0&&cost.paths<=cost.n*24&&cost.named&&cost.roles,JSON.stringify(cost));
+await p.setViewportSize({width:320,height:568});
+const narrow33=await E(()=>{
+  const bad=[];for(const lang of ['fr','en']){
+    S.lg=lang;U.mzx=null;U.mzo=false;U.tab='today';U.pick='L';go();
+    const d=document.querySelector('details.mzp');d.open=true;
+    for(const mode of ['s','r']){mzMode('pv',mode);mzChoose('pv','tm');if(document.documentElement.scrollWidth>innerWidth)bad.push(lang+mode)}
+    navigate('prg');for(const mode of ['p','w','r']){mzMode('pg',mode);mzChoose('pg','tm');if(document.documentElement.scrollWidth>innerWidth)bad.push(lang+mode)}
+    navigate('lib');document.getElementById('mzb-lb-tbr').click();if(document.documentElement.scrollWidth>innerWidth)bad.push(lang+'lib')
+  }return bad});
+ok(tag+'10. 320 px: no overflow with expanded maps in FR and EN',!narrow33.length,JSON.stringify(narrow33));
 ok(tag+'No page error',!errs.length,errs.join(' | '));
 await ctx.close()}
 await b.close();server.close();console.log(`${R.length-fails}/${R.length} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});
