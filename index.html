@@ -251,13 +251,14 @@ function mzSvg(fill,o={}){
     b=o.view!=="f"?`${MZ_HEAD(285)}<g>${half(MZ_B)}</g><g transform="matrix(-1 0 0 1 570 0)">${half(MZ_B)}</g>`:"";
   return`<svg class="mzs${o.tap?" mzt":""}" viewBox="${o.vb||"40 16 300 306"}" ${o.tap?`onclick="mzTap(event,'${o.tap}')" role="img"`:`aria-hidden="true"`} ${o.label?`aria-label="${o.label}"`:""} focusable="false">${f}${b}</svg>`}
 // thumbnail: the side (front or back) where the exercise works most, framed on its main and secondary muscles
-function mzThumb(id){
+const MZ_TH={};
+function mzThumb(id){if(MZ_TH[id])return MZ_TH[id];
   const m=mzOf(id),score=v=>Object.keys(m).filter(z=>MZ_BOX[v][z]).reduce((a,z)=>a+m[z]*m[z],0),v=score("b")>score("f")?"b":"f";
   let zs=Object.keys(m).filter(z=>MZ_BOX[v][z]&&m[z]>=2);if(!zs.length)zs=Object.keys(m).filter(z=>MZ_BOX[v][z]);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const z of zs){const b=MZ_BOX[v][z];x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}
   if(!zs.length){x0=v==="f"?50:240;x1=x0+90;y0=40;y1=140}
   let w=x1-x0+12,h=y1-y0+12;const cx=(x0+x1)/2,cy=(y0+y1)/2;w=Math.max(w,h*1.2,56);h=w/1.2;
-  return mzSvg(z=>mzCol(MZ_LT[m[z]||0]),{view:v,vb:`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`})}
+  return MZ_TH[id]=mzSvg(z=>mzCol(MZ_LT[m[z]||0]),{view:v,vb:`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`})}
 const mzDots=l=>`<b class=mzd>${"●".repeat(l)}<i>${"○".repeat(3-l)}</i></b>`;
 // full map of one exercise (A: exercise card; B: a session line opened)
 function mzZoom(id){const m=mzOf(id),fr=li(),zs=Object.keys(m).sort((a,b)=>m[b]-m[a]);
@@ -278,7 +279,7 @@ function mzSession(){const fr=li(),s={},by={},any={};if(!MZ_W||!known(prog(),MZ_
   return{lg:fr?"Rouge foncé = le muscle le plus sollicité sur toute la séance (séries prévues : principal 1, secondaire ½).":"Dark red = the muscle this workout works most (planned sets: main 1, secondary ½).",
     t:z=>s[z]>0?.25+.75*s[z]/mx:any[z]?.15:0,
     d:z=>any[z]?`≈ ${f1(s[z]||0)} ${fr?"séries prévues":"planned sets"}<br>${by[z].sort((a,b)=>b[1]-a[1]).map(([id,l])=>`${nm(id)} ${mzDots(l)}`).join("<br>")}`:`<span class=mu>${fr?"Pas travaillé dans cette séance.":"Not worked in this workout."}</span>`,
-    sum:()=>top?`${fr?"Le plus sollicité":"Worked most"} : ${mzName(top)} (≈ ${f1(s[top])} ${fr?"séries":"sets"})`:""}}
+    sum:()=>top?`${fr?"Le plus sollicité":"Worked most"}${fr?" :":":"} ${mzName(top)} (≈ ${f1(s[top])} ${fr?"séries":"sets"})`:""}}
 function mzWeek(){const fr=li(),now=Date.now(),c={},by={},ls=D().logs.filter(l=>l.date>now-7*864e5&&l.date<=now),off=ls.filter(l=>l.off).length;let pec=0;
   for(const l of ls)if(!l.off)for(const [id,sets] of Object.entries(l.ex||{})){if(!E[id])continue;const n=mzSets(sets),m=mzOf(id);if(!n)continue;
     pec+=n*MZ_WT[mzPecOf(m)];for(const z in m){c[z]=(c[z]||0)+n*MZ_WT[m[z]];const b=by[z]||={};b[id]=(b[id]||0)+n}}
@@ -286,8 +287,8 @@ function mzWeek(){const fr=li(),now=Date.now(),c={},by={},ls=D().logs.filter(l=>
   const low=MZ_MAIN.map(z=>[z,z==="pec"?pec:c[z]||0]).filter(x=>x[1]<10).sort((a,b)=>a[1]-b[1]);
   return{lg:fr?"Séries des 7 derniers jours : gris = 0, rouge foncé = 20 et plus (principal 1, secondaire ½). Repère courant : 10 à 20 par muscle.":"Sets in the last 7 days: grey = 0, dark red = 20 or more (main 1, secondary ½). Common mark: 10 to 20 per muscle.",
     t:z=>Math.min(val(z)/20,1),
-    d:z=>{const v=c[z]||0,main=MZ_MAIN.includes(z)||MZ_PEC.includes(z);return`${f1(v)} ${fr?"séries (7 jours)":"sets (7 days)"}${MZ_PEC.includes(z)?`<br>${fr?"Pectoraux au total":"Whole chest"} : ${f1(pec)} · ${ref(pec)}`:main?` · ${ref(v)}`:""}${by[z]?"<br>"+Object.entries(by[z]).filter(([id])=>mzOf(id)[z]>=2).map(([id,n])=>`${nm(id)} · ${n} ${fr?"séries":"sets"} ${mzDots(mzOf(id)[z])}`).join("<br>"):""}`},
-    sum:()=>(ls.length-off?`<span class=mu>${fr?"Sous 10 séries":"Under 10 sets"} :</span> ${low.length?low.map(([z,v])=>`${mzName(z)} ${f1(v)}`).join(" · "):fr?"aucun":"none"}`:`<span class=mu>${fr?"Aucune séance dans l’appli ces 7 derniers jours.":"No workout in the app in the last 7 days."}</span>`)+(off?`<br><span class=mu>${fr?`${off} séance(s) faite(s) sans l’appli : séries inconnues, non comptées.`:`${off} workout(s) done without the app: sets unknown, not counted.`}</span>`:"")}}
+    d:z=>{const v=c[z]||0,main=MZ_MAIN.includes(z)||MZ_PEC.includes(z);return`${f1(v)} ${fr?"séries (7 jours)":"sets (7 days)"}${MZ_PEC.includes(z)?`<br>${fr?"Pectoraux au total":"Whole chest"}${fr?" :":":"} ${f1(pec)} · ${ref(pec)}`:main?` · ${ref(v)}`:""}${by[z]?"<br>"+Object.entries(by[z]).filter(([id])=>mzOf(id)[z]>=2).map(([id,n])=>`${nm(id)} · ${n} ${fr?"séries":"sets"} ${mzDots(mzOf(id)[z])}`).join("<br>"):""}`},
+    sum:()=>(ls.length-off?`<span class=mu>${fr?"Sous 10 séries":"Under 10 sets"}${fr?" :":":"}</span> ${low.length?low.map(([z,v])=>`${mzName(z)} ${f1(v)}`).join(" · "):fr?"aucun":"none"}`:`<span class=mu>${fr?"Aucune séance dans l’appli ces 7 derniers jours.":"No workout in the app in the last 7 days."}</span>`)+(off?`<br><span class=mu>${fr?`${off} séance(s) faite(s) sans l’appli : séries inconnues, non comptées.`:`${off} workout(s) done without the app: sets unknown, not counted.`}</span>`:"")}}
 // recovery: an estimate, not a measurement. Each workout tires a muscle in proportion to its sets (main 1, secondary ½):
 // 3 such sets or more = fully tired, then it fades linearly over 24 h + 16 h per set, at most 72 h.
 // A workout done without the app counts as 2 sets for every muscle of the groups ticked.
@@ -302,7 +303,7 @@ function mzRecovery(){const fr=li(),now=Date.now(),f={},ready={},last={};
   return{lg:fr?"Rouge = encore fatigué, gris = récupéré. Estimation : jusqu’à 72 h selon le nombre de séries, pas une mesure.":"Red = still tired, grey = recovered. Estimate: up to 72 h depending on the sets, not a measurement.",
     t:z=>f[z]||0,
     d:z=>last[z]?`${fr?"Travaillé il y a":"Worked"} ${h(now-last[z])} h${fr?"":" ago"} · ${ready[z]>now?(fr?"≈ récupéré dans ":"≈ recovered in ")+h(ready[z]-now)+" h":(fr?"récupéré":"recovered")}`:`<span class=mu>${fr?"Pas de fatigue estimée (rien ces 3 derniers jours).":"No estimated fatigue (nothing in the last 3 days)."}</span>`,
-    sum:()=>`<span class=mu>${fr?"Encore fatigués":"Still tired"} :</span> ${tired.length?tired.map(mzName).join(", "):fr?"aucun, tout est récupéré":"none, all recovered"}`}}
+    sum:()=>`<span class=mu>${fr?"Encore fatigués":"Still tired"}${fr?" :":":"}</span> ${tired.length?tired.map(mzName).join(", "):fr?"aucun, tout est récupéré":"none, all recovered"}`}}
 // progress: per exercise, the best estimated 1-rep max (e1) of each workout on the machine used most, over the period
 // chosen on this screen; the trend = mean of the last 2 workouts vs the first 2 (≥ 3 workouts over ≥ 14 days).
 // Counterweight machines (less assistance = better), timed holds and sets without load are left out.
@@ -320,7 +321,7 @@ function mzProgress(){const fr=li(),L=D().logs.filter(l=>inP(l.date)),tr={},s={}
     fill:z=>{const v=pc(z);return v==null?MZ_NEU:v>=2.5?mzCol(.35+.65*Math.min(v,15)/15,[25,173,120]):v<=-2.5?mzCol(.35+.65*Math.min(-v,15)/15,[230,150,30]):mzCol(0)},
     d:z=>{const v=pc(z);return v==null?`<span class=mu>${fr?"Pas assez de séances : il faut 3 séances sur au moins 2 semaines, sur la même machine.":"Not enough workouts: 3 workouts over at least 2 weeks, on the same machine."}</span>`:
       `${sg(v)} ${fr?"(moyenne des exercices, principal compté double)":"(mean of the exercises, main counted twice)"}<br>${by[z].sort((a,b)=>tr[b].pct-tr[a].pct).map(id=>`${nm(id)} ${sg(tr[id].pct)} ${mzDots(mzOf(id)[z])}`).join("<br>")}`},
-    sum:()=>Object.keys(tr).length?`<span class=mu>${fr?"En hausse":"Going up"} :</span> ${up.map(z=>`${mzName(z)} ${sg(pc(z))}`).join(" · ")||"—"}<br><span class=mu>${fr?"En baisse":"Going down"} :</span> ${dn.map(z=>`${mzName(z)} ${sg(pc(z))}`).join(" · ")||"—"}`:`<span class=mu>${fr?"Pas encore assez de séances pour une tendance (3 séances sur 2 semaines par exercice).":"Not enough workouts yet for a trend (3 workouts over 2 weeks per exercise)."}</span>`}}
+    sum:()=>Object.keys(tr).length?`<span class=mu>${fr?"En hausse":"Going up"}${fr?" :":":"}</span> ${up.map(z=>`${mzName(z)} ${sg(pc(z))}`).join(" · ")||"—"}<br><span class=mu>${fr?"En baisse":"Going down"}${fr?" :":":"}</span> ${dn.map(z=>`${mzName(z)} ${sg(pc(z))}`).join(" · ")||"—"}`:`<span class=mu>${fr?"Pas encore assez de séances pour une tendance (3 séances sur 2 semaines par exercice).":"Not enough workouts yet for a trend (3 workouts over 2 weeks per exercise)."}</span>`}}
 const MZ_MODES={pv:[["s",["This workout","Cette séance"],mzSession],["r",["Recovery","Récupération"],mzRecovery]],
   pg:[["w",["Last 7 days","7 derniers jours"],mzWeek],["r",["Recovery","Récupération"],mzRecovery],["p",["Progress","Progrès"],mzProgress]]};
 function mzPanel(ctx){const modes=MZ_MODES[ctx],k=li();U.mzm||={};U.mzs||={};const cur=modes.find(x=>x[0]===U.mzm[ctx])||modes[0],data=cur[2]();

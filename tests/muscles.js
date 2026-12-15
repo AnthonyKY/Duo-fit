@@ -83,6 +83,14 @@ const ses=await E(()=>{U.pick='A';go();const ex=eff('A').ex,s={};for(const e of 
   const det=document.querySelector('#mz-pv .mzdt').textContent;return{top,name:mzName(top),val:s[top],txt,det,ex:ex.filter(e=>mzOf(e[0])[top]).map(e=>nm(e[0]))}});
 ok(tag+'5. The map of the workout names the muscle worked most, with its planned sets',ses.txt.includes('Le plus sollicité : '+ses.name)&&ses.txt.includes(String(ses.val).replace('.',',')),JSON.stringify({top:ses.top,val:ses.val,txt:ses.txt.slice(0,300)}));
 ok(tag+'5. Tapping that muscle lists every exercise of the workout that works it',ses.ex.every(n=>ses.det.includes(n))&&ses.det.includes(ses.name),ses.det);
+// a real tap on the drawing (not a simulated event): Safari must find the muscle from the touched shape
+await E(()=>{U.mzs.pv=null;mzRe('pv')});
+const shape=p.locator('#mz-pv path[data-z="la"]').first();await shape.scrollIntoViewIfNeeded();const bb=await shape.boundingBox();
+await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2);
+const real=await E(()=>({sel:U.mzs.pv,txt:document.querySelector('#mz-pv .mzdt').textContent}));
+await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2);
+const again=await E(()=>U.mzs.pv);
+ok(tag+'5. A real tap on the lats selects them and shows their detail; a second tap clears it',real.sel==='la'&&real.txt.startsWith('Grand dorsal')&&again===null,JSON.stringify(real)+' '+again);
 
 // ===== 6. last 7 days
 await reset();
@@ -142,9 +150,15 @@ await E(()=>{U.tab='today';U.pick='A';go();for(const b of document.querySelector
   navigate('lib');for(const b of [...document.querySelectorAll('#ll .mzb')].slice(0,10))b.click()});
 ok(tag+'9. Showing and tapping every map changes nothing saved',await E(()=>localStorage.getItem('duofit'))===saved);
 ok(tag+'9. Opening the app with maps did not touch the original store either',await E(()=>{const s=JSON.parse(localStorage.getItem('duofit'));return Array.isArray(s.d.M.logs)&&!JSON.stringify(s).includes('"mz')}));
-const en=await E(()=>{S.lg='en';U.mzs={};navigate('prg');U.mzm.pg='w';mzRe('pg');const t=document.querySelector('.mzc').textContent;U.tab='today';U.pick='A';go();
-  const r=document.querySelector('.exl[data-planned] .mzb').getAttribute('aria-label');S.lg='fr';go();return{t,r}});
-ok(tag+'9. English: labels and legend in English',en.t.includes('Muscle map')&&en.t.includes('Last 7 days')&&en.t.includes('Tap a muscle')&&!en.t.includes('séries')&&en.r.startsWith('Muscles worked'),JSON.stringify(en).slice(0,400));
+const en=await E(()=>{S.lg='en';U.mzs={};navigate('prg');U.mzm.pg='w';mzRe('pg');const t=document.querySelector('.mzc').textContent;const all=[];
+  for(const m of['w','r','p']){U.mzs.pg=null;mzMode('pg',m);all.push(document.getElementById('mz-pg').textContent);for(const z of Object.keys(MZN)){U.mzs.pg=z;mzRe('pg');all.push(document.getElementById('mz-pg').textContent)}}
+  U.tab='today';U.pick='A';go();const d=document.querySelector('details.mzp');d.open=true;
+  for(const m of['s','r']){U.mzs.pv=null;mzMode('pv',m);all.push(document.getElementById('mz-pv').textContent);for(const z of Object.keys(MZN)){U.mzs.pv=z;mzRe('pv');all.push(document.getElementById('mz-pv').textContent)}}
+  document.querySelector('.exl[data-planned] .mzb').click();all.push(document.querySelector('.mzx:not(:empty)').textContent+document.querySelector('details.mzp summary').textContent);
+  const r=document.querySelector('.exl[data-planned] .mzb').getAttribute('aria-label');U.mzs={};U.mzx=null;S.lg='fr';go();
+  const fr=/séries|séance|muscle le plus|Touche|Pecs|Fessiers|Récup|Progrès|derniers|principal|secondaire|estimé|Travaillé|aucun|Encore|En hausse|En baisse|Pas assez|sans l’appli/;
+  return{t,r,bad:all.filter(x=>fr.test(x)||/\S :/.test(x)).map(x=>x.slice(0,160))}});
+ok(tag+'9. English: every mode and every muscle detail in English, English colons ("x:" not "x :")',en.t.includes('Muscle map')&&en.t.includes('Last 7 days')&&en.t.includes('Tap a muscle')&&en.r.startsWith('Muscles worked')&&!en.bad.length,JSON.stringify(en.bad).slice(0,500));
 const elle=await E(()=>{S.p='F';U.tab='today';U.pick='A';go();const n=document.querySelectorAll('.exl[data-planned] .mzb').length,rows=document.querySelectorAll('.exl[data-planned]').length;
   navigate('prg');const card=!!document.querySelector('#mz-pg svg');S.p='M';go();return{n,rows,card}});
 ok(tag+'9. Elle: thumbnails on her workout and her own map in Progrès',elle.n===elle.rows&&elle.rows>0&&elle.card,JSON.stringify(elle));
