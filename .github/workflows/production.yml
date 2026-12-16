@@ -1,0 +1,78 @@
+# Production check: the real site, as phones get it (tests/production.js).
+# Claude's workspace cannot open anthonyky.github.io; GitHub's machines can. So after every publication of main, a GitHub
+# machine waits for GitHub Pages to publish that commit, then opens the real site in Chromium and in WebKit on an
+# iPhone 16 Plus and checks: the files served are exactly the commit (directly and through GitHub's cache), the app opens
+# with that version, works offline, and a phone still on the previous version updates to it with its data intact
+# (with and without a workout in progress). Made-up data only (tests/fixtures).
+# A red ✗ here = what people get is not what passed the tests, or updating broke: look at it before anything else.
+# It does not touch main, the site or any data, and it is not a merge gate (it runs after publication).
+name: Production check
+on:
+  push:
+    branches: [main]
+  pull_request:          # only when this check itself changes: then it checks the current main online
+    paths: ['.github/workflows/production.yml', 'tests/production.js']
+  workflow_dispatch:     # "Run workflow" button: check the site now
+permissions:
+  contents: read
+  deployments: read
+concurrency:
+  group: production-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: chromium, device: ''}
+          - {engine: webkit, device: 'iPhone 16 Plus'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the previous production version is read from the history of main
+      - name: Commit that should be online
+        id: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          # a push to main: that commit. A pull request or the button: the current main (the PR only changes this check)
+          if [ "${{ github.event_name }}" = push ]; then SHA="${{ github.sha }}"; else git fetch -q origin main; SHA=$(git rev-parse origin/main); fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"; echo "Commit attendu en ligne : $SHA"
+      - name: Wait for GitHub Pages to publish it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 80); do   # up to 20 min
+            ID=$(gh api "repos/${GITHUB_REPOSITORY}/deployments?sha=$SHA&environment=github-pages&per_page=1" --jq '.[0].id // empty')
+            if [ -n "$ID" ]; then
+              STATE=$(gh api "repos/${GITHUB_REPOSITORY}/deployments/$ID/statuses?per_page=1" --jq '.[0].state // empty')
+              echo "publication $ID : ${STATE:-en attente}"
+              [ "$STATE" = success ] && exit 0
+              if [ "$STATE" = failure ] || [ "$STATE" = error ]; then echo "FAIL GitHub Pages n'a pas publié ${SHA:0:7} ($STATE)"; exit 1; fi
+            else echo "publication de ${SHA:0:7} pas encore commencée"; fi
+            sleep 15
+          done
+          echo "FAIL GitHub Pages n'a pas publié ${SHA:0:7} en 20 min"; exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Check the real site
+        shell: bash
+        env:
+          SITE: https://anthonyky.github.io/Duo-fit/
+          SHA: ${{ steps.target.outputs.sha }}
+          BROWSER: ${{ matrix.engine }}
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -euo pipefail
+          node tests/production.js | tee /tmp/results
+          if grep -Eq '^FAIL |^CRASH' /tmp/results; then exit 1; fi
