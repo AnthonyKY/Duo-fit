@@ -9,6 +9,8 @@
 // 7. recovery: tired after a workout, recovered after the window, off-app workout estimated
 // 8. progress: up / down / steady per muscle, not enough workouts, counterweight and one-off machines left out
 // 9. read-only: showing and tapping every map changes nothing saved; English labels; Elle; no overflow, no page error
+// 10. Astra's review of #33 (draw never touched, chest portions, recovery, progress inputs, accessibility, 320 px)
+// 11. counter-review of #34: short legends with the method folded, units kept with their numbers, pullover upper chest
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
 const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
@@ -117,9 +119,9 @@ await add(10,'C',{},{off:1,mg:['gl']});    // glutes: off-app estimate (2 sets �
 const rc=await E(()=>{navigate('prg');U.mzm.pg='r';mzRe('pg');const s=document.getElementById('mz-pg').textContent,r=mzRecovery(),
   det=z=>{mzTap({target:document.querySelector(`#mz-pg path[data-z="${z}"]`)},'pg');const t=document.querySelector('#mz-pg .mzdt').textContent;U.mzs.pg=null;return t};
   return{s,pu:r.t('pu'),la:r.t('la'),gl:r.t('gl'),dpu:det('pu'),dla:det('la'),dgl:det('gl')}});
-ok(tag+'7. 20 h after 3 main sets the upper chest is within the window, ≈ 52 h to go',rc.pu>.6&&rc.pu<.8&&rc.dpu.includes('il y a 20 h')&&rc.dpu.includes('fin du repère dans ≈ 52 h'),JSON.stringify(rc));
+ok(tag+'7. 20 h after 3 main sets the upper chest is within the window, ≈ 52 h to go',rc.pu>.6&&rc.pu<.8&&rc.dpu.includes('il y a 20\u00a0h')&&rc.dpu.includes('récupération estimée dans ≈\u00a052\u00a0h'),JSON.stringify(rc));
 ok(tag+'7. 80 h after, the lats are outside the window',rc.la===0&&rc.dla.includes('Aucune série comptée ces 3 derniers jours'),rc.dla);
-ok(tag+'7. A workout without the app counts as an estimate on the groups ticked',rc.gl>0&&rc.dgl.includes('il y a 10 h')&&rc.s.includes('Fenêtre en cours')&&rc.s.includes('Fessiers'),rc.dgl+' / '+rc.s);
+ok(tag+'7. A workout without the app counts as an estimate on the groups ticked',rc.gl>0&&rc.dgl.includes('il y a 10\u00a0h')&&rc.s.includes('En récupération (estimation)')&&rc.s.includes('Fessiers'),rc.dgl+' / '+rc.s);
 
 // ===== 8. progress
 await reset();
@@ -132,11 +134,11 @@ const pr=await E(()=>{navigate('prg');U.mzm.pg='p';mzRe('pg');const L=D().logs.f
   const t=Object.fromEntries(['fdp','lp','ms','csr','apu'].map(id=>[id,mzTrend(id,L)]));const s=document.getElementById('mz-pg').textContent;
   const det=z=>{mzTap({target:document.querySelector(`#mz-pg path[data-z="${z}"]`)},'pg');const x=document.querySelector('#mz-pg .mzdt').textContent;U.mzs.pg=null;return x};
   const fill=mzProgress().fill;return{t,s,pm:det('pm'),qu:det('qu'),tm:det('tm'),da:det('da'),fpm:fill('pm'),fqu:fill('qu'),fda:fill('da')}});
-ok(tag+'8. Chest press going up (first two 41 → last two 47 kg): middle chest green, +14,6 %',Math.round(pr.t.fdp.pct)===15&&pr.pm.includes('+14,6 %')&&/rgb\(\d+,1[5-7]\d,/.test(pr.fpm),JSON.stringify(pr.t.fdp)+' '+pr.pm+' '+pr.fpm);
+ok(tag+'8. Chest press going up (first two 41 → last two 47 kg): middle chest green, +14,6 %',Math.round(pr.t.fdp.pct)===15&&pr.pm.includes('+14,6\u202f%')&&/rgb\(\d+,1[5-7]\d,/.test(pr.fpm),JSON.stringify(pr.t.fdp)+' '+pr.pm+' '+pr.fpm);
 ok(tag+'8. Leg press going down: quads amber, listed under "En baisse"',pr.t.lp.pct<-2.5&&pr.qu.includes('Presse à cuisses −')&&pr.s.includes('En baisse : Quadriceps')&&/^rgb\(2[0-3]\d,1[3-5]\d,/.test(pr.fqu),pr.s+' '+pr.fqu);
 ok(tag+'8. Fewer than 3 workouts: not enough (mid back has only the 2 rows)',pr.t.csr===null&&pr.tm.includes('Pas assez de séances'),pr.tm);
 ok(tag+'8. Counterweight machine left out (less assistance is better, not a drop)',pr.t.apu===null,JSON.stringify(pr.t.apu));
-ok(tag+'8. Steady shoulder press counts ±0 % in the front delts (with the chest press as secondary)',Math.abs(pr.t.ms.pct)<.01&&pr.da.includes('Développé épaules machine ±0 %')&&pr.da.includes('Développé couché haltères +14,6 %'),pr.da);
+ok(tag+'8. Steady shoulder press counts ±0 % in the front delts (with the chest press as secondary)',Math.abs(pr.t.ms.pct)<.01&&pr.da.includes('Développé épaules machine ±0\u202f%')&&pr.da.includes('Développé couché haltères +14,6\u202f%'),pr.da);
 await reset();await add(24*20,'C',{lp:S3(100,12,12,12)},{ms:{lp:['once','once','once']}});await add(24*12,'C',{lp:S3(100,12,12,12)},{ms:{lp:['once','once','once']}});await add(24*2,'C',{lp:S3(140,12,12,12)},{ms:{lp:['once','once','once']}});
 ok(tag+'8. "Juste aujourd’hui" machines are left out of the trend',await E(()=>mzTrend('lp',D().logs)===null));
 
@@ -180,7 +182,7 @@ await p.clock.runFor(50);
 const rw=await E(()=>{const a=spy33;Object.assign(Storage.prototype,{setItem:a.set,removeItem:a.remove,clear:a.clear});delete window.spy33;
   return [a.writes,a.raw===JSON.stringify(localStorage),Object.keys(D().draw).length,draw.pend]});
 ok(tag+'10. Map interaction never draws, schedules or performs a write',rw[0]===0&&rw[1]&&!rw[2]&&!rw[3],JSON.stringify(rw));
-ok(tag+'10. Hip extension, low-elbow row and DB pullover follow the described variants',await E(()=>mzOf('bex').ha===3&&mzOf('bex').lb===2&&mzOf('sdr').la===3&&mzOf('sdr').tm===2&&mzOf('dpo').pm===3&&mzOf('dpo').la===3&&mzOf('dpo').pu===2&&mzOf('dpo').tr===2));
+ok(tag+'10. Hip extension, low-elbow row and DB pullover follow the described variants (pullover upper chest = helps: low with elbows near straight, Bull et al. via Rev Andal Med Deporte 2020)',await E(()=>mzOf('bex').ha===3&&mzOf('bex').lb===2&&mzOf('sdr').la===3&&mzOf('sdr').tm===2&&mzOf('dpo').pm===3&&mzOf('dpo').la===3&&mzOf('dpo').pu===1&&mzOf('dpo').tr===2));
 await reset();
 await add(2,'A',{cfh:S3(20,10,10,10)},{free:1});await add(168,'A',{idp:[[20,10]]});await add(-1,'A',{idp:[[20,10]]});
 await add(2,'B',{},{off:1,mg:['ch']});
@@ -190,9 +192,9 @@ ok(tag+'10. Weighted detail shows half credit, chest total and excluded off-app 
 await reset();
 await add(48,'C',{le:[[30,8]]});await add(65,'A',{idp:S3(30,8,8,8)});await add(0,'C',{slc:[[20,8]]});
 const rec33=await E(()=>{const a=mzRecovery();return [a.d('qu'),a.t('qu'),a.d('pu'),a.sum(),a.d('ha')]});
-ok(tag+'10. Expired 40-hour estimate preserves a session 48 h ago',!rec33[1]&&rec33[0].includes('48 h')&&rec33[0].includes('terminée'),rec33[0]);
-ok(tag+'10. Active 7-hour remainder in summary and detail',rec33[2].includes('7 h')&&rec33[3].includes('Pecs (haut)'),rec33[3]);
-ok(tag+'10. Recent workout is less than an hour old',rec33[4].includes('&lt; 1 h'),rec33[4]);
+ok(tag+'10. Expired 40-hour estimate preserves a session 48 h ago',!rec33[1]&&rec33[0].includes('48\u00a0h')&&rec33[0].includes('récupération estimée atteinte'),rec33[0]);
+ok(tag+'10. Active 7-hour remainder in summary and detail',rec33[2].includes('7\u00a0h')&&rec33[3].includes('Pecs (haut)'),rec33[3]);
+ok(tag+'10. Recent workout is less than an hour old',rec33[4].includes('&lt; 1\u00a0h'),rec33[4]);
 await reset();
 const trend33=await E(()=>{
   const log=(days,w,m='m1',extra={})=>({date:Date.now()-days*864e5,ex:{lp:[{w,r:10}]},mc:{lp:m},...extra});
@@ -204,7 +206,7 @@ const trend33=await E(()=>{
 });
 ok(tag+'10. Most-used eligible machine, unsorted input, 14 days inclusive',trend33[0]?.n===3&&Math.abs(trend33[0].pct-2.5)<1e-8&&!trend33[4],JSON.stringify(trend33));
 ok(tag+'10. Back adjustments, future and extra sets excluded, free workout counted',trend33[1]?.n===3&&trend33[5]?.n===3&&Math.abs(trend33[1].pct-2.5)<1e-8,JSON.stringify(trend33));
-ok(tag+'10. Both exact thresholds have a sign and consistent precision',trend33[2].includes('Quadriceps +2,5 %')&&trend33[3].includes('Quadriceps −2,5 %'),trend33.slice(2,4).join(' / '));
+ok(tag+'10. Both exact thresholds have a sign and consistent precision',trend33[2].includes('Quadriceps +2,5\u202f%')&&trend33[3].includes('Quadriceps −2,5\u202f%'),trend33.slice(2,4).join(' / '));
 await reset();
 ok(tag+'10. Bodyweight + external load and timed holds cannot yield a comparable 1RM',await E(()=>['bex','pl'].every(id=>mzTrend(id,[20,10,1].map(d=>({date:Date.now()-d*864e5,ex:{[id]:[{w:d,r:10}]}})))===null)));
 ok(tag+'10. In a split session only sets on the chosen machine enter its 1RM',await E(()=>{
@@ -239,6 +241,24 @@ const narrow33=await E(()=>{
     navigate('lib');document.getElementById('mzb-lb-tbr').click();if(document.documentElement.scrollWidth>innerWidth)bad.push(lang+'lib')
   }return bad});
 ok(tag+'10. 320 px: no overflow with expanded maps in FR and EN',!narrow33.length,JSON.stringify(narrow33));
+// ===== 11. Counter-review of #34 (Claude): short legends with the method folded, units never split from their number, pullover
+await p.setViewportSize({width:430,height:932});
+await reset();
+for(const [h,w] of [[24*20,40],[24*10,44],[24*1,48]])await add(h,'A',{fdp:S3(w,10,10,10),idp:S3(w-10,10,10,10)});
+const leg=await E(()=>{const out=[];for(const lang of ['fr','en']){S.lg=lang;U.mzh=false;U.mzs={};
+  U.tab='today';U.pick='A';go();document.querySelector('details.mzp').open=true;
+  for(const [ctx,ms] of [['pv',['s','r']],['pg',['w','r','p']]]){if(ctx==='pg')navigate('prg');
+    for(const m of ms){mzMode(ctx,m);const box=document.querySelector(`#mz-${ctx} .mzlg`),how=box.querySelector('details.mzhow'),short=box.cloneNode(true);short.querySelector('details')?.remove();
+      const all=[document.getElementById('mz-'+ctx).textContent];for(const z of Object.keys(MZN)){mzChoose(ctx,z);all.push(document.querySelector(`#mz-${ctx} .mzdt`).textContent)}mzChoose(ctx,'');
+      out.push({lang,ctx,m,short:short.textContent.trim().length,how:!!how&&!how.open&&how.textContent.length>40,
+        split:all.filter(t=>lang==='fr'?/\d %|\d h\b|≈ \d/.test(t):/\d %|\d h\b|≈ \d/.test(t)).map(t=>t.slice(0,120))})}}}
+  S.lg='fr';go();return out});
+ok(tag+'11. Every mode: a short legend (≤ 110 characters) and the method folded, closed at first, FR and EN',leg.length===10&&leg.every(x=>x.short<=110&&x.how),JSON.stringify(leg.filter(x=>x.short>110||!x.how)));
+ok(tag+'11. A number never wraps away from its unit (%, h, ≈) in any legend, summary or muscle detail',leg.every(x=>!x.split.length),JSON.stringify(leg.filter(x=>x.split.length)).slice(0,600));
+ok(tag+'11. The method stays open while switching mode once the user opened it',await E(()=>{navigate('prg');mzMode('pg','w');const d=document.querySelector('#mz-pg details.mzhow');d.open=true;d.dispatchEvent(new Event('toggle'));
+  mzMode('pg','p');const o=document.querySelector('#mz-pg details.mzhow').open;U.mzh=false;return o&&U.mzh===false}));
+ok(tag+'11. Recovery wording says "estimated" and never claims a measured recovery',await E(()=>{const r=mzRecovery(),t=Object.keys(MZN).map(z=>r.d(z)).join(' ')+r.sum()+r.lg+r.how;return /estimée|estimation/.test(t)&&!/fin du repère|fenêtre terminée|Fenêtre en cours/.test(t)}));
+ok(tag+'11. Pullover: middle chest and lats main, triceps secondary, upper chest helps',await E(()=>{const m=mzOf('dpo');return m.pm===3&&m.la===3&&m.tr===2&&m.pb===2&&m.pu===1}));
 ok(tag+'No page error',!errs.length,errs.join(' | '));
 await ctx.close()}
 await b.close();server.close();console.log(`${R.length-fails}/${R.length} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});
