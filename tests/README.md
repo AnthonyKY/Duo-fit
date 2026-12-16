@@ -74,6 +74,14 @@ BROWSER=webkit DEVICE="iPhone 16 Plus" node tests/tanita.js   # WebKit = Safari'
 GitHub Actions (`.github/workflows/tests.yml`) runs every suite on each push to main, claude/** and astra/**: once in Chromium,
 and every browser suite again in WebKit on an iPhone 16 Plus.
 
+Production check (`.github/workflows/production.yml` → `tests/production.js`): after each publication of main, a GitHub
+machine waits for GitHub Pages, then opens the real site (https://anthonyky.github.io/Duo-fit/) in Chromium and WebKit
+iPhone 16 Plus: files served = the commit byte for byte (directly and through GitHub's cache, which keeps a file up to
+10 min), version and "v <VER>" in Profil & réglages, offline reopening (Chromium), and the update from the previous production
+version with made-up data — reloads by itself with no workout in progress; with one, banner then the live version with the
+workout kept; data identical before / after. Not a merge gate (it runs after publication). Locally, against any copy served
+at a /Duo-fit/ path: `SITE=http://127.0.0.1:8795/Duo-fit/ SHA=<commit> WAIT_MIN=0.2 node tests/production.js`.
+
 Two tabs: a write reaches the other open tabs a few milliseconds later — measured on GitHub (diag/webkit-tabs): in WebKit
 2–3 % of reads made at once still see the old value; and when two tabs write in the same instant, each from the same data,
 the later write dropped the earlier one in every engine (stabilite.js §8 before the fix: 9 weigh-ins lost in 20, Chromium).
