@@ -82,14 +82,41 @@ const before=await E(()=>localStorage.getItem('duofit'));
 const win=await E(async()=>{const raf=await new Promise(r=>{let n=0;const f=()=>{if(++n>=3)r(true);else requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>r(false),600)}),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   showMotion('idp','');const d=document.getElementById('movement'),svg=d.querySelector('svg'),vb=svg.getAttribute('viewBox');
   const a=svg.innerHTML;let b=a;for(let i=0;i<20&&b===a;i++){await new Promise(r=>setTimeout(r,100));b=svg.innerHTML}const sl=d.querySelector('input');sl.value='900';sl.dispatchEvent(new Event('input'));const c=svg.innerHTML;
-  const r={vb:!!vb&&!vb.includes('NaN'),red:a.includes('url(#ma3)'),anim:a!==b||!raf||reduce,raf,reduce,slider:c!==a,paused:/Lire|Play/.test(d.querySelector('button')?.textContent+[...d.querySelectorAll('button')].map(x=>x.textContent).join(' '))};
+  const r={vb:!!vb&&!vb.includes('NaN'),red:a.includes('url(#ma3)'),anim:a!==b||!raf||reduce,raf,reduce,slider:c!==b,paused:/Lire|Play/.test(d.querySelector('button')?.textContent+[...d.querySelectorAll('button')].map(x=>x.textContent).join(' '))};
   d.close();return r});
-ok(tag+'5. Movement window: anatomical drawing with the chest in red, framed, animated, the slider moves it',win.vb&&win.red&&win.anim&&win.slider,JSON.stringify(win));
+ok(tag+'5. Movement window: anatomical drawing with the chest in red, framed, animated, the slider moves it',win.vb&&win.red&&win.anim&&win.slider&&win.paused,JSON.stringify(win));
 await p.setViewportSize({width:320,height:568});
 const narrow=await E(async()=>{showMotion('lp','');const d=document.getElementById('movement');await new Promise(r=>setTimeout(r,150));const rect=d.querySelector('svg').getBoundingClientRect();const r={fit:rect.right<=innerWidth+1&&rect.left>=-1,wide:document.documentElement.scrollWidth<=innerWidth};d.close();return r});
 ok(tag+'5. At 320 px the drawing fits and nothing overflows',narrow.fit&&narrow.wide,JSON.stringify(narrow));
 ok(tag+'5. Watching movements changes nothing saved and starts nothing',await E(()=>!cur())&&await E(()=>localStorage.getItem('duofit'))===before);
 
+// Deterministic clock for headless engines that do not deliver background frames.
+await p.waitForSelector("#movement",{state:"detached"});
+const playback=await E(()=>{
+ const req=window.requestAnimationFrame,cancel=window.cancelAnimationFrame;
+ const q=new Map();let seq=0;
+ try{
+  window.requestAnimationFrame=f=>{q.set(++seq,f);return seq};window.cancelAnimationFrame=k=>q.delete(k);
+  showMotion('idp','');const d=document.querySelector('#movement'),btn=d.querySelectorAll('button')[1],s=d.querySelector('input');
+  const idle=!q.size,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce)btn.click();
+  const v=s.value;for(const [k,f] of [...q]){q.delete(k);f(performance.now()+80)}
+  const moved=s.value!==v;btn.click();const paused=!q.size;btn.click();const resumed=q.size>0;
+  btn.click();d.close();d.remove();return {idle,reduce,moved,paused,resumed}
+ }finally{window.requestAnimationFrame=req;window.cancelAnimationFrame=cancel}
+});
+ok(tag+'7. Autoplay policy, frame advancement, pause and resume',playback.idle===playback.reduce&&playback.moved&&playback.paused&&playback.resumed,JSON.stringify(playback));
+await p.emulateMedia({reducedMotion:'reduce'});
+for(const theme of ['light','dark']){
+ const audit=await E(theme=>{
+ document.documentElement.dataset.theme=theme;const bad=[];
+ for(const id of motionIds){showMotion(id,'');const d=document.querySelector('#movement'),s=d.querySelector('svg'),b=s.viewBox.baseVal;
+ if(!/Lire|Play/.test(d.querySelectorAll('button')[1].textContent)||d.scrollWidth>d.clientWidth+1||!b.width||(!known(WU,id)&&!s.getAttribute('aria-label')))bad.push(id);
+ d.close();d.remove()}return bad},theme);
+ ok(tag+'7. 320px, reduced motion and labels: '+theme,!audit.length,audit.join(','))
+}
+await p.emulateMedia({reducedMotion:'no-preference'});
+ok(tag+'7. Glutes remain present on both kickbacks, split squat and Smith hip thrust',await E(()=>['ckb','gkm','ssq','sht'].every(id=>[0,.25,.5,.75,1].every(u=>{const a=motionArt(id,u);return /<ellipse [^>]+fill="url\(#ma[23]\)"/.test(a)&&(id!=='sht'||a.includes('opacity=".23"'))}))));
 // ===== 6 cost
 const cost=await E(()=>{const t=performance.now();let n=0;for(const id of motionIds)for(let i=0;i<10;i++){motionArt(id,i/10);n++}return(performance.now()-t)/n});
 ok(tag+`6. Drawing cost ${cost.toFixed(2)} ms per frame on average (budget 3 ms; a frame lasts 16 ms)`,cost<3,cost);

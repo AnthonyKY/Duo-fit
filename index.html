@@ -2055,9 +2055,9 @@ function motionPose(id,u){
 // Equipment, cables, pads and markers are kept exactly as drawn. Read-only: nothing is saved.
 const MA_SKIN='#f6bc91',MA_SHIRT='#538aff',MA_PANTS='#a5b8d9',MA_FAR='#667fa7',MA_SHOE='#eef4ff',MA_HAIR='#744937';
 // views that cannot be read from the drawing: seen from above (chest on the pad → back visible; back on the backrest → front)
-const MA_VIEW={lrr:'back',crd:'back',rdf:'back',pd:'front',bpa:'front',dlr:'front'};
+const MA_VIEW={clr:'front',rcf:'back',lrr:'back',crd:'back',rdf:'back',pd:'front',bpa:'front',dlr:'front'};
 // lying flat, knees and toes along the body: say which way the chest faces on screen
-const MA_FACE={hp:'up',gb:'up',sht:'up',dbg:'up',qhe:'down',pl:'down'};
+const MA_FACE={fdp:'up',bbp:'up',cgb:'up',ske:'up',ezs:'up',dpo:'up',llc:'down',ssq:'right',ckb:'right',gkm:'right',adp:'right',hp:'up',gb:'up',sht:'up',dbg:'up',qhe:'down',pl:'down'};
 const MA_DEFS=`<defs><linearGradient id="maS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfc7d1"/><stop offset="1" stop-color="#8e97a4"/></linearGradient><linearGradient id="maF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8996"/><stop offset="1" stop-color="#5f6875"/></linearGradient><linearGradient id="ma3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e04646"/><stop offset="1" stop-color="#a91f1f"/></linearGradient><linearGradient id="ma2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ea8585"/><stop offset="1" stop-color="#c25151"/></linearGradient><linearGradient id="ma1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2baba"/><stop offset="1" stop-color="#d79494"/></linearGradient></defs>`;
 const MA_FARRED=['','#b98a8a','#a85656','#962a2a'],maFill=(l,far)=>l?(far?MA_FARRED[l]:`url(#ma${l})`):(far?'url(#maF)':'url(#maS)');
 const maV=(a,b)=>[b[0]-a[0],b[1]-a[1]],maL=v=>Math.hypot(v[0],v[1])||1,maA=(a,v,k=1)=>[a[0]+v[0]*k,a[1]+v[1]*k],maN=v=>{const l=maL(v);return[-v[1]/l,v[0]/l]},maD=(a,b)=>a[0]*b[0]+a[1]*b[1],maF1=n=>Math.round(n*10)/10;
@@ -2078,13 +2078,15 @@ function maSide(a,b,r1,r2,side,t1,t2,depth,fill){const u=maV(a,b),n=maN(u),o=[],
 function maParse(svg){const out=[];for(const m of svg.matchAll(/<(polyline|circle) ([^>]*)\/>/g)){const at={};for(const x of m[2].matchAll(/([\w-]+)="([^"]*)"/g))at[x[1]]=x[2];
   out.push(m[1]==='polyline'?{k:'l',c:at.stroke,w:+at['stroke-width'],p:at.points.trim().split(/\s+/).map(s=>s.split(',').map(Number)),raw:m[0]}:{k:'c',c:at.fill,r:+at.r,x:+at.cx,y:+at.cy,raw:m[0]})}return out}
 function motionArt(id,u){
-  const prims=maParse(motionPose(id,u)),lv=z=>(known(MZ,id)?mzOf(id)[z]:0)||0,mx=(...z)=>Math.max(...z.map(lv));
+  const source=motionPose(id,u),prims=maParse(source);
+  if(prims.map(p=>p.raw).join('')!==source)return source;
+  const lv=z=>(known(MZ,id)?mzOf(id)[z]:0)||0,mx=(...z)=>Math.max(...z.map(lv));
   const headC=prims.find(p=>p.k==='c'&&p.c===MA_SKIN&&p.r===13),hc=headC?[headC.x,headC.y]:null;
   const torso=prims.find(p=>p.k==='l'&&p.c===MA_SHIRT);let H0=null,S0=null,ax=null,nT=null;
   if(torso){const a=torso.p[0],b=torso.p.at(-1),near=hc?maL(maV(b,hc))<maL(maV(a,hc)):b[1]<a[1];H0=near?a:b;S0=near?b:a;ax=maV(H0,S0);nT=maN(ax)}
   // which side of the torso is the front: knees, then toes; none (seen from the front or above) → MA_VIEW
   let fs=0,view=MA_VIEW[motionAlias[id]||id]||MA_VIEW[id]||'';
-  const face=MA_FACE[motionAlias[id]||id]||MA_FACE[id];if(nT&&face)fs=Math.sign((face==='up'?-1:1)*nT[1])||1;
+  const face=MA_FACE[motionAlias[id]||id]||MA_FACE[id];if(nT&&face)fs=face==='right'?(Math.sign(nT[0])||1):Math.sign((face==='up'?-1:1)*nT[1])||1;
   if(nT&&!view&&!fs){let s=0,w=0;for(const p of prims)if(p.k==='l'&&(p.c===MA_PANTS||(p.c===MA_FAR&&p.w>=12))&&p.p.length>=2){const v=maV(p.p[0],p.p[1]),c=maD(v,nT)/maL(v);s+=c;w+=Math.abs(c)}
     // both legs must agree (seen from the front, spread legs point to opposite sides: no front/back to draw)
     if(w>.5&&Math.abs(s)>.6*w)fs=Math.sign(s);else if(w<=.5){let t=0,ta=0;for(const p of prims)if(p.k==='l'&&p.c===MA_SHOE&&p.p.length>=2){const c=maD(maV(p.p[0],p.p[1]),nT);t+=c;ta+=Math.abs(c)}if(Math.abs(t)>3&&Math.abs(t)>.6*ta)fs=Math.sign(t)}
@@ -2104,6 +2106,8 @@ function motionArt(id,u){
   const armArt=(p,far)=>{const P=p.p,w=p.w,r1=w*.62,r2=w*.47;let s='';if(P.length<2)return'';
     const S=P[0],E=P[1],Hd=P[2]||null,up=maV(S,E),n=maN(up);
     let bs=Hd?maD(n,maV(E,Hd))/maL(maV(E,Hd)):0;bs=Math.abs(bs)>.18?Math.sign(bs):(F?Math.sign(maD(n,F))||1:1);
+    // Preserve the bend side at lockout, where the projected elbow has no reliable normal.
+    if(['idp','ibb','fdp','bbp','cgb','ske','ezs'].includes(id))bs=-1;
     const dl=mx('da','dl','dp');s+=maPath(maCap(S,E,r1,r1*.8,w*.16,bs),maFill(0,far));
     if(lv('bi'))s+=maSide(S,E,r1,r1*.8,bs,.12,.9,r1*.95,maFill(lv('bi'),far));
     if(lv('tr'))s+=maSide(S,E,r1,r1*.8,-bs,.08,.88,r1*.95,maFill(lv('tr'),far));
@@ -2137,6 +2141,8 @@ function motionArt(id,u){
     if(p.k==='c'&&p===headC){const nk=S0?maPath(maCap(maA(S0,maV(S0,hc),.15),maA(S0,maV(S0,hc),.7),4.6,4.2),'url(#maS)'):'';
       out+=nk+`<ellipse cx="${p.x}" cy="${p.y}" rx="12.5" ry="13.5" fill="url(#maS)" stroke="rgba(10,14,20,.4)" stroke-width=".6"/>`;continue}
     if(p.k==='c'&&p.c===MA_SKIN){out+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="#a9b1bc"/>`;continue}
+    // The Smith plate is centred on the hip. Preserve geometry and the gold centre marker.
+    if(id==='sht'&&p.k==='c'&&[16,11].includes(p.r)){out+='<g opacity=".23">'+p.raw+'</g>';continue}
     out+=p.raw}
   return out+late}
 const motionBounds=new Map();
@@ -2163,7 +2169,7 @@ function showMotion(id,m){
   d.style.cssText='position:fixed;inset:0;margin:auto;width:min(92vw,400px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid #7187a5;border-radius:18px;background:#121e33;color:white;overflow-wrap:anywhere';
   d.innerHTML=`<style>#movement::backdrop{background:#070e1acc}#movement button{min-height:44px;color:white;background:#243754}</style>
     <button style="float:right" aria-label="${say('Fermer','Close')}">✕</button><strong>${title}</strong>
-    <svg aria-hidden="true" viewBox="0 0 320 235" style="display:block;width:100%;clear:both"></svg>
+    <svg ${!warm&&known(MZ,id)?'role="img" aria-label="'+escapeHtml(title+' · '+Object.keys(mzOf(id)).map(z=>mzName(z)+' '+(fr?['','aide','secondaire','principal']:['','assisting','secondary','main'])[mzOf(id)[z]]).join(', '))+'"':'aria-hidden="true"'} viewBox="0 0 320 235" style="display:block;width:100%;clear:both"></svg>
     <small><span style="color:#ffd368">● ${say('Repères','Markers')}</span> · <span style="color:#55edc9">● ${say('Appuis','Contact points')}</span></small>
     <div style="display:flex;gap:10px;align-items:center"><button style="min-width:78px"></button><input aria-label="${say('Position','Position')}" type="range" min="0" max="1000" value="0" style="flex:1;min-width:0;padding:0;height:44px"></div>
     <small>${view} ${hint}</small><div>${setup}</div>${!warm&&BK[id]?`<div class=bkw role=note>⚠️ <b style="color:#f7b84a">${say('Attention au dos','Watch your back')}</b> · ${BK[id][fr]}</div>`:''}${warm||!isMachEx(id)?'':`<small>${say('Machine illustrée à titre indicatif.','Illustrative machine only.')}</small>`}
@@ -4212,7 +4218,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-16b";
+const VER="2026-12-16c";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
