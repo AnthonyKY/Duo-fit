@@ -211,7 +211,7 @@ const MZ={ms:"da3 dl2 tr2 tu1 pu1",dsp:"da3 dl2 tr2 tu1 pu1",idp:"pu3 pm2 da2 tr
   llc:"ha3 ca1",rdl:"ha3 gl2 lb2 ad1 fa1",sht:"gl3 ha2 qu1 ad1",gkm:"gl3 ha1 gm1",abd:"gm3 gl2",add:"ad3",
   scm:"ca3",lpc:"ca3",sp:"ob3 gm2 ab1",dbg:"ab3 ob1",pal:"ob3 ab2",bbp:"pm3 pu2 pb2 da2 tr2",
   ibb:"pu3 pm2 da2 tr2 pb1",cgb:"tr3 pm2 da2 pu1 pb1",ezc:"bi3 fa1",ezs:"tr3",ezp:"bi3 fa1",dbf:"pm3 pu2 pb2 da1",
-  cfh:"pb3 pm2 pu1 da1",czc:"bi3",spc:"bi3",crc:"bi3 fa2",crd:"dp3 tm2",dpo:"pm3 la3 pb2 tr2 pu1",mpo:"la3 tr1 pb1",
+  cfh:"pb3 pm2 pu1 da1",czc:"bi3",spc:"bi3",crc:"bi3 fa2",crd:"dp3 tm2",dpo:"pm3 la3 pu2 pb2 tr2",mpo:"la3 tr1 pb1",
   mtr:"tr3",hsr:"la3 tm2 tl2 bi2 dp1",kbr:"la3 tm2 dp2 bi2 fa1",barpd:"tr3 fa1",ibpu:"pm3 pb2 tr2 da1 ab1",
   qhe:"gl3 ha1",step:"qu3 gl2 ad1 ca1"};
 const MZN={tu:["Upper traps","Trapèzes (haut)"],tm:["Mid traps & rhomboids","Trapèzes moyens, rhomboïdes"],tl:["Lower traps","Trapèzes (bas)"],
@@ -280,8 +280,8 @@ function mzSession(){const fr=li(),s={},by={},any={};if(!Array.isArray(MZ_W))ret
   const mx=Math.max(1,...Object.values(s)),top=Object.keys(s).sort((a,b)=>s[b]-s[a])[0];
   return{lg:fr?"Rouge foncé = le muscle le plus sollicité de la séance.":"Dark red = the muscle this workout works most.",how:fr?"Séries prévues par muscle : principal 1, secondaire ½, aide 0.":"Planned sets per muscle: main 1, secondary ½, helps 0.",
     t:z=>s[z]>0?.25+.75*s[z]/mx:any[z]?.15:0,
-    d:z=>any[z]?`≈\u00a0${f1(s[z]||0)} ${fr?"séries prévues":"planned sets"}<br>${by[z].sort((a,b)=>b[1]-a[1]).map(([id,l])=>`${nm(id)} ${mzDots(l)}`).join("<br>")}`:`<span class=mu>${fr?"Pas travaillé dans cette séance.":"Not worked in this workout."}</span>`,
-    sum:()=>top?`${fr?"Le plus sollicité":"Worked most"}${fr?" :":":"} ${mzName(top)} (≈\u00a0${f1(s[top])} ${fr?"séries":"sets"})`:""}}
+    d:z=>any[z]?`≈${fr?"\u202f":"\u00a0"}${f1(s[z]||0)} ${fr?"séries prévues":"planned sets"}<br>${by[z].sort((a,b)=>b[1]-a[1]).map(([id,l])=>`${nm(id)} ${mzDots(l)}`).join("<br>")}`:`<span class=mu>${fr?"Pas travaillé dans cette séance.":"Not worked in this workout."}</span>`,
+    sum:()=>top?`${fr?"Le plus sollicité":"Worked most"}${fr?" :":":"} ${mzName(top)} (≈${fr?"\u202f":"\u00a0"}${f1(s[top])} ${fr?"séries":"sets"})`:""}}
 function mzWeek(){const fr=li(),now=Date.now(),c={},by={},ls=D().logs.filter(l=>l.date>now-7*864e5&&l.date<=now),off=ls.filter(l=>l.off).length;let pec=0;
   for(const l of ls)if(!l.off)for(const [id,sets] of Object.entries(l.ex||{})){if(!E[id])continue;const n=mzSets(sets),m=mzOf(id);if(!n)continue;
     pec+=n*MZ_WT[mzPecOf(m)];for(const z in m){c[z]=(c[z]||0)+n*MZ_WT[m[z]];const b=by[z]||={};b[id]=(b[id]||0)+n}}
@@ -302,10 +302,10 @@ function mzRecovery(){const fr=li(),now=Date.now(),f={},ready={},last={};
     else for(const [id,sets] of Object.entries(l.ex||{})){if(!E[id])continue;const n=mzSets(sets),m=mzOf(id);for(const z in m)w[z]=(w[z]||0)+n*MZ_WT[m[z]]}
     for(const z in w){if(!(w[z]>0))continue;last[z]=Math.max(last[z]||0,l.date);const win=Math.min(72,24+16*w[z])*36e5,left=1-(now-l.date)/win;if(left<=0)continue;
       f[z]=Math.max(f[z]||0,Math.min(1,w[z]/3)*left);ready[z]=Math.max(ready[z]||0,l.date+win)}}
-  const tired=Object.keys(f).sort((a,b)=>f[b]-f[a]),h=ms=>(ms<36e5?"&lt; 1":Math.round(ms/36e5))+"\u00a0h";
-  return{lg:fr?"Rouge = sollicité récemment, gris = récupéré ou aucune donnée. C’est une estimation.":"Red = worked recently, grey = recovered or no data. This is an estimate.",how:fr?"Par séance : 24\u00a0h + 16\u00a0h par série pondérée (principal 1, secondaire ½), 72\u00a0h au maximum. Deux séances rapprochées ne s’additionnent pas : la plus exigeante l’emporte. Séance faite sans l’appli : 2 séries supposées par muscle coché. La récupération réelle varie selon le sommeil, l’alimentation et le niveau.":"Per workout: 24\u00a0h + 16\u00a0h per weighted set (main 1, secondary ½), 72\u00a0h at most. Two close workouts do not add up: the harder one counts. Workout done without the app: 2 sets assumed per muscle ticked. Real recovery depends on sleep, food and experience.",
-    t:z=>f[z]||0,
-    d:z=>last[z]?`${fr?"Travaillé il y a":"Worked"} ${h(now-last[z])}${fr?"":" ago"} · ${ready[z]>now?(fr?"récupération estimée dans ≈\u00a0":"estimated recovery in ≈\u00a0")+h(ready[z]-now):(fr?"récupération estimée atteinte":"estimated recovery reached")}`:`<span class=mu>${fr?"Aucune série comptée ces 3 derniers jours.":"No sets counted in the last 3 days."}</span>`,
+  const tired=Object.keys(f).sort((a,b)=>f[b]-f[a]),gap=fr?"\u202f":"\u00a0",h=(ms,remaining=false)=>(ms<36e5?"&lt;"+gap+"1":remaining?"≈"+gap+Math.round(ms/36e5):Math.floor(ms/36e5))+gap+"h";
+  return{lg:fr?"Rouge = sollicité récemment, gris = récupéré ou aucune donnée. C’est une estimation.":"Red = worked recently, grey = recovered or no data. This is an estimate.",how:fr?"Par séance : 24\u202fh + 16\u202fh par série pondérée (principal 1, secondaire ½), 72\u202fh au maximum. Les séances ne s’additionnent pas. La couleur suit la fatigue estimée la plus élevée. Le délai retient la fin la plus tardive. Séance faite sans l’appli : 2 séries supposées par muscle coché. La récupération réelle varie selon le sommeil, l’alimentation et le niveau.":"Per workout: 24\u00a0h + 16\u00a0h per weighted set (main 1, secondary ½), 72\u00a0h at most. Workouts do not add up. Colour reflects the highest estimated fatigue. Time remaining uses the latest end time. Workout done without the app: 2 sets assumed per muscle ticked. Real recovery depends on sleep, food and experience.",
+    t:z=>f[z]||0,fill:z=>mzCol(f[z]?Math.max(.15,f[z]):0),
+    d:z=>last[z]?`${fr?"Travaillé il y a":"Worked"} ${h(now-last[z])}${fr?"":" ago"} · ${ready[z]>now?(fr?"récupération estimée dans ":"estimated recovery in ")+h(ready[z]-now,true):(fr?"récupération estimée atteinte":"estimated recovery reached")}`:`<span class=mu>${fr?"Aucune série comptée ces 3 derniers jours.":"No sets counted in the last 3 days."}</span>`,
     sum:()=>`<span class=mu>${fr?"En récupération (estimation)":"Recovering (estimate)"}${fr?" :":":"}</span> ${tired.length?tired.map(mzName).join(", "):fr?"aucun":"none"}`}}
 // progress: per exercise, the best estimated 1-rep max (e1) of each workout on the machine used most, over the period
 // chosen on this screen; the trend = mean of the last 2 workouts vs the first 2 (≥ 3 workouts over ≥ 14 days).
@@ -4121,7 +4121,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-15c";
+const VER="2026-12-16a";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}

@@ -119,9 +119,9 @@ await add(10,'C',{},{off:1,mg:['gl']});    // glutes: off-app estimate (2 sets �
 const rc=await E(()=>{navigate('prg');U.mzm.pg='r';mzRe('pg');const s=document.getElementById('mz-pg').textContent,r=mzRecovery(),
   det=z=>{mzTap({target:document.querySelector(`#mz-pg path[data-z="${z}"]`)},'pg');const t=document.querySelector('#mz-pg .mzdt').textContent;U.mzs.pg=null;return t};
   return{s,pu:r.t('pu'),la:r.t('la'),gl:r.t('gl'),dpu:det('pu'),dla:det('la'),dgl:det('gl')}});
-ok(tag+'7. 20 h after 3 main sets the upper chest is within the window, ≈ 52 h to go',rc.pu>.6&&rc.pu<.8&&rc.dpu.includes('il y a 20\u00a0h')&&rc.dpu.includes('récupération estimée dans ≈\u00a052\u00a0h'),JSON.stringify(rc));
+ok(tag+'7. 20 h after 3 main sets the upper chest is within the window, ≈ 52 h to go',rc.pu>.6&&rc.pu<.8&&rc.dpu.includes('il y a 20\u202fh')&&rc.dpu.includes('récupération estimée dans ≈\u202f52\u202fh'),JSON.stringify(rc));
 ok(tag+'7. 80 h after, the lats are outside the window',rc.la===0&&rc.dla.includes('Aucune série comptée ces 3 derniers jours'),rc.dla);
-ok(tag+'7. A workout without the app counts as an estimate on the groups ticked',rc.gl>0&&rc.dgl.includes('il y a 10\u00a0h')&&rc.s.includes('En récupération (estimation)')&&rc.s.includes('Fessiers'),rc.dgl+' / '+rc.s);
+ok(tag+'7. A workout without the app counts as an estimate on the groups ticked',rc.gl>0&&rc.dgl.includes('il y a 10\u202fh')&&rc.s.includes('En récupération (estimation)')&&rc.s.includes('Fessiers'),rc.dgl+' / '+rc.s);
 
 // ===== 8. progress
 await reset();
@@ -182,7 +182,7 @@ await p.clock.runFor(50);
 const rw=await E(()=>{const a=spy33;Object.assign(Storage.prototype,{setItem:a.set,removeItem:a.remove,clear:a.clear});delete window.spy33;
   return [a.writes,a.raw===JSON.stringify(localStorage),Object.keys(D().draw).length,draw.pend]});
 ok(tag+'10. Map interaction never draws, schedules or performs a write',rw[0]===0&&rw[1]&&!rw[2]&&!rw[3],JSON.stringify(rw));
-ok(tag+'10. Hip extension, low-elbow row and DB pullover follow the described variants (pullover upper chest = helps: low with elbows near straight, Bull et al. via Rev Andal Med Deporte 2020)',await E(()=>mzOf('bex').ha===3&&mzOf('bex').lb===2&&mzOf('sdr').la===3&&mzOf('sdr').tm===2&&mzOf('dpo').pm===3&&mzOf('dpo').la===3&&mzOf('dpo').pu===1&&mzOf('dpo').tr===2));
+ok(tag+'10. Hip extension, low-elbow row and DB pullover follow the described variants',await E(()=>mzOf('bex').ha===3&&mzOf('bex').lb===2&&mzOf('sdr').la===3&&mzOf('sdr').tm===2&&mzOf('dpo').pm===3&&mzOf('dpo').la===3&&mzOf('dpo').pu===2&&mzOf('dpo').tr===2));
 await reset();
 await add(2,'A',{cfh:S3(20,10,10,10)},{free:1});await add(168,'A',{idp:[[20,10]]});await add(-1,'A',{idp:[[20,10]]});
 await add(2,'B',{},{off:1,mg:['ch']});
@@ -192,9 +192,9 @@ ok(tag+'10. Weighted detail shows half credit, chest total and excluded off-app 
 await reset();
 await add(48,'C',{le:[[30,8]]});await add(65,'A',{idp:S3(30,8,8,8)});await add(0,'C',{slc:[[20,8]]});
 const rec33=await E(()=>{const a=mzRecovery();return [a.d('qu'),a.t('qu'),a.d('pu'),a.sum(),a.d('ha')]});
-ok(tag+'10. Expired 40-hour estimate preserves a session 48 h ago',!rec33[1]&&rec33[0].includes('48\u00a0h')&&rec33[0].includes('récupération estimée atteinte'),rec33[0]);
-ok(tag+'10. Active 7-hour remainder in summary and detail',rec33[2].includes('7\u00a0h')&&rec33[3].includes('Pecs (haut)'),rec33[3]);
-ok(tag+'10. Recent workout is less than an hour old',rec33[4].includes('&lt; 1\u00a0h'),rec33[4]);
+ok(tag+'10. Expired 40-hour estimate preserves a session 48 h ago',!rec33[1]&&rec33[0].includes('48\u202fh')&&rec33[0].includes('récupération estimée atteinte'),rec33[0]);
+ok(tag+'10. Active 7-hour remainder in summary and detail',rec33[2].includes('7\u202fh')&&rec33[3].includes('Pecs (haut)'),rec33[3]);
+ok(tag+'10. Recent workout is less than an hour old',rec33[4].includes('&lt;\u202f1\u202fh'),rec33[4]);
 await reset();
 const trend33=await E(()=>{
   const log=(days,w,m='m1',extra={})=>({date:Date.now()-days*864e5,ex:{lp:[{w,r:10}]},mc:{lp:m},...extra});
@@ -258,7 +258,38 @@ ok(tag+'11. A number never wraps away from its unit (%, h, ≈) in any legend, s
 ok(tag+'11. The method stays open while switching mode once the user opened it',await E(()=>{navigate('prg');mzMode('pg','w');const d=document.querySelector('#mz-pg details.mzhow');d.open=true;d.dispatchEvent(new Event('toggle'));
   mzMode('pg','p');const o=document.querySelector('#mz-pg details.mzhow').open;U.mzh=false;return o&&U.mzh===false}));
 ok(tag+'11. Recovery wording says "estimated" and never claims a measured recovery',await E(()=>{const r=mzRecovery(),t=Object.keys(MZN).map(z=>r.d(z)).join(' ')+r.sum()+r.lg+r.how;return /estimée|estimation/.test(t)&&!/fin du repère|fenêtre terminée|Fenêtre en cours/.test(t)}));
-ok(tag+'11. Pullover: middle chest and lats main, triceps secondary, upper chest helps',await E(()=>{const m=mzOf('dpo');return m.pm===3&&m.la===3&&m.tr===2&&m.pb===2&&m.pu===1}));
+ok(tag+'11. Pullover: middle chest and lats main, triceps and upper chest secondary',await E(()=>{const m=mzOf('dpo');return m.pm===3&&m.la===3&&m.tr===2&&m.pb===2&&m.pu===2}));
+// ===== 12. Final audit. Synthetic sessions only. See Pezarat-Correia et al. (2020), slight elbow flexion.
+await reset();
+await add(39.5,'C',{le:[[30,8]]});await add(1,'B',{dpo:S3(20,10,10,10)});
+const edge=await E(()=>{const a=mzRecovery(),w=mzWeek();return [a.d('qu'),a.fill('qu'),a.fill('ca'),a.sum(),w.t('pu'),w.d('pu')]});
+ok(tag+'12. A muscle with 30 min left is distinct from grey and has only one approximation',edge[1]!==edge[2]&&edge[3].includes('Quadriceps')&&edge[0].includes('39\u202fh')&&edge[0].includes('dans &lt;\u202f1\u202fh')&&!edge[0].includes('≈'),JSON.stringify(edge));
+ok(tag+'12. Three pullovers give 1.5 upper-chest sets and three whole-chest sets',edge[4]===1.5/20&&edge[5].includes('Pectoraux au total : 3'),edge[5]);
+await reset();await add(50,'C',{le:S3(30,8,8,8)});await add(1,'C',{le:[[30,8]]});
+ok(tag+'12. Overlapping sessions use latest end without adding hours',await E(()=>{const r=mzRecovery();return r.d('qu').includes('≈\u202f39\u202fh')&&Math.abs(r.t('qu')-.325)<1e-8}));
+await reset();await add(40,'C',{le:[[30,8]]});
+ok(tag+'12. At exactly 40 h one set is grey, no longer in recovery',await E(()=>{const r=mzRecovery();return !r.t('qu')&&r.fill('qu')===r.fill('ca')&&!r.sum().includes('Quadriceps')}));
+await reset();
+for(const width of [320,430]){
+  await p.setViewportSize({width,height:width===320?568:739});
+  const grid=await E(()=>{let n=0,initial=0;const bad=[];
+    for(const profile of ['M','F'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])for(const sp of ['abc','ulu']){
+      S.p=profile;S.lg=lang;Object.assign(D().pf,{split:sp,flex:0,gearSeen:true,var:'fix',time:60});
+      for(const w of (sp==='abc'?['A','B','C']:['U','L','V'])){
+        U.tab='today';U.pick=w;U.mzo=false;U.mzx=null;go();document.documentElement.dataset.theme=theme;
+        const btn=document.querySelector('#preview button.p.w'),d=document.querySelector('details.mzp');
+        const key=[profile,lang,theme,sp,w].join('/');
+        if(!btn||!d){bad.push(key+' missing');continue}
+        scrollTo({top:0,behavior:'instant'});const r0=btn.getBoundingClientRect();
+        if(r0.top>=0&&r0.bottom<=innerHeight&&btn.contains(document.elementFromPoint(r0.x+r0.width/2,r0.y+r0.height/2)))initial++;
+        btn.scrollIntoView({block:'center',behavior:'instant'});const r=btn.getBoundingClientRect();
+        if(!btn.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))||d.open||d.getBoundingClientRect().top<r.bottom||
+           !btn.getAttribute('onclick').includes("'"+w+"'")||document.documentElement.scrollWidth>innerWidth)bad.push(key);
+        n++;
+      }
+    }return {n,bad,initial}});
+  ok(tag+'12. Start reachable after scrolling, both profiles, splits, languages and themes at '+width,grid.n===48&&!grid.bad.length,JSON.stringify(grid));
+}
 ok(tag+'No page error',!errs.length,errs.join(' | '));
 await ctx.close()}
 await b.close();server.close();console.log(`${R.length-fails}/${R.length} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});
