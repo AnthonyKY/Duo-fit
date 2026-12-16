@@ -151,7 +151,7 @@ const tot=logs.reduce((a,l)=>a+l.vol,0);
 ok('Tile sessions = 5',/5Séances/.test(pt.replace(/\s/g,'')),'');
 ok('Tile volume = '+(tot/1000).toFixed(1)+' t',pt.replace(/\s/g,'').includes((Math.round(tot/100)/10).toLocaleString('fr-FR')+'t'));
 // strength: default exercise and e1 summary
-const sel=await p.locator('select').first().inputValue();
+const sel=await p.locator('#strength-exercise').inputValue();
 ok('Strength default = most frequent (ms)',sel=='ms',sel);
 const e1=(w,r)=>w*(1+Math.min(r,15)/30);
 const msLogs=logs.filter(l=>l.ex.ms).map(l=>Math.max(...l.ex.ms.map(s=>e1(s.w,s.r))));
