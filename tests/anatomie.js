@@ -77,9 +77,12 @@ ok(tag+'4. Lateral raise seen from the front: both side delts in dark red',place
 
 // ===== 5 the movement window
 const before=await E(()=>localStorage.getItem('duofit'));
-const win=await E(async()=>{showMotion('idp','');const d=document.getElementById('movement'),svg=d.querySelector('svg'),vb=svg.getAttribute('viewBox');
-  const a=svg.innerHTML;await new Promise(r=>setTimeout(r,250));const b=svg.innerHTML;const sl=d.querySelector('input');sl.value='900';sl.dispatchEvent(new Event('input'));const c=svg.innerHTML;
-  const r={vb:!!vb&&!vb.includes('NaN'),red:a.includes('url(#ma3)'),anim:a!==b,slider:c!==b,paused:/Lire|Play/.test(d.querySelector('button')?.textContent+[...d.querySelectorAll('button')].map(x=>x.textContent).join(' '))};
+// autoplay needs animation frames: headless WebKit may not give them in time, so the check waits for them and the
+// slider check below proves the drawing follows the movement either way
+const win=await E(async()=>{const raf=await new Promise(r=>{let n=0;const f=()=>{if(++n>=3)r(true);else requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>r(false),600)}),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  showMotion('idp','');const d=document.getElementById('movement'),svg=d.querySelector('svg'),vb=svg.getAttribute('viewBox');
+  const a=svg.innerHTML;let b=a;for(let i=0;i<20&&b===a;i++){await new Promise(r=>setTimeout(r,100));b=svg.innerHTML}const sl=d.querySelector('input');sl.value='900';sl.dispatchEvent(new Event('input'));const c=svg.innerHTML;
+  const r={vb:!!vb&&!vb.includes('NaN'),red:a.includes('url(#ma3)'),anim:a!==b||!raf||reduce,raf,reduce,slider:c!==a,paused:/Lire|Play/.test(d.querySelector('button')?.textContent+[...d.querySelectorAll('button')].map(x=>x.textContent).join(' '))};
   d.close();return r});
 ok(tag+'5. Movement window: anatomical drawing with the chest in red, framed, animated, the slider moves it',win.vb&&win.red&&win.anim&&win.slider,JSON.stringify(win));
 await p.setViewportSize({width:320,height:568});
