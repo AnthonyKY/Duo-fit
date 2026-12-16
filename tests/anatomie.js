@@ -6,6 +6,8 @@
 // 4. right place: chest on the front, glutes behind the hip, hamstrings behind the thigh, glute med on the outer hip seen from the front
 // 5. the movement window: anatomical drawing, framed, play/pause/slider still work, 320 px, nothing saved, no page error
 // 6. cost: well under a millisecond per frame on average
+// 7. Astra's audit (#37): autoplay policy with a deterministic clock, 320 px + reduced motion + labels in both themes, glutes kept
+// 8. counter-review of #37: no muscle changes side, every drawn muscle visible somewhere, safe fallback, sides cached
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
 const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
@@ -54,8 +56,8 @@ const place=await E(()=>{
   let r={};{const P=pr('idp',.5),T=P.find(x=>x.c===MA_SHIRT),L=P.find(x=>x.c===MA_PANTS),h=P.find(x=>x.k==='c'&&x.r===13);
     const a=T.p[0],b=T.p.at(-1),hip=Math.hypot(a[0]-h.x,a[1]-h.y)>Math.hypot(b[0]-h.x,b[1]-h.y)?a:b,sh=hip===a?b:a,red=shapes(motionArt('idp',.5),3);
     r.chest=red.length>0&&red.some(c=>side(c,hip,sh)===side(L.p[1],hip,sh))}
-  // hip thrust: glutes (ellipse, dark red) below the hip line, i.e. on the back facing the floor
-  {const P=pr('hp',.5),T=P.find(x=>x.c===MA_SHIRT),ys=T.p.map(p=>p[1]),el=[...motionArt('hp',.5).matchAll(/<ellipse cx="([-\d.]+)" cy="([-\d.]+)"[^>]*fill="url\(#ma3\)"/g)].map(m=>+m[2]);
+  // hip thrust: glutes (ellipse, dark red) below the hip line, i.e. on the back facing the floor (X-ray copies left out)
+  {const P=pr('hp',.5),T=P.find(x=>x.c===MA_SHIRT),ys=T.p.map(p=>p[1]),el=[...motionArt('hp',.5).matchAll(/<ellipse cx="([-\d.]+)" cy="([-\d.]+)"[^>]*fill="url\(#ma3\)"[^>]*data-z=/g)].map(m=>+m[2]);
     r.glutes=el.length>0&&el.every(y=>y>=Math.min(...ys)-2)}
   // seated leg curl: hamstrings on the side the knee bends to (where the shin goes), quads never red
   {const u=.5,P=pr('slc',u),L=P.find(x=>x.c===MA_PANTS),red=shapes(motionArt('slc',u),3),Hp=L.p[0],K=L.p[1],A=L.p[2];
@@ -63,10 +65,10 @@ const place=await E(()=>{
   // assisted pull-up seen from the front: the lats show red on both flanks
   {const a=motionArt('apu',.5),red=shapes(a,3),P=pr('apu',.5),T=P.find(x=>x.c===MA_SHIRT),cx=T.p[0][0];r.lats=red.some(c=>c[0]<cx-4)&&red.some(c=>c[0]>cx+4)}
   // abductors seen from the front: glute med outside the hip joints, both sides
-  {const P=pr('abd',.5),legs=P.filter(x=>x.c===MA_PANTS).map(x=>x.p[0][0]),el=[...motionArt('abd',.5).matchAll(/<ellipse cx="([-\d.]+)"[^>]*fill="url\(#ma3\)"/g)].map(m=>+m[1]);
+  {const P=pr('abd',.5),legs=P.filter(x=>x.c===MA_PANTS).map(x=>x.p[0][0]),el=[...motionArt('abd',.5).matchAll(/<ellipse cx="([-\d.]+)"[^>]*fill="url\(#ma3\)"[^>]*data-z=/g)].map(m=>+m[1]);
     r.gmed=el.length===2&&Math.min(...el)<Math.min(...legs)&&Math.max(...el)>Math.max(...legs)}
   // lateral raise seen from the front: side delts red, no front/back torso bands
-  {const a=motionArt('dlr',.5);r.delts=(a.match(/<ellipse[^>]*fill="url\(#ma3\)"/g)||[]).length===2}
+  {const a=motionArt('dlr',.5);r.delts=(a.match(/<ellipse[^>]*fill="url\(#ma3\)"[^>]*data-z=/g)||[]).length===2}
   return r});
 ok(tag+'4. Incline press: the upper chest is on the front of the torso (knee side)',place.chest,JSON.stringify(place));
 ok(tag+'4. Hip thrust: the glutes are on the back of the hip, facing the bench',place.glutes,JSON.stringify(place));
@@ -120,6 +122,28 @@ ok(tag+'7. Glutes remain present on both kickbacks, split squat and Smith hip th
 // ===== 6 cost
 const cost=await E(()=>{const t=performance.now();let n=0;for(const id of motionIds)for(let i=0;i<10;i++){motionArt(id,i/10);n++}return(performance.now()-t)/n});
 ok(tag+`6. Drawing cost ${cost.toFixed(2)} ms per frame on average (budget 3 ms; a frame lasts 16 ms)`,cost<3,cost);
+// ===== 8. Counter-review of #37 (Claude): stable sides, every drawn muscle visible, safe fallback
+const flips=await E(()=>{const orig=maSide,bad=[];let log=[];window.maSide=function(a,b,r1,r2,side,t1,t2,depth,fill,z){log.push({a,side,z});return orig.apply(this,arguments)};
+  try{for(const id of Object.keys(E)){const seq={};for(let i=0;i<=40;i++){log=[];motionArt(id,i/40);const n={};
+      for(const c of log)if(['bi','tr','qu','ha','ca'].includes(c.z)){const k=c.z+(n[c.z]=(n[c.z]||0)+1);(seq[k]||=[]).push(c.side)}}
+    for(const [k,a] of Object.entries(seq))if(a.some(v=>v!==a[0]))bad.push(id+':'+k)}}finally{window.maSide=orig}
+  return bad});
+ok(tag+'8. No muscle changes side during any movement (biceps, triceps, quads, hamstrings, calves, 41 phases × 84 exercises)',!flips.length,flips.join(' | '));
+const hidden=await E(()=>{const host=document.createElement('div');host.style.cssText='position:fixed;left:0;top:0;width:600px;height:450px;z-index:2147483647;background:#111';document.body.appendChild(host);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width','600');svg.setAttribute('height','450');host.appendChild(svg);const out=[];
+  try{for(const id of Object.keys(E)){svg.removeAttribute('viewBox');svg.innerHTML=Array.from({length:9},(_,i)=>motionArt(id,i/8)).join('');const bb=svg.getBBox();svg.setAttribute('viewBox',[bb.x-6,bb.y-6,bb.width+12,bb.height+12].join(' '));
+      const seen={},drawn={};for(let i=0;i<=8;i++){svg.innerHTML=motionArt(id,i/8);
+        // probe points that are really inside the shape (isPointInFill), then ask what is on top there
+        for(const el of svg.querySelectorAll('[data-z]')){const z=el.dataset.z;drawn[z]=1;if(seen[z])continue;const b=el.getBBox(),m=el.getScreenCTM();
+          for(let gx=1;gx<8&&!seen[z];gx++)for(let gy=1;gy<8&&!seen[z];gy++){const pt=svg.createSVGPoint();pt.x=b.x+b.width*gx/8;pt.y=b.y+b.height*gy/8;
+            if(!el.isPointInFill(pt))continue;const sp=pt.matrixTransform(m),hit=document.elementFromPoint(sp.x,sp.y);if(hit?.dataset?.z===z)seen[z]=1}}}
+      // a muscle hidden by an arm or a machine must at least show through the X-ray layer
+      for(const z of Object.keys(drawn))if(!seen[z]){let x=false;for(let i=0;i<=8&&!x;i++)x=motionArt(id,i/8).includes(`data-zx="${z}"`);if(!x)out.push(id+':'+z)}}}finally{host.remove()}
+  return out});
+ok(tag+'8. Every muscle drawn is visible at some point of its movement, directly or through the X-ray layer (adductors, obliques and the rest)',!hidden.length,hidden.join(' | '));
+ok(tag+'8. Any drawing the anatomical layer cannot read falls back to the original animation, untouched',await E(()=>{const orig=motionPose;try{window.motionPose=(id,u)=>orig(id,u)+'<rect x="1" y="1" width="2" height="2"/>';return motionArt('idp',.5)===motionPose('idp',.5)}finally{window.motionPose=orig}}));
+ok(tag+'8. X-ray layer: near-side muscles only, see-through for taps, markers back on top',await E(()=>{const a=motionArt('pd',.5),g=a.slice(a.indexOf('<g opacity=".5" pointer-events="none">'));return g.length>0&&/data-zx="pm"/.test(g)&&!MA_FARRED.slice(1).some(c=>g.includes(`fill="${c}"`))&&g.lastIndexOf('#ffd368')>g.indexOf('</g>')}));
+ok(tag+'8. The muscle sides are read once per exercise (cached), not per frame',await E(()=>{MA_BEND.clear();motionArt('lpd',.3);const a=MA_BEND.get('lpd');motionArt('lpd',.7);return !!a&&MA_BEND.get('lpd')===a&&Object.keys(a).length>0}));
 ok(tag+'No page error',!errs.length,errs.join(' | '));
 await ctx.close()}
 await b.close();server.close();console.log(`${R.length-fails}/${R.length} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});

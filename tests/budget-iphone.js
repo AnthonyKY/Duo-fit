@@ -47,7 +47,9 @@ const url=process.env.URL||"http://localhost:8766/index.html";
     check("Unavailable focus routes the user back to Profile",await p.getByRole("button",{name:"Modifier mon profil"}).isVisible()&&await p.getByRole("button",{name:"Commencer la séance"}).count()===0);
     await p.locator(".pf").getByRole("button",{name:"Elle",exact:true}).click();await p.locator(".pf").getByRole("button",{name:"EN",exact:true}).click();
     await nav(5);check("Separate equipment settings and translations for Her",await p.locator('[data-gear="C"]').isChecked()&&await p.locator(".gear").innerText().then(t=>t.includes("Available gym equipment"))&&await small());
-    check("No native dialogs and no page errors",errors.length===0&&await p.evaluate(()=>!window.__nd.length));
+    // intermittent WebKit failure seen on 16/12: say which error or dialog it was, instead of a bare assertion
+    const nd=await p.evaluate(()=>window.__nd||[]);
+    check("No native dialogs and no page errors"+(errors.length||nd.length?" — "+JSON.stringify({errors,nd}).slice(0,600):""),errors.length===0&&!nd.length);
     console.log(passed+"/"+passed+" passed");
   }finally{await browser.close()}
 })().catch(e=>{console.error("CRASH",e);process.exitCode=1});

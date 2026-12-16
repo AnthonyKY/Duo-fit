@@ -2070,11 +2070,26 @@ function maCap(a,b,r1,r2,amt=0,bulge=1,at=.42){const u=maV(a,b),l=maL(u),t=[u[0]
   const mid=maA(a,t,l*at),rm=(r1+r2)/2;pts.push(maA(mid,n,-(rm+(bulge<0?amt:0))));
   for(let k=0;k<=6;k++){const g=-Math.PI/2+Math.PI*k/6;pts.push(maA(maA(b,t,Math.cos(g)*r2),n,Math.sin(g)*r2))}
   pts.push(maA(mid,n,rm+(bulge>0?amt:0)));return maSmooth(pts)}
-const maPath=(d,fill,op='')=>`<path d="${d}" fill="${fill}" stroke="rgba(10,14,20,.4)" stroke-width=".6" stroke-linejoin="round"${op}/>`;
+const maPath=(d,fill,op='',z='')=>`<path d="${d}" fill="${fill}" stroke="rgba(10,14,20,.4)" stroke-width=".6" stroke-linejoin="round"${op}${z?` data-z="${z}"`:''}/>`;
 // muscle stripe on one side of a segment a→b (radius r1→r2), from t1 to t2 of its length
-function maSide(a,b,r1,r2,side,t1,t2,depth,fill){const u=maV(a,b),n=maN(u),o=[],k=5;
+function maSide(a,b,r1,r2,side,t1,t2,depth,fill,z=''){const u=maV(a,b),n=maN(u),o=[],k=5;
   for(let i=0;i<=k;i++){const t=t1+(t2-t1)*i/k,r=(r1+(r2-r1)*t)*.96;o.push(maA(maA(a,u,t),n,side*r))}
-  const inner=o.slice().reverse().map((p,i)=>maA(p,n,-side*(i===0||i===k?depth*.45:depth)));return maPath(maSmooth([...o,...inner]),fill)}
+  const inner=o.slice().reverse().map((p,i)=>maA(p,n,-side*(i===0||i===k?depth*.45:depth)));return maPath(maSmooth([...o,...inner]),fill,'',z)}
+// stripe running inside a segment, between `from` and `to` (fractions of the radius) on one side of its axis
+function maStripe(a,b,r1,r2,side,t1,t2,from,to,fill,z=''){const u=maV(a,b),n=maN(u),o=[],k=5;
+  for(let i=0;i<=k;i++){const t=t1+(t2-t1)*i/k,r=r1+(r2-r1)*t;o.push(maA(maA(a,u,t),n,side*r*to))}
+  const inner=[];for(let i=k;i>=0;i--){const t=t1+(t2-t1)*i/k,r=r1+(r2-r1)*t;inner.push(maA(maA(a,u,t),n,side*r*from))}
+  return maPath(maSmooth([...o,...inner]),fill,'',z)}
+// the side a limb bends to never changes during a movement: read it once, where the elbow or knee is most bent
+// (projection can make a nearly straight limb look bent the other way). Keys: a0, a1… arms, l0, l1… legs, in drawing order.
+const MA_BEND=new Map();
+function maBend(id){if(MA_BEND.has(id))return MA_BEND.get(id);const best={},side={};let n=-1,stable=true;
+  for(let i=0;i<=20;i++){let ai=0,li=0;for(const p of maParse(motionPose(id,i/20))){if(p.k!=='l')continue;
+      const arm=p.c===MA_SKIN||(p.c===MA_FAR&&p.w<12),leg=p.c===MA_PANTS||(p.c===MA_FAR&&p.w>=12);if(!arm&&!leg)continue;
+      const k=arm?'a'+ai++:'l'+li++;if(p.p.length<3)continue;const v=maV(p.p[1],p.p[2]),c=maD(maN(maV(p.p[0],p.p[1])),v)/maL(v);
+      if(Math.abs(c)>(best[k]||0)){best[k]=Math.abs(c);side[k]=Math.sign(c)}}
+    if(n>=0&&n!==ai+li)stable=false;n=ai+li}
+  const r=stable?Object.fromEntries(Object.keys(side).filter(k=>best[k]>.18).map(k=>[k,side[k]])):{};MA_BEND.set(id,r);return r}
 function maParse(svg){const out=[];for(const m of svg.matchAll(/<(polyline|circle) ([^>]*)\/>/g)){const at={};for(const x of m[2].matchAll(/([\w-]+)="([^"]*)"/g))at[x[1]]=x[2];
   out.push(m[1]==='polyline'?{k:'l',c:at.stroke,w:+at['stroke-width'],p:at.points.trim().split(/\s+/).map(s=>s.split(',').map(Number)),raw:m[0]}:{k:'c',c:at.fill,r:+at.r,x:+at.cx,y:+at.cy,raw:m[0]})}return out}
 function motionArt(id,u){
@@ -2094,57 +2109,66 @@ function motionArt(id,u){
   const F=nT&&fs?[nT[0]*fs,nT[1]*fs]:null,toeOf=c=>{let best=null,bd=1e9;for(const p of prims)if(p.k==='l'&&p.c===MA_SHOE&&p.p.length>=2){const d=maL(maV(p.p[0],c));if(d<bd){bd=d;best=maV(p.p[0],p.p[1])}}return bd<14?best:null};
   let out=MA_DEFS,late='',torsoDone=!torso;
   const torsoArt=p=>{const r=p.w/2,far=false,fl=l=>maFill(l,far);let s=maPath(maCap(H0,S0,r*1.02,r*1.08,F?r*.22:0,fs||1,.72),'url(#maS)');
-    if(F){const f=fs,b=-fs,band=(side,t1,t2,l,depth=r*.55)=>l?maSide(H0,S0,r*1.02,r*1.08,side,t1,t2,depth,fl(l)):'';
-      s+=band(f,.06,.56,lv('ab'),r*.75)+band(f,.14,.48,lv('ob'),r*.3)+band(f,.52,.66,lv('pb'))+band(f,.66,.8,lv('pm'))+band(f,.8,.95,lv('pu'));
-      s+=band(b,.04,.34,lv('lb'))+band(b,.34,.7,lv('la'))+band(b,.7,.9,mx('tm','tl'))+band(b,.9,1,lv('tu'))}
-    else{const cen=(t1,t2,l,wk)=>{if(!l)return'';const a=maA(H0,ax,t1),c=maA(H0,ax,t2);return maPath(maCap(a,c,r*wk,r*wk),fl(l))};
-      s+=view==='back'?cen(.06,.36,lv('lb'),.45)+cen(.38,.66,lv('la'),.85)+cen(.68,.86,mx('tm','tl'),.75)+cen(.88,.98,lv('tu'),.55)
-        :cen(.1,.52,lv('ab'),.42)+cen(.6,.72,lv('pb'),.82)+cen(.72,.84,lv('pm'),.86)+cen(.84,.95,lv('pu'),.86)+(lv('ob')?[1,-1].map(k=>maPath(maCap(maA(maA(H0,ax,.14),nT,k*r*.66),maA(maA(H0,ax,.54),nT,k*r*.62),r*.26,r*.22),fl(lv('ob')))).join(''):'')
+    if(F){const f=fs,b=-fs,band=(side,t1,t2,l,z,depth=r*.55)=>l?maSide(H0,S0,r*1.02,r*1.08,side,t1,t2,depth,fl(l),z):'';
+      // seen from the side: abs on the front edge, obliques inside on the flank, chest high on the front, back muscles behind
+      s+=band(f,.06,.56,lv('ab'),'ab',r*.52)+(lv('ob')?maStripe(H0,S0,r*1.02,r*1.08,f,.14,.5,.06,.44,fl(lv('ob')),'ob'):'')+band(f,.52,.66,lv('pb'),'pb')+band(f,.66,.8,lv('pm'),'pm')+band(f,.8,.95,lv('pu'),'pu');
+      s+=band(b,.04,.34,lv('lb'),'lb')+band(b,.34,.7,lv('la'),'la')+band(b,.7,.9,mx('tm','tl'),'tm')+band(b,.9,1,lv('tu'),'tu')}
+    else{const cen=(t1,t2,l,wk,z)=>{if(!l)return'';const a=maA(H0,ax,t1),c=maA(H0,ax,t2);return maPath(maCap(a,c,r*wk,r*wk),fl(l),'',z)};
+      s+=view==='back'?cen(.06,.36,lv('lb'),.45,'lb')+cen(.38,.66,lv('la'),.85,'la')+cen(.68,.86,mx('tm','tl'),.75,'tm')+cen(.88,.98,lv('tu'),.55,'tu')
+        :cen(.1,.52,lv('ab'),.42,'ab')+cen(.6,.72,lv('pb'),.82,'pb')+cen(.72,.84,lv('pm'),.86,'pm')+cen(.84,.95,lv('pu'),.86,'pu')+(lv('ob')?[1,-1].map(k=>maPath(maCap(maA(maA(H0,ax,.14),nT,k*r*.66),maA(maA(H0,ax,.54),nT,k*r*.62),r*.26,r*.22),fl(lv('ob')),'','ob')).join(''):'')
         // seen from the front the lats show on the flanks, under the armpits
-        +(lv('la')?[1,-1].map(k=>maPath(maCap(maA(maA(H0,ax,.42),nT,k*r*.74),maA(maA(H0,ax,.84),nT,k*r*.86),r*.22,r*.34),fl(lv('la')))).join(''):'')}
+        +(lv('la')?[1,-1].map(k=>maPath(maCap(maA(maA(H0,ax,.42),nT,k*r*.74),maA(maA(H0,ax,.84),nT,k*r*.86),r*.22,r*.34),fl(lv('la')),'','la')).join(''):'')}
     return s};
-  const armArt=(p,far)=>{const P=p.p,w=p.w,r1=w*.62,r2=w*.47;let s='';if(P.length<2)return'';
+  const bend=maBend(id);let ai=0,li=0;
+  const armArt=(p,far,key)=>{const P=p.p,w=p.w,r1=w*.62,r2=w*.47;let s='';if(P.length<2)return'';
     const S=P[0],E=P[1],Hd=P[2]||null,up=maV(S,E),n=maN(up);
-    let bs=Hd?maD(n,maV(E,Hd))/maL(maV(E,Hd)):0;bs=Math.abs(bs)>.18?Math.sign(bs):(F?Math.sign(maD(n,F))||1:1);
-    // Preserve the bend side at lockout, where the projected elbow has no reliable normal.
-    if(['idp','ibb','fdp','bbp','cgb','ske','ezs'].includes(id))bs=-1;
+    // straight arm: its front face turns with it around the shoulder, so it is read from the torso (arm hanging = front of the body)
+    let bs=Hd?maD(n,maV(E,Hd))/maL(maV(E,Hd)):0;bs=Math.abs(bs)>.18?Math.sign(bs):(F?Math.sign(maD(maN([-ax[0],-ax[1]]),F))||1:1);
+    if(bend[key])bs=bend[key];
     const dl=mx('da','dl','dp');s+=maPath(maCap(S,E,r1,r1*.8,w*.16,bs),maFill(0,far));
-    if(lv('bi'))s+=maSide(S,E,r1,r1*.8,bs,.12,.9,r1*.95,maFill(lv('bi'),far));
-    if(lv('tr'))s+=maSide(S,E,r1,r1*.8,-bs,.08,.88,r1*.95,maFill(lv('tr'),far));
-    if(Hd){s+=maPath(maCap(E,Hd,r1*.78,r2*.8,w*.1,-bs),maFill(0,far));if(lv('fa'))s+=maPath(maCap(maA(E,maV(E,Hd),.1),maA(E,maV(E,Hd),.72),r1*.55,r2*.6),maFill(lv('fa'),far))}
+    if(lv('bi'))s+=maSide(S,E,r1,r1*.8,bs,.12,.9,r1*.95,maFill(lv('bi'),far),'bi');
+    if(lv('tr'))s+=maSide(S,E,r1,r1*.8,-bs,.08,.88,r1*.95,maFill(lv('tr'),far),'tr');
+    if(Hd){s+=maPath(maCap(E,Hd,r1*.78,r2*.8,w*.1,-bs),maFill(0,far));if(lv('fa'))s+=maPath(maCap(maA(E,maV(E,Hd),.1),maA(E,maV(E,Hd),.72),r1*.55,r2*.6),maFill(lv('fa'),far),'','fa')}
     for(let i=2;i+1<P.length;i++)s+=maPath(maCap(P[i],P[i+1],r2*.8,r2*.75),maFill(0,far));
-    if(dl)s+=`<ellipse cx="${maF1(S[0]+up[0]*.1)}" cy="${maF1(S[1]+up[1]*.1)}" rx="${maF1(r1*1.32)}" ry="${maF1(r1*1.1)}" transform="rotate(${maF1(Math.atan2(up[1],up[0])*180/Math.PI)} ${maF1(S[0]+up[0]*.1)} ${maF1(S[1]+up[1]*.1)})" fill="${maFill(dl,far)}" stroke="rgba(10,14,20,.4)" stroke-width=".6"/>`;
+    if(dl)s+=`<ellipse cx="${maF1(S[0]+up[0]*.1)}" cy="${maF1(S[1]+up[1]*.1)}" rx="${maF1(r1*1.32)}" ry="${maF1(r1*1.1)}" transform="rotate(${maF1(Math.atan2(up[1],up[0])*180/Math.PI)} ${maF1(S[0]+up[0]*.1)} ${maF1(S[1]+up[1]*.1)})" fill="${maFill(dl,far)}" stroke="rgba(10,14,20,.4)" stroke-width=".6" data-z="delt"/>`;
     return s};
-  const legArt=(p,far)=>{const P=p.p,w=p.w,r1=w*.66,r2=w*.42;let s='';if(P.length<2)return'';
+  const legArt=(p,far,key)=>{const P=p.p,w=p.w,r1=w*.66,r2=w*.42;let s='';if(P.length<2)return'';
     const Hp=P[0],K=P[1],A=P[2]||null,th=maV(Hp,K),n=maN(th),toe=A?toeOf(A):null;
-    let hs=A?maD(n,maV(K,A))/maL(maV(K,A)):0;hs=Math.abs(hs)>.18?Math.sign(hs):(toe?-Math.sign(maD(n,toe))||1:(F?-Math.sign(maD(n,F))||1:1));
+    let hs=A?maD(n,maV(K,A))/maL(maV(K,A)):0;hs=Math.abs(hs)>.18?Math.sign(hs):(F?-Math.sign(maD(maN([-ax[0],-ax[1]]),F))||1:(toe?-Math.sign(maD(n,toe))||1:1));if(bend[key])hs=bend[key];
     const glu=lv('gl'),gm=lv('gm');
-    const ell=(c,rx,ry,l)=>`<ellipse cx="${maF1(c[0])}" cy="${maF1(c[1])}" rx="${maF1(rx)}" ry="${maF1(ry)}" fill="${maFill(l,far)}" stroke="rgba(10,14,20,.4)" stroke-width=".6"/>`;
+    const ell=(c,rx,ry,l,z)=>`<ellipse cx="${maF1(c[0])}" cy="${maF1(c[1])}" rx="${maF1(rx)}" ry="${maF1(ry)}" fill="${maFill(l,far)}" stroke="rgba(10,14,20,.4)" stroke-width=".6" data-z="${z}"/>`;
     // glutes on the back of the hip, drawn once torso and leg are down so they are not hidden; seen from the front, the glute med sits on the outer hip
-    if((glu||gm)&&F&&!far){const g=maA(maA(Hp,F,-r1*.5),th,.05);late+=(gm?ell(maA(g,ax,.1),r1*.8,r1*.6,gm):'')+(glu?ell(g,r1*1.12,r1*.98,glu):'')}
-    if(gm&&!F&&!far&&H0){const lat=Math.sign(Hp[0]-H0[0])||1,half=(torso?.w||24)/2;late+=ell([H0[0]+lat*(half+1),Hp[1]-r1*.55],r1*.58,r1*.95,gm)}
+    if((glu||gm)&&F&&!far){const g=maA(maA(Hp,F,-r1*.5),th,.05);late+=(gm?ell(maA(g,ax,.1),r1*.8,r1*.6,gm,'gm'):'')+(glu?ell(g,r1*1.12,r1*.98,glu,'gl'):'')}
+    if(gm&&!F&&!far&&H0){const lat=Math.sign(Hp[0]-H0[0])||1,half=(torso?.w||24)/2;late+=ell([H0[0]+lat*(half+1),Hp[1]-r1*.55],r1*.58,r1*.95,gm,'gm')}
     s+=maPath(maCap(Hp,K,r1,r1*.72,w*.14,-hs),maFill(0,far));
-    if(lv('ad'))s+=maPath(maCap(maA(Hp,th,.12),maA(Hp,th,.62),r1*.42,r1*.3),maFill(lv('ad'),far));
-    if(lv('qu'))s+=maSide(Hp,K,r1,r1*.72,-hs,.1,.92,r1*.95,maFill(lv('qu'),far));
-    if(lv('ha'))s+=maSide(Hp,K,r1,r1*.72,hs,.12,.9,r1*.95,maFill(lv('ha'),far));
+    // quads in front, hamstrings behind, each leaving the middle free; the adductors (inner thigh) go on top in that middle
+    if(lv('qu'))s+=maSide(Hp,K,r1,r1*.72,-hs,.1,.92,r1*.72,maFill(lv('qu'),far),'qu');
+    if(lv('ha'))s+=maSide(Hp,K,r1,r1*.72,hs,.12,.9,r1*.72,maFill(lv('ha'),far),'ha');
+    if(lv('ad'))s+=maPath(maCap(maA(Hp,th,.12),maA(Hp,th,.64),r1*.34,r1*.26),maFill(lv('ad'),far),'','ad');
     if(A){const sh=maV(K,A),m=maN(sh),cs=toe?-Math.sign(maD(m,toe))||1:hs;s+=maPath(maCap(K,A,r1*.7,r2*.62,w*.16,cs),maFill(0,far));
-      if(lv('ca'))s+=maSide(K,A,r1*.7,r2*.62,cs,.1,.62,r1*.62,maFill(lv('ca'),far))}
+      if(lv('ca'))s+=maSide(K,A,r1*.7,r2*.62,cs,.1,.62,r1*.62,maFill(lv('ca'),far),'ca')}
     return s};
   for(const p of prims){
     if(p.k==='l'&&p.c===MA_HAIR)continue;
     if(p.k==='l'&&p.c===MA_SHIRT&&p===torso&&H0){out+=torsoArt(p);torsoDone=true;if(late){out+=late;late=''}continue}
     if(p.k==='l'&&p.c===MA_SHIRT){out+=maPath(maCap(p.p[0],p.p.at(-1),p.w/2,p.w/2),'url(#maS)');continue}
-    if(p.k==='l'&&p.c===MA_SKIN){out+=armArt(p,false);continue}
-    if(p.k==='l'&&p.c===MA_PANTS){out+=legArt(p,false);if(torsoDone&&late){out+=late;late=''}continue}
-    if(p.k==='l'&&p.c===MA_FAR){out+=p.w>=12?legArt(p,true):armArt(p,true);continue}
+    if(p.k==='l'&&p.c===MA_SKIN){out+=armArt(p,false,'a'+ai++);continue}
+    if(p.k==='l'&&p.c===MA_PANTS){out+=legArt(p,false,'l'+li++);if(torsoDone&&late){out+=late;late=''}continue}
+    if(p.k==='l'&&p.c===MA_FAR){out+=p.w>=12?legArt(p,true,'l'+li++):armArt(p,true,'a'+ai++);continue}
     if(p.k==='l'&&p.c===MA_SHOE&&p.p.length>=2){out+=maPath(maCap(p.p[0],p.p.at(-1),p.w*.55,p.w*.45),'#7b8592');continue}
     if(p.k==='c'&&p===headC){const nk=S0?maPath(maCap(maA(S0,maV(S0,hc),.15),maA(S0,maV(S0,hc),.7),4.6,4.2),'url(#maS)'):'';
       out+=nk+`<ellipse cx="${p.x}" cy="${p.y}" rx="12.5" ry="13.5" fill="url(#maS)" stroke="rgba(10,14,20,.4)" stroke-width=".6"/>`;continue}
     if(p.k==='c'&&p.c===MA_SKIN){out+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="#a9b1bc"/>`;continue}
     // The Smith plate is centred on the hip. Preserve geometry and the gold centre marker.
-    if(id==='sht'&&p.k==='c'&&[16,11].includes(p.r)){out+='<g opacity=".23">'+p.raw+'</g>';continue}
+    if(id==='sht'&&p.k==='c'&&[16,11].includes(p.r)){out+='<g opacity=".23" pointer-events="none">'+p.raw+'</g>';continue}
     out+=p.raw}
-  return out+late}
+  out+=late;
+  // X-ray layer: the muscles of the near side again at 50 %, over everything. Where a muscle is already visible nothing
+  // changes (same colour over itself); where an arm, a pad or a machine hides it, it shows through. Far-side limbs are left
+  // out (no double biceps); gold markers and movement paths are put back on top.
+  const xr=[...out.matchAll(/<(path|ellipse) [^>]*data-z="[^"]+"[^>]*\/>/g)].map(m=>m[0]).filter(x=>!MA_FARRED.slice(1).some(c=>x.includes(`fill="${c}"`))).map(x=>x.replace(' data-z=',' data-zx='));
+  if(xr.length)out+='<g opacity=".5" pointer-events="none">'+xr.join('')+'</g>'+prims.filter(p=>p.raw.includes('#ffd368')).map(p=>p.raw).join('');
+  return out}
 const motionBounds=new Map();
 function showMotion(id,m){
   if(!motionIds.includes(id)||document.querySelector('#movement'))return;
@@ -4218,7 +4242,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-16c";
+const VER="2026-12-16d";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
