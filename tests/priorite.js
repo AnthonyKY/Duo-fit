@@ -17,13 +17,16 @@
 // 7. blocks: "Épaules & bras + Pecs", "Jambes", "Dos", "Pecs" — the chosen groups well up, never fewer sets than off in any
 //    programme or budget, the others keep at least a third of their volume (a maintenance dose), every workout within time;
 //    "Épaules & bras" alone = v2026-12-18a exactly
+// 9. v2026-12-18c — forearms: 3 exercises (overhand curl, wrist curl, reverse wrist curl) with their animation, muscle map and
+//    cues; "Épaules & bras" adds them twice a week (once guaranteed when it is the only priority), the chosen groups still
+//    never fall below the balanced programme
 // 6. going back to v2026-12-16d with the option on: it opens the data without error, nothing lost, and the option is
 //    still on when this version opens it again
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFileSync}=require('node:child_process');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
 const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const REF='bef5498'; // v2026-12-16d, the production version this option is added to
-const REF_A='d757928'; // v2026-12-18a, "Épaules & bras" alone
+const REF_A='02eafdd'; // v2026-12-18b, the blocks before the forearm work (v2026-12-18c adds it to "Épaules & bras" only)
 const R=[];let fails=0;const ok=(n,c,x='')=>{const l=(c?'PASS ':'FAIL ')+n+(x?' — '+String(x).slice(0,400):'');R.push(l);console.log(l);if(!c)fails++};
 const oldHtml=execFileSync('git',['show',`${REF}:index.html`],{cwd:root,maxBuffer:64<<20}).toString();
 const armsHtml=execFileSync('git',['show',`${REF_A}:index.html`],{cwd:root,maxBuffer:64<<20}).toString();
@@ -61,15 +64,15 @@ const HIS={lvl:'adv',time:60,goal:'gain',back:true,var:'bal',gear:['M','DB','C',
  ok(tag+'1. Option éteinte : mêmes exercices tirés (rien de plus enregistré)',dn===dold);
  ok(tag+'1. Aucune erreur de page',!pn.errs.length&&!po.errs.length,[...pn.errs,...po.errs].join(' | '));await pn.ctx.close();await po.ctx.close()}
 
-// ===================================================================== 1b. "Épaules & bras" alone = v2026-12-18a
-{const sweep=()=>{const out=[];S.p='M';const d=D();d.cur=null;d.pf.pri='arms';
-   for(const lvl of ['beg','int','adv'])for(const back of [false,true])for(const noOverhead of [false,true])for(const goal of ['gain','loss'])
-     for(const time of [20,30,45,60,75,90]){Object.assign(d.pf,{lvl,back,noOverhead,goal,time,var:'bal'});
-       for(const w of Object.keys(P.M)){const e=eff(w);out.push([lvl,back,noOverhead,goal,time,w,e.dur,e.cut,e.red,e.bon,e.ss,e.pa,e.ex.map(x=>x.slice(0,10).join(','))].join('|'))}}
+// ===================================================================== 1b. blocks without "Épaules & bras" = v2026-12-18b
+{const sweep=()=>{const out=[];S.p='M';const d=D();d.cur=null;
+   for(const pri of ['chest','back','legs','chest+back','chest+legs','back+legs'])for(const lvl of ['int','adv'])for(const back of [false,true])for(const goal of ['gain','loss'])
+     for(const time of [30,45,60,75]){Object.assign(d.pf,{lvl,back,noOverhead:false,goal,time,var:'bal',pri});
+       for(const w of Object.keys(P.M)){const e=eff(w);out.push([pri,lvl,back,goal,time,w,e.dur,e.cut,e.red,e.bon,e.ss,e.pa,e.ex.map(x=>x.slice(0,10).join(','))].join('|'))}}
    return out};
  const pn=await open(),pa=await open({old:'a'});
  const a=await E(pn,sweep),c=await E(pa,sweep),diff=a.map((x,i)=>x===c[i]?null:i).filter(i=>i!=null);
- ok(tag+`1b. « Épaules & bras » seul : mêmes séances que v2026-12-18a (${a.length} cas)`,a.length===c.length&&a.length>500&&!diff.length,diff.length?`${diff.length} différences, ex. ${a[diff[0]]} / 18a=${c[diff[0]]}`:'');
+ ok(tag+`1b. Pecs, Dos, Jambes et leurs paires : mêmes séances que v2026-12-18b (${a.length} cas ; les avant-bras ne s'ajoutent qu'avec « Épaules & bras »)`,a.length===c.length&&a.length>1500&&!diff.length,diff.length?`${diff.length} différences, ex. ${a[diff[0]]} / 18a=${c[diff[0]]}`:'');
  ok(tag+'1b. Aucune erreur de page',!pn.errs.length&&!pa.errs.length,[...pn.errs,...pa.errs].join(' | '));await pn.ctx.close();await pa.ctx.close()}
 
 // ===================================================================== 2. on: what changes
@@ -201,8 +204,8 @@ for(const lang of ['fr','en']){const p=await open({lang});
  ok(tag+'8. 320 px : la carte tient (5 boutons sur 2 lignes)',await E(p,()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#pric button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
  await p.setViewportSize(dev.viewport);
  // an exercise pinned in an added slot stays there only if it fits that slot's movement
- const pin=await E(p,()=>{const d=D();d.pf.var='fix';d.pf.pri='arms';const k=SL.M.B.length+BON.M.B.length;d.sub['B'+k]='hmc';draw('B');const a=d.draw.B.bon.at(-1);
-   d.pf.pri='legs';draw('B');const b=d.draw.B.bon.at(-1);delete d.sub['B'+k];d.pf.var='bal';return{a,b}});
+ const pin=await E(p,()=>{const d=D();d.pf.var='fix';d.pf.pri='arms';const k=SL.M.B.length+BON.M.B.length,j=BON.M.B.length;d.sub['B'+k]='hmc';draw('B');const a=d.draw.B.bon[j];
+   d.pf.pri='legs';draw('B');const b=d.draw.B.bon[j];delete d.sub['B'+k];d.pf.var='bal';return{a,b}});
  ok(tag+'8. Un exercice épinglé dans un créneau ajouté ne passe pas dans le créneau d\'une autre priorité',pin.a==='hmc'&&pin.b!=='hmc'&&PRI_GLUTE(pin.b),JSON.stringify(pin));
  // stored values cleaned on load
  const clean=await E(p,()=>{const r={};for(const v of ['legs+arms','arms+chest+legs','foo','arms']){const o=JSON.parse(localStorage.getItem('duofit'));o.d.M.pf.pri=v;o.d.M.pf.priAt=5;localStorage.setItem('duofit',JSON.stringify(o));r[v]=null}return r});
@@ -210,6 +213,27 @@ for(const lang of ['fr','en']){const p=await open({lang});
  ok(tag+'8. Au chargement : ordre remis, 2 au plus, valeur inconnue retirée (avec sa date), « arms » de la v18a gardé',
    JSON.stringify(out)===JSON.stringify({'legs+arms':['arms+legs',5],'arms+chest+legs':['arms+chest',5],'foo':[null,null],'arms':['arms',5]}),JSON.stringify(out));
  ok(tag+'8. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 9. forearms
+{const p=await open();
+ const ex=await E(p,()=>['rvc','wcl','rwc'].map(id=>({id,fr:E[id][1],en:E[id][0],gr:GR[id],mz:MZ[id],eq:E[id][4],cue:E[id][7].length>40&&E[id][6].length>40,lib:true})));
+ ok(tag+'9. Trois exercices d\'avant-bras (FR/EN), groupe Bras, carte des muscles avant-bras au niveau 3, consignes',ex.every(x=>x.gr==='ar'&&/fa3/.test(x.mz)&&x.cue&&x.fr&&x.en)&&ex.map(x=>x.eq).join()==='EZ,DB,DB',JSON.stringify(ex));
+ const anim=await E(p,()=>['wcl','rwc','rvc'].map(id=>{const fr=[0,.25,.5].map(u=>maParse(motionPose(id,u)).filter(q=>q.k==='l'&&q.c===MA_SKIN)[0]?.p||[]);
+   const svg=motionArt(id,.5);return{id,nan:/NaN/.test(svg),fa:/data-z="fa"/.test(svg),pts:fr[0].length,elbowStill:JSON.stringify(fr[0][1])===JSON.stringify(fr[2][1]),handMoves:JSON.stringify(fr[0].at(-1))!==JSON.stringify(fr[2].at(-1))}}));
+ ok(tag+'9. Curls poignet : assis, avant-bras posé (coude et poignet immobiles), seule la main bouge ; avant-bras en rouge, sans NaN',anim.filter(a=>a.id!=='rvc').every(a=>!a.nan&&a.fa&&a.pts===4&&a.elbowStill&&a.handMoves),JSON.stringify(anim));
+ ok(tag+'9. Curl en pronation : le mouvement du curl barre EZ, avant-bras en rouge',(()=>{const a=anim.find(x=>x.id==='rvc');return !a.nan&&a.fa})(),JSON.stringify(anim.find(x=>x.id==='rvc')));
+ await E(p,()=>{S.lg='fr';S.p='M';go();showMotion('wcl')});await p.waitForTimeout(300);
+ ok(tag+'9. « Voir le mouvement » s\'ouvre avec le titre et la consigne',await E(p,()=>{const m=document.querySelector('#movement');const ok=!!m&&m.textContent.includes('Curl poignet assis (haltères)')&&m.textContent.includes('avant-bras posés sur les cuisses');m?.close?.();m?.remove();return ok}));
+ const fore=(ws,time,pri,pf={})=>E(p,({ws,time,pri,pf,HIS})=>{S.p='M';const d=D();d.cur=null;Object.assign(d.pf,HIS,pf,{time});if(!pf.split)delete d.pf.split;if(pri)d.pf.pri=pri;else delete d.pf.pri;
+   const seed=k=>{let a=k>>>0;Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
+   let fa=0,mx=0;const N=6;for(let k=0;k<N;k++)for(const w of ws){seed(1000+k*31+w.charCodeAt(0));draw(w,true);const e=eff(w);mx=Math.max(mx,e.dur);for(const x of e.ex)if(/fa3/.test(MZ[x[0]]||''))fa+=x[1]}
+   return{fa:Math.round(fa/N*10)/10,mx}},{ws,time,pri,pf,HIS});
+ const r={off:await fore(['A','B','C'],60,''),a60:await fore(['A','B','C'],60,'arms'),a45:await fore(['A','B','C'],45,'arms'),ac60:await fore(['A','B','C'],60,'arms+chest'),ac4:await fore(['A','B','C','D'],60,'arms+chest')};
+ console.log('NOTE avant-bras (séries directes / semaine) : '+Object.entries(r).map(([k,v])=>`${k} ${v.fa}`).join(' · '));
+ ok(tag+'9. Sans priorité : aucun exercice d\'avant-bras ajouté (programme inchangé)',r.off.fa===0);
+ ok(tag+'9. « Épaules & bras » : 8 séries d\'avant-bras / semaine à 60 min, au moins 4 à 45 min, dans le temps',r.a60.fa>=8&&r.a45.fa>=4&&r.a60.mx<=60&&r.a45.mx<=45,JSON.stringify(r));
+ ok(tag+'9. « Épaules & bras + Pecs » : avant-bras avec le temps restant (≥ 4 / semaine en 3 et 4 séances)',r.ac60.fa>=4&&r.ac4.fa>=4,JSON.stringify(r));
+ ok(tag+'9. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // ===================================================================== 6. back to v2026-12-16d and forward again
 {const p=await open();

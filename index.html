@@ -141,6 +141,12 @@ sap:["Straight-arm cable pulldown","Pull-over poulie bras tendus","Lats","Grand 
 bcc:["Cable curl","Curl à la poulie basse","Biceps","Biceps","C",0,"Elbows by your sides, curl up, lower in 2-3 s.","Coudes le long du corps, fléchir, redescendre en 2-3 s.","Swinging; elbows moving forward.","Élan ; coudes qui avancent.",["idc"]],
 pcm:["Machine preacher curl","Curl pupitre machine","Biceps","Biceps","M",0,"Armpits tight to the pad, full stretch at the bottom, no bouncing.","Aisselles collées au pupitre, étirement complet en bas, sans rebond.","Lifting the elbows off the pad.","Décoller les coudes.",["idc"]],
 hmc:["Hammer curl","Curl marteau","Biceps, brachialis, forearms","Biceps, brachial, avant-bras","DB",0,"Neutral grip, elbows still, alternate arms.","Prise neutre, coudes fixes, en alterné.","Swinging the torso.","Balancer le buste.",["bcc"]],
+// v2026-12-18c (asked by Invictus: "j'espère que les avant-bras vont aussi grossir"): direct forearm work. The brachioradialis
+// (top of the forearm, near the elbow) with the overhand curl; the wrist flexors and extensors (the mass along the forearm)
+// with wrist curls, seated, forearms resting on the thighs: no load on the back (no farmer's walk for him).
+rvc:["Reverse curl (EZ bar)","Curl en pronation (barre EZ)","Brachioradialis, forearm extensors, biceps","Brachio-radial, extenseurs de l'avant-bras, biceps","EZ",0,"Overhand grip (palms down), elbows at your sides, curl without swinging, wrists straight; lower in 2-3 s. Lighter than your usual curl. Load = whole bar.","Prise en pronation (paumes vers le bas), coudes au corps, monter sans élan, poignets droits ; redescendre en 2-3 s. Plus léger que ton curl habituel. Charge = barre comprise.","Wrists bending back; swinging the torso.","Poignets qui cassent vers l'arrière ; balancer le buste.",["hmc","crc"]],
+wcl:["Seated wrist curl (dumbbells)","Curl poignet assis (haltères)","Forearm flexors","Fléchisseurs de l'avant-bras","DB",0,"Sit, forearms resting on your thighs, wrists just past the knees, palms up. Let the dumbbell roll down to the fingers, then curl the wrist up as far as it goes; slow, no bouncing.","Assis, avant-bras posés sur les cuisses, poignets juste après les genoux, paumes vers le haut. Laisse l'haltère descendre au bout des doigts, puis enroule le poignet le plus haut possible ; lentement, sans rebond.","Forearms lifting off the thighs; bouncing at the bottom.","Avant-bras qui décollent des cuisses ; rebond en bas.",["rwc","hmc"]],
+rwc:["Seated reverse wrist curl (dumbbells)","Curl poignet inversé assis (haltères)","Forearm extensors","Extenseurs de l'avant-bras","DB",0,"Same position, palms down: raise the back of the hand, hold 1 s, lower slowly. Go light: the extensors are small muscles.","Même position, paumes vers le bas : monte le dos de la main, tiens 1 s, redescends lentement. Léger : les extenseurs sont de petits muscles.","Too heavy, so the forearm lifts and jerks.","Trop lourd : l'avant-bras décolle et donne des à-coups.",["wcl","rvc"]],
 bcu:["Bayesian cable curl","Curl poulie derrière le corps (Bayesian)","Biceps (long head)","Biceps (longue portion)","C",1,"Back to a low pulley, arm slightly behind the body, curl without moving the elbow forward.","Dos à la poulie basse, bras un peu derrière le corps, fléchir sans avancer le coude.","Elbow drifting forward.","Coude qui avance.",["idc"]],
 ske:["Lying DB triceps extension","Extension triceps couché haltères","Triceps","Triceps","DB",1,"Lie on a bench, elbows pointing up, lower the dumbbells beside the head, extend.","Allongé sur un banc, coudes vers le plafond, descendre les haltères à côté de la tête, tendre.","Elbows flaring out.","Coudes qui s'écartent.",["oce"]],
 tdm:["Seated dip machine","Dips assis machine","Triceps, chest","Triceps, pectoraux","M",0,"Sit tall, elbows back, press down to full extension, come up under control.","Assis droit, coudes vers l'arrière, pousser jusqu'à extension, remonter en contrôle.","Shoulders rolling forward.","Épaules qui partent en avant.",["rpd"]],
@@ -206,7 +212,7 @@ const MZ={ms:"da3 dl2 tr2 tu1 pu1",dsp:"da3 dl2 tr2 tu1 pu1",idp:"pu3 pm2 da2 tr
   ssq:"qu3 gl2 ad2 ha1",ckb:"gl3 ha1 gm1",fdp:"pm3 pu2 pb2 da2 tr2",sip:"pu3 pm2 da2 tr2 pb1",cfl:"pu3 pm2 da2 bi1",
   mlr:"dl3 da1 tu1",lrr:"dl3 dp2 tm1",cyr:"dl3 dp2 tl2 tm1",fpl:"dp3 tm2 tl2 tu1 bi1",rcf:"dp3 tm2",
   lpn:"la3 bi2 tl2 tm1 dp1 fa1",slp:"la3 bi2 tl1 dp1",tbr:"tm3 la2 dp2 bi2 tl1 fa1",sdr:"la3 tm2 dp2 bi2 fa1",
-  mrw:"la3 tm2 dp2 bi2 fa1",ocr:"la3 tm2 bi2 dp1 ob1",sap:"la3 tr1 pb1",bcc:"bi3 fa1",pcm:"bi3 fa1",hmc:"bi3 fa2",
+  mrw:"la3 tm2 dp2 bi2 fa1",ocr:"la3 tm2 bi2 dp1 ob1",sap:"la3 tr1 pb1",bcc:"bi3 fa1",pcm:"bi3 fa1",hmc:"bi3 fa2",rvc:"fa3 bi2",wcl:"fa3",rwc:"fa3",
   bcu:"bi3 fa1",ske:"tr3",tdm:"tr3 pb2 pm1 da1",bsq:"qu3 gl2 ad2 ha1",ulp:"qu3 gl2 ad2 ha1",hsq:"qu3 gl2 ad1",
   llc:"ha3 ca1",rdl:"ha3 gl2 lb2 ad1 fa1",sht:"gl3 ha2 qu1 ad1",gkm:"gl3 ha1 gm1",abd:"gm3 gl2",add:"ad3",
   scm:"ca3",lpc:"ca3",sp:"ob3 gm2 ab1",dbg:"ab3 ob1",pal:"ob3 ab2",bbp:"pm3 pu2 pb2 da2 tr2",
@@ -485,7 +491,7 @@ Object.assign(L.en,{
   redS:m=>`Fitted to ${m} min: some accessories drop to 2 sets.`,bonS:n=>`+${n} bonus exercise${n>1?"s":""} (you have the time).`,
   priT:"Muscle priority",pri_off:"Balanced",pri_arms:"Shoulders & arms",pri_chest:"Chest",pri_back:"Back",pri_legs:"Legs",
   priX_off:"The programme as it is: when time is short, the exercises at the end of the workout (often the arms) lose sets first. Choose up to 2 groups for a block of 10-12 weeks.",
-  priX_arms:"Shoulders & arms: right after the main lifts, side raises at 4 sets, hammer curls added for the brachialis (the muscle under the biceps that fills the groove between biceps and triceps).",
+  priX_arms:"Shoulders & arms: right after the main lifts, side raises at 4 sets, hammer curls added for the brachialis (the muscle under the biceps that fills the groove between biceps and triceps), and forearms twice a week (wrist curls, overhand curl).",
   priX_chest:"Chest: presses and flyes protected, a pec deck added to the back day.",
   priX_back:"Back: pulldowns and rows protected, a row or a pulldown added on the other days.",
   priX_legs:"Legs: a second weekly session for them (leg press and leg curl added to the shoulders & chest day, machine hip thrust to the back day), on machines.",
@@ -552,7 +558,7 @@ Object.assign(L.fr,{
   redS:m=>`Adapté à ${m} min : certains exercices d'appoint passent à 2 séries.`,bonS:n=>`+${n} exercice${n>1?"s":""} bonus (tu as le temps).`,
   priT:"Priorité musculaire",pri_off:"Équilibrée",pri_arms:"Épaules & bras",pri_chest:"Pecs",pri_back:"Dos",pri_legs:"Jambes",
   priX_off:"Le programme tel quel : quand le temps manque, les exercices de fin de séance (souvent les bras) perdent des séries en premier. Choisis jusqu'à 2 groupes pour un bloc de 10 à 12 semaines.",
-  priX_arms:"Épaules & bras : juste après les exercices principaux, élévations latérales à 4 séries, curl marteau ajouté pour le brachial (le muscle sous le biceps qui remplit le creux entre biceps et triceps).",
+  priX_arms:"Épaules & bras : juste après les exercices principaux, élévations latérales à 4 séries, curl marteau ajouté pour le brachial (le muscle sous le biceps qui remplit le creux entre biceps et triceps), et avant-bras 2 fois par semaine (curls poignet, curl en pronation).",
   priX_chest:"Pecs : développés et écartés protégés, un butterfly ajouté à la séance du dos.",
   priX_back:"Dos : tirages et rowings protégés, un rowing ou un tirage ajouté les autres jours.",
   priX_legs:"Jambes : une 2e séance par semaine pour elles (presse et leg curl ajoutés à la séance épaules & pecs, hip thrust machine à la séance du dos), sur machines.",
@@ -1581,7 +1587,7 @@ function materialize(id,g,bind=true){
 const newKey=(p,ks)=>{let k,r;do{r="";try{const a=new Uint32Array(2);crypto.getRandomValues(a);r=a[0].toString(36)+a[1].toString(36)}catch{r=Math.random().toString(36).slice(2)+Date.now().toString(36)}k=p+r.slice(0,8)}while(!r||ks.includes(k));return k};
 // SVG poses share one clock; no workout state or network access.
 // Coordinates in the drawing plane. Front views foreshorten limbs moving toward the viewer.
-const motionAlias={gbw:'gb',spw:'sp',ipu:'ibpu',fpw:'fpl'};
+const motionAlias={gbw:'gb',spw:'sp',ipu:'ibpu',fpw:'fpl',rvc:'ezc'};
 function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
   const is=list=>list.split(' ').includes(id),P=(p,x,y)=>[p[0]+x,p[1]+y],
     mix=(a,b,v=q)=>a.map((n,i)=>n+(b[i]-n)*v),
@@ -1805,6 +1811,16 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       if(id==='crc'){c=p(9+14*q,122-55*q);line(steel,4,[160,135-49*q],c)}
       arm(a,b,c);if(id==='dsp')db(c)
     }
+    return
+  }
+  if(is('wcl rwc')){ // side view, seated and leaning forward: forearms resting on the thighs, wrists past the knees;
+    // only the hand moves, around the wrist (wcl: palm up, the hand curls up; rwc: palm down, the back of the hand rises)
+    const hip=[147,155],a=[186,116],b=[177,149],c=[209,152],ang=id==='wcl'?58-112*q:48-92*q;
+    bench([128,170],[175,170]);leg(hip,[195,161],[194,211]);
+    const fa=P(a,-5,-3),fb=P(b,-4,-3),fc=P(c,-4,-3),fd=arc(fc,12,ang);
+    line(far,9,fa,fb,fc,fd);dot('#344c70',7,...fd);
+    body(hip,a,[201,101]);
+    const d=arc(c,12,ang);line(skin,9,a,b,c,d);mark(d);db(d);
     return
   }
   if(is('idp lip cp fdp sip bbp ibb cgb ske ezs dpo csr scr ocr mrw hsr sdr kbr tbr spc idc bcc bcu pcm ezp ezc czc mtr tdm mpo sap oce barpd rpd fpl pal cc hmc')){
@@ -3180,13 +3196,13 @@ function impH(){
 }
 
 const GR={dsu:"co",bex:"gl",apu:"bk",adp:"ch",bbp:"ch",ibb:"ch",cgb:"ar",ezc:"ar",ezs:"ar",ezp:"ar",dbf:"ch",cfh:"ch",czc:"ar",spc:"ar",crc:"ar",crd:"sh",dpo:"bk",mpo:"bk",mtr:"ar",hsr:"bk",kbr:"bk",barpd:"ar",ibpu:"ch",qhe:"gl",step:"lg",ms:"sh",dsp:"sh",clr:"sh",dlr:"sh",rdf:"sh",idp:"ch",lip:"ch",cp:"ch",pd:"ch",lpd:"bk",csr:"bk",scr:"bk",rpd:"ar",oce:"ar",idc:"ar",lp:"lg",slc:"lg",le:"lg",ssq:"lg",hp:"gl",gb:"gl",ckb:"gl",cc:"co",pl:"co",fdp:"ch",sip:"ch",cfl:"ch",mlr:"sh",lrr:"sh",cyr:"sh",fpl:"sh",rcf:"sh",lpn:"bk",slp:"bk",tbr:"bk",sdr:"bk",mrw:"bk",ocr:"bk",sap:"bk",
-bcc:"ar",pcm:"ar",hmc:"ar",bcu:"ar",ske:"ar",tdm:"ar",bsq:"lg",ulp:"lg",hsq:"lg",llc:"lg",rdl:"lg",add:"lg",scm:"lg",lpc:"lg",sht:"gl",gkm:"gl",abd:"gl",sp:"co",dbg:"co",pal:"co"};
+bcc:"ar",pcm:"ar",hmc:"ar",rvc:"ar",wcl:"ar",rwc:"ar",bcu:"ar",ske:"ar",tdm:"ar",bsq:"lg",ulp:"lg",hsq:"lg",llc:"lg",rdl:"lg",add:"lg",scm:"lg",lpc:"lg",sht:"gl",gkm:"gl",abd:"gl",sp:"co",dbg:"co",pal:"co"};
 const GN={sh:["Shoulders","Épaules"],ch:["Chest","Pectoraux"],bk:["Back","Dos"],ar:["Arms","Bras"],lg:["Legs","Jambes"],gl:["Glutes","Fessiers"],co:["Core","Abdos/gainage"]};
 
 // ===== Variety: each workout is a list of slots (movement pattern + role); the exercise in each slot is drawn =====
 // pools by movement pattern, best first; filtered per profile (back sensitivity, level, "not in my gym")
 const PAT={vpush:["ms","dsp"],ipress:["idp","lip","sip","ibb"],hpress:["cp","fdp","lip","bbp"],fly:["pd","cfl","dbf","cfh"],lat:["clr","dlr","mlr","lrr","cyr"],rear:["rdf","rcf","fpl","crd"],
- tri:["rpd","oce","ske","tdm","barpd","mtr","cgb","ezs"],bi:["idc","bcc","pcm","hmc","bcu","czc","spc","crc","ezc","ezp"],brach:["hmc","crc"],vpull:["lpd","lpn","slp"],rowS:["csr","tbr","sdr","mrw","kbr"],row:["scr","csr","mrw","ocr","sdr"],lats:["sap","dpo","mpo"],
+ tri:["rpd","oce","ske","tdm","barpd","mtr","cgb","ezs"],bi:["idc","bcc","pcm","hmc","bcu","czc","spc","crc","ezc","ezp"],brach:["hmc","crc"],wflex:["wcl"],wext:["rwc","rvc"],wflex2:["wcl"],wext2:["rwc","rvc"],vpull:["lpd","lpn","slp"],rowS:["csr","tbr","sdr","mrw","kbr"],row:["scr","csr","mrw","ocr","sdr"],lats:["sap","dpo","mpo"],
  quad:["lp","bsq","ulp","hsq"],qiso:["le"],ham:["slc","llc","rdl"],glute:["hp","sht","gb"],gluiso:["ckb","gkm","bex"],uni:["ssq","ulp"],hip:["abd","add"],calf:["scm","lpc"],core:["pl","dbg","pal","sp","cc","dsu"]};
 // slots aligned with P[profile][workout].ex: [pattern, role] — m = main lift (kept for a whole block), a = accessory (changes every session)
 // His A/B/C (v2026-12-04f): arms 2–3 times a week and a 2nd back exercise, within the same 60 min — A ends with biceps and C
@@ -3228,10 +3244,16 @@ const BON={M:{A:[["rear",["rdf",3,12,20,60,1,2.5]]],B:[["lat",["clr",3,15,20,45,
 // g: muscle groups whose main lifts keep the advanced level's extra set (with the ones that help them: pulls for the biceps,
 // presses for the chest); pat: slot patterns protected and placed right after the main lifts; add: slots added per workout,
 // numbered after the bonus slots (the numbers of the existing slots do not move). Legs stay on machines (back-sensitive).
+// forearm pair added with "Épaules & bras": wrist curl (flexors) + reverse wrist curl or overhand curl (extensors, brachioradialis).
+// FORE is kept like the usual slots (once a week) when "Épaules & bras" is the only priority; FORE2, a second time in the week,
+// and both with two priorities, only use the time left
+const FORE=[["wflex",["wcl",2,12,20,45,1,1]],["wext",["rvc",2,10,15,60,1,1]]],FORE2=[["wflex2",["wcl",2,12,20,45,1,1]],["wext2",["rwc",2,12,20,45,1,1]]],
+  FORE_P=["wflex","wext"],FORE_ALL=["wflex","wext","wflex2","wext2"];
 const PRIS={
- arms:{g:["sh","ar","bk"],pat:["lat","rear","bi","tri","brach"],add:{A:[],B:[["brach",["hmc",2,10,15,60,1,1]]],C:[["brach",["hmc",3,10,12,60,1,1]]],
-  D:[["brach",["hmc",2,10,15,60,1,1]]],X:[["rear",["rdf",2,12,20,60,1,2.5]]],Y:[["tri",["rpd",3,10,15,60,1,2.5]]],Z:[],
-  U:[["brach",["hmc",2,10,15,60,1,1]]],L:[["bi",["hmc",3,10,12,60,1,1]],["tri",["rpd",3,10,15,60,1,2.5]]],V:[["brach",["hmc",2,10,15,60,1,1]]],E:[["brach",["hmc",2,10,15,60,1,1]]]}},
+ // v2026-12-18c: forearms twice a week (wrist flexors + extensors or brachioradialis, paired), at the end of the arm work
+ arms:{g:["sh","ar","bk"],pat:["lat","rear","bi","tri","brach",...FORE_ALL],add:{A:[],B:[["brach",["hmc",2,10,15,60,1,1]],...FORE],C:[["brach",["hmc",3,10,12,60,1,1]],...FORE2],
+  D:[["brach",["hmc",2,10,15,60,1,1]]],X:[["rear",["rdf",2,12,20,60,1,2.5]]],Y:[["tri",["rpd",3,10,15,60,1,2.5]],...FORE2],Z:[],
+  U:[["brach",["hmc",2,10,15,60,1,1]]],L:[["bi",["hmc",3,10,12,60,1,1]],["tri",["rpd",3,10,15,60,1,2.5]],...FORE],V:[["brach",["hmc",2,10,15,60,1,1]],...FORE2],E:[["brach",["hmc",2,10,15,60,1,1]]]}},
  chest:{g:["ch","sh"],pat:["ipress","hpress","fly"],add:{A:[],B:[["fly",["pd",3,10,15,60,1,2.5]]],C:[],D:[["fly",["pd",3,10,15,60,1,2.5]]],
   X:[["fly",["pd",2,12,15,60,1,2.5]]],Y:[["ipress",["lip",3,8,12,120,2,2.5]]],Z:[["fly",["pd",2,12,15,60,1,2.5]]],
   U:[],L:[["ipress",["lip",3,8,12,120,2,2.5]]],V:[["fly",["pd",3,10,15,60,1,2.5]]],E:[]}},
@@ -3244,7 +3266,7 @@ const PRIS={
   V:[["glute",["hp",3,10,12,90,2,5]],["calf",["scm",3,10,15,60,1,2.5]]],E:[["quad",["lp",3,10,12,120,2,5]]]}}};
 const PRI_K=["arms","chest","back","legs"],PRI_MAX=2;
 // what goes first when two priorities share a short workout (least useful for his goals first)
-const DROP=["core","calf","hip","gluiso","glute","brach","rear","lats","fly","qiso","tri","bi","lat","ham","uni","quad","row","rowS","vpull","ipress","hpress","vpush"];
+const DROP=["core","calf","hip","gluiso","glute","wext2","wflex2","brach","wext","wflex","rear","lats","fly","qiso","tri","bi","lat","ham","uni","quad","row","rowS","vpull","ipress","hpress","vpush"];
 // pf.pri: the chosen priorities joined by "+" in this order ("arms", "arms+chest", "legs"…); absent = balanced
 const priKeys=()=>{if(S.p!=="M")return[];const v=D().pf.pri;return typeof v==="string"?PRI_K.filter(k=>v.split("+").includes(k)):[]};
 const pri=()=>priKeys().length>0,priPat=()=>[...new Set(priKeys().flatMap(k=>PRIS[k].pat))];
@@ -4005,7 +4027,7 @@ function eff(w){
     ex.push(make(base,n+i,dr.bon[i]));if(kept(i))pa++;else if(over())ex.pop();else bon++;
   }
   // priorities on: their accessories right after the main lifts, so the cuts start with the others (stable order)
-  if(PO){const rank=e=>main(e[7])?0:PP.includes(slotOf(w,e[7])?.[0])?1:2;ex.sort((a,b)=>rank(a)-rank(b))}
+  if(PO){const rank=e=>{const k=slotOf(w,e[7])?.[0];return main(e[7])?0:FORE_ALL.includes(k)?1.5:PP.includes(k)?1:2};ex.sort((a,b)=>rank(a)-rank(b))}
   const gone=e=>{if(kept(e[7]-n))pa--;else if(e[7]>=n)bon--;else cut++};
   if(budget>=90)for(const e of ex){
     if(!main(e[7])&&e[1]<3){e[1]++;if(over())e[1]--}
@@ -4034,11 +4056,14 @@ function eff(w){
       // then two accessories alternate in supersets (triceps + biceps, side + rear delts, fly + rear delts, leg extension +
       // leg curl…: A1 → B1 → rest), then they lose sets
       const pt=e=>slotOf(w,e[7])?.[0],free=k=>ex.find(e=>!main(e[7])&&!e[8]&&pt(e)===k);
-      const two=[["tri","bi"],["tri","brach"],["lat","rear"],["bi","brach"],["fly","rear"],["qiso","ham"],["calf","qiso"],["lats","bi"],["glute","calf"]].map(([a,b])=>[free(a),free(b)]).find(([A,B])=>A&&B);
+      const two=[["wflex","wext"],["wflex2","wext2"],["tri","bi"],["tri","brach"],["lat","rear"],["bi","brach"],["fly","rear"],["qiso","ham"],["calf","qiso"],["lats","bi"],["glute","calf"]].map(([a,b])=>[free(a),free(b)]).find(([A,B])=>A&&B);
       if(two&&pairOne(ex,[two[0][7],two[1][7]]))continue;
       // the added exercises only use the time left: they lose sets, then go, before the usual ones lose a set
-      const fewerAdded=endFirst.find(e=>e[7]>=n&&!rqOn(e[0])&&e[1]>2);if(fewerAdded){fewerAdded[1]--;red++;continue}
-      const extra=endFirst.find(e=>e[7]>=n&&!rqOn(e[0]));if(extra){ex.splice(ex.indexOf(extra),1);fixPairs(ex);gone(extra);continue}
+      // (with "Épaules & bras" alone, the weekly forearm pair is kept like the usual slots: it is short, and forearms have no
+      // other direct work)
+      const added=e=>e[7]>=n&&!rqOn(e[0])&&!(PK.length===1&&FORE_P.includes(pt(e))); // with two priorities they only use the time left
+      const fewerAdded=endFirst.find(e=>added(e)&&e[1]>2);if(fewerAdded){fewerAdded[1]--;red++;continue}
+      const extra=endFirst.find(added);if(extra){ex.splice(ex.indexOf(extra),1);fixPairs(ex);gone(extra);continue}
       // with two priorities the cuts are shared: the accessory with the most sets loses one first
       const many=endFirst.filter(e=>!main(e[7])&&e[1]>2),fewer=(PK.length>1?many.sort((a,b)=>b[1]-a[1])[0]:many[0])||(budget<=30&&((PK.length>1&&endFirst.find(e=>e[1]>2&&!PP.includes(pt(e))))||endFirst.find(e=>e[1]>2)));if(fewer){fewer[1]--;red++;continue}
       // then the main lifts go down to 2 sets, and an accessory goes rather than one left at a single set
@@ -4339,7 +4364,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-18b";
+const VER="2026-12-18c";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
