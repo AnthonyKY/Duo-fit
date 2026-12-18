@@ -62,6 +62,8 @@ node tests/anatomie.js                     # v2026-12-16b: anatomical movement a
 node tests/priorite.js                     # v2026-12-18a/b: "Priorité musculaire" in blocks (Épaules & bras, Pecs, Dos, Jambes; 2 at most) — off = v2026-12-16d
                                            # (2376 cases), "Épaules & bras" alone = v2026-12-18a; chosen groups up in every programme and budget, the others
                                            # keep a maintenance dose, within time; draws kept; card, block dates, data (pf.pri, pf.priAt), back to 16d and forward
+                                           # v2026-12-18c: forearms (overhand curl, wrist curl, reverse wrist curl: animation, map, cues), twice a week with
+                                           # "Épaules & bras" (once kept when it is the only priority); blocks without it = v2026-12-18b
 node tests/pages.js                        # as GitHub Pages serves it: /Duo-fit/ sub-path, icons, offline cold start, auto-update keeps the workout
 node tests/budget-iphone.js                # 20-minute cable-only plan on iPhone SE, input-only ramp up, offline resume, history and EN
 node --test tests/budget.test.cjs          # 324 plan combinations, equipment, exclusions, time allocation, migration and session snapshots
