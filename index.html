@@ -486,7 +486,7 @@ Object.assign(L.en,{
   bBmrEst:"Estimated BMR (Cunningham)",bAsym:"Left / right gap (muscle)",bArms:"arms",bLegs:"legs",bAsymOk:"within rounding"
 });
 Object.assign(L.en,{
-  rampT:"Ramp-up sets",wuShow:"show",wuThen:"Then do the ramp-up sets shown on the first exercise.",wuClose:"Warm-up done",
+  rampT:"Ramp-up sets",apprT:"1 light approach set before the working sets",apprNone:"about half your working load × 8",apprWu:(m,x)=>`+ ${m} min later: a light approach set before ${x} (shown on the exercise).`,wuShow:"show",wuThen:"Then do the ramp-up sets shown on the first exercise.",wuClose:"Warm-up done",
   durE:(m,w)=>`≈ ${m} min including ${w} min of warm-up.`,addS:"+1 set on the main lifts (75 min+ / advanced).",
   redS:m=>`Fitted to ${m} min: some accessories drop to 2 sets.`,bonS:n=>`+${n} bonus exercise${n>1?"s":""} (you have the time).`,
   priT:"Muscle priority",pri_off:"Balanced",pri_arms:"Shoulders & arms",pri_chest:"Chest",pri_back:"Back",pri_legs:"Legs",
@@ -496,7 +496,7 @@ Object.assign(L.en,{
   priX_back:"Back: pulldowns and rows protected, a row or a pulldown on another day if the week needs it.",
   priX_legs:"Legs: quads, hamstrings, glutes (machine hip thrust) and calves get more, on machines.",
   priX_rest:"Each workout is your balanced one, then: the chosen groups never get fewer sets and aim at a reference range for the week without going over it; the others keep at least half of their sets (and, with 3 workouts or more, 6 sets of quads, 2 of calves and your trunk work). When time is short, the additions go first (forearm isolation first). Your history, loads and records do not change.",
-  priRampN:d=>`Ramp-up: half of the additions until ${d}.`,
+  priRampN:d=>`Additions brought in gradually: until ${d}, the target of added sets is halved.`,
   priWk:(n,m)=>`This week's sets (${n} workout${n>1?"s":""}, ${m} min)`,faN:"Forearms",
   priBlk:(a,b,c)=>`Block started ${a}: review around ${b} (4 weeks), then around ${c} (8 weeks). Nothing changes by itself.`,
   priD:"This week vs balanced:",priSame:"(kept, nothing added)",priShort:n=>`(${n} under the reference)`,
@@ -557,7 +557,7 @@ Object.assign(L.en,{
   rfUrg:"Emergency (15 in France, 112 in Europe) if you lose bladder or bowel control, or feel numb between the legs.",rfEnd:"Finish the workout now (keeps what you did)"
 });
 Object.assign(L.fr,{
-  rampT:"Séries d'approche",wuShow:"afficher",wuThen:"Ensuite : les séries d'approche indiquées sur le 1er exercice.",wuClose:"Échauffement terminé",
+  rampT:"Séries d'approche",apprT:"1 série d'approche légère avant les séries de travail",apprNone:"environ la moitié de ta charge de travail × 8",apprWu:(m,x)=>`+ ${m} min plus tard : une série d'approche légère avant ${x} (indiquée sur l'exercice).`,wuShow:"afficher",wuThen:"Ensuite : les séries d'approche indiquées sur le 1er exercice.",wuClose:"Échauffement terminé",
   durE:(m,w)=>`≈ ${m} min, dont ${w} min d'échauffement.`,addS:"+1 série sur les exercices principaux (75 min et plus / avancé).",
   redS:m=>`Adapté à ${m} min : certains exercices d'appoint passent à 2 séries.`,bonS:n=>`+${n} exercice${n>1?"s":""} bonus (tu as le temps).`,
   priT:"Priorité musculaire",pri_off:"Équilibrée",pri_arms:"Épaules & bras",pri_chest:"Pecs",pri_back:"Dos",pri_legs:"Jambes",
@@ -567,7 +567,7 @@ Object.assign(L.fr,{
   priX_back:"Dos : tirages et rowings protégés, un rowing ou un tirage un autre jour si la semaine en a besoin.",
   priX_legs:"Jambes : quadriceps, ischios, fessiers (hip thrust machine) et mollets reçoivent plus, sur machines.",
   priX_rest:"Chaque séance part de ta séance équilibrée : les groupes choisis n'ont jamais moins de séries et visent un repère pour la semaine sans le dépasser ; les autres gardent au moins la moitié de leurs séries (et, à 3 séances ou plus, 6 séries de quadriceps, 2 de mollets et ton tronc). Quand le temps manque, les ajouts partent en premier (l'isolation des avant-bras d'abord). Ton historique, tes charges et tes records ne changent pas.",
-  priRampN:d=>`Montée progressive : moitié des ajouts jusqu'au ${d}.`,
+  priRampN:d=>`Introduction progressive des ajouts : jusqu'au ${d}, l'objectif de séries ajoutées est réduit de moitié.`,
   priWk:(n,m)=>`Séries de la semaine (${n} séance${n>1?"s":""}, ${m} min)`,faN:"Avant-bras",
   priBlk:(a,b,c)=>`Bloc commencé le ${a} : bilan vers le ${b} (4 semaines), puis vers le ${c} (8 semaines). Rien ne change tout seul.`,
   priD:"Cette semaine, par rapport à « Équilibrée » :",priSame:"(protégés, sans ajout)",priShort:n=>`(${n} sous le repère)`,
@@ -1393,7 +1393,9 @@ function begin(wk){if(cur()||!known(prog(),wk))return;if((U.free?freePlan():eff(
 function start(wk,back){
   if(cur()||!known(prog(),wk))return;
   U.chk=null;back=back==null?null:+back;
-  const plan=U.free?freePlan():eff(wk),ex={},swp={};
+  // the workout gets its own copy of the plan: the adaptations below (back discomfort or pain, replacements) belong to this
+  // workout only, never to the plan kept for the week (v2026-12-18e, Astra's counter-audit)
+  const plan0=U.free?freePlan():eff(wk),plan={...plan0,ex:plan0.ex.map(e=>[...e])},ex={},swp={};
   if(plan.unavailable||(U.free&&plan.wk!==wk)){go();return}
   if(back>=1)plan.ex.forEach(e=>{e[5]=Math.min(4,e[5]+1)});
   if(back===2)plan.ex.forEach((e,i)=>{const o=e[7]??i,next=painReplacement(e[0],wk,o,plan.ex.map(x=>swp[x[7]]||x[0]));if(next)swp[o]=next});
@@ -1446,7 +1448,9 @@ function done(i,j){
     Object.assign(s,value,{ok:1});
     const next=sets[j+1];if(next&&!next.ok&&!next.touchedR&&!next.touchedW&&setMachine(i,next)===setMachine(i,s))next.w=s.w;
     {const k=xkey(i);if(xDoneK(k)){if(c.xr===k)xStop();c.xf=c.xf||{};c.xf[k]=1;c.lc=k;U.lcx=0}}
-    beginRest(entry[4]);c.rest.nx=restNext(i);
+    // first exercise of a superset whose partner has no set left: its own rest, not the 15-s transition (v2026-12-18e)
+    const pl=cx(),solo=entry[8]===1&&pl[i+1]?.[8]===2&&!(c.ex[i+1]||[]).some(x=>!x.ok);
+    beginRest(solo?(entry[9]||entry[4]):entry[4]);c.rest.nx=restNext(i);
   }
   save();go();
 }
@@ -2492,7 +2496,11 @@ function wuSets(id,W,budget,m=mNow(id)){if(isBW(id))return[];if(asOf(id,m)){if(!
 // ramp-up sets: on the first exercise, plus one feeler set on the 2nd main lift when it trains another muscle group
 // warm-up sets of the 1st (and, for a second main lift, the 2nd) exercise: from the load of its first set, on that set's
 // machine — lighter on a classic machine, more help on a counterweight one (0 kg of help = body weight: still a warm-up)
-function wuHtml(i){const c=cur();if(i>1)return"";const id=sid(i),W=num(c.ex[i][0].w);if(isBW(id))return"";const m=setMachine(i,c.ex[i][0]),as=asOf(id,m);
+// minutes kept for a light approach set before an exercise added to his balanced programme (the machine hip thrust)
+const apprOf=(wk,e)=>{const n=prog()[wk]?.ex.length??0,nB=BON[S.p]?.[wk]?.length??0,a=(BASE_ADD[S.p]?.[wk]||[])[(e?.[7]??-1)-n-nB];return a?.[2]?.approach||0};
+function apprHtml(i){const c=cur(),e=cx()[i];if(!apprOf(c.wk,e))return"";const id=sid(i),W=num(c.ex[i][0].w),m=setMachine(i,c.ex[i][0]),w=W>0?rnd(id,W*.5,m):0;
+  return`<div class=wu><span class=mu>🔥 ${t("apprT")}</span><span class=chip>${w>0&&w<W?`${fw(w)} kg × 8`:t("apprNone")}</span><span class=mu>${t("wuX")}</span></div>`}
+function wuHtml(i){const c=cur();if(i>1)return apprHtml(i);const id=sid(i),W=num(c.ex[i][0].w);if(isBW(id))return"";const m=setMachine(i,c.ex[i][0]),as=asOf(id,m);
   if(i===1){const s=slotOf(c.wk,oix(1));if(!s||s[1]!=="m"||GR[sid(0)]===GR[id])return""}
   if(W===""||!(as?W>=0:W>0))return i?"":`<div class=wu><span class=mu>🔥 ${t("rampT")} · ${t("wuNeed")}</span></div>`;
   const ws=i?(as?[[easier(id,W,.6,m),6]].filter(x=>x[0]>W):[[rnd(id,W*.6,m),6]].filter(x=>x[0]<W)):wuSets(id,W,c.budget,m);if(!ws.length)return"";c.wu=c.wu||[];const o=i?9:0;
@@ -2579,7 +2587,8 @@ function remMin(){const c=cur(),pl=cx();
   if(c.snapshot){
     const remaining=pl.flatMap((e,i)=>{const n=c.ex[i].filter(s=>!s.ok).length;if(!n)return[];const r=[...e];r[0]=sid(i);r[1]=n;return[r]});
     const w=c.wd,worked=Object.values(c.ex).some(a=>a.some(s=>s.ok));
-    const warm=w&&!worked?Math.max(0,(w.x?0:(w.ok?.[0]?0:w.gm)+w.d.filter((_,i)=>!w.ok?.[i+(w.gm>0?1:0)]).length)+(w.ramp||0)):0;
+    const warm=(w&&!worked?Math.max(0,(w.x?0:(w.ok?.[0]?0:w.gm)+w.d.filter((_,i)=>!w.ok?.[i+(w.gm>0?1:0)]).length)+(w.ramp||0)):0)
+      +pl.reduce((a,e,i)=>a+(c.ex[i].some(s=>s.ok)?0:apprOf(c.wk,e)),0); // approach set of the hip thrust, until it starts
     return est(remaining,c.cmok?0:(num(c.cmv)||c.cm),warm)+(c.rest?restRemaining(c.rest)/60000:0);
   }
   let s=0;pl.forEach((e,i)=>{const un=c.ex[i].filter(x=>!x.ok).length;if(un)s+=(un*(40+e[4])+(c.ex[i].some(x=>x.ok)?0:90))/60});if(c.cm&&!c.cmok)s+=c.cm;return s}
@@ -3292,12 +3301,13 @@ const pri=()=>priKeys().length>0,priPat=()=>[...new Set(priKeys().flatMap(k=>PRI
 // v2026-12-18e — his balanced programme (decisions of 18/12 after Astra's audit), see baseAdd:
 // - a second weekly hamstring exposure (his choice): seated leg curl, 2 sets, on an upper day (A in A/B/C, Haut 2 in
 //   Haut/Bas/Haut; his pinned lying leg curl on Bas stays), in place of the 4th set of that day's main lifts;
-// - glutes (Astra's arbitration): machine hip thrust, 2 sets, on Bas — the machine only (no Smith or bridge in its place),
-//   so an exclusion of it leaves it out; one minute kept for a light approach set; paid by accessory sets first (on Bas the
-//   main lifts are the leg press and his lying leg curl), never below his guard rails (GUARD)
-// [pattern, template, {pay: what gives first, approach: minutes}]
+// - glutes (Astra's arbitrations): machine hip thrust, 2 sets, on the legs day — Bas in Haut/Bas/Haut, C in A/B/C — the
+//   machine only (no Smith or bridge in its place), so an exclusion of it leaves it out; one minute kept for a light approach
+//   set (shown on the exercise); paid by accessory sets only (the 4 sets of leg press and leg curl are kept), never below his
+//   guard rails (GUARD); left out when that is not enough (no quota forced at every budget)
+// [pattern, template, {pay: "main" = main lifts' 4th sets, then accessory sets; "acc" = accessory sets only, approach: minutes}]
 const BASE_ADD={M:{A:[["hamS",["slc",2,10,15,90,1,2.5],{pay:"main"}]],V:[["hamS",["slc",2,10,15,90,1,2.5],{pay:"main"}]],
-  L:[["hipM",["hp",2,8,12,120,2,5],{pay:"acc",approach:1}]]},F:{}};
+  L:[["hipM",["hp",2,8,12,120,2,5],{pay:"acc",approach:1}]],C:[["hipM",["hp",2,8,12,120,2,5],{pay:"acc",approach:1}]]},F:{}};
 // his guard rails for a week of 3 workouts or more (Astra, 18/12): 6 sets of quadriceps, 2 of calves and the trunk work of the
 // balanced workout — never more than the workout had; not rules for a week of 1 or 2 workouts
 const GUARD={quads:6,calves:2,core:99};
@@ -3438,7 +3448,7 @@ function finishPrep(){const w=cur()?.wd;if(!w)return;w.ok=Array(w.d.length+1).fi
 function wuCard(){const c=cur(),w=c.wd;if(!isRecord(w)||!Array.isArray(w.d)||!known(WU,w.g)||(c.pre?.sk&&!U.wuo))return"";const k=li();w.ok=Array.isArray(w.ok)?w.ok:[];
   const its=[...(+w.gm>0?[[w.g,w.gm+" min",WU[w.g][4+k]]]:[]),...w.d.map(x=>[x,WU[x][2+k],WU[x][4+k]])],n=its.filter((_,j)=>w.ok[j]).length,started=Object.values(c.ex).flat().some(s=>s.ok);
   if(w.x||(started&&!U.wuo))return`<button class="w wub" onclick="U.wuo=1;cur().wd.x=0;save();go()">🔥 ${t("wuT")} · ${n}/${its.length} ✓ — ${t("wuShow")}</button>`;
-  return`<div class="c wuc"><div class="r wuh"><h2>🔥 ${t("wuT")}</h2><span class=mu>≈ ${escapeHtml(w.m||"")} min</span></div>${c.xt?`<div class=xline>${xChip("wu")}</div>`:""}${its.map(([x,dose,how],j)=>`<button class="wur ${w.ok[j]?"ok":""}" aria-pressed="${!!w.ok[j]}" onclick="wdT(${j})"><span class=wck>${w.ok[j]?"✓":""}</span><span class=wtx><b>${nmW(x)}</b>${dose?` <span class=wds>${dose}</span>`:""}<br><span class=mu>${how}</span></span></button>${motionBtn(x,"")}`).join("")}<p class=mu>${t("wuThen")}</p><button class=w onclick="finishPrep()">${t("wuClose")}</button></div>`}
+  return`<div class="c wuc"><div class="r wuh"><h2>🔥 ${t("wuT")}</h2><span class=mu>≈ ${escapeHtml(w.m||"")} min</span></div>${c.xt?`<div class=xline>${xChip("wu")}</div>`:""}${its.map(([x,dose,how],j)=>`<button class="wur ${w.ok[j]?"ok":""}" aria-pressed="${!!w.ok[j]}" onclick="wdT(${j})"><span class=wck>${w.ok[j]?"✓":""}</span><span class=wtx><b>${nmW(x)}</b>${dose?` <span class=wds>${dose}</span>`:""}<br><span class=mu>${how}</span></span></button>${motionBtn(x,"")}`).join("")}<p class=mu>${t("wuThen")}</p>${cx().map((e,i)=>apprOf(c.wk,e)?`<p class=mu>${t("apprWu")(apprOf(c.wk,e),nm(sid(i)))}</p>`:"").join("")}<button class=w onclick="finishPrep()">${t("wuClose")}</button></div>`}
 // ===== the warm-up adapts to what was done on the way (v2026-11-25a): cycling or walking to the gym already warmed the
 // body, so the cardio part is cut or skipped; the joints of the day (shoulders, hips, back) still get their mobility;
 // the light ramp-up sets before the first exercise always stay. "Skip" keeps them too.
@@ -3790,7 +3800,7 @@ function xkey(i){const pl=cx(),e=pl[i];if(!e)return null;const j=e[8]===2&&pl[i-
 function xIdx(k){return cx().map((_,i)=>i).filter(i=>xkey(i)===k)}
 function xPlan(k){const c=cur();if(k==="wu"){const w=c.wd;return isRecord(w)&&Array.isArray(w.d)?((+w.gm||0)+w.d.length)*60:0}
   const es=xIdx(k).map(i=>{const e=[...cx()[i]];e[0]=sid(i);return e});if(!es.length)return 0;const b=budgetParts(es,0,0);
-  return b.work+b.rest+(c.rk===k&&isRecord(c.wd)?(+c.wd.ramp||0)*60:0)}
+  return b.work+b.rest+(c.rk===k&&isRecord(c.wd)?(+c.wd.ramp||0)*60:0)+xIdx(k).reduce((a,i)=>a+apprOf(c.wk,cx()[i])*60,0)}
 function xMs(k,now=Date.now()){const x=(cur().xt||{})[k];return x?x.ms+(x.at!=null?Math.max(0,now-x.at):0):0}
 // v2026-12-07j (asked by Invictus): the clock shown for an exercise is the effort and stops while the rest timer counts down.
 // The rest spent is kept apart (xt[k].rs) and still counts in the exercise's total time, so the time planned, the estimates
@@ -3996,14 +4006,15 @@ function setSeconds(e){
 }
 function budgetParts(ex,cm,wm){
   let work=0,rest=0,move=0;
-  for(const e of ex){
+  ex.forEach((e,i)=>{
     work+=e[1]*setSeconds(e);
-    // superset, first exercise: after each set, straight to the partner (e[4] = transition), no separate station change
-    if(e[8]===1){rest+=e[1]*e[4];continue}
+    // superset, first exercise: after each set, straight to the partner (e[4] = transition), no separate station change;
+    // its sets beyond the partner's (pair of unequal length) come once the partner is done, each after its own rest (e[9])
+    if(e[8]===1){const p=ex[i+1],k=p?.[8]===2?Math.min(e[1],p[1]):e[1];rest+=k*e[4]+(e[1]-k)*(e[9]||e[4]);return}
     rest+=(e[1]-1)*e[4];
     // Changing stations and recovery after the last set overlap.
     move+=Math.max(60,e[4]);
-  }
+  });
   const warm=wm*60,cardio=cm*60;
   return {warm,work,rest,move,cardio,total:warm+work+rest+move+cardio};
 }
@@ -4092,8 +4103,8 @@ function effCore(w,noAdd){
     unavailable:unavailable||timing.total>budget*60,tooShort:!unavailable&&timing.total>budget*60,dur:Math.ceil(timing.total/60)};
   return noAdd||!nBase?res:baseAdd(w,res,bons.slice(nB),dr.bon.slice(nB),n+nB);
 }
-// his balanced additions on top of the workout built without them. What gives, in the order the addition asks for ("main":
-// the 4th set of the day's main lifts first, then accessory sets; "acc": the other way round): accessory sets that are not arm
+// his balanced additions on top of the workout built without them. What gives, as the addition asks ("main": the 4th set of
+// the day's main lifts first, then accessory sets; "acc": accessory sets only): accessory sets that are not arm
 // work (the least useful first, never below 2 sets), main lifts from 4 to 3 sets — never a group under its guard rail; the
 // arms keep all their sets (v2026-12-13 review). When that is not enough, the workout stays as it was, without them.
 function baseAdd(w,b,adds,ids,o0){
@@ -4103,8 +4114,10 @@ function baseAdd(w,b,adds,ids,o0){
     if(XR[id]&&id!==tpl[0])[e[2],e[3]]=XR[id][beg?1:0];if(beg)e[5]=Math.min(4,e[5]+1);ex.push(e);if(opt?.pay)pay=opt.pay;wm+=opt?.approach||0});
   if(ex.length===b.ex.length)return b;
   const over=()=>est(ex,b.cm,wm)>b.budget,had=grpSets(b.ex),guardOk=e=>{const c=grpSets(ex);return grpOf(e[0]).every(g=>(c[g]||0)-1>=guardFloor(g,had[g]||0))};
-  const mains=ex.filter(e=>main(e)&&e[1]>3).reverse(),accs=ex.filter(e=>!main(e)&&e[7]<o0&&GR[e[0]]!=="ar"&&!rqOn(e[0])&&e[1]>2).sort((x,y)=>di(x)-di(y));
-  for(const e of pay==="acc"?[...accs,...mains]:[...mains,...accs]){if(!over())break;if(guardOk(e)){e[1]--;red++}}
+  // calves give last among the accessories (kept explicitly in the budget: Astra; his calves on C, v2026-12-07i)
+  const dc=e=>di(e)+(grpOf(e[0]).includes("calves")?100:0);
+  const mains=ex.filter(e=>main(e)&&e[1]>3).reverse(),accs=ex.filter(e=>!main(e)&&e[7]<o0&&GR[e[0]]!=="ar"&&!rqOn(e[0])&&e[1]>2).sort((x,y)=>dc(x)-dc(y));
+  for(const e of pay==="acc"?accs:[...mains,...accs]){if(!over())break;if(guardOk(e)){e[1]--;red++}}
   if(over())return b;
   fixPairs(ex);const timing=budgetParts(ex,b.cm,wm);
   return{...b,ex,wm,red:b.red+red,ss:ex.filter(e=>e[8]===1).length,timing,dur:Math.ceil(timing.total/60),tooShort:b.tooShort&&timing.total>b.budget*60}
@@ -4176,7 +4189,9 @@ function priWeek(){const d=D(),key=[S.p,JSON.stringify(d.pf),JSON.stringify(d.dr
     if(round===5)for(const s of ws)plans[s]=priPlan(s,bal[s],share[s],G,tot);
   }
   PRI_C={k:key,v:{plans,share,need,base,bal,per,ws,ramp,G}};return PRI_C.v}
-function eff(w){const b=effCore(w);if(!pri())return b;const W=priWeek();return W.plans[w]||{...b,pri:true,pa:0}}
+// the week's plans are kept (priWeek): whoever asks gets a copy, so nothing done to a workout changes them
+const cpPlan=p=>({...p,ex:p.ex.map(e=>[...e]),timing:p.timing&&{...p.timing}});
+function eff(w){const b=effCore(w);if(!pri())return b;const W=priWeek(),p=W.plans[w];return p?cpPlan(p):{...b,pri:true,pa:0}}
 function priPlan(w,b,sh,G,tot={}){
   const O=Object.keys(PGRP).filter(g=>!G.includes(g)),
     dr=draw(w),n=prog()[w].ex.length,nB=BON[S.p][w].length,nBase=(BASE_ADD[S.p]?.[w]||[]).length,bons=bonOf(w),
@@ -4230,8 +4245,8 @@ function priPlan(w,b,sh,G,tot={}){
       break;
     }
     return over(ex)||!fitsK(ex)?null:ex};
-  // as many additions as fit, the last ones given up first; a cut made for an addition that is given up is given up with it
-  // (each try starts again from the balanced workout)
+  // the additions kept: the last ones are given up first until the workout fits (a heuristic: the plan it finds, not a proven
+  // maximum); a cut made for an addition that is given up is given up with it (each try starts again from the balanced workout)
   let ex=null,k=ops.length;for(;k>0&&!(ex=build(k));k--);
   const got={};for(const [,,key,v] of ops.slice(0,k))got[key]=(got[key]||0)+v;
   const full=k===ops.length;

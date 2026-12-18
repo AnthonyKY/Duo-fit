@@ -21,6 +21,9 @@
 // 6. going back (I5): v2026-12-16d refuses a backup with the new exercises without touching it; the rollback copy
 //    v2026-12-18r reads it; forward again, nothing lost
 // 7. forearm exercises: catalogue, muscle map, animations; 8. pins and draws kept when switching
+// 9. each workout has its own copy of the plan (discomfort/pain → discard → back OK); 10. supersets of unequal length: real
+//    rest on the extra sets, in the timer and the estimate; 11. the hip thrust's approach set shown and counted; 12. the week
+//    shrinking on Friday evening, the priority plan following it
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFileSync}=require('node:child_process');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
 const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
@@ -54,7 +57,14 @@ const setHis=p=>E(p,([HIS,SEEDJS])=>{eval(SEEDJS);S.p='M';const d=D();Object.ass
          for(const w of Object.keys(P[k])){const e=eff(w);out.push([k,lvl,back,noOverhead,goal,time,w,e.dur,e.cut,e.red,e.bon,e.ss,e.ex.map(x=>x.slice(0,10).join(','))].join('|'))}}}
    return out};
  const pn=await open(),po=await open({ver:'18d'});
- const a=await E(pn,sweep,[true,SEEDJS]),c=await E(po,sweep,[false,SEEDJS]),diff=a.map((x,i)=>x===c[i]?null:i).filter(i=>i!=null);
+ // v2026-12-18e corrects the time of supersets of unequal length (counter-audit §3): the 18d page gets the same time model
+ // (budgetParts of this version), so that the comparison isolates everything else; how many workouts that correction changes
+ // in 18d is reported
+ const raw=await E(po,sweep,[false,SEEDJS]);
+ const bpSrc=await E(pn,()=>budgetParts.toString());await E(po,src=>{window.budgetParts=eval('('+src+')')},bpSrc);
+ const a=await E(pn,sweep,[true,SEEDJS]),c=await E(po,sweep,[false,SEEDJS]),moved=raw.filter((x,i)=>x!==c[i]);
+ console.log(`NOTE correction du temps des supersets inégaux, appliquée à v2026-12-18d : ${moved.length} séances sur ${raw.length} changent, dont ${raw.filter((x,i)=>x!==c[i]&&x.split('|').at(-1)!==c[i].split('|').at(-1)).length} dans leurs exercices ou séries (les autres : durée affichée) ; ex. ${moved.slice(0,2).map((x,i)=>x.split('|').slice(0,8).join('|')).join(' · ')}`);
+ const diff=a.map((x,i)=>x===c[i]?null:i).filter(i=>i!=null);
  ok(tag+`1. Programme équilibré, ajouts de Lui retirés : séances identiques à v2026-12-18d (${a.length} cas, 2 profils, tous réglages)`,a.length===c.length&&a.length>2000&&!diff.length,diff.length?`${diff.length} différences, ex. ${a[diff[0]]} / 18d=${c[diff[0]]}`:'');
  ok(tag+'1. Aucune erreur de page',!pn.errs.length&&!po.errs.length,[...pn.errs,...po.errs].join(' | '));await pn.ctx.close();await po.ctx.close()}
 
@@ -70,8 +80,9 @@ const setHis=p=>E(p,([HIS,SEEDJS])=>{eval(SEEDJS);S.p='M';const d=D();Object.ass
        if(!BASE_ADD.M[w]||a.ex.length===z.ex.length){if(JSON.stringify(a)!==JSON.stringify(z))bad.push(tag+' : séance sans ajout modifiée');if(BASE_ADD.M[w]){const q=`${w} ${time} ${lvl}`;left[q]=(left[q]||0)+1}continue}
        const add=a.ex.slice(z.ex.length);
        if(!add.every(e=>e[1]===2&&(e[0]==='hp'||['slc','llc'].includes(e[0]))))bad.push(tag+' : ajout '+add.map(e=>e[0]+'×'+e[1]));
+       const hip=add.some(e=>e[0]==='hp'); // the hip thrust is paid by accessory sets only: leg press and leg curl keep their 4 sets
        z.ex.forEach((e,i)=>{const x=a.ex[i],dn=e[1]-x[1];
-         if(x[0]!==e[0]||dn<0||dn>1||dn&&!(main(e)?e[1]===4:GR[e[0]]!=='ar'&&!rqOn(e[0])&&e[1]>2))bad.push(tag+` : ${e[0]}×${e[1]} → ${x[0]}×${x[1]}`);
+         if(x[0]!==e[0]||dn<0||dn>1||dn&&!(main(e)?e[1]===4&&!hip:GR[e[0]]!=='ar'&&!rqOn(e[0])&&e[1]>2))bad.push(tag+` : ${e[0]}×${e[1]} → ${x[0]}×${x[1]}`);
          else if(dn){const g=main(e)?'4e série d\'un mouvement principal':'série d\'accessoire hors bras ('+grpOf(e[0]).join('+')+')';cost[g]=(cost[g]||0)+1}});
        for(const g of Object.keys(GD))if(cz[g]&&(ca[g]||0)<Math.min(cz[g],GD[g]))bad.push(tag+` : ${g} ${cz[g]} → ${ca[g]||0} (garde-fou)`);
        if(a.dur>time&&!(z.dur>time))bad.push(tag+` : ${a.dur} min > ${time}`)}
@@ -88,41 +99,52 @@ const setHis=p=>E(p,([HIS,SEEDJS])=>{eval(SEEDJS);S.p='M';const d=D();Object.ass
  console.log('NOTE ajouts par semaine (moyenne de 8 semaines simulées par ligne) : '+Object.keys(r.wk).map(q=>`${q} : ischios +${avg(q,'hams')}, fessiers +${avg(q,'glutes')}`).join(' · '));
  console.log('NOTE séances où un ajout ne rentre pas : '+JSON.stringify(r.left));
  console.log('NOTE ce que les ajouts remplacent (séries, toutes semaines simulées) : '+JSON.stringify(r.cost));
- ok(tag+'1b. Séances sans ajout = programme sans ajout ; avec : la même séance + leg curl ou hip thrust machine 2 séries, à la place de 4es séries principales ou de séries d\'accessoire hors bras (jamais sous 2, jamais sous un garde-fou), bras intacts, dans le temps',!r.bad.length,r.bad.slice(0,6).join(' | '));
+ ok(tag+'1b. Séances sans ajout = programme sans ajout ; avec : la même séance + leg curl (à la place de 4es séries principales ou de séries d\'accessoire hors bras) ou hip thrust machine (séries d\'accessoire hors bras seulement), 2 séries, jamais sous 2 ni sous un garde-fou, bras intacts, dans le temps',!r.bad.length,r.bad.slice(0,6).join(' | '));
  // his scenario is 3 × 60 (Astra's arbitration); at 45 min the hip thrust fits only some weeks (reported above)
  ok(tag+'1b. Avancé, Haut/Bas/Haut, 60 et 75 min : +2 séries d\'ischios et +2 de fessiers chaque semaine',['ulu 60 adv','ulu 75 adv'].every(q=>r.wk[q].every(x=>x.hams===2&&x.glutes===2)),JSON.stringify(Object.fromEntries(['ulu 60 adv','ulu 75 adv'].map(q=>[q,r.wk[q]]))));
- ok(tag+'1b. A/B/C, avancé, 45 à 75 min : +2 séries d\'ischios chaque semaine, fessiers inchangés (le hip thrust est sur Bas)',['abc 45 adv','abc 60 adv','abc 75 adv'].every(q=>r.wk[q].every(x=>x.hams===2&&x.glutes===0)),'');
+ // A/B/C (Astra, 18/12): the same intention on C, within its own budget — no quota forced at every budget (reported above)
+ ok(tag+'1b. A/B/C, avancé, 45 à 75 min : +2 séries d\'ischios chaque semaine ; fessiers +2 (hip thrust machine sur C) ou rien quand il ne rentre pas',['abc 45 adv','abc 60 adv','abc 75 adv'].every(q=>r.wk[q].every(x=>x.hams===2&&[0,2].includes(x.glutes))),JSON.stringify(Object.fromEntries(['abc 45 adv','abc 60 adv','abc 75 adv'].map(q=>[q,r.wk[q].map(x=>x.glutes).join('')]))));
  const e=r.ex;
  ok(tag+'1b. Ses épingles (presse, leg curl allongé) restent sur Bas ; hip thrust machine sur Bas, leg curl assis sur Haut 2',e.L0[0]==='lp'&&e.L0.includes('llc')&&e.L0.includes('hp')&&e.V0.includes('slc'),JSON.stringify(e));
  ok(tag+'1b. Hip thrust machine exclu : rien à sa place (ni Smith ni pont) ; les deux leg curls exclus : pas de 2e leg curl',!e.L1.some(x=>['hp','sht','gb'].includes(x))&&!e.V1.some(x=>['slc','llc'].includes(x))&&!e.L2.includes('llc'),JSON.stringify(e));
  ok(tag+'1b. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // ===================================================================== 2. every priority, draw by draw, workout by workout
-{const p=await open();
- const r=await E(p,(SEEDJS)=>{eval(SEEDJS);S.p='M';const d=D();const SEL=['arms','chest','back','legs','arms+chest','arms+back','arms+legs','chest+back','chest+legs','back+legs'];
+// (Astra's counter-audit: the frequency is really set — Monday, D().wf — and checked through weekWs() before every case; the
+// groups are counted here from the muscle map, not with the app's grpSets)
+{const p=await open({time:MON});
+ const r=await E(p,(SEEDJS)=>{eval(SEEDJS);S.p='M';const d=D();
+   const Z={lat:["dl"],rear:["dp"],triceps:["tr"],biceps:["bi"],forearms:["fa"],chest:["pu","pm","pb"],back:["la","tm"],quads:["qu"],hams:["ha"],glutes:["gl","gm"],calves:["ca"],core:["ab","ob"]};
+   const grpSets=ex=>{const c={};for(const e of ex){const m=mzOf(e[0]);for(const [g,zs] of Object.entries(Z))if(zs.some(z=>m[z]===3))c[g]=(c[g]||0)+e[1]}return c};
+   const freqBad=[],notPri=[];const SEL=['arms','chest','back','legs','arms+chest','arms+back','arms+legs','chest+back','chest+legs','back+legs'];
    const PROGS=[['abc',3],['ulu',3],['abc',4],['ulu',4],['abc',2],['abc',1]];let n=0,limited=0,limitedOk=0;const bad=[],orphan=[],heavy=[],stats={};
    for(const [split,nS] of PROGS)for(const time of [30,45,60,75])for(const goal of ['gain','loss'])for(const lvl of ['int','adv'])for(const erm of [false,true])for(const no of [['mlr'],['mlr','bsq','ms']]){
      if(split==='ulu')d.pf.split='ulu';else delete d.pf.split;Object.assign(d.pf,{time,goal,lvl,erm,no,back:true,var:'bal',gear:['M','DB','C','SM','BB','EZ','KB']});d.rq=erm?{hmc:{w:16,r:12},fdp:{w:40,r:10}}:{};
-     const ws=freqT()[nS];
+     const ws=freqT()[nS];d.wf={'2026-12-14':nS};
+     if(weekWs().join('')!==ws.join(''))freqBad.push(`${split}${nS} : semaine ${weekWs().join('')} au lieu de ${ws.join('')}`);
      for(let k=0;k<3;k++){for(const w of ws){seed(1000+k*31+w.charCodeAt(0));draw(w,true)}
        for(const sel of SEL){d.pf.pri=sel;d.pf.priAt=Date.now()-30*864e5;const G=[...new Set(priKeys().flatMap(x=>PRIG[x]))],wk={},wb={};
-         for(const w of ws){n++;const b=effCore(w),e=eff(w),cb=grpSets(b.ex),ce=grpSets(e.ex);
+         for(const w of ws){n++;const b=effCore(w),e=eff(w),cb=grpSets(b.ex),ce=grpSets(e.ex);if(!e.pri)notPri.push(`${split}${nS} ${sel} ${w}`);
            if(e.priLimited){limited++;if(b.dur>time)limitedOk++}
            for(const g of Object.keys(PGRP)){const B=cb[g]||0,P=ce[g]||0;wk[g]=(wk[g]||0)+P;wb[g]=(wb[g]||0)+B;
              const gd=nS>=3&&{quads:6,calves:2,core:99}[g]?Math.min(B,{quads:6,calves:2,core:99}[g]):0;
              if(G.includes(g)?P<B:P<Math.max(B?Math.max(1,Math.ceil(B/2)):0,gd))bad.push(`${split}${nS} ${time} ${goal} ${lvl} Ermite${+erm} excl${no.length} tirage${k} ${sel} ${w} : ${g} ${B}→${P}`)}
            if(e.dur>time&&!(b.dur>time))bad.push(`${split}${nS} ${time} ${sel} ${w} : durée ${e.dur} > ${time}`);
            e.ex.forEach((x,i)=>{if(x[8]===1&&e.ex[i+1]?.[8]!==2||x[8]===2&&e.ex[i-1]?.[8]!==1)orphan.push(`${sel} ${w} ${x[0]}`)});
-           const bp=new Set(b.ex.filter(x=>x[8]).map(x=>x[0]));for(const x of e.ex)if(x[8]&&!bp.has(x[0])&&x[4]>=120&&x[8]===1)heavy.push(`${sel} ${w} ${x[0]}`);
+           // a superset made by the priority: neither partner may be a heavy exercise — first partner judged on its own rest kept in
+           // e[9] (e[4] is the 15-s transition), second partner on e[4]
+           const bp=new Set(b.ex.filter(x=>x[8]).map(x=>x[0]));e.ex.forEach((x,i)=>{if(x[8]!==1||e.ex[i+1]?.[8]!==2)return;const y=e.ex[i+1];
+             if((!bp.has(x[0])||!bp.has(y[0]))&&((x[9]||x[4])>=120||y[4]>=120))heavy.push(`${sel} ${w} ${x[0]}(${x[9]}s)⇄${y[0]}(${y[4]}s)`)});
            for(const x of e.ex)if(d.pf.no.includes(x[0])||!eligible(x[0],x[0])&&!rqOn(x[0]))bad.push(`${sel} ${w} : exercice non admissible ${x[0]}`)}
          if(split==='ulu'&&nS===3&&time===60&&lvl==='adv'&&goal==='gain')for(const g of G){const key=sel+' '+g,v=wk[g]-wb[g];(stats[key]=stats[key]||[]).push([wb[g],wk[g]])}}}}
    delete d.pf.pri;const sum={};for(const [k,v] of Object.entries(stats)){const after=v.map(x=>x[1]);sum[k]=`équilibré ${Math.min(...v.map(x=>x[0]))}–${Math.max(...v.map(x=>x[0]))} → priorité min ${Math.min(...after)} · moy ${(after.reduce((a,c)=>a+c,0)/after.length).toFixed(1)} · max ${Math.max(...after)}`}
-   return{n,bad:bad.slice(0,8),nbad:bad.length,orphan:orphan.slice(0,4),heavy:heavy.slice(0,4),limited,limitedOk,sum}},SEEDJS);
+   d.wf={};return{n,bad:bad.slice(0,8),nbad:bad.length,orphan:orphan.slice(0,4),heavy:heavy.slice(0,4),limited,limitedOk,sum,freqBad,notPri:notPri.slice(0,4),nNotPri:notPri.length}},SEEDJS);
  console.log(`NOTE ${r.n} séances vérifiées ; Haut/Bas/Haut 3 × 60, avancé, prise de muscle (séries directes / semaine, ${'min · moyenne · max sur 24 semaines simulées'}) :`);
  for(const [k,v] of Object.entries(r.sum))console.log(`NOTE   ${k} : ${v}`);
  ok(tag+`2. ${r.n} séances, une par une : un groupe choisi jamais sous la séance équilibrée, un autre jamais sous la moitié (ni à 0) ni sous son garde-fou (quadriceps 6, mollets 2, tronc, semaines de 3 séances et plus), dans le temps, aucun exercice exclu ou non admissible`,!r.nbad&&r.n>30000,`${r.nbad} cas : `+r.bad.join(' | '));
+ ok(tag+'2. Chaque fréquence annoncée (1, 2, 3, 4 séances, A/B/C et Haut/Bas/Haut) est bien la semaine du planificateur (weekWs), et chaque séance vérifiée sort du plan priorité',!r.freqBad.length&&!r.nNotPri,[...r.freqBad,...r.notPri].join(' | '));
  ok(tag+'2. Aucun superset orphelin',!r.orphan.length,r.orphan.join(' | '));
- ok(tag+'2. Aucun superset ajouté avec un exercice lourd (repos de 2 min ou plus : hip thrust, développés)',!r.heavy.length,r.heavy.join(' | '));
+ ok(tag+'2. Aucun superset ajouté avec un exercice lourd (repos d\'origine de 2 min ou plus, sur l\'un ou l\'autre partenaire)',!r.heavy.length,r.heavy.join(' | '));
  ok(tag+`2. Séance équilibrée gardée telle quelle seulement quand elle dépasse déjà le temps (${r.limited} cas)`,r.limited===r.limitedOk,`${r.limited-r.limitedOk} autres cas`);
  ok(tag+'2. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
@@ -174,7 +196,7 @@ for(const lang of ['fr','en']){const p=await open({lang,time:MON});await setHis(
  ok(tag+`4. [${lang}] Carte dans le profil de Lui : 5 boutons, « ${L.off} » actif`,await p.locator('#pric button').count()===5&&await p.locator('#pric button[aria-pressed="true"]').textContent()===L.off);
  await btn(L.arms).click();await btn(L.chest).click();
  let st=await E(p,()=>({pri:D().pf.pri,at:D().pf.priAt,ts:document.querySelector('#pric .ts')?.textContent||''}));
- ok(tag+`4. [${lang}] Deux priorités, début du bloc, bilans à 4 et 8 semaines (sans changement automatique), montée progressive affichés`,st.pri==='arms+chest'&&st.at===MON+1000&&(lang==='fr'?/14 déc.*11 janv.*4 semaines.*8 févr.*8 semaines.*Rien ne change tout seul.*Montée progressive.*28 déc/:/(14 Dec|Dec 14).*(11 Jan|Jan 11).*4 weeks.*(8 Feb|Feb 8).*8 weeks.*Nothing changes by itself.*Ramp-up.*(28 Dec|Dec 28)/).test(st.ts),st.ts);
+ ok(tag+`4. [${lang}] Deux priorités, début du bloc, bilans à 4 et 8 semaines (sans changement automatique), introduction progressive des ajouts affichés`,st.pri==='arms+chest'&&st.at===MON+1000&&(lang==='fr'?/14 déc.*11 janv.*4 semaines.*8 févr.*8 semaines.*Rien ne change tout seul.*Introduction progressive des ajouts.*28 déc.*réduit de moitié/:/(14 Dec|Dec 14).*(11 Jan|Jan 11).*4 weeks.*(8 Feb|Feb 8).*8 weeks.*Nothing changes by itself.*brought in gradually.*(28 Dec|Dec 28).*halved/).test(st.ts),st.ts);
  // Astra (18/12): say what the block really does this week — each chosen group, balanced → with the priority
  const dl=await E(p,()=>{const W=priWeek(),c={};for(const s of W.ws)for(const [g,v] of Object.entries(grpSets(W.plans[s].ex)))c[g]=(c[g]||0)+v;
    return{txt:document.getElementById('pridelta')?.textContent||'',exp:W.G.map(g=>[t("grpN")[g],W.base[g]||0,c[g]||0])}});
@@ -254,5 +276,69 @@ for(const lang of ['fr','en']){const p=await open({lang,time:MON});await setHis(
    d.pf.pri='legs';draw('V');const b=d.draw.V.bon[j];delete d.sub['V'+k];return{a,b,pool:PRIS.legs.add.V[0][0]}});
  ok(tag+'8. Un exercice épinglé dans un créneau ajouté ne passe pas dans le créneau d\'une autre priorité',pin.a==='hmc'&&pin.b!=='hmc',JSON.stringify(pin));
  ok(tag+'8. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 9. each workout has its own plan (Astra's counter-audit §2)
+// start with back discomfort → discard → start with back OK: the second workout is the normal one; same with pain
+// (replacements); the week's kept plan is never changed by a workout
+{const p=await open();await setHis(p);
+ const r=await E(p,()=>{const d=D();d.pf.pri='arms+chest';d.pf.priAt=Date.now()-30*864e5;d.logs=[];d.cur=null;
+   const snap=w=>JSON.stringify(eff(w).ex),plan=e=>e.map(x=>x.slice(0,8).join(',')).join(' | '),out={};
+   for(const w of ['U','L','V']){const ref=snap(w),ref0=plan(eff(w).ex),cache=JSON.stringify(priWeek().plans[w].ex);
+     const runs=[];for(const back of [1,2,1,2]){start(w,back);runs.push(JSON.stringify(cx().map(e=>e[5])));writeSessionEnd(null);clearView()}
+     start(w,0);const again=plan(cx());writeSessionEnd(null);clearView();
+     out[w]={okEff:snap(w)===ref,okCache:JSON.stringify(priWeek().plans[w].ex)===cache,okAgain:again===ref0,again,ref0,rir1:runs[0],rir3:runs[2]}}
+   return out});
+ ok(tag+'9. Gêne puis douleur (remplacements), deux fois de suite, abandon à chaque fois : le plan de la semaine ne change pas',Object.values(r).every(x=>x.okEff&&x.okCache),JSON.stringify(r).slice(0,400));
+ ok(tag+'9. Puis démarrage « dos OK » : séance normale, sans le supplément de RIR ni les remplacements des démarrages précédents',Object.values(r).every(x=>x.okAgain),JSON.stringify(Object.fromEntries(Object.entries(r).map(([w,x])=>[w,{again:x.again.slice(0,140),ref:x.ref0.slice(0,140)}]))));
+ ok(tag+'9. Deux démarrages avec gêne : le supplément de RIR ne se cumule pas',Object.values(r).every(x=>x.rir1===x.rir3),JSON.stringify(Object.fromEntries(Object.entries(r).map(([w,x])=>[w,[x.rir1,x.rir3]]))));
+ ok(tag+'9. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 10. supersets of unequal length (counter-audit §3)
+// once the partner has no set left, the first exercise rests its own rest, not the 15-s transition; the time estimate counts it
+{const p=await open();await setHis(p);
+ const r=await E(p,()=>{const d=D();d.pf.pri='arms+chest';d.pf.priAt=Date.now()-30*864e5;d.logs=[];d.cur=null;
+   // his week's pair of unequal length if there is one (face pull 4 / pulldown 2 in Astra's audit), else one made for the test
+   let w=null,i=-1;for(const x of ['U','L','V']){const ex=eff(x).ex,k=ex.findIndex((e,j)=>e[8]===1&&ex[j+1]?.[8]===2&&e[1]>ex[j+1][1]);if(k>=0){w=x;i=k;break}}
+   const natural=!!w;w=w||'V';start(w,0);const c=cur(),pl=cx();
+   if(!natural){const k=pl.findIndex((e,j)=>!e[8]&&!pl[j+1]?.[8]&&pl[j+1]&&SL.M[w][e[7]]?.[1]!=='m'&&SL.M[w][pl[j+1][7]]?.[1]!=='m');pl[k][8]=1;pl[k][9]=pl[k][4];pl[k][4]=15;pl[k+1][8]=2;
+     pl[k][1]=4;pl[k+1][1]=2;c.ex[k]=Array.from({length:4},()=>({w:10,r:"",ok:0}));c.ex[k+1]=Array.from({length:2},()=>({w:10,r:"",ok:0}));i=k}
+   const A=pl[i],B=pl[i+1],rests=[];const val=(x,j)=>{const s=c.ex[x][j];s.w=s.w||10;s.r=10;done(x,j);rests.push([x===i?'A':'B',j+1,c.rest.totalMs])};
+   for(let j=0;j<B[1];j++){val(i,j);val(i+1,j)}for(let j=B[1];j<A[1];j++)val(i,j);
+   // independent time model of the pair: sets × set time; A: one transition per round + its own rest before each extra set;
+   // B: its rest between rounds, then one station change
+   const bp=budgetParts([A,B],0,0),mine=(A[1]+B[1])*0+B[1]*A[4]+(A[1]-B[1])*A[9]+(B[1]-1)*B[4]+Math.max(60,B[4]);
+   const rest=bp.rest+bp.move;writeSessionEnd(null);clearView();
+   return{natural,w,A:[A[0],A[1],A[4],A[9]],B:[B[0],B[1],B[4]],rests,rest,mine}});
+ console.log(`NOTE paire inégale ${r.natural?'de sa semaine':'construite pour le test'} (${r.w}) : ${r.A[0]} ×${r.A[1]} ⇄ ${r.B[0]} ×${r.B[1]} — minuteur après chaque série : ${r.rests.map(x=>x[0]+x[1]+' '+x[2]/1000+' s').join(', ')}`);
+ const tail=r.rests.filter(x=>x[0]==='A'&&x[1]>r.B[1]),early=r.rests.filter(x=>x[0]==='A'&&x[1]<=r.B[1]);
+ ok(tag+'10. Superset inégal : transition de 15 s tant que le partenaire a des séries, puis le repos propre du premier exercice (ex. 60 s) sur ses séries restantes',early.every(x=>x[2]===15000)&&tail.length>0&&tail.every(x=>x[2]===r.A[3]*1000),JSON.stringify(r.rests));
+ ok(tag+'10. Estimation du temps : les séries restantes comptent leur vrai repos (modèle indépendant)',r.rest===r.mine,`${r.rest} s calculées, ${r.mine} s attendues`);
+ ok(tag+'10. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 11. the hip thrust's approach set (counter-audit §5)
+{const p=await open();await setHis(p);
+ const r=await E(p,()=>{const d=D();delete d.pf.pri;d.logs=[];d.cur=null;const plan=eff('L'),i0=plan.ex.findIndex(e=>e[0]==='hp');
+   const comp=(plan.wm-(plan.ramp||0)-(plan.gm||0)-(plan.wu||[]).length);start('L',0);const c=cur(),i=cx().findIndex(e=>e[0]==='hp');
+   const card=wuHtml(i),noCard=wuHtml(i-1),wuc=wuCard(),k=xkey(i),xp=xPlan(k),xb=(()=>{const b=budgetParts([[...cx()[i]]],0,0);return b.work+b.rest})();
+   c.ex[i][0].w=60;const card2=wuHtml(i);
+   // the session already under way (first exercise's first set done), so the general warm-up is out of both measures
+   c.ex[0][0].w=c.ex[0][0].w||100;c.ex[0][0].r=10;c.ex[0][0].ok=1;const m0=remMin();c.ex[i][0].r=10;c.ex[i][0].ok=1;const m1=remMin();c.ex[i][0].ok=0;c.ex[0][0].ok=0;
+   // same work otherwise: the difference is the set itself (time + rest) and the approach minute
+   const set=(()=>{const e=[...cx()[i]];const a=budgetParts([e],0,0);e[1]--;const b=budgetParts([e],0,0);return(a.total-b.total)/60})();
+   writeSessionEnd(null);clearView();return{i0,i,comp,card,noCard,wuc:wuc.includes(t("apprWu")(1,nm('hp'))),xp,xb,card2,dm:+(m0-m1).toFixed(3),set:+set.toFixed(3),wm:plan.wm}});
+ ok(tag+'11. Hip thrust sur Bas : consigne visible « 1 série d\'approche légère », non comptée, sur la fiche de l\'exercice ; rien sur les autres',r.i>=0&&r.card.includes('approche')&&r.card.includes('non compté')&&!r.noCard.includes('approche'),r.card);
+ ok(tag+'11. Avec sa charge de travail (60 kg) : la série d\'approche est chiffrée (≈ la moitié × 8)',/30 kg × 8|32[.,]5 kg × 8|27[.,]5 kg × 8/.test(r.card2),r.card2);
+ ok(tag+'11. La carte d\'échauffement annonce la minute réservée plus tard (12 min = composantes + 1)',r.wuc&&r.comp===1,JSON.stringify({wuc:r.wuc,comp:r.comp,wm:r.wm}));
+ ok(tag+'11. Temps restant et chrono de l\'exercice comptent cette minute tant que le hip thrust n\'a pas commencé',Math.abs(r.dm-(r.set+1))<0.01&&r.xp===r.xb+60,JSON.stringify({dm:r.dm,set:r.set,xp:r.xp,xb:r.xb}));
+ ok(tag+'11. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 12. the week shrinks at the end of the week (counter-audit §4)
+// Friday evening, 4 workouts planned, none done: 3 days left → the planner keeps 3 workouts, and the priority plan follows
+{const p=await open({time:FRI});await setHis(p);
+ const r=await E(p,()=>{const d=D();d.logs=[];d.wf={'2026-12-14':4};d.pf.pri='arms+chest';d.pf.priAt=Date.now()-30*864e5;
+   const ws=weekWs().join(''),W=priWeek(),plans=Object.keys(W.plans).join(''),pa=W.ws.map(w=>W.plans[w].pa),ef=W.ws.every(w=>eff(w).pri);
+   d.wf={};return{ws,plans,pa,ef,n:wkPlan().nEff}});
+ ok(tag+'12. Vendredi soir, 4 séances prévues, aucune faite : la semaine passe à 3 (Haut/Bas/Haut) et le plan priorité suit ces 3 séances',r.ws==='ULV'&&r.plans==='ULV'&&r.ef&&r.pa.some(x=>x>0),JSON.stringify(r));
+ ok(tag+'12. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 await b.close();server.close();console.log(`${R.length-fails}/${R.length} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});

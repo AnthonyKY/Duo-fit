@@ -113,7 +113,9 @@ ok('English UI has no French leftovers',!frLeft.length,frLeft.join(' | '));
 await tap(p.locator('.pf >> text=FR'));await nav(5);await tap(p.locator('button:text-is("Auto")'));
 
 // ===== 8. Progress: every chart has data + tooltip, period buttons =====
-await E(()=>{S.p='M';go()});await nav(3);
+// back to Lui through the app's own profile switch (it resets the screen state, e.g. the strength exercise chosen on Elle's
+// page — since v2026-12-18e Lui's C also has the hip thrust, so Elle's choice would otherwise stay on a one-session chart)
+await E(()=>switchProfile('M'));await nav(3);
 for(const per of ['4 sem','3 mois','Tout']){await tap(p.locator(`.pf button:text-is("${per}")`));const n=await p.locator('.ch svg').count();ok(`Progress "${per}": ${n} charts render`,n>=3)}
 let ttIssues=[];const nc=await p.locator('.ch').count();for(let i=0;i<nc;i++){const svg=p.locator('.ch svg').nth(i);await svg.scrollIntoViewIfNeeded();const bb=await svg.boundingBox();await p.mouse.move(bb.x+bb.width*.7,bb.y+bb.height*.5);const t=await p.locator('.ch .tt').nth(i).textContent();if(!t||/undefined|NaN/.test(t))ttIssues.push(i+':'+t)}
 ok(`Tooltips on all ${nc} charts`,!ttIssues.length,ttIssues.join(','));
