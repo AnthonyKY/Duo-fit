@@ -94,7 +94,8 @@ await nav(5);await tap(p.locator('#varc .chip').filter({hasText:'A ·'}));
 ok('7. Unpin from Profile → slot rotates again',await E(()=>!S.d.M.sub.A3));
 
 // ===== 8. Modes =====
-await E(()=>{spf('var','fix')});ok('8. Fixed mode = the base program',JSON.stringify(await plan('A'))===JSON.stringify(await E(()=>P.M.A.ex.map(e=>e[0]))));
+// v2026-12-18e: + seated leg curl at the end of his A (second hamstring exposure of the week; fixed mode = its base exercise)
+await E(()=>{spf('var','fix')});ok('8. Fixed mode = the base program (+ his seated leg curl)',JSON.stringify(await plan('A'))===JSON.stringify(await E(()=>[...P.M.A.ex.map(e=>e[0]),'slc'])));
 ok('8. Fixed mode hides 🎲',!(await E(()=>{U.tab='today';U.pick='A';go();return document.getElementById('v').textContent})).includes('Tirer d'));
 await E(()=>{spf('var','max')});const mx=await E(()=>{const s=new Set();for(let n=0;n<30;n++){draw('A',true);s.add(D().draw.A.ids[1])}return[...s]});
 ok('8. Maximum mode also rotates main lifts',mx.length>=2,mx.join(','));
@@ -106,7 +107,8 @@ const over=Object.entries(tb).filter(([k,v])=>v.est>+k.slice(2)||v.dur!==Math.ce
 ok('9. Every workout fits its budget (30-90 min, both profiles)',!over.length,over.join(' '));
 ok('9. 30 min keeps ≥3 exercises and reserves cardio, drills and ramp-up time',['MA30','MB30','MC30','FA30','FB30','FC30'].every(k=>tb[k].n>=3&&tb[k].wm>=5&&tb[k].wm<=9),JSON.stringify(tb.MA30));
 ok('9. 45 min: accessories at 2 sets rather than dropped',tb.MA45.n>=5&&tb.MA45.sets.slice(2).some(s=>s===2),JSON.stringify(tb.MA45));
-ok('9. 75 min: +1 set on main lifts and a bonus exercise',tb.MA75.main.every(s=>s===4)&&tb.MA75.bon>=1&&tb.MA75.n===7,JSON.stringify(tb.MA75));
+// v2026-12-18e: 8 = 6 + bonus + his seated leg curl
+ok('9. 75 min: +1 set on main lifts and a bonus exercise',tb.MA75.main.every(s=>s===4)&&tb.MA75.bon>=1&&tb.MA75.n===8,JSON.stringify(tb.MA75));
 ok('9. Warm-up grows with time (30 < 60 < 90)',tb.MA30.wm<tb.MA60.wm&&tb.MA60.wm<tb.MA90.wm,[tb.MA30.wm,tb.MA60.wm,tb.MA90.wm].join('<'));
 await nav(5);await tap(p.locator('.sg button',{hasText:'30 min'}));await E(()=>{U.tab='today';U.pick='A';go()});tx=await txt();
 ok('9. Profile 30 min → Today shows the shorter workout',tx.includes(await E(()=>{const e=eff("A");return t("durE")(e.dur,e.wm)}))&&await E(()=>eff("A").dur<=30)&&tx.includes("Répartition du temps"),tx.match(/≈[^.]*\./)?.[0]);
