@@ -1,18 +1,22 @@
 // v2026-12-18e — "Priorité musculaire", rebuilt after Astra's audit of 18/12 (NO-GO on the #39–#41 stack), with his decisions
-// of the same day: a second hamstring exposure all year, calves kept, progressive ramp, other groups kept at half at least.
+// of the same day (second hamstring exposure all year, progressive ramp, other groups kept at half at least) and Astra's
+// arbitrations of the same day (first block Épaules & bras + Pecs; machine hip thrust on Bas; guard rails 6 quads, 2 calves,
+// trunk; the extra sets given up first: forearm isolation, then the side delts beyond ~8; ranges for later blocks).
 // Made-up data only (never his backup); his kind of settings are copied as settings (Haut/Bas/Haut, 60 min, advanced,
 // back-sensitive, Ermite on, exclusions mlr/bsq/ms, leg press and lying leg curl pinned on Bas).
 // 1. balanced programme = v2026-12-18d (Ermite fix) once his balanced additions are switched off: both profiles, all settings
-// 1b. his balanced additions: the same workout + 2 sets of leg curl on an upper day, in place of the 4th set of main lifts
-//     (or of a non-arm accessory set); arms untouched; left out when it does not fit
+// 1b. his balanced additions: the same workout + 2 sets of leg curl on an upper day / 2 sets of machine hip thrust on Bas, in
+//     place of 4th sets of main lifts or of non-arm accessory sets (never below 2, never under a guard rail); arms untouched;
+//     left out when it does not fit; exclusions and pins respected (no Smith or bridge in place of the machine)
 // 2. every priority (10 selections) × programmes (A/B/C, Haut/Bas/Haut, 1 to 4 workouts) × 30–75 min × gain/loss ×
 //    intermediate/advanced × Ermite off/on × exclusions, draw by draw, workout by workout: a chosen group never below the
-//    balanced workout; another group never below half of it (never 0 when it had some); within time; no orphan superset;
-//    no excluded exercise; the balanced workout kept as it is only when it is itself longer than the budget
-// 3. his kind of week, "Épaules & bras + Pecs": every chosen group in its start range, never pushed above it; ramp-up
-//    (first two weeks) = half of the additions; "Jambes"; an Ermite curl reference never takes a triceps slot
-// 4. card: 5 buttons, 2 at most, block dates and ramp-up, this week's programme (4 workouts → A/B/C/D, Astra's I4),
-//    forearms counted apart from triceps (I1), FR/EN, 320 px, Elle has no card
+//    balanced workout; another group never below half of it (never 0 when it had some) nor, in weeks of 3 workouts or more,
+//    under its guard rail; within time; no orphan superset; no heavy exercise in a superset; no excluded exercise
+// 3. his kind of week (Astra's candidate): Épaules & bras + Pecs, Ermite on and off, 6 individual draws: side delts ≥ 8,
+//    rear 3–5, triceps 6–8, biceps ≥ 6, chest kept, quads ≥ 6, hamstrings 6, glutes 2, calves 2, trunk kept, each workout
+//    ≤ 60 min; shortfalls reported draw by draw; ramp-up = half of the targets; "Jambes"; Ermite never takes a triceps slot
+// 4. card: 5 buttons, 2 at most, block dates (review at 4 and 8 weeks), ramp-up, this week vs balanced for each chosen group,
+//    this week's programme (4 workouts → U/L/V/E, Astra's I4), forearms apart from triceps (I1), FR/EN, 320 px, no card for Elle
 // 5. data: only pf.pri and pf.priAt; cleaned on load; a workout in progress unchanged; one started with a priority saved
 // 6. going back (I5): v2026-12-16d refuses a backup with the new exercises without touching it; the rollback copy
 //    v2026-12-18r reads it; forward again, nothing lost
@@ -57,31 +61,46 @@ const setHis=p=>E(p,([HIS,SEEDJS])=>{eval(SEEDJS);S.p='M';const d=D();Object.ass
 // ===================================================================== 1b. his balanced additions
 {const p=await open();
  const r=await E(p,(SEEDJS)=>{eval(SEEDJS);S.p='M';const d=D();delete d.pf.pri;const bad=[],wk={},cost={},left={};
+   const GD={quads:6,calves:2,core:99};
    for(const [split,nS] of [['abc',3],['ulu',3],['abc',4],['ulu',4]])for(const time of [45,60,75])for(const goal of ['gain','loss'])for(const lvl of ['int','adv']){
      if(split==='ulu')d.pf.split='ulu';else delete d.pf.split;Object.assign(d.pf,{lvl,back:true,goal,time,var:'bal',no:['mlr']});
-     for(let k=0;k<4;k++){let ha=0,ha0=0;for(const w of freqT()[nS]){seed(1000+k*31+w.charCodeAt(0));draw(w,true);
+     for(let k=0;k<4;k++){const gain={hams:0,glutes:0};for(const w of freqT()[nS]){seed(1000+k*31+w.charCodeAt(0));draw(w,true);
        const a=effCore(w),z=effCore(w,true),tag=`${split}${nS} ${time} ${goal} ${lvl} tirage${k} ${w}`,main=e=>SL.M[w][e[7]]?.[1]==='m';
-       ha+=grpSets(a.ex).hams||0;ha0+=grpSets(z.ex).hams||0;
-       if(!BASE_ADD.M[w]||a.ex.length===z.ex.length){if(JSON.stringify(a)!==JSON.stringify(z))bad.push(tag+' : séance sans ajout modifiée');if(BASE_ADD.M[w]){const q=`${time} ${lvl}`;left[q]=(left[q]||0)+1}continue}
+       const ca=grpSets(a.ex),cz=grpSets(z.ex);for(const g of ['hams','glutes'])gain[g]+=(ca[g]||0)-(cz[g]||0);
+       if(!BASE_ADD.M[w]||a.ex.length===z.ex.length){if(JSON.stringify(a)!==JSON.stringify(z))bad.push(tag+' : séance sans ajout modifiée');if(BASE_ADD.M[w]){const q=`${w} ${time} ${lvl}`;left[q]=(left[q]||0)+1}continue}
        const add=a.ex.slice(z.ex.length);
-       if(!add.every(e=>e[1]===2&&grpOf(e[0]).includes('hams')))bad.push(tag+' : ajout '+add.map(e=>e[0]+'×'+e[1]));
+       if(!add.every(e=>e[1]===2&&(e[0]==='hp'||['slc','llc'].includes(e[0]))))bad.push(tag+' : ajout '+add.map(e=>e[0]+'×'+e[1]));
        z.ex.forEach((e,i)=>{const x=a.ex[i],dn=e[1]-x[1];
          if(x[0]!==e[0]||dn<0||dn>1||dn&&!(main(e)?e[1]===4:GR[e[0]]!=='ar'&&!rqOn(e[0])&&e[1]>2))bad.push(tag+` : ${e[0]}×${e[1]} → ${x[0]}×${x[1]}`);
-         else if(dn){const g=main(e)?'4e série d\'un mouvement principal':'série d\'accessoire (hors bras)';cost[g]=(cost[g]||0)+1}});
+         else if(dn){const g=main(e)?'4e série d\'un mouvement principal':'série d\'accessoire hors bras ('+grpOf(e[0]).join('+')+')';cost[g]=(cost[g]||0)+1}});
+       for(const g of Object.keys(GD))if(cz[g]&&(ca[g]||0)<Math.min(cz[g],GD[g]))bad.push(tag+` : ${g} ${cz[g]} → ${ca[g]||0} (garde-fou)`);
        if(a.dur>time&&!(z.dur>time))bad.push(tag+` : ${a.dur} min > ${time}`)}
-       const q=`${time} ${lvl}`;(wk[q]=wk[q]||[]).push(ha-ha0)}}
-   return{bad,wk,cost,left}},SEEDJS);
- const avg=q=>r.wk[q].reduce((a,c)=>a+c,0)/r.wk[q].length;
- console.log('NOTE ischios ajoutés par semaine (moyenne sur 64 semaines simulées) : '+Object.keys(r.wk).map(q=>`${q.replace(' adv',' min avancé').replace(' int',' min intermédiaire')} +${avg(q).toFixed(1)}`).join(' · ')+' ; séances où il ne rentre pas : '+JSON.stringify(r.left));
- console.log('NOTE ce que le leg curl remplace (séries, toutes semaines simulées) : '+JSON.stringify(r.cost));
- ok(tag+'1b. Séances sans leg curl ajouté = programme sans ajout ; avec : la même séance + leg curl 2 séries, à la place de 4es séries de mouvements principaux ou d\'une série d\'accessoire hors bras (jamais sous 2), bras intacts, dans le temps',!r.bad.length,r.bad.slice(0,6).join(' | '));
- ok(tag+'1b. Avancé, 45 à 75 min : +2 séries d\'ischios chaque semaine (A/B/C et Haut/Bas/Haut, 3 ou 4 séances, gain et perte)',['45 adv','60 adv','75 adv'].every(q=>r.wk[q].every(x=>x===2)),JSON.stringify(r.wk));
+       const q=`${split} ${time} ${lvl}`;(wk[q]=wk[q]||[]).push(gain)}}
+   // exclusions and pins: the machine hip thrust excluded → nothing in its place; both leg curls excluded → no second one;
+   // his pins (leg press, lying leg curl on Bas) stay
+   d.pf.split='ulu';Object.assign(d.pf,{lvl:'adv',time:60,goal:'gain',var:'fix'});d.sub={L0:'lp',['L'+SL.M.L.findIndex(s=>s[0]==='ham')]:'llc'};
+   const ids=w=>{draw(w,true);return effCore(w).ex.map(e=>e[0])};
+   d.pf.no=['mlr'];const L0=ids('L'),V0=ids('V');
+   d.pf.no=['mlr','hp'];const L1=ids('L');d.pf.no=['mlr','slc','llc'];const V1=ids('V'),L2=ids('L');d.pf.no=['mlr'];d.sub={};
+   const ex={L0,V0,L1,V1,L2};
+   return{bad,wk,cost,left,ex}},SEEDJS);
+ const avg=(q,g)=>(r.wk[q].reduce((a,c)=>a+c[g],0)/r.wk[q].length).toFixed(1);
+ console.log('NOTE ajouts par semaine (moyenne de 8 semaines simulées par ligne) : '+Object.keys(r.wk).map(q=>`${q} : ischios +${avg(q,'hams')}, fessiers +${avg(q,'glutes')}`).join(' · '));
+ console.log('NOTE séances où un ajout ne rentre pas : '+JSON.stringify(r.left));
+ console.log('NOTE ce que les ajouts remplacent (séries, toutes semaines simulées) : '+JSON.stringify(r.cost));
+ ok(tag+'1b. Séances sans ajout = programme sans ajout ; avec : la même séance + leg curl ou hip thrust machine 2 séries, à la place de 4es séries principales ou de séries d\'accessoire hors bras (jamais sous 2, jamais sous un garde-fou), bras intacts, dans le temps',!r.bad.length,r.bad.slice(0,6).join(' | '));
+ // his scenario is 3 × 60 (Astra's arbitration); at 45 min the hip thrust fits only some weeks (reported above)
+ ok(tag+'1b. Avancé, Haut/Bas/Haut, 60 et 75 min : +2 séries d\'ischios et +2 de fessiers chaque semaine',['ulu 60 adv','ulu 75 adv'].every(q=>r.wk[q].every(x=>x.hams===2&&x.glutes===2)),JSON.stringify(Object.fromEntries(['ulu 60 adv','ulu 75 adv'].map(q=>[q,r.wk[q]]))));
+ ok(tag+'1b. A/B/C, avancé, 45 à 75 min : +2 séries d\'ischios chaque semaine, fessiers inchangés (le hip thrust est sur Bas)',['abc 45 adv','abc 60 adv','abc 75 adv'].every(q=>r.wk[q].every(x=>x.hams===2&&x.glutes===0)),'');
+ const e=r.ex;
+ ok(tag+'1b. Ses épingles (presse, leg curl allongé) restent sur Bas ; hip thrust machine sur Bas, leg curl assis sur Haut 2',e.L0[0]==='lp'&&e.L0.includes('llc')&&e.L0.includes('hp')&&e.V0.includes('slc'),JSON.stringify(e));
+ ok(tag+'1b. Hip thrust machine exclu : rien à sa place (ni Smith ni pont) ; les deux leg curls exclus : pas de 2e leg curl',!e.L1.some(x=>['hp','sht','gb'].includes(x))&&!e.V1.some(x=>['slc','llc'].includes(x))&&!e.L2.includes('llc'),JSON.stringify(e));
  ok(tag+'1b. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // ===================================================================== 2. every priority, draw by draw, workout by workout
 {const p=await open();
  const r=await E(p,(SEEDJS)=>{eval(SEEDJS);S.p='M';const d=D();const SEL=['arms','chest','back','legs','arms+chest','arms+back','arms+legs','chest+back','chest+legs','back+legs'];
-   const PROGS=[['abc',3],['ulu',3],['abc',4],['ulu',4],['abc',2],['abc',1]];let n=0,limited=0,limitedOk=0;const bad=[],orphan=[],stats={};
+   const PROGS=[['abc',3],['ulu',3],['abc',4],['ulu',4],['abc',2],['abc',1]];let n=0,limited=0,limitedOk=0;const bad=[],orphan=[],heavy=[],stats={};
    for(const [split,nS] of PROGS)for(const time of [30,45,60,75])for(const goal of ['gain','loss'])for(const lvl of ['int','adv'])for(const erm of [false,true])for(const no of [['mlr'],['mlr','bsq','ms']]){
      if(split==='ulu')d.pf.split='ulu';else delete d.pf.split;Object.assign(d.pf,{time,goal,lvl,erm,no,back:true,var:'bal',gear:['M','DB','C','SM','BB','EZ','KB']});d.rq=erm?{hmc:{w:16,r:12},fdp:{w:40,r:10}}:{};
      const ws=freqT()[nS];
@@ -90,39 +109,62 @@ const setHis=p=>E(p,([HIS,SEEDJS])=>{eval(SEEDJS);S.p='M';const d=D();Object.ass
          for(const w of ws){n++;const b=effCore(w),e=eff(w),cb=grpSets(b.ex),ce=grpSets(e.ex);
            if(e.priLimited){limited++;if(b.dur>time)limitedOk++}
            for(const g of Object.keys(PGRP)){const B=cb[g]||0,P=ce[g]||0;wk[g]=(wk[g]||0)+P;wb[g]=(wb[g]||0)+B;
-             if(G.includes(g)?P<B:P<(B?Math.max(1,Math.ceil(B/2)):0))bad.push(`${split}${nS} ${time} ${goal} ${lvl} Ermite${+erm} excl${no.length} tirage${k} ${sel} ${w} : ${g} ${B}→${P}`)}
+             const gd=nS>=3&&{quads:6,calves:2,core:99}[g]?Math.min(B,{quads:6,calves:2,core:99}[g]):0;
+             if(G.includes(g)?P<B:P<Math.max(B?Math.max(1,Math.ceil(B/2)):0,gd))bad.push(`${split}${nS} ${time} ${goal} ${lvl} Ermite${+erm} excl${no.length} tirage${k} ${sel} ${w} : ${g} ${B}→${P}`)}
            if(e.dur>time&&!(b.dur>time))bad.push(`${split}${nS} ${time} ${sel} ${w} : durée ${e.dur} > ${time}`);
            e.ex.forEach((x,i)=>{if(x[8]===1&&e.ex[i+1]?.[8]!==2||x[8]===2&&e.ex[i-1]?.[8]!==1)orphan.push(`${sel} ${w} ${x[0]}`)});
+           const bp=new Set(b.ex.filter(x=>x[8]).map(x=>x[0]));for(const x of e.ex)if(x[8]&&!bp.has(x[0])&&x[4]>=120&&x[8]===1)heavy.push(`${sel} ${w} ${x[0]}`);
            for(const x of e.ex)if(d.pf.no.includes(x[0])||!eligible(x[0],x[0])&&!rqOn(x[0]))bad.push(`${sel} ${w} : exercice non admissible ${x[0]}`)}
          if(split==='ulu'&&nS===3&&time===60&&lvl==='adv'&&goal==='gain')for(const g of G){const key=sel+' '+g,v=wk[g]-wb[g];(stats[key]=stats[key]||[]).push([wb[g],wk[g]])}}}}
    delete d.pf.pri;const sum={};for(const [k,v] of Object.entries(stats)){const after=v.map(x=>x[1]);sum[k]=`équilibré ${Math.min(...v.map(x=>x[0]))}–${Math.max(...v.map(x=>x[0]))} → priorité min ${Math.min(...after)} · moy ${(after.reduce((a,c)=>a+c,0)/after.length).toFixed(1)} · max ${Math.max(...after)}`}
-   return{n,bad:bad.slice(0,8),nbad:bad.length,orphan:orphan.slice(0,4),limited,limitedOk,sum}},SEEDJS);
+   return{n,bad:bad.slice(0,8),nbad:bad.length,orphan:orphan.slice(0,4),heavy:heavy.slice(0,4),limited,limitedOk,sum}},SEEDJS);
  console.log(`NOTE ${r.n} séances vérifiées ; Haut/Bas/Haut 3 × 60, avancé, prise de muscle (séries directes / semaine, ${'min · moyenne · max sur 24 semaines simulées'}) :`);
  for(const [k,v] of Object.entries(r.sum))console.log(`NOTE   ${k} : ${v}`);
- ok(tag+`2. ${r.n} séances, une par une : un groupe choisi jamais sous la séance équilibrée, un autre jamais sous la moitié (ni à 0), dans le temps, aucun exercice exclu ou non admissible`,!r.nbad&&r.n>30000,`${r.nbad} cas : `+r.bad.join(' | '));
+ ok(tag+`2. ${r.n} séances, une par une : un groupe choisi jamais sous la séance équilibrée, un autre jamais sous la moitié (ni à 0) ni sous son garde-fou (quadriceps 6, mollets 2, tronc, semaines de 3 séances et plus), dans le temps, aucun exercice exclu ou non admissible`,!r.nbad&&r.n>30000,`${r.nbad} cas : `+r.bad.join(' | '));
  ok(tag+'2. Aucun superset orphelin',!r.orphan.length,r.orphan.join(' | '));
+ ok(tag+'2. Aucun superset ajouté avec un exercice lourd (repos de 2 min ou plus : hip thrust, développés)',!r.heavy.length,r.heavy.join(' | '));
  ok(tag+`2. Séance équilibrée gardée telle quelle seulement quand elle dépasse déjà le temps (${r.limited} cas)`,r.limited===r.limitedOk,`${r.limited-r.limitedOk} autres cas`);
  ok(tag+'2. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
-// ===================================================================== 3. his kind of week
+// ===================================================================== 3. his kind of week (Astra's candidate of 18/12)
 {const p=await open();await setHis(p);
- const week=arg=>E(p,([pri,ago])=>{const d=D();if(pri){d.pf.pri=pri;d.pf.priAt=Date.now()-ago*864e5}else{delete d.pf.pri;delete d.pf.priAt}
-   const ws=weekWs(),c={},tri=[];for(const w of ws){const e=eff(w);for(const [g,v] of Object.entries(grpSets(e.ex)))c[g]=(c[g]||0)+v;tri.push(...e.ex.filter(x=>mzOf(x[0]).tr===3).map(x=>w+':'+x[0]))}
-   return{c,ws:ws.join(''),tri,plan:ws.map(w=>w+' '+eff(w).ex.map(x=>x[0]+'×'+x[1]).join(' ')).join(' | ')}},arg);
- const bal=await week([null,0]),ac=await week(['arms+chest',30]),ac1=await week(['arms+chest',3]),lg=await week(['legs',30]);
- const show=x=>['lat','rear','triceps','biceps','forearms','chest','back','quads','hams','glutes','calves'].map(g=>`${g} ${x.c[g]||0}`).join(' · ');
- console.log(`NOTE sa semaine type (${bal.ws}, 3 × 60, Ermite, exclusions) — équilibrée : ${show(bal)}`);
- console.log(`NOTE   Épaules & bras + Pecs : ${show(ac)}`);console.log(`NOTE   … 1re semaine (montée) : ${show(ac1)}`);console.log(`NOTE   Jambes : ${show(lg)}`);
- const G=['lat','rear','triceps','biceps','forearms','chest'],PR=await E(p,()=>PRANGE);
- const inRange=G.filter(g=>{const [lo,hi]=PR[g],v=ac.c[g]||0,b0=bal.c[g]||0;return v>=b0&&v<=Math.max(hi,b0)&&(g==='forearms'||v>=Math.min(lo,Math.max(lo,b0)))});
- ok(tag+'3. Épaules & bras + Pecs : chaque groupe choisi dans sa fourchette de départ (latéral 6–10, arrière 3–5, triceps 5–8, biceps 6–8, pecs 8–12 ; avant-bras ≤ 2)',inRange.length===G.length,show(ac));
- ok(tag+'3. Jamais poussé au-dessus de la fourchette par les ajouts',G.every(g=>(ac.c[g]||0)<=Math.max(PR[g][1],bal.c[g]||0)),show(ac));
- const full=G.reduce((a,g)=>a+(ac.c[g]||0)-(bal.c[g]||0),0),half=G.reduce((a,g)=>a+(ac1.c[g]||0)-(bal.c[g]||0),0);
- const tgt=await E(p,()=>{const d=D(),r={};for(const ago of [30,3]){d.pf.pri='arms+chest';d.pf.priAt=Date.now()-ago*864e5;const n=priShare().need;r[ago]=Object.fromEntries(Object.entries(n).map(([g,x])=>[g,x.lo+x.hi]))}return r});
- ok(tag+`3. Montée progressive (2 premières semaines) : objectif d'ajout divisé par deux, arrondi au-dessus, groupe par groupe ; réalisé ${half} séries contre ${full} ensuite`,
-   Object.keys(tgt[30]).every(g=>tgt[3][g]===Math.ceil(tgt[30][g]/2))&&half<=full&&half>0&&G.every(g=>(ac1.c[g]||0)>=(bal.c[g]||0)),JSON.stringify(tgt));
- ok(tag+'3. Jambes : quadriceps, ischios et mollets au moins comme en équilibré, fessiers travaillés (hip thrust)',['quads','hams','calves'].every(g=>(lg.c[g]||0)>=(bal.c[g]||0))&&(lg.c.glutes||0)>=2,show(lg));
- ok(tag+'3. Avec la référence Ermite « curl marteau », aucun exercice de triceps remplacé, quelle que soit la priorité',[ac,lg,ac1].every(x=>x.tri.length>=bal.tri.length),[bal,ac,lg].map(x=>x.tri.join(',')).join(' / '));
+ const week=arg=>E(p,([pri,ago,erm])=>{const d=D();d.pf.erm=erm;d.rq=erm?{hmc:{w:16,r:12},fdp:{w:40,r:10}}:{};if(pri){d.pf.pri=pri;d.pf.priAt=Date.now()-ago*864e5}else{delete d.pf.pri;delete d.pf.priAt}
+   const ws=weekWs(),c={},tri=[],dur={};for(const w of ws){const e=eff(w);dur[w]=e.dur;for(const [g,v] of Object.entries(grpSets(e.ex)))c[g]=(c[g]||0)+v;tri.push(...e.ex.filter(x=>mzOf(x[0]).tr===3).map(x=>w+':'+x[0]))}
+   return{c,dur,ws:ws.join(''),tri}},arg);
+ const show=x=>['lat','rear','triceps','biceps','forearms','chest','back','quads','hams','glutes','calves','core'].map(g=>`${g} ${x.c[g]||0}`).join(' · ');
+ // Astra's candidate: side delts about 8, rear 3-5, triceps 6-8 (7-8 aimed), biceps 6, chest kept (9 with Ermite), quads 6,
+ // hamstrings 6, glutes 2, calves 2, trunk kept; every workout within 60 min
+ const want=(b,a)=>({lat:a.lat>=8,rear:a.rear>=3&&a.rear<=5,triceps:a.triceps>=6&&a.triceps<=8,biceps:a.biceps>=6&&a.biceps<=8,chest:a.chest>=b.chest,
+   quads:a.quads>=6,hams:a.hams>=6,glutes:a.glutes>=2,calves:a.calves>=2,core:(a.core||0)>=(b.core||0)});
+ for(const erm of [true,false]){const bal=await week([null,0,erm]),ac=await week(['arms+chest',30,erm]),ac1=await week(['arms+chest',3,erm]);
+   const lab=erm?'Ermite actif':'Ermite éteint',w=want(bal.c,Object.fromEntries(['lat','rear','triceps','biceps','forearms','chest','back','quads','hams','glutes','calves','core'].map(g=>[g,ac.c[g]||0]))),miss=Object.keys(w).filter(g=>!w[g]);
+   console.log(`NOTE sa semaine type (${bal.ws}, 3 × 60, ${lab}) — équilibrée : ${show(bal)}`);
+   console.log(`NOTE   Épaules & bras + Pecs : ${show(ac)} · durées ${JSON.stringify(ac.dur)}`);console.log(`NOTE   … semaines 1–2 (montée) : ${show(ac1)}`);
+   ok(tag+`3. ${lab} : Épaules & bras + Pecs atteint le candidat d'Astra (latéral ≥ 8, arrière 3–5, triceps 6–8, biceps 6–8, pecs gardés, quadriceps ≥ 6, ischios ≥ 6, fessiers ≥ 2, mollets ≥ 2, tronc gardé), chaque séance ≤ 60 min`,
+     !miss.length&&Object.values(ac.dur).every(x=>x<=60),miss.join(', ')+' · '+show(ac));
+   ok(tag+`3. ${lab} : équilibrée avec ses ajouts de base (hip thrust 2, leg curl 2), garde-fous tenus, chaque séance ≤ 60 min`,(bal.c.glutes||0)>=2&&(bal.c.hams||0)>=6&&(bal.c.quads||0)>=6&&(bal.c.calves||0)>=2&&Object.values(bal.dur).every(x=>x<=60),show(bal));
+   ok(tag+`3. ${lab} : montée progressive — aucun groupe choisi sous l'équilibré`,['lat','rear','triceps','biceps','forearms','chest'].every(g=>(ac1.c[g]||0)>=(bal.c[g]||0)),show(ac1))}
+ // individual draws (variety "équilibrée": the accessories change from draw to draw): invariants every time, shortfalls reported
+ const draws=await E(p,(SEEDJS)=>{eval(SEEDJS);const d=D(),out=[];d.pf.var='bal';
+   for(const erm of [true,false])for(let k=0;k<6;k++){d.pf.erm=erm;d.rq=erm?{hmc:{w:16,r:12},fdp:{w:40,r:10}}:{};delete d.pf.pri;
+     for(const w of ['U','L','V']){seed(2000+k*37+w.charCodeAt(0));draw(w,true)}
+     const sum=()=>{const c={},dur=[];for(const w of weekWs()){const e=eff(w);dur.push(e.dur);for(const [g,v] of Object.entries(grpSets(e.ex)))c[g]=(c[g]||0)+v}return{c,dur}};
+     const b=sum();d.pf.pri='arms+chest';d.pf.priAt=Date.now()-30*864e5;const a=sum();delete d.pf.pri;
+     out.push({erm,k,b:b.c,a:a.c,dur:a.dur})}
+   d.pf.var='fix';return out},SEEDJS);
+ const GD={quads:6,calves:2},rows=draws.map(x=>{const short=[['lat',8],['rear',3],['triceps',6],['biceps',6]].filter(([g,lo])=>(x.a[g]||0)<lo).map(([g,lo])=>`${g} ${x.a[g]||0}/${lo}`);
+   const broken=[...['lat','rear','triceps','biceps','forearms','chest'].filter(g=>(x.a[g]||0)<(x.b[g]||0)).map(g=>`${g} sous l'équilibré`),
+     ...Object.entries(GD).filter(([g,v])=>(x.a[g]||0)<Math.min(x.b[g]||0,v)).map(([g])=>`${g} sous le garde-fou`),...((x.a.core||0)<(x.b.core||0)?['tronc']:[]),...(x.dur.some(m=>m>60)?['durée']:[])];
+   return{tag:`Ermite ${x.erm?'oui':'non'} tirage ${x.k}`,short,broken}});
+ for(const x of rows)console.log(`NOTE   tirage individuel, ${x.tag} : ${x.short.length?'manque '+x.short.join(', '):'bas de fourchette atteint partout'}`);
+ ok(tag+`3. ${rows.length} tirages individuels (Ermite oui/non) : groupes choisis jamais sous l'équilibré, garde-fous et tronc tenus, séances ≤ 60 min`,rows.every(x=>!x.broken.length),rows.filter(x=>x.broken.length).map(x=>x.tag+' : '+x.broken.join(', ')).join(' | '));
+ const tgt=await E(p,()=>{const d=D(),r={};d.pf.erm=true;for(const ago of [30,3]){d.pf.pri='arms+chest';d.pf.priAt=Date.now()-ago*864e5;const n=priWeek().need;r[ago]=Object.fromEntries(Object.entries(n).map(([g,x])=>[g,x.lo+x.hi]))}return r});
+ ok(tag+`3. Montée progressive (2 premières semaines) : objectif d'ajout divisé par deux, arrondi au-dessus, groupe par groupe`,Object.keys(tgt[30]).every(g=>tgt[3][g]===Math.ceil(tgt[30][g]/2)),JSON.stringify(tgt));
+ const bal=await week([null,0,true]),lg=await week(['legs',30,true]);
+ console.log(`NOTE   Jambes (Ermite actif) : ${show(lg)} · durées ${JSON.stringify(lg.dur)}`);
+ ok(tag+'3. Jambes : quadriceps, ischios, fessiers et mollets au moins comme en équilibré, ≤ 60 min',['quads','hams','glutes','calves'].every(g=>(lg.c[g]||0)>=(bal.c[g]||0))&&Object.values(lg.dur).every(x=>x<=60),show(lg));
+ const ac=await week(['arms+chest',30,true]);
+ ok(tag+'3. Avec la référence Ermite « curl marteau », aucun exercice de triceps remplacé, quelle que soit la priorité',[ac,lg].every(x=>x.tri.length>=bal.tri.length),[bal,ac,lg].map(x=>x.tri.join(',')).join(' / '));
  ok(tag+'3. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // ===================================================================== 4. the card
@@ -132,7 +174,12 @@ for(const lang of ['fr','en']){const p=await open({lang,time:MON});await setHis(
  ok(tag+`4. [${lang}] Carte dans le profil de Lui : 5 boutons, « ${L.off} » actif`,await p.locator('#pric button').count()===5&&await p.locator('#pric button[aria-pressed="true"]').textContent()===L.off);
  await btn(L.arms).click();await btn(L.chest).click();
  let st=await E(p,()=>({pri:D().pf.pri,at:D().pf.priAt,ts:document.querySelector('#pric .ts')?.textContent||''}));
- ok(tag+`4. [${lang}] Deux priorités, début du bloc, fenêtre 10–12 semaines et montée progressive affichés`,st.pri==='arms+chest'&&st.at===MON+1000&&(lang==='fr'?/14 déc.*22 févr.*8 mars.*Montée progressive.*28 déc/:/(14 Dec|Dec 14).*(22 Feb|Feb 22).*(8 Mar|Mar 8).*Ramp-up.*(28 Dec|Dec 28)/).test(st.ts),st.ts);
+ ok(tag+`4. [${lang}] Deux priorités, début du bloc, bilans à 4 et 8 semaines (sans changement automatique), montée progressive affichés`,st.pri==='arms+chest'&&st.at===MON+1000&&(lang==='fr'?/14 déc.*11 janv.*4 semaines.*8 févr.*8 semaines.*Rien ne change tout seul.*Montée progressive.*28 déc/:/(14 Dec|Dec 14).*(11 Jan|Jan 11).*4 weeks.*(8 Feb|Feb 8).*8 weeks.*Nothing changes by itself.*Ramp-up.*(28 Dec|Dec 28)/).test(st.ts),st.ts);
+ // Astra (18/12): say what the block really does this week — each chosen group, balanced → with the priority
+ const dl=await E(p,()=>{const W=priWeek(),c={};for(const s of W.ws)for(const [g,v] of Object.entries(grpSets(W.plans[s].ex)))c[g]=(c[g]||0)+v;
+   return{txt:document.getElementById('pridelta')?.textContent||'',exp:W.G.map(g=>[t("grpN")[g],W.base[g]||0,c[g]||0])}});
+ ok(tag+`4. [${lang}] « Cette semaine, par rapport à Équilibrée » : chaque groupe choisi, avant → après, « protégés, sans ajout » quand rien n'est ajouté`,
+   dl.exp.length===6&&dl.exp.every(([n,b,a])=>dl.txt.includes(`${n} ${b} → ${a}`)&&(a!==b||dl.txt.includes(`${n} ${b} → ${a} ${lang==='fr'?'(protégés, sans ajout)':'(kept, nothing added)'}`))),dl.txt);
  await btn(L.legs).click();
  ok(tag+`4. [${lang}] Une 3e priorité est refusée (2 au plus)`,await E(p,()=>D().pf.pri)==='arms+chest');
  // Astra's I4: the summary follows this week's programme (4 workouts chosen → Haut/Bas/Haut + Haut 3)

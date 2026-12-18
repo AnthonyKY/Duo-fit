@@ -490,15 +490,17 @@ Object.assign(L.en,{
   durE:(m,w)=>`≈ ${m} min including ${w} min of warm-up.`,addS:"+1 set on the main lifts (75 min+ / advanced).",
   redS:m=>`Fitted to ${m} min: some accessories drop to 2 sets.`,bonS:n=>`+${n} bonus exercise${n>1?"s":""} (you have the time).`,
   priT:"Muscle priority",pri_off:"Balanced",pri_arms:"Shoulders & arms",pri_chest:"Chest",pri_back:"Back",pri_legs:"Legs",
-  priX_off:"Your balanced programme. Choose up to 2 groups for a block of 10-12 weeks: they get more sets, taken from the others.",
+  priX_off:"Your balanced programme. Choose up to 2 groups for a block: they get more sets, taken from the others; review after 4 weeks, then around 8.",
   priX_arms:"Shoulders & arms: side and rear delts, triceps then biceps (hammer curl included), right after the main lifts; a little forearm work.",
   priX_chest:"Chest: presses and flyes protected, a pec deck on another day if the week needs it.",
   priX_back:"Back: pulldowns and rows protected, a row or a pulldown on another day if the week needs it.",
   priX_legs:"Legs: quads, hamstrings, glutes (machine hip thrust) and calves get more, on machines.",
-  priX_rest:"Each workout is your balanced one, then: the chosen groups never get fewer sets, they aim at a start range for the week without going over it; the other groups keep at least half of their sets. When time is short, the additions go first. Your history, loads and records do not change.",
+  priX_rest:"Each workout is your balanced one, then: the chosen groups never get fewer sets and aim at a reference range for the week without going over it; the others keep at least half of their sets (and, with 3 workouts or more, 6 sets of quads, 2 of calves and your trunk work). When time is short, the additions go first (forearm isolation first). Your history, loads and records do not change.",
   priRampN:d=>`Ramp-up: half of the additions until ${d}.`,
   priWk:(n,m)=>`This week's sets (${n} workout${n>1?"s":""}, ${m} min)`,faN:"Forearms",
-  priBlk:(a,b,c)=>`Block started ${a}: move on to the next priority between ${b} and ${c} (10-12 weeks).`,
+  priBlk:(a,b,c)=>`Block started ${a}: review around ${b} (4 weeks), then around ${c} (8 weeks). Nothing changes by itself.`,
+  priD:"This week vs balanced:",priSame:"(kept, nothing added)",priShort:n=>`(${n} under the reference)`,
+  grpN:{lat:"Side delts",rear:"Rear delts",triceps:"Triceps",biceps:"Biceps",forearms:"Forearms",chest:"Chest",back:"Back",quads:"Quads",hams:"Hamstrings",glutes:"Glutes",calves:"Calves"},
   priMax:n=>`${n} priorities at most: remove one first.`,
   priN:x=>`Muscle priority: ${x}. Applies to your next workouts (a workout in progress does not change).`,
   priS:x=>`Priority: ${x}.`,
@@ -559,15 +561,17 @@ Object.assign(L.fr,{
   durE:(m,w)=>`≈ ${m} min, dont ${w} min d'échauffement.`,addS:"+1 série sur les exercices principaux (75 min et plus / avancé).",
   redS:m=>`Adapté à ${m} min : certains exercices d'appoint passent à 2 séries.`,bonS:n=>`+${n} exercice${n>1?"s":""} bonus (tu as le temps).`,
   priT:"Priorité musculaire",pri_off:"Équilibrée",pri_arms:"Épaules & bras",pri_chest:"Pecs",pri_back:"Dos",pri_legs:"Jambes",
-  priX_off:"Ton programme équilibré. Choisis jusqu'à 2 groupes pour un bloc de 10 à 12 semaines : ils reçoivent plus de séries, prises sur les autres.",
+  priX_off:"Ton programme équilibré. Choisis jusqu'à 2 groupes pour un bloc : ils reçoivent plus de séries, prises sur les autres ; bilan après 4 semaines, puis vers 8.",
   priX_arms:"Épaules & bras : deltoïdes latéraux et arrière, triceps puis biceps (curl marteau compris), juste après les exercices principaux ; un peu d'avant-bras.",
   priX_chest:"Pecs : développés et écartés protégés, un butterfly un autre jour si la semaine en a besoin.",
   priX_back:"Dos : tirages et rowings protégés, un rowing ou un tirage un autre jour si la semaine en a besoin.",
   priX_legs:"Jambes : quadriceps, ischios, fessiers (hip thrust machine) et mollets reçoivent plus, sur machines.",
-  priX_rest:"Chaque séance part de ta séance équilibrée : les groupes choisis n'ont jamais moins de séries, ils visent une fourchette de départ pour la semaine sans la dépasser ; les autres gardent au moins la moitié de leurs séries. Quand le temps manque, les ajouts partent en premier. Ton historique, tes charges et tes records ne changent pas.",
+  priX_rest:"Chaque séance part de ta séance équilibrée : les groupes choisis n'ont jamais moins de séries et visent un repère pour la semaine sans le dépasser ; les autres gardent au moins la moitié de leurs séries (et, à 3 séances ou plus, 6 séries de quadriceps, 2 de mollets et ton tronc). Quand le temps manque, les ajouts partent en premier (l'isolation des avant-bras d'abord). Ton historique, tes charges et tes records ne changent pas.",
   priRampN:d=>`Montée progressive : moitié des ajouts jusqu'au ${d}.`,
   priWk:(n,m)=>`Séries de la semaine (${n} séance${n>1?"s":""}, ${m} min)`,faN:"Avant-bras",
-  priBlk:(a,b,c)=>`Bloc commencé le ${a} : passe à la priorité suivante entre le ${b} et le ${c} (10 à 12 semaines).`,
+  priBlk:(a,b,c)=>`Bloc commencé le ${a} : bilan vers le ${b} (4 semaines), puis vers le ${c} (8 semaines). Rien ne change tout seul.`,
+  priD:"Cette semaine, par rapport à « Équilibrée » :",priSame:"(protégés, sans ajout)",priShort:n=>`(${n} sous le repère)`,
+  grpN:{lat:"Deltoïde latéral",rear:"Deltoïde arrière",triceps:"Triceps",biceps:"Biceps",forearms:"Avant-bras",chest:"Pecs",back:"Dos",quads:"Quadriceps",hams:"Ischios",glutes:"Fessiers",calves:"Mollets"},
   priMax:n=>`${n} priorités au plus : retire-en une d'abord.`,
   priN:x=>`Priorité musculaire : ${x}. Appliquée à tes prochaines séances (une séance en cours ne change pas).`,
   priS:x=>`Priorité : ${x}.`,
@@ -3093,8 +3097,12 @@ function splitCard(){if(!FREQ[S.p]?.ulu)return"";const k=li(),cur=split();
 // sets per muscle, and the block's start with the time to move on (10-12 weeks)
 function priCard(){if(S.p!=="M")return"";const ks=priKeys(),pf=D().pf,b=(k,on,label)=>`<button class="${on?"on":""}" aria-pressed="${on}" onclick="setPri('${k}')">${label}</button>`;
   return`<div class=c id=pric><b>🎯 ${t("priT")}</b><div class=sg>${b("off",!ks.length,t("pri_off"))}${PRI_K.map(k=>b(k,ks.includes(k),t("pri_"+k))).join("")}</div>
-  <p class=mu>${ks.length?ks.map(k=>t("priX_"+k)).join(" ")+" "+t("priX_rest"):t("priX_off")}</p>${ks.length&&pf.priAt?`<p class=ts>${t("priBlk")(fd(pf.priAt),fd(pf.priAt+10*6048e5),fd(pf.priAt+12*6048e5))}${priRamp()?" "+t("priRampN")(fd(pf.priAt+14*864e5)):""}</p>`:""}
-  <p class=mu>${t("priWk")(weekWs().length,D().pf.time)} : ${weekSets(weekWs())}</p></div>`}
+  <p class=mu>${ks.length?ks.map(k=>t("priX_"+k)).join(" ")+" "+t("priX_rest"):t("priX_off")}</p>${ks.length&&pf.priAt?`<p class=ts>${t("priBlk")(fd(pf.priAt),fd(pf.priAt+4*6048e5),fd(pf.priAt+8*6048e5))}${priRamp()?" "+t("priRampN")(fd(pf.priAt+14*864e5)):""}</p>`:""}
+  ${ks.length?`<p class=ts id=pridelta>${t("priD")} ${priDelta()}</p>`:""}<p class=mu>${t("priWk")(weekWs().length,D().pf.time)} : ${weekSets(weekWs())}</p></div>`}
+// v2026-12-18e (Astra, 18/12: say what the block really does) — this week, for each chosen group: balanced → with the
+// priority, and when the bottom of the reference range is not reached, by how much
+function priDelta(){const W=priWeek(),c={};for(const s of W.ws)for(const [g,v] of Object.entries(grpSets(W.plans[s].ex)))c[g]=(c[g]||0)+v;
+  return W.G.map(g=>{const b=W.base[g]||0,v=c[g]||0;return`${t("grpN")[g]} ${b} → ${v}${v===b?" "+t("priSame"):""}${v<PRANGE[g][0]?" "+t("priShort")(PRANGE[g][0]-v):""}`}).join(" · ")}
 // a group button adds or removes that group (2 at most); "Équilibrée" removes them all
 function setPri(v){const pf=D().pf;if(S.p!=="M")return;let ks=priKeys();
   if(v==="off"){if(!ks.length)return;ks=[]}
@@ -3213,7 +3221,7 @@ const GN={sh:["Shoulders","Épaules"],ch:["Chest","Pectoraux"],bk:["Back","Dos"]
 // ===== Variety: each workout is a list of slots (movement pattern + role); the exercise in each slot is drawn =====
 // pools by movement pattern, best first; filtered per profile (back sensitivity, level, "not in my gym")
 const PAT={vpush:["ms","dsp"],ipress:["idp","lip","sip","ibb"],hpress:["cp","fdp","lip","bbp"],fly:["pd","cfl","dbf","cfh"],lat:["clr","dlr","mlr","lrr","cyr"],rear:["rdf","rcf","fpl","crd"],
- tri:["rpd","oce","ske","tdm","barpd","mtr","cgb","ezs"],bi:["idc","bcc","pcm","hmc","bcu","czc","spc","crc","ezc","ezp"],brach:["hmc","crc"],wflex:["wcl"],wext:["rwc","rvc"],wflex2:["wcl"],wext2:["rwc","rvc"],hamS:["slc","llc"],gluteM:["hp","sht"],vpull:["lpd","lpn","slp"],rowS:["csr","tbr","sdr","mrw","kbr"],row:["scr","csr","mrw","ocr","sdr"],lats:["sap","dpo","mpo"],
+ tri:["rpd","oce","ske","tdm","barpd","mtr","cgb","ezs"],bi:["idc","bcc","pcm","hmc","bcu","czc","spc","crc","ezc","ezp"],brach:["hmc","crc"],wflex:["wcl"],wext:["rwc","rvc"],wflex2:["wcl"],wext2:["rwc","rvc"],hamS:["slc","llc"],hipM:["hp"],gluteM:["hp","sht"],vpull:["lpd","lpn","slp"],rowS:["csr","tbr","sdr","mrw","kbr"],row:["scr","csr","mrw","ocr","sdr"],lats:["sap","dpo","mpo"],
  quad:["lp","bsq","ulp","hsq"],qiso:["le"],ham:["slc","llc","rdl"],glute:["hp","sht","gb"],gluiso:["ckb","gkm","bex"],uni:["ssq","ulp"],hip:["abd","add"],calf:["scm","lpc"],core:["pl","dbg","pal","sp","cc","dsu"]};
 // slots aligned with P[profile][workout].ex: [pattern, role] — m = main lift (kept for a whole block), a = accessory (changes every session)
 // His A/B/C (v2026-12-04f): arms 2–3 times a week and a 2nd back exercise, within the same 60 min — A ends with biceps and C
@@ -3281,10 +3289,19 @@ const DROP=["core","calf","hip","gluiso","glute","wext2","wflex2","brach","wext"
 // pf.pri: the chosen priorities joined by "+" in this order ("arms", "arms+chest", "legs"…); absent = balanced
 const priKeys=()=>{if(S.p!=="M")return[];const v=D().pf.pri;return typeof v==="string"?PRI_K.filter(k=>v.split("+").includes(k)):[]};
 const pri=()=>priKeys().length>0,priPat=()=>[...new Set(priKeys().flatMap(k=>PRIS[k].pat))];
-// v2026-12-18e — his balanced programme (his decision of 18/12 after Astra's audit): the hamstrings get a second weekly
-// exposure (seated leg curl, 2 sets, on an upper day: A in A/B/C, Haut 2 in Haut/Bas/Haut; his pinned lying leg curl on
-// Bas stays). It takes the place of the 4th set of that day's main lifts (baseAdd); the arms keep all their sets
-const BASE_ADD={M:{A:[["hamS",["slc",2,10,15,90,1,2.5]]],V:[["hamS",["slc",2,10,15,90,1,2.5]]]},F:{}};
+// v2026-12-18e — his balanced programme (decisions of 18/12 after Astra's audit), see baseAdd:
+// - a second weekly hamstring exposure (his choice): seated leg curl, 2 sets, on an upper day (A in A/B/C, Haut 2 in
+//   Haut/Bas/Haut; his pinned lying leg curl on Bas stays), in place of the 4th set of that day's main lifts;
+// - glutes (Astra's arbitration): machine hip thrust, 2 sets, on Bas — the machine only (no Smith or bridge in its place),
+//   so an exclusion of it leaves it out; one minute kept for a light approach set; paid by accessory sets first (on Bas the
+//   main lifts are the leg press and his lying leg curl), never below his guard rails (GUARD)
+// [pattern, template, {pay: what gives first, approach: minutes}]
+const BASE_ADD={M:{A:[["hamS",["slc",2,10,15,90,1,2.5],{pay:"main"}]],V:[["hamS",["slc",2,10,15,90,1,2.5],{pay:"main"}]],
+  L:[["hipM",["hp",2,8,12,120,2,5],{pay:"acc",approach:1}]]},F:{}};
+// his guard rails for a week of 3 workouts or more (Astra, 18/12): 6 sets of quadriceps, 2 of calves and the trunk work of the
+// balanced workout — never more than the workout had; not rules for a week of 1 or 2 workouts
+const GUARD={quads:6,calves:2,core:99};
+const guardFloor=(g,had)=>GUARD[g]&&weekWs().length>=3?Math.min(had,GUARD[g]):0;
 // slots: the programme's, then the bonus slots, then his balanced additions, then the chosen priorities' slots
 const bonOf=(w,p=S.p)=>{const b=[...(BON[p]?.[w]||[]),...(BASE_ADD[p]?.[w]||[])];return p===S.p&&pri()?[...b,...priKeys().flatMap(k=>PRIS[k].add[w]||[])]:b};
 // rep ranges that belong to the exercise rather than the slot (timed holds, reps per side): [standard, beginner]
@@ -4075,80 +4092,114 @@ function effCore(w,noAdd){
     unavailable:unavailable||timing.total>budget*60,tooShort:!unavailable&&timing.total>budget*60,dur:Math.ceil(timing.total/60)};
   return noAdd||!nBase?res:baseAdd(w,res,bons.slice(nB),dr.bon.slice(nB),n+nB);
 }
-// his balanced additions on top of the workout built without them: they take the place of the 4th set of the day's main lifts
-// (advanced level), then of one set of accessories that are not arm work (the least useful first, never below 2 sets); the
+// his balanced additions on top of the workout built without them. What gives, in the order the addition asks for ("main":
+// the 4th set of the day's main lifts first, then accessory sets; "acc": the other way round): accessory sets that are not arm
+// work (the least useful first, never below 2 sets), main lifts from 4 to 3 sets — never a group under its guard rail; the
 // arms keep all their sets (v2026-12-13 review). When that is not enough, the workout stays as it was, without them.
 function baseAdd(w,b,adds,ids,o0){
   const beg=D().pf.lvl==="beg",main=e=>SL[S.p][w][e[7]]?.[1]==="m",di=e=>{const i=DROP.indexOf(slotOf(w,e[7])?.[0]);return i<0?50:i};
-  const ex=b.ex.map(e=>[...e]),over=()=>est(ex,b.cm,b.wm)>b.budget;let red=0;
-  adds.forEach(([,tpl],i)=>{const id=ids[i];if(!id)return;const e=[...tpl.slice(0,7),o0+i];e[0]=id;
-    if(XR[id]&&id!==tpl[0])[e[2],e[3]]=XR[id][beg?1:0];if(beg)e[5]=Math.min(4,e[5]+1);ex.push(e)});
+  const ex=b.ex.map(e=>[...e]);let wm=b.wm,red=0,pay="main";
+  adds.forEach(([,tpl,opt],i)=>{const id=ids[i];if(!id)return;const e=[...tpl.slice(0,7),o0+i];e[0]=id;
+    if(XR[id]&&id!==tpl[0])[e[2],e[3]]=XR[id][beg?1:0];if(beg)e[5]=Math.min(4,e[5]+1);ex.push(e);if(opt?.pay)pay=opt.pay;wm+=opt?.approach||0});
   if(ex.length===b.ex.length)return b;
-  const payers=[...ex.filter(e=>main(e)&&e[1]>3).reverse(),...ex.filter(e=>!main(e)&&e[7]<o0&&GR[e[0]]!=="ar"&&!rqOn(e[0])&&e[1]>2).sort((x,y)=>di(x)-di(y))];
-  for(const e of payers){if(!over())break;e[1]--;red++}
+  const over=()=>est(ex,b.cm,wm)>b.budget,had=grpSets(b.ex),guardOk=e=>{const c=grpSets(ex);return grpOf(e[0]).every(g=>(c[g]||0)-1>=guardFloor(g,had[g]||0))};
+  const mains=ex.filter(e=>main(e)&&e[1]>3).reverse(),accs=ex.filter(e=>!main(e)&&e[7]<o0&&GR[e[0]]!=="ar"&&!rqOn(e[0])&&e[1]>2).sort((x,y)=>di(x)-di(y));
+  for(const e of pay==="acc"?[...accs,...mains]:[...mains,...accs]){if(!over())break;if(guardOk(e)){e[1]--;red++}}
   if(over())return b;
-  fixPairs(ex);const timing=budgetParts(ex,b.cm,b.wm);
-  return{...b,ex,red:b.red+red,ss:ex.filter(e=>e[8]===1).length,timing,dur:Math.ceil(timing.total/60),tooShort:b.tooShort&&timing.total>b.budget*60}
+  fixPairs(ex);const timing=budgetParts(ex,b.cm,wm);
+  return{...b,ex,wm,red:b.red+red,ss:ex.filter(e=>e[8]===1).length,timing,dur:Math.ceil(timing.total/60),tooShort:b.tooShort&&timing.total>b.budget*60}
 }
 
-// v2026-12-18e — priorities rebuilt after Astra's audit (18/12). A priority workout is the balanced workout of the same day,
-// budget and draw, to which the chosen groups get sets added, paid for by the other groups, and checked group by group
-// (groups counted by their main muscles, level 3 in the muscle map):
+// v2026-12-18e — priorities rebuilt after Astra's audit (18/12), with her arbitrations of the same day. A priority workout is
+// the balanced workout of the same day, budget and draw, to which the chosen groups get sets added, paid for by the other
+// groups, and checked group by group (groups counted by their main muscles, level 3 in the muscle map, each set once):
 // - a chosen group never has fewer direct sets than in the balanced workout;
-// - another group keeps at least half of its balanced sets, and never 0 when it had some (his choice, 18/12);
-// - the additions aim at the upper bound of the week's start range (PRANGE: Astra's proposals for his first block, not
-//   universal quotas) and never push a group above it; during the first two weeks of a block, half of them (his choice);
+// - another group keeps at least half of its balanced sets, never 0 when it had some (his choice), and never goes under
+//   his guard rails (GUARD: 6 quadriceps, 2 calves, the trunk work — weeks of 3 workouts or more);
+// - the additions aim at Astra's reference range for the week (PRANGE) and never push a group above it: first what brings
+//   every chosen group to the bottom of its range, then towards the top; the first two weeks of a block, half (his choice);
 // - when time is short, the other groups give first (fewer sets, a superset, their main lifts from 4 to 3 sets, then an
-//   exercise), then the additions go; if that is still not enough, the balanced workout as it is.
+//   exercise); then the additions go, the least needed first: forearm isolation, then the lateral delts' extra sets...;
+//   what a workout cannot take goes to another workout of the week that has room; never a longer workout.
 const PGRP={lat:["dl"],rear:["dp"],triceps:["tr"],biceps:["bi"],forearms:["fa"],chest:["pu","pm","pb"],back:["la","tm"],quads:["qu"],hams:["ha"],glutes:["gl","gm"],calves:["ca"],core:["ab","ob"]};
-const PRANGE={lat:[6,10],rear:[3,5],triceps:[5,8],biceps:[6,8],forearms:[0,2],chest:[8,12],back:[8,10],quads:[6,8],hams:[4,6],glutes:[2,4],calves:[2,4]};
+// reference ranges when the group's block is chosen (Astra, 18/12): his first block (shoulders & arms: useful bottoms of
+// about 8 side-delt sets, 3-5 rear, 6-8 triceps for this block; chest 8-12), and for later blocks back 12-14 (12-16, 16 never
+// automatic) and legs 8-10 / 6-8 / 4-6 / 3-4
+// For the later blocks (back, legs) only the bottom is aimed at: start low, never every top at once (Astra)
+const PRI_TOP=["lat","rear","triceps","biceps","forearms","chest"];
+const PRANGE={lat:[8,10],rear:[3,5],triceps:[6,8],biceps:[6,8],forearms:[0,2],chest:[8,12],back:[12,14],quads:[8,10],hams:[6,8],glutes:[4,6],calves:[3,4]};
 const PRIG={arms:["lat","rear","triceps","biceps","forearms"],chest:["chest"],back:["back"],legs:["quads","hams","glutes","calves"]};
+// Astra's start volumes for his first block (18/12), every group: what the groups that are not chosen may come down to when
+// the chosen ones go beyond the bottom of their range — the extra sets are not bought from groups already at or under these
+// tops (her arbitration: "réduire les ajouts jusqu'au bas de leur plage utile avant de toucher aux groupes déjà peu couverts")
+const PSTART={lat:[6,10],rear:[3,5],triceps:[6,8],biceps:[6,8],forearms:[0,2],chest:[8,12],back:[8,10],quads:[6,8],hams:[4,6],glutes:[2,4],calves:[2,4]};
+// order of the additions in a workout (the last ones are given up first): the bottoms of the ranges (calves early: kept in
+// the budget explicitly, Astra), then the tops, the lateral delts' extra sets and the forearm isolation last
+const PRI_ORD={lo:["lat","rear","triceps","biceps","chest","back","calves","quads","hams","glutes","forearms"],
+  hi:["rear","triceps","biceps","chest","back","quads","hams","glutes","calves","lat","forearms"]};
 const grpOf=id=>{const m=mzOf(id);return Object.keys(PGRP).filter(g=>PGRP[g].some(z=>m[z]===3))};
 const grpSets=ex=>{const c={};for(const e of ex)for(const g of grpOf(e[0]))c[g]=(c[g]||0)+e[1];return c};
 // the workouts of this week's programme (1 to 4 workouts, Haut/Bas/Haut or A/B/C)
 const weekWs=()=>{try{return freqT()[wkPlan().nEff]||base3()}catch(e){return base3()}};
 const priRamp=()=>{const at=D().pf.priAt;return Number.isFinite(at)&&Date.now()-at<14*864e5};
 let PRI_C={k:"",v:null};
-// how many sets each chosen group adds in each workout of the week, in two passes: first what brings every chosen group up to
-// the bottom of its start range ("lo"), then what brings it towards the top ("hi"); a workout undoes the "hi" additions
-// first when time runs out, so the bottoms of the ranges come first for every group
-function priShare(){const d=D(),key=[S.p,JSON.stringify(d.pf),JSON.stringify(d.draw||{}),JSON.stringify(d.rq||{}),JSON.stringify(d.rqm||{}),JSON.stringify(d.sub||{}),wk(Date.now())].join("|");
+// the week's priority plan: what each chosen group adds in each workout, then each workout built; what a workout could not
+// take goes to another workout of the week that kept all its additions, or that kept some less needed ones (which then give
+// way, and are moved in turn) — a few rounds, never back to a workout that already failed it
+function priWeek(){const d=D(),key=[S.p,JSON.stringify(d.pf),JSON.stringify(d.draw||{}),JSON.stringify(d.rq||{}),JSON.stringify(d.rqm||{}),JSON.stringify(d.sub||{}),wk(Date.now()),priRamp(),weekWs().join("")].join("|");
   if(PRI_C.k===key)return PRI_C.v;
-  const ws=weekWs(),G=[...new Set(priKeys().flatMap(k=>PRIG[k]))],per={},base={},need={},can={},share={lo:{},hi:{}},ramp=priRamp(),load=Object.fromEntries(ws.map(s=>[s,0]));
-  for(const s of ws)per[s]=grpSets(effCore(s).ex);
+  const ws=weekWs(),G=[...new Set(priKeys().flatMap(k=>PRIG[k]))],bal={},per={},base={},need={},can={},ramp=priRamp(),load=Object.fromEntries(ws.map(s=>[s,0]));
+  for(const s of ws){bal[s]=effCore(s);per[s]=grpSets(bal[s].ex)}
+  const tot={};for(const s of ws)for(const [g,v] of Object.entries(per[s]))tot[g]=(tot[g]||0)+v;
   for(const g of G){base[g]=ws.reduce((a,s)=>a+(per[s][g]||0),0);
-    const lo=Math.max(0,PRANGE[g][0]-base[g]),hi=Math.max(0,PRANGE[g][1]-base[g]),tot=ramp?Math.ceil(hi/2):hi; // ramp-up: half
+    const lo=Math.max(0,PRANGE[g][0]-base[g]),hi=PRI_TOP.includes(g)?Math.max(0,PRANGE[g][1]-base[g]):lo,tot=ramp?Math.ceil(hi/2):hi; // ramp-up: half
     need[g]={lo:Math.min(lo,tot),hi:tot-Math.min(lo,tot)};
     // workouts that can take it: an exercise of the group already there, or a slot drawn for it
     can[g]=ws.filter(s=>(per[s][g]||0)>0||(draw(s).bon||[]).some(id=>id&&grpOf(id).includes(g)))}
+  const share=Object.fromEntries(ws.map(s=>[s,{}])),add=(s,ph,g,v)=>{const k=ph+":"+g;share[s][k]=(share[s][k]||0)+v;load[s]+=v};
   // in blocks of 2 sets or more (an exercise added for one set is not worth its warm-up and station change), each block to the
   // workout that has taken the fewest additions so far (the order of the week breaks ties); a single set goes where the group
   // already has an exercise (one more set on it), when there is one
-  for(const ph of ["lo","hi"])for(const g of G){const n=need[g][ph];share[ph][g]={};if(!n||!can[g].length)continue;
-    const k=Math.max(1,Math.min(can[g].length,Math.floor(n/2))),left=can[g].slice();
+  const give=(ph,g,n,from)=>{if(!n||!from.length)return 0;const k=Math.max(1,Math.min(from.length,Math.floor(n/2))),left=from.slice();
     for(let i=0;i<k;i++){const v=Math.floor(n/k)+(i<n%k?1:0),has=s=>v<2&&(per[s][g]||0)>0?0:1;
-      const s=left.map((x,o)=>[x,o]).sort(([a,o],[b,q])=>has(a)-has(b)||load[a]-load[b]||o-q)[0][0];left.splice(left.indexOf(s),1);
-      share[ph][g][s]=v;load[s]+=v}}
-  PRI_C={k:key,v:{share,base,need,ws,ramp}};return PRI_C.v}
-function eff(w){const b=effCore(w);return pri()?priPlan(w,b):b}
-function priPlan(w,b){
-  const PK=priKeys(),G=[...new Set(PK.flatMap(k=>PRIG[k]))],O=Object.keys(PGRP).filter(g=>!G.includes(g)),
+      const s=left.map((x,o)=>[x,o]).sort(([a,o],[b,q])=>has(a)-has(b)||load[a]-load[b]||o-q)[0][0];left.splice(left.indexOf(s),1);add(s,ph,g,v)}return n};
+  for(const ph of ["lo","hi"])for(const g of PRI_ORD[ph].filter(g=>G.includes(g)))give(ph,g,need[g][ph],can[g]);
+  const tried={},plans={},rank=k=>{const [ph,g]=k.split(":");return(ph==="lo"?0:100)+PRI_ORD[ph].indexOf(g)};
+  for(let round=0;round<6;round++){
+    for(const s of ws)plans[s]=priPlan(s,bal[s],share[s],G,tot);
+    const short=[];for(const s of ws)for(const [k,v] of Object.entries(share[s])){const got=plans[s].got[k]||0;if(got<v)short.push([s,k,v-got])}
+    let moved=false;
+    for(const [s,k,n] of short){const [ph,g]=k.split(":");(tried[k]=tried[k]||[]).push(s);
+      const room=can[g].filter(x=>x!==s&&!tried[k].includes(x)&&(plans[x].full||Object.keys(plans[x].got).some(q=>rank(q)>rank(k))));if(!room.length)continue;
+      share[s][k]-=n;if(!share[s][k])delete share[s][k];load[s]-=n;give(ph,g,n,room);moved=true}
+    if(!moved)break;
+    if(round===5)for(const s of ws)plans[s]=priPlan(s,bal[s],share[s],G,tot);
+  }
+  PRI_C={k:key,v:{plans,share,need,base,bal,per,ws,ramp,G}};return PRI_C.v}
+function eff(w){const b=effCore(w);if(!pri())return b;const W=priWeek();return W.plans[w]||{...b,pri:true,pa:0}}
+function priPlan(w,b,sh,G,tot={}){
+  const O=Object.keys(PGRP).filter(g=>!G.includes(g)),
     dr=draw(w),n=prog()[w].ex.length,nB=BON[S.p][w].length,nBase=(BASE_ADD[S.p]?.[w]||[]).length,bons=bonOf(w),
     main=i=>SL[S.p][w][i]?.[1]==="m",pt=e=>slotOf(w,e[7])?.[0],beg=D().pf.lvl==="beg";
-  const base=grpSets(b.ex),floor=Object.fromEntries(O.map(g=>[g,base[g]?Math.max(1,Math.ceil(base[g]/2)):0]));
-  const fits=xs=>{const c=grpSets(xs);return G.every(g=>(c[g]||0)>=(base[g]||0))&&O.every(g=>(c[g]||0)>=floor[g])};
+  const base=grpSets(b.ex),floor=Object.fromEntries(O.map(g=>[g,Math.max(base[g]?Math.max(1,Math.ceil(base[g]/2)):0,guardFloor(g,base[g]||0))]));
+  // beyond the bottoms of the ranges, the other groups only give what they have above their start-volume top, shared out
+  // between the workouts in proportion to what each one has
+  const floorHi=Object.fromEntries(O.map(g=>{const b0=base[g]||0,top=PSTART[g]?.[1];
+    return[g,Math.max(floor[g],top==null||!tot[g]?b0:Math.min(b0,Math.ceil(top*b0/tot[g])))]}));
+  let nLo=0;
+  const fits=(xs,k)=>{const c=grpSets(xs),f=k>nLo?floorHi:floor;return G.every(g=>(c[g]||0)>=(base[g]||0))&&O.every(g=>(c[g]||0)>=f[g])};
   const over=xs=>est(xs,b.cm,b.wm)>b.budget;
   const make=(tpl,i,id)=>{const e=[...tpl.slice(0,7),i];e[0]=id;if(XR[id]&&id!==tpl[0])[e[2],e[3]]=XR[id][beg?1:0];if(beg)e[5]=Math.min(4,e[5]+1);return e};
-  const share=priShare().share;
-  // the additions, in order (the bottoms of the ranges first), as steps that can be replayed: "x" = a new exercise with 2 sets
-  // (the slots made for the group: bonus slots, then the priority's own), "s" = one more set on an exercise (4 at most)
+  // the additions, in order, as steps that can be replayed: "x" = a new exercise with 2 sets (the slots made for the group:
+  // bonus slots, then the priority's own), "s" = one more set on an exercise (4 at most); each step knows its share
   const ops=[],sim=b.ex.map(e=>[...e]);
-  for(const ph of ["lo","hi"])for(const g of G){let need=share[ph][g]?.[w]||0;
+  for(const ph of ["lo","hi"])for(const g of PRI_ORD[ph]){const k=ph+":"+g;let need=sh[k]||0;
     for(const [i,[,tpl]] of bons.entries()){if(need<2)break;const id=dr.bon[i];
       if(!id||(i>=nB&&i<nB+nBase)||sim.some(e=>e[0]===id||e[7]===n+i)||!grpOf(id).includes(g))continue;
-      const e=make(tpl,n+i,id),k=Math.max(2,Math.min(e[1],need));e[1]=2;ops.push(["x",[...e]]);sim.push(e);need-=2;
-      for(let j=2;j<k;j++){e[1]++;ops.push(["s",e[7]]);need--}}
-    while(need>0){const acc=sim.filter(e=>!main(e[7])&&grpOf(e[0]).includes(g)&&e[1]<4).sort((x,y)=>x[1]-y[1])[0];if(!acc)break;acc[1]++;ops.push(["s",acc[7]]);need--}
+      const e=make(tpl,n+i,id),m=Math.max(2,Math.min(e[1],need));e[1]=2;ops.push(["x",[...e],k,2]);sim.push(e);need-=2;
+      for(let j=2;j<m;j++){e[1]++;ops.push(["s",e[7],k,1]);need--}}
+    while(need>0){const acc=sim.filter(e=>!main(e[7])&&grpOf(e[0]).includes(g)&&e[1]<4).sort((x,y)=>x[1]-y[1])[0];if(!acc)break;acc[1]++;ops.push(["s",acc[7],k,1]);need--}
+    if(ph==="lo")nLo=ops.length;
   }
   // order: main lifts, the chosen groups (triceps first), forearms last, then the rest
   const rank=e=>{if(main(e[7]))return 0;const gs=grpOf(e[0]);if(!gs.some(g=>G.includes(g)))return 3;if(gs.length===1&&gs[0]==="forearms")return 2;return gs.includes("triceps")?1:1.5};
@@ -4157,18 +4208,18 @@ function priPlan(w,b){
   // (a row and a rear-delt fly both work the rear delts: not paired)
   const clash=(a,b)=>{const x=mzOf(a),y=mzOf(b);return Object.keys(x).some(z=>x[z]===3&&(y[z]||0)>=2)||Object.keys(y).some(z=>y[z]===3&&(x[z]||0)>=2)};
   // the balanced workout with the first k additions, made to fit in time by the other groups; null when it cannot
-  const build=k=>{const ex=b.ex.map(e=>[...e]);
+  const build=k=>{const ex=b.ex.map(e=>[...e]),fitsK=xs=>fits(xs,k);
     for(const [kind,v] of ops.slice(0,k)){if(kind==="x")ex.push([...v]);else{const e=ex.find(x=>x[7]===v);if(e)e[1]++}}
     // supersets of the balanced workout stay together (a pair split by the sort would cost the time it saved)
     const units=[];for(let i=0;i<ex.length;i++)units.push(ex[i][8]===1&&ex[i+1]?.[8]===2?[ex[i],ex[++i]]:[ex[i]]);
     ex.splice(0,ex.length,...units.map((u,i)=>[u,i]).sort(([u,i],[v,j])=>Math.min(...u.map(rank))-Math.min(...v.map(rank))||i-j).flatMap(([u])=>u));fixPairs(ex);
-    const tryDo=f=>{const xs=ex.map(e=>[...e]);if(f(xs)===false)return false;fixPairs(xs);if(!fits(xs))return false;ex.splice(0,ex.length,...xs);return true};
+    const tryDo=f=>{const xs=ex.map(e=>[...e]);if(f(xs)===false)return false;fixPairs(xs);if(!fitsK(xs))return false;ex.splice(0,ex.length,...xs);return true};
     const at=e=>ex.indexOf(e);
     for(let guard=0;over(ex)&&guard<300;guard++){
       // 1. another group's accessory loses a set (the least useful first), never below that group's floor
       if(ex.filter(e=>otherAcc(e)&&e[1]>2).sort((x,y)=>useless(x)-useless(y)).some(e=>tryDo(xs=>{xs[at(e)][1]--})))continue;
-      // 2. two accessories alternate set by set (superset)
-      const free=ex.filter(e=>!main(e[7])&&!e[8]&&!rqOn(e[0]));let paired=false;
+      // 2. two accessories alternate set by set (superset); not the heavy ones (rest of 2 min or more: hip thrust, presses)
+      const free=ex.filter(e=>!main(e[7])&&!e[8]&&!rqOn(e[0])&&e[4]<120);let paired=false;
       for(const A of free){for(const B of free){if(A===B||grpOf(A[0]).some(g=>grpOf(B[0]).includes(g))||clash(A[0],B[0]))continue;
         if(tryDo(xs=>pairOne(xs,[A[7],B[7]]))){paired=true;break}}if(paired)break}
       if(paired)continue;
@@ -4178,13 +4229,15 @@ function priPlan(w,b){
       if(ex.filter(otherAcc).sort((x,y)=>useless(x)-useless(y)).some(e=>tryDo(xs=>{xs.splice(at(e),1)})))continue;
       break;
     }
-    return over(ex)||!fits(ex)?null:ex};
+    return over(ex)||!fitsK(ex)?null:ex};
   // as many additions as fit, the last ones given up first; a cut made for an addition that is given up is given up with it
   // (each try starts again from the balanced workout)
   let ex=null,k=ops.length;for(;k>0&&!(ex=build(k));k--);
-  if(!ex)return{...b,pri:true,pa:0,priLimited:b.tooShort};
+  const got={};for(const [,,key,v] of ops.slice(0,k))got[key]=(got[key]||0)+v;
+  const full=k===ops.length;
+  if(!ex)return{...b,pri:true,pa:0,got,full,priLimited:b.tooShort};
   const timing=budgetParts(ex,b.cm,b.wm);
-  return{...b,ex,ss:ex.filter(e=>e[8]===1).length,timing,dur:Math.ceil(timing.total/60),pri:true,pa:k,tooShort:b.tooShort&&timing.total>b.budget*60}
+  return{...b,ex,ss:ex.filter(e=>e[8]===1).length,timing,dur:Math.ceil(timing.total/60),pri:true,pa:k,got,full,tooShort:b.tooShort&&timing.total>b.budget*60}
 }
 
 const cx=()=>cur().pl||prog()[cur().wk].ex;
