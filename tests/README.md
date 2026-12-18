@@ -64,6 +64,8 @@ node tests/priorite.js                     # v2026-12-18a/b: "Priorité musculai
                                            # keep a maintenance dose, within time; draws kept; card, block dates, data (pf.pri, pf.priAt), back to 16d and forward
                                            # v2026-12-18c: forearms (overhand curl, wrist curl, reverse wrist curl: animation, map, cues), twice a week with
                                            # "Épaules & bras" (once kept when it is the only priority); blocks without it = v2026-12-18b
+node tests/ermite-mouvement.js             # v2026-12-18d: an Ermite reference only replaces the same movement (no curl in a triceps slot); every
+                                           # reference × every workout; full workouts; otherwise identical to v2026-12-16d
 node tests/pages.js                        # as GitHub Pages serves it: /Duo-fit/ sub-path, icons, offline cold start, auto-update keeps the workout
 node tests/budget-iphone.js                # 20-minute cable-only plan on iPhone SE, input-only ramp up, offline resume, history and EN
 node --test tests/budget.test.cjs          # 324 plan combinations, equipment, exclusions, time allocation, migration and session snapshots
