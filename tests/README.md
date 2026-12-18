@@ -59,11 +59,11 @@ node tests/singe.js                         # v2026-12-05b: random actions durin
 node tests/contrerevue.js                   # v2026-12-14a: Claude's counter-review of #28–#30 — unnamed history stays the default at a gym; a free workout keeps the day's draw; "changed machine?" needs 20 % and 2 steps; one bad workout = one step off; a back day is not the next base and does not compound; ≥ 4 weeks off = a little lighter; Ermite: Epley ≤ 12 reps, consolidation keeps reps done, "at least" one more rep; a free workout with fewer sets adds no load; her own lower day in Upper/Lower/Upper; one row to choose on Today; an older store round-trips unchanged; v2026-12-14d: a workout in progress when the update arrives keeps its unnamed machine history until it ends (no "Machine 1" splitting it), then the binding applies
 node tests/muscles.js                      # v2026-12-15a: muscle map — every exercise mapped (chest split upper/middle/lower), session thumbnails + zoom, map of the workout, last 7 days, recovery, progress; read-only; FR/EN; Elle
 node tests/anatomie.js                     # v2026-12-16b: anatomical movement animations — every animation redrawn as a mannequin, same movement and equipment, main muscle in red, right side of the body, window, 320 px, cost per frame
-node tests/priorite.js                     # v2026-12-18a/b: "Priorité musculaire" in blocks (Épaules & bras, Pecs, Dos, Jambes; 2 at most) — off = v2026-12-16d
-                                           # (2376 cases), "Épaules & bras" alone = v2026-12-18a; chosen groups up in every programme and budget, the others
-                                           # keep a maintenance dose, within time; draws kept; card, block dates, data (pf.pri, pf.priAt), back to 16d and forward
-                                           # v2026-12-18c: forearms (overhand curl, wrist curl, reverse wrist curl: animation, map, cues), twice a week with
-                                           # "Épaules & bras" (once kept when it is the only priority); blocks without it = v2026-12-18b
+node tests/priorite.js                     # v2026-12-18e: "Priorité musculaire" rebuilt after Astra's audit — balanced = v2026-12-18d without the
+                                           # balanced leg curl (2376 cases); that leg curl only when it costs no exercise; 32 640 priority workouts one
+                                           # by one (10 selections × programmes × 30–75 min × goal × level × Ermite × exclusions): chosen groups never
+                                           # below balanced, others never below half, within time; a typical Haut/Bas/Haut week in Astra's ranges;
+                                           # ramp-up; card (I1 forearms apart, I4 this week's workouts); data; back to 16d / 18r and forward; forearms
 node tests/ermite-mouvement.js             # v2026-12-18d: an Ermite reference only replaces the same movement (no curl in a triceps slot); every
                                            # reference × every workout; full workouts; otherwise identical to v2026-12-16d
 node tests/pages.js                        # as GitHub Pages serves it: /Duo-fit/ sub-path, icons, offline cold start, auto-update keeps the workout

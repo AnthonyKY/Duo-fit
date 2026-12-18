@@ -267,10 +267,13 @@ for(const v of ['2026-11-13g','2026-11-25a']){const {raw}=fx.find(x=>x.v===v),ta
   }
   await p.reload();
   ok('K. Two launches give the same backup',exact(await E(p,()=>JSON.parse(backupText())),a.data));
+  // the import is done on Profile, which prepares the weekly previews; since v2026-12-18e they also draw the exercise of his new
+  // leg-curl slot: the migrated data is looked at on Profile too, so both paths compare the same draws, field for field
+  await E(p,()=>navigate('set'));const onSet=await E(p,()=>JSON.parse(backupText()));
   await restore(p,base07.file);
   const imported=await E(p,()=>JSON.parse(backupText()));
-  ok('K. File import gives the same result immediately',exact(imported,a.data)&&!p.errs.length,
-    [...p.errs,...diff(imported,a.data,"import"),...diff(a.data,imported,"disk")].join(' | '));
+  ok('K. File import gives the same result immediately',exact(imported,onSet)&&!p.errs.length,
+    [...p.errs,...diff(imported,onSet,"import"),...diff(onSet,imported,"disk")].join(' | '));
   await ctx.close()
 }
 console.log(`\n${R.length-fails}/${R.length} passed`);

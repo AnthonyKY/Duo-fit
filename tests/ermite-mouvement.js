@@ -62,6 +62,8 @@ const E=(p,f,a)=>p.evaluate(f,a);
 
 // ===== 4. everything else as v2026-12-16d
 {const sweep=()=>{const out=[];
+   // v2026-12-18e adds a leg curl to his balanced A/V (checked in priorite.js, 1b): switched off here, to isolate the Ermite change
+   if(typeof BASE_ADD!=='undefined')BASE_ADD.M={};
    for(const k of ['M','F']){S.p=k;const d=D();
      for(const erm of [false,true])for(const split of (k==='M'?['abc','ulu']:['abc']))for(const time of [30,60,90])for(const ref of ['','hmc','idc','rpd','lrr','lp','fdp']){
        if(split==='ulu')d.pf.split='ulu';else delete d.pf.split;Object.assign(d.pf,{erm,back:true,lvl:'adv',time,var:'fix'});d.rq=ref?{[ref]:{w:20,r:10}}:{};
