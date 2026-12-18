@@ -141,6 +141,12 @@ sap:["Straight-arm cable pulldown","Pull-over poulie bras tendus","Lats","Grand 
 bcc:["Cable curl","Curl à la poulie basse","Biceps","Biceps","C",0,"Elbows by your sides, curl up, lower in 2-3 s.","Coudes le long du corps, fléchir, redescendre en 2-3 s.","Swinging; elbows moving forward.","Élan ; coudes qui avancent.",["idc"]],
 pcm:["Machine preacher curl","Curl pupitre machine","Biceps","Biceps","M",0,"Armpits tight to the pad, full stretch at the bottom, no bouncing.","Aisselles collées au pupitre, étirement complet en bas, sans rebond.","Lifting the elbows off the pad.","Décoller les coudes.",["idc"]],
 hmc:["Hammer curl","Curl marteau","Biceps, brachialis, forearms","Biceps, brachial, avant-bras","DB",0,"Neutral grip, elbows still, alternate arms.","Prise neutre, coudes fixes, en alterné.","Swinging the torso.","Balancer le buste.",["bcc"]],
+// v2026-12-18c (asked by Invictus: "j'espère que les avant-bras vont aussi grossir"): direct forearm work. The brachioradialis
+// (top of the forearm, near the elbow) with the overhand curl; the wrist flexors and extensors (the mass along the forearm)
+// with wrist curls, seated, forearms resting on the thighs: no load on the back (no farmer's walk for him).
+rvc:["Reverse curl (EZ bar)","Curl en pronation (barre EZ)","Brachioradialis, forearm extensors, biceps","Brachio-radial, extenseurs de l'avant-bras, biceps","EZ",0,"Overhand grip (palms down), elbows at your sides, curl without swinging, wrists straight; lower in 2-3 s. Lighter than your usual curl. Load = whole bar.","Prise en pronation (paumes vers le bas), coudes au corps, monter sans élan, poignets droits ; redescendre en 2-3 s. Plus léger que ton curl habituel. Charge = barre comprise.","Wrists bending back; swinging the torso.","Poignets qui cassent vers l'arrière ; balancer le buste.",["hmc","crc"]],
+wcl:["Seated wrist curl (dumbbells)","Curl poignet assis (haltères)","Forearm flexors","Fléchisseurs de l'avant-bras","DB",0,"Sit, forearms resting on your thighs, wrists just past the knees, palms up. Let the dumbbell roll down to the fingers, then curl the wrist up as far as it goes; slow, no bouncing.","Assis, avant-bras posés sur les cuisses, poignets juste après les genoux, paumes vers le haut. Laisse l'haltère descendre au bout des doigts, puis enroule le poignet le plus haut possible ; lentement, sans rebond.","Forearms lifting off the thighs; bouncing at the bottom.","Avant-bras qui décollent des cuisses ; rebond en bas.",["rwc","hmc"]],
+rwc:["Seated reverse wrist curl (dumbbells)","Curl poignet inversé assis (haltères)","Forearm extensors","Extenseurs de l'avant-bras","DB",0,"Same position, palms down: raise the back of the hand, hold 1 s, lower slowly. Go light: the extensors are small muscles.","Même position, paumes vers le bas : monte le dos de la main, tiens 1 s, redescends lentement. Léger : les extenseurs sont de petits muscles.","Too heavy, so the forearm lifts and jerks.","Trop lourd : l'avant-bras décolle et donne des à-coups.",["wcl","rvc"]],
 bcu:["Bayesian cable curl","Curl poulie derrière le corps (Bayesian)","Biceps (long head)","Biceps (longue portion)","C",1,"Back to a low pulley, arm slightly behind the body, curl without moving the elbow forward.","Dos à la poulie basse, bras un peu derrière le corps, fléchir sans avancer le coude.","Elbow drifting forward.","Coude qui avance.",["idc"]],
 ske:["Lying DB triceps extension","Extension triceps couché haltères","Triceps","Triceps","DB",1,"Lie on a bench, elbows pointing up, lower the dumbbells beside the head, extend.","Allongé sur un banc, coudes vers le plafond, descendre les haltères à côté de la tête, tendre.","Elbows flaring out.","Coudes qui s'écartent.",["oce"]],
 tdm:["Seated dip machine","Dips assis machine","Triceps, chest","Triceps, pectoraux","M",0,"Sit tall, elbows back, press down to full extension, come up under control.","Assis droit, coudes vers l'arrière, pousser jusqu'à extension, remonter en contrôle.","Shoulders rolling forward.","Épaules qui partent en avant.",["rpd"]],
@@ -206,7 +212,7 @@ const MZ={ms:"da3 dl2 tr2 tu1 pu1",dsp:"da3 dl2 tr2 tu1 pu1",idp:"pu3 pm2 da2 tr
   ssq:"qu3 gl2 ad2 ha1",ckb:"gl3 ha1 gm1",fdp:"pm3 pu2 pb2 da2 tr2",sip:"pu3 pm2 da2 tr2 pb1",cfl:"pu3 pm2 da2 bi1",
   mlr:"dl3 da1 tu1",lrr:"dl3 dp2 tm1",cyr:"dl3 dp2 tl2 tm1",fpl:"dp3 tm2 tl2 tu1 bi1",rcf:"dp3 tm2",
   lpn:"la3 bi2 tl2 tm1 dp1 fa1",slp:"la3 bi2 tl1 dp1",tbr:"tm3 la2 dp2 bi2 tl1 fa1",sdr:"la3 tm2 dp2 bi2 fa1",
-  mrw:"la3 tm2 dp2 bi2 fa1",ocr:"la3 tm2 bi2 dp1 ob1",sap:"la3 tr1 pb1",bcc:"bi3 fa1",pcm:"bi3 fa1",hmc:"bi3 fa2",
+  mrw:"la3 tm2 dp2 bi2 fa1",ocr:"la3 tm2 bi2 dp1 ob1",sap:"la3 tr1 pb1",bcc:"bi3 fa1",pcm:"bi3 fa1",hmc:"bi3 fa2",rvc:"fa3 bi2",wcl:"fa3",rwc:"fa3",
   bcu:"bi3 fa1",ske:"tr3",tdm:"tr3 pb2 pm1 da1",bsq:"qu3 gl2 ad2 ha1",ulp:"qu3 gl2 ad2 ha1",hsq:"qu3 gl2 ad1",
   llc:"ha3 ca1",rdl:"ha3 gl2 lb2 ad1 fa1",sht:"gl3 ha2 qu1 ad1",gkm:"gl3 ha1 gm1",abd:"gm3 gl2",add:"ad3",
   scm:"ca3",lpc:"ca3",sp:"ob3 gm2 ab1",dbg:"ab3 ob1",pal:"ob3 ab2",bbp:"pm3 pu2 pb2 da2 tr2",
@@ -1254,6 +1260,8 @@ function rqSug(id,c,wk,m=mNow(id),light=cur()?.back){
 // place of an accessory of the same muscle (reps around its reference) and gets full rests (+30 s, 120 to 180 s); what then
 // no longer fits is trimmed like the rest, Ermite exercises last
 const rqOn=id=>!!D().pf.erm&&!!rqState(id);
+// v2026-12-18r — ROLLBACK COPY: v2026-12-18d + the catalogue of the 3 forearm exercises of v2026-12-18e (no priority, no
+// change to the programmes), so that going back from 18e keeps a backup that used them readable (Astra's audit, I5).
 // v2026-12-18d — a reference only takes the place of an exercise of the same movement (found by Astra on 18/12 in his backup:
 // a hammer-curl reference took the triceps slot, biceps and triceps being both "ar", so ~5 triceps sets a week became curls).
 // Same movement: the slot's own list allows it, or both share a main muscle (level 3 in the muscle map) within the same group.
@@ -1563,7 +1571,7 @@ function materialize(id,g,bind=true){
 const newKey=(p,ks)=>{let k,r;do{r="";try{const a=new Uint32Array(2);crypto.getRandomValues(a);r=a[0].toString(36)+a[1].toString(36)}catch{r=Math.random().toString(36).slice(2)+Date.now().toString(36)}k=p+r.slice(0,8)}while(!r||ks.includes(k));return k};
 // SVG poses share one clock; no workout state or network access.
 // Coordinates in the drawing plane. Front views foreshorten limbs moving toward the viewer.
-const motionAlias={gbw:'gb',spw:'sp',ipu:'ibpu',fpw:'fpl'};
+const motionAlias={gbw:'gb',spw:'sp',ipu:'ibpu',fpw:'fpl',rvc:'ezc'};
 function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
   const is=list=>list.split(' ').includes(id),P=(p,x,y)=>[p[0]+x,p[1]+y],
     mix=(a,b,v=q)=>a.map((n,i)=>n+(b[i]-n)*v),
@@ -1787,6 +1795,16 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       if(id==='crc'){c=p(9+14*q,122-55*q);line(steel,4,[160,135-49*q],c)}
       arm(a,b,c);if(id==='dsp')db(c)
     }
+    return
+  }
+  if(is('wcl rwc')){ // side view, seated and leaning forward: forearms resting on the thighs, wrists past the knees;
+    // only the hand moves, around the wrist (wcl: palm up, the hand curls up; rwc: palm down, the back of the hand rises)
+    const hip=[147,155],a=[186,116],b=[177,149],c=[209,152],ang=id==='wcl'?58-112*q:48-92*q;
+    bench([128,170],[175,170]);leg(hip,[195,161],[194,211]);
+    const fa=P(a,-5,-3),fb=P(b,-4,-3),fc=P(c,-4,-3),fd=arc(fc,12,ang);
+    line(far,9,fa,fb,fc,fd);dot('#344c70',7,...fd);
+    body(hip,a,[201,101]);
+    const d=arc(c,12,ang);line(skin,9,a,b,c,d);mark(d);db(d);
     return
   }
   if(is('idp lip cp fdp sip bbp ibb cgb ske ezs dpo csr scr ocr mrw hsr sdr kbr tbr spc idc bcc bcu pcm ezp ezc czc mtr tdm mpo sap oce barpd rpd fpl pal cc hmc')){
@@ -3148,7 +3166,7 @@ function impH(){
 }
 
 const GR={dsu:"co",bex:"gl",apu:"bk",adp:"ch",bbp:"ch",ibb:"ch",cgb:"ar",ezc:"ar",ezs:"ar",ezp:"ar",dbf:"ch",cfh:"ch",czc:"ar",spc:"ar",crc:"ar",crd:"sh",dpo:"bk",mpo:"bk",mtr:"ar",hsr:"bk",kbr:"bk",barpd:"ar",ibpu:"ch",qhe:"gl",step:"lg",ms:"sh",dsp:"sh",clr:"sh",dlr:"sh",rdf:"sh",idp:"ch",lip:"ch",cp:"ch",pd:"ch",lpd:"bk",csr:"bk",scr:"bk",rpd:"ar",oce:"ar",idc:"ar",lp:"lg",slc:"lg",le:"lg",ssq:"lg",hp:"gl",gb:"gl",ckb:"gl",cc:"co",pl:"co",fdp:"ch",sip:"ch",cfl:"ch",mlr:"sh",lrr:"sh",cyr:"sh",fpl:"sh",rcf:"sh",lpn:"bk",slp:"bk",tbr:"bk",sdr:"bk",mrw:"bk",ocr:"bk",sap:"bk",
-bcc:"ar",pcm:"ar",hmc:"ar",bcu:"ar",ske:"ar",tdm:"ar",bsq:"lg",ulp:"lg",hsq:"lg",llc:"lg",rdl:"lg",add:"lg",scm:"lg",lpc:"lg",sht:"gl",gkm:"gl",abd:"gl",sp:"co",dbg:"co",pal:"co"};
+bcc:"ar",pcm:"ar",hmc:"ar",rvc:"ar",wcl:"ar",rwc:"ar",bcu:"ar",ske:"ar",tdm:"ar",bsq:"lg",ulp:"lg",hsq:"lg",llc:"lg",rdl:"lg",add:"lg",scm:"lg",lpc:"lg",sht:"gl",gkm:"gl",abd:"gl",sp:"co",dbg:"co",pal:"co"};
 const GN={sh:["Shoulders","Épaules"],ch:["Chest","Pectoraux"],bk:["Back","Dos"],ar:["Arms","Bras"],lg:["Legs","Jambes"],gl:["Glutes","Fessiers"],co:["Core","Abdos/gainage"]};
 
 // ===== Variety: each workout is a list of slots (movement pattern + role); the exercise in each slot is drawn =====
@@ -4247,7 +4265,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-18d";
+const VER="2026-12-18r";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
