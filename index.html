@@ -1254,10 +1254,15 @@ function rqSug(id,c,wk,m=mNow(id),light=cur()?.back){
 // place of an accessory of the same muscle (reps around its reference) and gets full rests (+30 s, 120 to 180 s); what then
 // no longer fits is trimmed like the rest, Ermite exercises last
 const rqOn=id=>!!D().pf.erm&&!!rqState(id);
+// v2026-12-18d — a reference only takes the place of an exercise of the same movement (found by Astra on 18/12 in his backup:
+// a hammer-curl reference took the triceps slot, biceps and triceps being both "ar", so ~5 triceps sets a week became curls).
+// Same movement: the slot's own list allows it, or both share a main muscle (level 3 in the muscle map) within the same group.
+const rqMain=id=>Object.keys(mzOf(id)).filter(z=>mzOf(id)[z]===3);
+const rqSame=(id,sl,cur)=>(PAT[sl[0]]||[]).includes(id)||(GR[cur]===GR[id]&&rqMain(cur).some(z=>rqMain(id).includes(z)));
 function rqFit(w,ex){if(!D().pf.erm)return;
   const ids=[...new Set(rqKeys().map(rqId))].filter(id=>eligible(id,id)&&rqOn(id)).sort((a,b)=>rqState(a).done-rqState(b).done);
   for(const id of ids){if(ex.some(e=>e[0]===id))continue;
-    const k=ex.map((e,i)=>i).reverse().find(i=>{const sl=slotOf(w,ex[i][7]??i);return sl&&!D().sub[w+(ex[i][7]??i)]&&sl[1]==="a"&&GR[ex[i][0]]===GR[id]&&!ex[i][8]&&!ids.includes(ex[i][0])});
+    const k=ex.map((e,i)=>i).reverse().find(i=>{const sl=slotOf(w,ex[i][7]??i);return sl&&!D().sub[w+(ex[i][7]??i)]&&sl[1]==="a"&&rqSame(id,sl,ex[i][0])&&!ex[i][8]&&!ids.includes(ex[i][0])});
     if(k==null)continue;const rr=Math.min(18,Math.max(5,rqRef(rqKey(id)).r));ex[k][0]=id;ex[k][2]=Math.max(5,rr-2);ex[k][3]=Math.min(20,rr+2);ex[k].length=Math.min(ex[k].length,8)} // reps around the reference's
   for(const e of ex)if(rqOn(e[0]))e[4]=Math.min(180,Math.max(120,(+e[4]||0)+30))} // strength comes back with full rests
 const rqLeft=q=>q.b?Math.max(1,Math.ceil(Math.log(q.R/q.b.v)/Math.log(1.035))):null;
@@ -4242,7 +4247,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-16d";
+const VER="2026-12-18d";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
