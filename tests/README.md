@@ -1,5 +1,10 @@
 # DUOFIT automated tests
 
+Rest-budget regression checks (v2026-12-19a):
+
+- `node --test tests/rest-budget.test.cjs`: manual/automatic rest agreement, remaining time, 192 partial equal/unequal supersets against a chronological model, orphan pairs, pause/reload, pace adjustment and removed sets. Fictitious data only.
+- `node tests/rest-budget.js`: actual rest buttons and labels in guided/list views, FR/EN, light/dark, 320 px, pause/reload/resume and automatic validation. Runs in Chromium and WebKit iPhone 16 Plus in CI.
+
 Browser suites (Playwright, iPhone emulation) simulate iPhone Safari strictly (see `iosinit.js`):
 - typing only fires `input` events — `change` never reaches text fields (iOS does not blur a field when a button is tapped);
 - native `alert`/`confirm` are blocked and recorded (the app must not use them).
