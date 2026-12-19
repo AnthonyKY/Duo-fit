@@ -39,7 +39,7 @@ const S3=(w,...r)=>r.map(x=>[w,x]);
 // ===== 1. data
 const data=await E(()=>{const bad=[],ids=Object.keys(E);
   const want={ch:m=>Math.max(m.pu||0,m.pm||0,m.pb||0)>=2,bk:m=>(m.la||0)>=2||(m.tm||0)>=2,sh:m=>[m.da,m.dl,m.dp].includes(3),
-    lg:m=>['qu','ha','ad','ca'].some(z=>m[z]===3),gl:m=>m.gl===3||m.gm===3,co:m=>m.ab===3||m.ob===3,ar:m=>m.bi===3||m.tr===3};
+    lg:m=>['qu','ha','ad','ca'].some(z=>m[z]===3),gl:m=>m.gl===3||m.gm===3,co:m=>m.ab===3||m.ob===3,ar:m=>m.bi===3||m.tr===3||m.fa===3}; // v2026-12-18c: forearm exercises are arm exercises
   for(const id of ids){const raw=MZ[id];if(!raw){bad.push(id+': no map');continue}
     for(const part of raw.split(' '))if(!/^[a-z]{2}[123]$/.test(part)||!MZN[part.slice(0,2)])bad.push(id+': '+part);
     const m=mzOf(id);if(!Object.values(m).includes(3))bad.push(id+': no main muscle');if(GR[id]&&want[GR[id]]&&!want[GR[id]](m))bad.push(id+': not coherent with group '+GR[id])}

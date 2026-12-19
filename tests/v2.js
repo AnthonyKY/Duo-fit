@@ -50,7 +50,8 @@ ok('B. Mild discomfort: 55 → 45 kg (−10 %, rounded down to a 5 kg step)',awa
 ok('F. List mode is the default (all exercise cards shown, guided only on request)',(await p.locator('#v .c h2').count())>=6&&!(await p.isVisible('.gd')));
 await tap(p.locator('.modeb button',{hasText:'Mode guidé'}));tx=await txt();
 // ===== F. Guided mode is the default =====
-ok('F. Guided mode on request: exercise 1/6 · set 1/3 shown big',tx.includes('Exercice 1/6')&&tx.includes('Série 1/3')&&await p.isVisible('.gd .gx'));
+// v2026-12-18e: his A has 7 exercises (+ seated leg curl, 2 sets: his second hamstring exposure of the week)
+ok('F. Guided mode on request: exercise 1/7 · set 1/3 shown big',tx.includes('Exercice 1/7')&&tx.includes('Série 1/3')&&await p.isVisible('.gd .gx'));
 // ===== C. Warm-up =====
 ok('C. Warm-up from 45 kg: 25 × 8 · 30 × 4 · 40 × 2',tx.includes('25 kg × 8')&&tx.includes('30 kg × 4')&&tx.includes('40 kg × 2'),(tx.match(/Échauffement.{0,80}/)||[''])[0]);
 await tap(p.locator('.chip').first());ok('C. Warm-up chip ticks',await E(()=>cur().wu[0]===true));
@@ -67,9 +68,9 @@ tx=await txt();ok('F. Valider logs 45 × 11, starts rest, moves to set 2/3',awai
 ok('F. Set 2 weight pre-filled 45',await p.inputValue('#w0_1')==='45');
 await typ(p.locator('#r0_1'),'10');await tap(p.locator('button',{hasText:'Valider la série'}));
 await typ(p.locator('#r0_2'),'9');await tap(p.locator('button',{hasText:'Valider la série'}));
-ok('F. After 3 sets → exercise 2/6',(await txt()).includes('Exercice 2/6'));
+ok('F. After 3 sets → exercise 2/7',(await txt()).includes('Exercice 2/7'));
 // jump via plan list, toggle full plan and back
-await tap(p.locator('.pli').nth(3));ok('F. Tap a plan row jumps to that exercise',(await txt()).includes('Exercice 4/6'));
+await tap(p.locator('.pli').nth(3));ok('F. Tap a plan row jumps to that exercise',(await txt()).includes('Exercice 4/7'));
 await tap(p.locator('.modeb button',{hasText:'Liste'}));ok('F. List mode shows every exercise card',(await p.locator('#v .c h2').count())>=6);
 await tap(p.locator('.modeb button',{hasText:'Mode guidé'}));ok('F. Back to guided',await p.isVisible('.gd'));
 // ===== G. Adapt on the spot =====
