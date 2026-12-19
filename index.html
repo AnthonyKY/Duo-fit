@@ -1099,7 +1099,10 @@ function beginRest(seconds){
   c.rest={totalMs,remainingMs:totalMs,end:c.pausedAt==null?now+totalMs:null,withSession:c.pausedAt!=null};
   if(c.xr&&c.xt?.[c.xr]?.at!=null){c.rest.rk=c.xr;c.rest.rs0=now} // the exercise whose clock stops during this rest
 }
-function manualRest(index){const c=cur();if(!c)return;beginRest(cx()[index][4]);c.rest.nx=restNext(index);save();renderRest()}
+// Manual and automatic rests (and their labels) use the same live superset state.
+function setRest(i){const c=cur(),e=cx()[i];if(!c||!e)return 0;
+  return e[8]===1&&(ssOf(i)!==i+1||!c.ex[i+1]?.some(s=>!s.ok))?(e[9]||e[4]):e[4]}
+function manualRest(index){const c=cur();if(!c)return;beginRest(setRest(index));c.rest.nx=restNext(index);save();renderRest()}
 // what the end of a rest announces, decided when the rest starts (after exercise i): another set of the same exercise,
 // the partner of a superset, the next exercise (named), the cardio, or the end
 function restNext(i){const c=cur(),left=k=>k>=0&&!!c.ex[k]?.some(s=>!s.ok),p=ssOf(i),pos=curPos();
@@ -1448,9 +1451,7 @@ function done(i,j){
     Object.assign(s,value,{ok:1});
     const next=sets[j+1];if(next&&!next.ok&&!next.touchedR&&!next.touchedW&&setMachine(i,next)===setMachine(i,s))next.w=s.w;
     {const k=xkey(i);if(xDoneK(k)){if(c.xr===k)xStop();c.xf=c.xf||{};c.xf[k]=1;c.lc=k;U.lcx=0}}
-    // first exercise of a superset whose partner has no set left: its own rest, not the 15-s transition (v2026-12-18e)
-    const pl=cx(),solo=entry[8]===1&&pl[i+1]?.[8]===2&&!(c.ex[i+1]||[]).some(x=>!x.ok);
-    beginRest(solo?(entry[9]||entry[4]):entry[4]);c.rest.nx=restNext(i);
+    beginRest(setRest(i));c.rest.nx=restNext(i);
   }
   save();go();
 }
@@ -2583,13 +2584,22 @@ function busy(i){const c=cur();if(!c)return;const pl=ensurePl();if(i>=pl.length-
   const name=nm(sid(i)),order=pl.map((_,k)=>k);order.splice(i,1);order.push(i);
   if(i<2)c.wu=[];c.pl=fixPairs(order.map(k=>pl[k]));const ex={};order.forEach((k,n)=>{ex[n]=c.ex[k]});c.ex=ex;holdFollow(c,ha);
   U.gi=null;U.open=-1;U.sw=null;U.ss=null;U.note=null;save();go();notice(t("busyDone")(name))}
+// Budget only unvalidated sets, without changing the saved plan. A completed partner leaves a solo exercise.
+// For pairs still running, retain the original set indices: after A2 but before B2, B2 comes before A3.
+function remainingParts(){const c=cur(),pl=cx(),transitions=new Map();
+  const remaining=pl.flatMap((e,i)=>{const a=c.ex[i]||[],n=a.filter(s=>!s.ok).length;if(!n)return[];
+    const r=[...e];r[0]=sid(i);r[1]=n;
+    const partner=ssOf(i);if(e[8]&&(partner<0||!c.ex[partner]?.some(s=>!s.ok))){if(e[8]===1)r[4]=e[9]||e[4];r.length=8}
+    if(e[8]===1&&pl[i+1]?.[8]===2){const last=(c.ex[i+1]||[]).findLastIndex(s=>!s.ok);
+      transitions.set(r,a.filter((s,j)=>!s.ok&&j<=last).length)}
+    return[r]});
+  return budgetParts(fixPairs(remaining),0,0,transitions)}
 function remMin(){const c=cur(),pl=cx();
   if(c.snapshot){
-    const remaining=pl.flatMap((e,i)=>{const n=c.ex[i].filter(s=>!s.ok).length;if(!n)return[];const r=[...e];r[0]=sid(i);r[1]=n;return[r]});
     const w=c.wd,worked=Object.values(c.ex).some(a=>a.some(s=>s.ok));
     const warm=(w&&!worked?Math.max(0,(w.x?0:(w.ok?.[0]?0:w.gm)+w.d.filter((_,i)=>!w.ok?.[i+(w.gm>0?1:0)]).length)+(w.ramp||0)):0)
       +pl.reduce((a,e,i)=>a+(c.ex[i].some(s=>s.ok)?0:apprOf(c.wk,e)),0); // approach set of the hip thrust, until it starts
-    return est(remaining,c.cmok?0:(num(c.cmv)||c.cm),warm)+(c.rest?restRemaining(c.rest)/60000:0);
+    return remainingParts().total/60+(c.cmok?0:(num(c.cmv)||c.cm)||0)+warm+(c.rest?restRemaining(c.rest)/60000:0);
   }
   let s=0;pl.forEach((e,i)=>{const un=c.ex[i].filter(x=>!x.ok).length;if(un)s+=(un*(40+e[4])+(c.ex[i].some(x=>x.ok)?0:90))/60});if(c.cm&&!c.cmok)s+=c.cm;return s}
 function timeLeft(N){const c=cur();if(!c)return;ensurePl();U.tl=false;
@@ -2624,12 +2634,7 @@ function remainingEstimate(){
   for(const key of completed){seconds+=xMs(key)/1000;planned+=xPlan(key)}
   if(!planned)return {minutes:Math.ceil(base),timed:false};
   // Scale remaining sets and their rests only. Walking, warm-up and cardio keep their own budgets.
-  const remaining=cx().flatMap((e,i)=>{
-    const count=c.ex[i].filter(s=>!s.ok).length;
-    if(!count)return [];
-    const row=[...e];row[0]=sid(i);row[1]=count;return [row]
-  });
-  const part=budgetParts(remaining,0,0),pace=Math.max(.65,Math.min(1.6,seconds/planned));
+  const part=remainingParts(),pace=Math.max(.65,Math.min(1.6,seconds/planned));
   return {minutes:Math.ceil(Math.max(0,base+(pace-1)*(part.work+part.rest)/60)),timed:true}
 }
 function tlPanel(){const estimate=remainingEstimate();
@@ -2697,7 +2702,7 @@ function guidedWorkout(){
     main=`<div class="c gd"><div class=mu>${t("exN")} ${i+1}/${plan.length} · ${t("series")} ${j+1}/${c.ex[i].length}${s.add?" · "+t("setX"):""}</div>${c.xt?`<div class=xline>${xChip(i)}</div>`:""}
     <h2 class=gx>${nm(id)}</h2>${isMachEx(id)?mLine(i,sm):""}
     ${seriesReference(id,sm,prev,ps)}${motionBtn(id,sm)}
-    <div class=mu>${e[2]}–${e[3]}${isT(id)?" s":" reps"} · RIR ${e[5]} · <button class=rest-link onclick="manualRest(${i})">${t("rest")} ${e[4]} s</button></div>
+    <div class=mu>${e[2]}–${e[3]}${isT(id)?" s":" reps"} · RIR ${e[5]} · <button class=rest-link onclick="manualRest(${i})">${t("rest")} ${setRest(i)} s</button></div>
     ${ssLine(i)}<div class=tip-text>${g.t}</div>
     ${noteLine(id)}${j===0?`<div id="ramp-${i}">${wuHtml(i)}</div>`:""}
     <div class=stp><span class=sl>${bw?t("opt"):t("load")}</span><button aria-label="− ${t("load")}" onclick="stp(${i},${j},'w',-1)">−</button><input id="w${i}_${j}" type=text inputmode=decimal autocomplete=off aria-label="${t("load")}" placeholder="${bw?"0":"kg"}" value="${escapeHtml(s.w===0&&bw?"":s.w)}" oninput="setv(${i},${j},'w',this.value)"><button aria-label="+ ${t("load")}" onclick="stp(${i},${j},'w',1)">+</button></div>
@@ -2868,7 +2873,7 @@ function exerciseCard(entry,i){
   }).join("");
   return `<div class=c><div class=r><h2 style="flex:3">${nm(id)}</h2><button class=hb onclick="U.open=U.open===${i}?-1:${i};go()">${t("guide")}</button>${canSwap?`<button class=hb aria-label="${t("swap")} · ${nm(id)}" onclick="U.sw=U.sw===${i}?null:${i};go()">⇄</button>`:""}<button class=hb aria-label="${t("busyB")} · ${nm(id)}" onclick="busy(${i})">⏭</button><button class=hb aria-label="${t("rstB")} · ${nm(id)}" title="${t("rstB")}" onclick="resetEx(${i})">↺</button></div>
     ${bkLine(id)}${ssButton(i)?`<div class="r tools">${ssButton(i)}</div>`:""}${U.ss===i?ssPanel(i):""}${isMachEx(id)?mLine(i):""}${motionBtn(id)}
-    ${c.xt?`<div class=xline>${xChip(i)}</div>`:""}<div class=mu>${entry[1]}×${entry[2]}–${entry[3]}${isT(id)?" s":""} · <button class=rest-link aria-label="${t("startRest")} · ${entry[4]} s" onclick="manualRest(${i})">${t("rest")} ${entry[4]} s</button> · RIR ${entry[5]}</div>
+    ${c.xt?`<div class=xline>${xChip(i)}</div>`:""}<div class=mu>${entry[1]}×${entry[2]}–${entry[3]}${isT(id)?" s":""} · <button class=rest-link aria-label="${t("startRest")} · ${setRest(i)} s" onclick="manualRest(${i})">${t("rest")} ${setRest(i)} s</button> · RIR ${entry[5]}</div>
     ${ssLine(i)}<div class=mu>${t("last")}: ${previous?fd(previous.date)+" — "+setsOn(previous,id,mNow(id)).map(s=>fs(id,s)).join(", "):"—"}</div>
     <div class=tip-text>${sug(id,entry,c.wk).t}</div>${U.sw===i?swapPanel(i):""}${U.open===i?card(id,1):""}${noteLine(id)}<div id="ramp-${i}">${wuHtml(i)}</div>${rows}<div class="r tools" data-sets="${i}">${setBtns(i)}</div>${compCard(i)}${holdPanel(i)}${exCoach(i)}${(entry[7]??0)>=200&&cx().length>1&&!c.ex[i].some(s=>s.ok||s.touchedR||s.touchedW)?`<button class="hb rmx" onclick="removeEx(${i})">🗑 ${t("remB")}</button>`:""}</div>`;
 }
@@ -4004,13 +4009,13 @@ function setSeconds(e){
   const seconds=isT(e[0])?e[3]:Math.max(35,3*e[3]);
   return seconds*(BOTH_SIDES.has(e[0])?2:1);
 }
-function budgetParts(ex,cm,wm){
+function budgetParts(ex,cm,wm,transitions){
   let work=0,rest=0,move=0;
   ex.forEach((e,i)=>{
     work+=e[1]*setSeconds(e);
     // superset, first exercise: after each set, straight to the partner (e[4] = transition), no separate station change;
     // its sets beyond the partner's (pair of unequal length) come once the partner is done, each after its own rest (e[9])
-    if(e[8]===1){const p=ex[i+1],k=p?.[8]===2?Math.min(e[1],p[1]):e[1];rest+=k*e[4]+(e[1]-k)*(e[9]||e[4]);return}
+    if(e[8]===1){const p=ex[i+1],k=transitions?.get(e)??(p?.[8]===2?Math.min(e[1],p[1]):e[1]);rest+=k*e[4]+(e[1]-k)*(e[9]||e[4]);return}
     rest+=(e[1]-1)*e[4];
     // Changing stations and recovery after the last set overlap.
     move+=Math.max(60,e[4]);
@@ -4534,7 +4539,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-18e";
+const VER="2026-12-19a";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
