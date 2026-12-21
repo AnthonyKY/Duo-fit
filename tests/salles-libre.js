@@ -4,7 +4,8 @@
 // running (outdoors or treadmill) in a free workout with minutes planned, then minutes done and km (optional); a free
 // workout's warm-up: the one proposed, his own (cardio, minutes, mobility) or none. Made-up data only.
 // 1. per gym: without settings everything is as in v2026-12-19a; with them, only that gym changes (equipment, absent
-//    exercises, loads capped); "Pas dans ma salle" and the library go to the gym chosen; the editor; deleting a gym; load checks
+//    exercises, loads capped); "Pas dans ma salle" and the library go to the gym chosen; the editor; deleting a gym; load checks;
+//    a session the gym capped is no reference where heavier weights exist
 // 2. running in a free workout: rows, duration, running only, before/after the exercises, finish checks, history, repeat
 // 3. a free workout's warm-up: proposed = as before, his own, none (the ramp-up sets stay); the jogs are never drawn
 // 4. going back: v2026-12-19a and the rollback copy v2026-12-18r open this version's data and keep it, then forward again
@@ -74,6 +75,29 @@ const SETUP=()=>{S.p='M';S.lg='fr';const d=D();d.logs=[];d.cur=null;Object.assig
  const lib=await E(p,()=>{const d=D();d.gym='g2';tgNo('clr','lib');const a=[...(d.gq?.g2?.no||[])],b=[...d.pf.no];tgNo('clr','lib');const c=[...(d.gq?.g2?.no||[])];return{a,b,c}});
  ok(tag+'1e. Bibliothèque : « Pas dans ma salle » puis « Autoriser » sur la salle choisie, l\'exclusion du profil ne bouge pas',lib.a.includes('clr')&&!lib.b.includes('clr')&&!lib.c.includes('clr'),JSON.stringify(lib));
  ok(tag+'1. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// 1h. a session where the gym capped the load is no reference where heavier weights exist (found 21/12 while looking at
+// holidays: one hotel session at 15 kg brought the home suggestion from 26 kg down to 15 kg). Through the app: start, finish
+{const p=await open();await E(p,SETUP);
+ const S4=w=>JSON.stringify([{w,r:12},{w,r:12},{w,r:12},{w,r:12}]);
+ const prep=(db,w)=>E(p,([db,w])=>{const d=D(),sets=JSON.parse(w);d.gq={g2:{gear:['DB','C'],db}};d.logs=[{pr:[],date:Date.now()-10*864e5,wk:'U',dur:50,ex:{idp:sets},note:'',...workoutTotals({idp:sets}),tg:{}}];
+   U.tab='today';openFree();U.free.rows=[];freeAdd('idp');const e=freePlan().ex.find(x=>x[0]==='idp');d.gym='g1';const home=sug('idp',e,freePlan().wk).w;
+   d.gym='g2';begin(freePlan().wk);if(U.chk)start(U.chk,0);const c=cur(),hotel=c.ex[0][0].w;c.ex[0].forEach(x=>{x.w=+x.w||hotel;x.r=12;x.ok=1;x.touchedR=true});save();fin();return{home,hotel}},[db,w]);
+ const after=()=>E(p,()=>{const d=D(),l=d.logs.at(-1);U.tab='today';openFree();U.free.rows=[];freeAdd('idp');const e=freePlan().ex.find(x=>x[0]==='idp'),wk=freePlan().wk,o={cp:l.cp||null,n:d.logs.length,still:!!cur()};
+   d.gym='g1';o.home=sug('idp',e,wk).w;o.last=(last('idp',0,wk)?.ex.idp||[]).map(x=>x.w).join(',');d.gym='g2';o.hotel=sug('idp',e,wk).w;delete d.gym;o.none=sug('idp',e,wk).w;d.gym='g1';U.free=null;return o});
+ const a0=await prep(15,S4(24));await accept(p);const a=await after();
+ ok(tag+'1h. Hôtel à 15 kg max : séance terminée et marquée « plafonnée à 15 kg » pour cet exercice',a0.hotel===15&&!a.still&&a.n===2&&a.cp?.idp===15,JSON.stringify([a0,a]));
+ ok(tag+'1h. Retour dans la salle habituelle : la charge repart de la séance d\'avant (au-dessus de 24 kg), pas des 15 kg de l\'hôtel ; « Dernière fois » = 24 kg',a.home===a0.home&&a.home>24&&a.last==='24,24,24,24',JSON.stringify([a0,a]));
+ ok(tag+'1h. Sans salle choisie : pareil ; de nouveau à l\'hôtel : 15 kg',a.none===a.home&&a.hotel===15,JSON.stringify(a));
+ // a cap that did not limit (dumbbells up to 30 kg): the session counts everywhere, as before
+ const b0=await prep(30,S4(24));await accept(p);const b=await after();
+ ok(tag+'1h. Plafond qui ne limite pas (30 kg, charge 26 kg) : séance non marquée, elle compte aussi dans l\'autre salle',b0.hotel===a0.home&&!b.cp&&b.last&&b.last.split(',').every(x=>+x===b0.hotel)&&b.home>b0.hotel,JSON.stringify([b0,b]));
+ // checks on load: only known exercises and loads from 0 to 500 kg
+ const ld=await E(p,()=>{const d=D();d.logs.at(-1).cp={idp:15,zzz:5,bbp:'x',dbr:-3};save();const raw=JSON.parse(localStorage.getItem('duofit'));raw.d.M.logs.at(-1).cp={idp:15,zzz:5,bbp:'x',dbr:-3};
+   localStorage.setItem('duofit',JSON.stringify(raw));return 1});await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const ld2=await E(p,()=>JSON.stringify(D().logs.at(-1).cp));
+ ok(tag+'1h. Au chargement : marque gardée pour un exercice connu, valeurs invalides retirées',ld2==='{"idp":15}',ld2);
+ ok(tag+'1h. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // 1f. the editor (Profil → Machines → Salles → 🏋️ Matériel), FR and EN, 320 px
 for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await E(p,lang=>{S.lg=lang;D().gq={g2:{no:['fpl']}};U.tab='set';save();go()},lang);
@@ -170,16 +194,16 @@ for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await
 // B. a running-only free workout in progress: the older versions do not know a workout without exercises; they refuse the
 //    data without touching it (their message), and once the run is finished here they open it again
 {const p=await open();await E(p,SETUP);
- await E(p,async()=>{const d=D();d.gq={g2:{gear:['DB','C'],db:15,no:['fpl']}};U.tab='today';openFree();U.free.rows=[];freeAdd('idp');freeAddCa('ro');begin(freePlan().wk);if(U.chk)start(U.chk,0);
-   caSet(0,'min','25');caOk(0);cx().forEach((e,i)=>cur().ex[i].forEach(x=>{x.w=20;x.r=10;x.ok=1;x.touchedR=true}));save();fin()});
+ await E(p,async()=>{const d=D();d.gq={g2:{gear:['DB','C'],db:15,no:['fpl']}};d.gym='g2';U.tab='today';openFree();U.free.rows=[];freeAdd('idp');freeAddCa('ro');begin(freePlan().wk);if(U.chk)start(U.chk,0);
+   caSet(0,'min','25');caOk(0);cx().forEach((e,i)=>cur().ex[i].forEach(x=>{x.w=15;x.r=10;x.ok=1;x.touchedR=true}));save();fin()});
  await accept(p);await p.reload();await p.waitForFunction(()=>typeof go==='function');await E(p,()=>save()); // as this version keeps it
  const mine=await E(p,()=>localStorage.getItem('duofit')),m=JSON.parse(mine);
  for(const ver of ['19a','18r']){serve=ver;await p.reload();await p.waitForTimeout(800);
    const r=await E(p,()=>{const ill=/illisible|could not be read/i.test(document.body.innerText);if(ill)return{VER,ill};const raw0=localStorage.getItem('duofit');
      U.tab='hist';go();S.d.M.note2=1;delete S.d.M.note2;save();const o2=JSON.parse(localStorage.getItem('duofit'));
-     return{VER,ill,gq:JSON.stringify(o2.d.M.gq),ca:JSON.stringify(o2.d.M.logs.at(-1).ca),logs:o2.d.M.logs.length}});
-   ok(tag+`4A. v${ver==='19a'?'2026-12-19a':'2026-12-18r (copie de retour)'} : ouvre ces données sans message d\'erreur et garde, en enregistrant, le matériel des salles et la course`,
-     !r.ill&&r.gq===JSON.stringify(m.d.M.gq)&&r.ca===JSON.stringify(m.d.M.logs.at(-1).ca)&&r.logs===m.d.M.logs.length,JSON.stringify(r))}
+     return{VER,ill,gq:JSON.stringify(o2.d.M.gq),ca:JSON.stringify(o2.d.M.logs.at(-1).ca),cp:JSON.stringify(o2.d.M.logs.at(-1).cp),logs:o2.d.M.logs.length}});
+   ok(tag+`4A. v${ver==='19a'?'2026-12-19a':'2026-12-18r (copie de retour)'} : ouvre ces données sans message d\'erreur et garde, en enregistrant, le matériel des salles, la course et la marque « charge plafonnée »`,
+     !r.ill&&r.gq===JSON.stringify(m.d.M.gq)&&r.ca===JSON.stringify(m.d.M.logs.at(-1).ca)&&m.d.M.logs.at(-1).cp?.idp===15&&r.cp===JSON.stringify(m.d.M.logs.at(-1).cp)&&r.logs===m.d.M.logs.length,JSON.stringify(r))}
  serve=null;await p.reload();await p.waitForFunction(()=>typeof go==='function');
  await E(p,()=>{U.tab='today';openFree();U.free.rows=[];freeAddCa('rt');begin(freePlan().wk);if(U.chk)start(U.chk,0);caSet(0,'min','12');save()});
  const run=await E(p,()=>localStorage.getItem('duofit'));
