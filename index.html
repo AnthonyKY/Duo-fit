@@ -727,7 +727,7 @@ Object.assign(L.fr,{
   mNoneYet:"Aucune machine pour l'instant : ajoute-la depuis l'exercice, pendant la séance.",gT:"Salle",gCur:"actuelle",gNoneYet:"Aucune salle enregistrée.",gAdd:"Ajouter une salle",gAdded:"Salle ajoutée.",
   gSet:x=>`Salle : ${x}. Les machines de cette salle sont reprises.`,geoHereB:x=>`Je suis ici : enregistrer la position de ${x}`,geoHereS:"Je suis ici : enregistrer sa position",geoSaved:x=>`📍 Position de ${x} enregistrée sur ce téléphone : la salle sera reconnue à l'ouverture de l'appli.`,geoWait:"📍 Lecture de la position…",geoDenied:"📍 Localisation refusée : reconnaissance des salles désactivée. Choisis ta salle avec 📍 ; « Je suis ici » la réactive.",geoFail:"📍 Position introuvable pour l'instant : réessaie près de l'entrée ou d'une fenêtre.",geoWeak:a=>`📍 Signal trop imprécis (± ${a} m) : réessaie près de l'entrée.`,geoSet:x=>`📍 Salle reconnue : ${x}. Ses machines sont reprises.`,geoAsk:"Dans quelle salle es-tu ?",geoOther:"Aucune de celles-ci",geoNew:"Nouvelle salle ici ? Donne-lui un nom : elle sera reconnue la prochaine fois.",geoCreate:"Créer",geoNot:"Pas de salle ici",geoNoOk:"📍 Noté : la question ne reviendra plus à cet endroit. Ta salle choisie ne change pas.",geoFull:"20 salles au maximum.",geoAuto:"Reconnaître ma salle à l'ouverture de l'appli (position lue une fois, jamais envoyée)",geoPosOk:"📍 Position enregistrée",geoForgetB:"Oublier la position",mEditB:"Modifier",mDelB:"Supprimer",mUsed:n=>`utilisée dans ${n} séance${n>1?"s":""}`,
   mConv:x=>`Une seule courbe, toutes salles : les autres machines sont converties en équivalent « ${x} » (ta machine habituelle), points creux. Indicatif : l'écart entre deux machines est la médiane des 3 paires de séances les plus proches (moins de 6 semaines), au besoin en passant par une autre machine ; fatigue, répétitions ou progrès entre-temps peuvent le fausser. Touche une machine pour sa courbe exacte.`,
-  mNoConv:x=>`Pas encore comparable : ${x} (fais-la à moins de 6 semaines d'une séance sur ta machine habituelle).`,
+  mNoConv:x=>`Pas encore comparable : ${x} (fais-la à moins de 6 semaines d'une séance sur ta machine habituelle ou sur une machine déjà comparée).`,
   mAsNoW:"Machine à contrepoids : renseigne ton poids dans Profil pour la suivre sur la courbe.",
   mOldEx:"⚠️ Compatibilité : les machines et salles sont relues par les anciennes versions de l'appli. Mais les tractions et dips assistés sont de nouveaux exercices : une séance qui en contient, même A/B/C, n'est lisible que par cette version ou une plus récente.",
   mAll:"Toutes (≈ indicatif)",mOne:x=>`Courbe exacte de « ${x} ». Chaque machine a sa courbe ; « Toutes » les rapproche à titre indicatif.`,capOutN:n=>`${n} séance${n>1?"s":""} où la salle limitait la charge (charge max) : non tracée${n>1?"s":""}, elle${n>1?"s":""} ne montre${n>1?"nt":""} pas ta force.`,
@@ -816,7 +816,7 @@ Object.assign(L.en,{
   mNoneYet:"No machine yet: add it from the exercise, during the workout.",gT:"Gym",gCur:"current",gNoneYet:"No gym saved.",gAdd:"Add a gym",gAdded:"Gym added.",
   gSet:x=>`Gym: ${x}. This gym's machines are used.`,geoHereB:x=>`I'm here: save ${x}'s position`,geoHereS:"I'm here: save its position",geoSaved:x=>`📍 ${x}'s position saved on this phone: the gym will be recognised when the app opens.`,geoWait:"📍 Reading your position…",geoDenied:"📍 Location refused: gym recognition switched off. Pick your gym with 📍; \"I'm here\" turns it back on.",geoFail:"📍 Couldn't get your position: try near the entrance or a window.",geoWeak:a=>`📍 Signal too imprecise (± ${a} m): try near the entrance.`,geoSet:x=>`📍 Gym recognised: ${x}. Its machines are used.`,geoAsk:"Which gym are you in?",geoOther:"None of these",geoNew:"New gym here? Name it: it will be recognised next time.",geoCreate:"Create",geoNot:"Not a gym",geoNoOk:"📍 Noted: you won't be asked again at this place. Your chosen gym doesn't change.",geoFull:"20 gyms at most.",geoAuto:"Recognise my gym when the app opens (position read once, never sent)",geoPosOk:"📍 Position saved",geoForgetB:"Forget position",mEditB:"Edit",mDelB:"Delete",mUsed:n=>`used in ${n} workout${n>1?"s":""}`,
   mConv:x=>`One curve, every gym: the other machines are converted to "${x}" equivalent (your usual machine), hollow points. Indicative: the gap between two machines is the median of the 3 closest pairs of workouts (less than 6 weeks apart), through another machine if needed; fatigue, reps or progress in between can bias it. Tap a machine for its exact curve.`,
-  mNoConv:x=>`Not comparable yet: ${x} (use it within 6 weeks of a workout on your usual machine).`,
+  mNoConv:x=>`Not comparable yet: ${x} (use it within 6 weeks of a workout on your usual machine or on a machine already compared).`,
   mAsNoW:"Counterweight machine: enter your weight in Profile to follow it on the curve.",
   mOldEx:"⚠️ Compatibility: machines and gyms are read by older versions of the app. But assisted pull-ups and dips are new exercises: a workout holding one, even A/B/C, can only be read by this version or a newer one.",
   mAll:"All (≈ indicative)",mOne:x=>`Exact curve of "${x}". Each machine has its own curve; "All" brings them together as an estimate.`,capOutN:n=>`${n} workout${n>1?"s":""} where the gym limited the load (heaviest weight): not drawn, ${n>1?"they do":"it does"} not show your strength.`,
@@ -1575,7 +1575,10 @@ const noHere=id=>{const q=gqNow();return Array.isArray(q?.no)&&q.no.includes(id)
 // a set of an exercise done where the gym capped its load (log.cp[id] = that cap) is no reference where heavier weights
 // exist (another gym, no gym chosen, a higher cap): the next load there comes from the sessions before (found 21/12: one
 // hotel session at 15 kg brought the home suggestion from 26 kg down to 15 kg). Where the cap is the same or lower, it counts
-const capOut=(l,id)=>{const v=isRecord(l?.cp)?l.cp[id]:null;if(!Number.isFinite(v))return false;const c=capOf(id);return c==null||v<c};
+// capAll: while finishing a workout, the reference "where heavier weights exist" is read without any capped session (capRef)
+let capAll=false;
+const capOut=(l,id)=>{const v=isRecord(l?.cp)?l.cp[id]:null;if(!Number.isFinite(v))return false;if(capAll)return true;const c=capOf(id);return c==null||v<c};
+const capRef=(id,e,wk,m,light)=>{capAll=true;try{return+sugRaw(id,e,wk,m,light).w||0}finally{capAll=false}};
 const capOf=id=>{const q=gqNow(),k=E[id]?.[4];if(!q)return null;const v=k==="DB"?q.db:k==="BB"||k==="EZ"?q.bb:null;return Number.isFinite(v)&&v>0?v:null};
 const machOk=(m,id)=>typeof m==="string"&&known(machs(),m)&&machs()[m].ex===id;
 // A gym id is a pending first machine. Previewing or abandoning a workout never creates it.
@@ -2569,7 +2572,12 @@ function gqMmHtml(g){const others=gyms().filter(x=>x.id!==g),src=gyms().filter(x
   if(src.length)return`<p class=lb>${t("gqMmT")}</p><p class=mu>${escapeHtml(t("gqMmTgt")(src.map(x=>x.n).join(", ")))}</p>`;
   const b=(v,l)=>`<button class="${(v||g)===cur0?"on":""}" aria-pressed="${(v||g)===cur0}" data-gqmm="${v}" onclick="gqMM('${g}','${v}')">${escapeHtml(l)}</button>`;
   return`<p class=lb>${t("gqMmT")}</p><div class="sg gqmm">${b("",t("gqMmOwn"))}${others.filter(x=>!gqOf(x.id)?.mm).map(x=>b(x.id,t("gqMmOf")(x.n))).join("")}</div><p class=mu>${t("gqMmX")}</p>`}
-function gqMM(g,v){if(gyms().some(x=>gqOf(x.id)?.mm===g))return;gqEdit(g,q=>{if(v&&v!==g&&gyms().some(x=>x.id===v)&&!gqOf(v)?.mm)q.mm=v;else delete q.mm})}
+function gqMM(g,v){if(gyms().some(x=>gqOf(x.id)?.mm===g))return;const d=D();
+  gqEdit(g,q=>{if(v&&v!==g&&gyms().some(x=>x.id===v)&&!gqOf(v)?.mm){q.mm=v;
+    // the machine choices made at this gym before (its machines, the unnamed history bound here) fill the shared gym's empty
+    // ones, so that sharing loses nothing; nothing is removed, and this gym's own come back if it stops sharing
+    if(isRecord(d.lm))for(const [k,m] of Object.entries(d.lm)){const i=k.indexOf("|"),id=k.slice(i+1);if(k.slice(0,i)===g&&id&&!known(d.lm,v+"|"+id))d.lm[v+"|"+id]=m}}
+  else delete q.mm})}
 function gqEdit(g,f){const d=D();if(!gyms().some(x=>x.id===g))return;d.gq=isRecord(d.gq)?d.gq:{};const q=isRecord(d.gq[g])?d.gq[g]:{};f(q);
   if(Array.isArray(q.no)&&!q.no.length)delete q.no;if(Object.keys(q).length)d.gq[g]=q;else delete d.gq[g];if(!Object.keys(d.gq).length)delete d.gq;save();go()}
 function gqOwn(g,on){gqEdit(g,q=>{if(on)q.gear=[...D().pf.gear];else delete q.gear})}
@@ -2918,10 +2926,16 @@ function fin(){
     // next time's target: from the sets on the machine the exercise ended on
     const fin1=id=>{const fm=xm[id].at(-1);return ex[id].filter((_,k)=>xm[id][k]===fm)};
     const nxs={};for(const id of Object.keys(ex)){const o=nextOf(id,fin1(id),ents[id],c.back,xm[id].at(-1));if(o)nxs[id]={w:o.w,r:o.r,k:o.k,n:o.n,lo:o.lo,hi:o.hi}}
-    // v2026-12-21a — an exercise the gym capped (the load wanted was above its heaviest weight, or he used that heaviest weight):
-    // marked with the cap, so that this session is no reference where heavier weights exist (capOut)
+    // v2026-12-21a — an exercise the gym's equipment really limited is marked with the cap (log.cp), so that this workout is no
+    // reference where heavier weights exist (capOut). Rule revised after Astra's audit (21/12): using the heaviest weight is
+    // not enough — a hard workout at it, inside the range, when no more was wanted, stays a valid reference. Limited means:
+    //  A. the load wanted without any capped workout (capRef: the reference where heavier weights exist) is above the cap
+    //     — the hotel at 15 kg while 26 kg was due: every workout there, the first and the next ones;
+    //  B. or he used the heaviest weight and still did more reps than the top of the range: too light to stay in it.
+    // A load typed above the cap means the cap is wrong: not marked
     const cps={};for(const id of Object.keys(ex)){const cap=capOf(id),e=ents[id];if(cap==null)continue;const dn=fin1(id).filter(s=>+s.r>0&&!s.add);if(!dn.length)continue;
-      const top=Math.max(...dn.map(s=>+s.w||0));if(top>cap+1e-9)continue;const ref=e?+sugRaw(id,e,c.wk,xm[id].at(-1),c.back).w||0:0;if(top>=cap-1e-9||ref>cap)cps[id]=cap}
+      const top=Math.max(...dn.map(s=>+s.w||0));if(top>cap+1e-9)continue;const ref=e?capRef(id,e,c.wk,xm[id].at(-1),c.back):0;
+      const over=!!e&&dn.some(s=>+s.w>=cap-1e-9&&+s.r>+e[3]);if(ref>cap+1e-9||over)cps[id]=cap}
     const log={pr:prs,date:end,wk:c.wk,...(c.free?{free:1}:{}),dur:Math.round(durSec/60),durSec,ex,note:c.note,...totals,tg,nx:nxs,...(Object.keys(cps).length?{cp:cps}:{})};
     {const mc={},ms={};for(const id of Object.keys(ex)){const a=xm[id],fm=a.at(-1);if(fm)mc[id]=fm;if(a.some(m=>m!==fm))ms[id]=a}if(Object.keys(mc).length)log.mc=mc;if(Object.keys(ms).length)log.ms=ms;
       // counterweight: the body weight of the day is kept with the workout (a later change of weight rewrites nothing)
