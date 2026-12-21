@@ -20,9 +20,9 @@ const server=http.createServer((req,res)=>{const route=new URL(req.url,'http://x
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+base;
 const b=await BR.launch(),dev=BR.dev(BR.device||'iPhone 16 Plus'),tag=`[${BR.device||'iPhone 16 Plus'}] `;
 const MON=new Date(2026,11,21,10,0).getTime();
-async function open({ver=null,lang='fr',width=null}={}){serve=ver;const ctx=await b.newContext({...dev,...(width?{viewport:{width,height:800}}:{}),locale:lang==='fr'?'fr-FR':'en-GB',timezoneId:'Europe/Paris',serviceWorkers:'block'});
+async function open({ver=null,lang='fr',width=null,time=MON}={}){serve=ver;const ctx=await b.newContext({...dev,...(width?{viewport:{width,height:800}}:{}),locale:lang==='fr'?'fr-FR':'en-GB',timezoneId:'Europe/Paris',serviceWorkers:'block'});
   await ctx.addInitScript(IOS);const p=await ctx.newPage();p.setDefaultTimeout(15000);p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
-  await p.clock.install({time:MON});await p.clock.pauseAt(MON+1000);await p.goto(url);await p.waitForFunction(()=>typeof go==='function');p.ctx=ctx;return p}
+  await p.clock.install({time});await p.clock.pauseAt(time+1000);await p.goto(url);await p.waitForFunction(()=>typeof go==='function');p.ctx=ctx;return p}
 const E=(p,f,a)=>p.evaluate(f,a);
 const SETUP=lang=>{S.p='M';S.lg=lang||'fr';const d=D();d.logs=[];d.cur=null;d.hd=[];delete d.vac;Object.assign(d.pf,{lvl:'adv',time:60,goal:'gain',back:false,var:'fix',split:'ulu',erm:false});save()};
 const day=n=>`Date.now()-${n}*864e5`;
@@ -63,6 +63,13 @@ for(const lang of ['fr','en']){const p=await open({lang,width:320});await E(p,SE
  ok(tag+'A. Biceps ≈ 3 (bras : 6 séries réparties entre curl et triceps)',/^≈ 3 séries/.test(r.bi.trim()),r.bi);
  ok(tag+'A. Progrès → séries par groupe : « ≈ 6 » pour pectoraux et bras, et l\'explication',/Pectoraux.{0,20}≈ 6/.test(r.prg)&&/Bras.{0,20}≈ 6/.test(r.prg)&&r.prg.includes('séries estimées'),r.prg);
  ok(tag+'A. Sans détail : comme avant, séries inconnues non comptées',/séries inconnues, non comptées/.test(r.pu2)&&!/Hors appli/.test(r.pu2),r.pu2);
+ // the estimate is read only by the sets per muscle: recovery, the programme of the week and the Progress tiles are the same
+ // with or without the details (asked by Astra, 21/12)
+ const nl=await E(p,()=>{const d=D(),now=Date.now(),mk=oq=>({pr:[],date:now-2*864e5,wk:'U',ex:{},off:1,mg:['ch','ar'],dur:45,note:'',tg:{},nx:{},...workoutTotals({}),...(oq?{oq}:{})}),
+   look=()=>{const rc=mzRecovery(),W=priWeek();U.tab='prg';go();const tiles=[...document.querySelectorAll('#v .tl')].map(x=>x.textContent).join('|');
+     return JSON.stringify({rc:Object.keys(rc).sort().map(k=>[k,typeof rc[k]==='function'?String(rc[k]('pu')).replace(/<[^>]+>/g,''):rc[k]]),plans:W.ws.map(w=>W.plans[w].ex),tiles})};
+   d.logs=[mk(null)];save();const a=look();d.logs=[mk({x:4,s:3,r:10})];save();const b=look();d.logs=[];save();return{same:a===b,len:a.length,tiles:JSON.parse(a).tiles}});
+ ok(tag+'A. Avec ou sans détail : récupération, programme de la semaine et tuiles de Progrès identiques (l\'estimation ne sert qu\'aux séries par muscle)',nl.same&&nl.len>100&&nl.tiles.split('|').length>=3,JSON.stringify(nl));
  // load checks
  await E(p,()=>{const raw=JSON.parse(localStorage.getItem('duofit')),now=Date.now();raw.d.M.logs=[
    {pr:[],date:now-864e5,wk:'U',ex:{},off:1,mg:['ch'],dur:0,note:'',tg:{},nx:{},sets:0,vol:0,oq:{x:4,s:'3',r:0}},
@@ -102,9 +109,9 @@ for(const lang of ['fr','en']){const p=await open({lang,width:320});await E(p,SE
   ok(tag+'B. Plus de 92 jours : refusé ; Supprimer retire la période',n2===1&&dl===null,JSON.stringify({n2,dl}));
   // the calorie advice: paused until 14 days after holidays touching its 2 weeks of weigh-ins, then back
   const ad=await E(p,()=>{const d=D();Object.assign(d.pf,{age:35,h:180,w:80,goal:'loss'});d.hd=[];const now=Date.now();for(let i=0;i<14;i++)d.hd.push({d:isoDay(now-i*864e5),w:80+(i<7?1:0)});
-    d.vac=[{a:isoDay(now-12*864e5),b:isoDay(now-6*864e5)}];save();const a=advice(nut());U.tab='set';go();const txt=document.getElementById('v').textContent;
-    d.vac=[{a:isoDay(now-40*864e5),b:isoDay(now-20*864e5)}];const b2=advice(nut());return{hold:a.hold?isoDay(a.hold):null,d:a.d,txt:/Congés récents : conseil en pause jusqu'au/.test(txt),apply:/Appliquer/.test(txt),d2:b2.d,h2:b2.hold||0}});
-  ok(tag+'B. Conseil calories : en pause jusqu\'à 14 jours après les congés (dit, pas de bouton Appliquer), puis de retour',ad.hold==='2026-12-29'&&ad.d===0&&ad.txt&&!ad.apply&&ad.d2!==0&&ad.h2===0,JSON.stringify(ad));
+    d.vac=[{a:isoDay(now-12*864e5),b:isoDay(now-6*864e5)}];save();const a=advice(nut());U.tab='set';go();const txt=document.getElementById('v').textContent,shown=fd(a.hold);
+    d.vac=[{a:isoDay(now-40*864e5),b:isoDay(now-20*864e5)}];const b2=advice(nut());return{hold:a.hold?isoDay(a.hold):null,d:a.d,txt:/Congés : conseil en pause, il reprend le 29 déc\. à 0 h/.test(txt)&&txt.includes('il reprend le '+shown+' à 0 h'),apply:/Appliquer/.test(txt),d2:b2.d,h2:b2.hold||0}});
+  ok(tag+'B. Conseil calories : en pause, reprise le 14e jour après la fin des congés (date affichée = date calculée, pas de bouton Appliquer), puis de retour',ad.hold==='2026-12-29'&&ad.d===0&&ad.txt&&!ad.apply&&ad.d2!==0&&ad.h2===0,JSON.stringify(ad));
   // load checks
   await E(p,()=>{const raw=JSON.parse(localStorage.getItem('duofit'));raw.d.M.vac=[{a:'2026-12-20',b:'2026-12-24'},{a:'2026-02-30',b:'2026-03-02'},{a:'2026-08-10',b:'2026-08-01'},{a:'2026-01-01',b:'2026-12-31'},{a:'2026-07-01',b:'2026-07-10'},{a:'2026-12-20',b:'2026-12-24'},'x'];localStorage.setItem('duofit',JSON.stringify(raw))});
   await p.reload();await p.waitForFunction(()=>typeof go==='function');
@@ -112,6 +119,35 @@ for(const lang of ['fr','en']){const p=await open({lang,width:320});await E(p,SE
   ok(tag+'B. Au chargement : vraies dates, début avant fin, 92 jours au plus, sans doublon, triées',lv==='[{"a":"2026-07-01","b":"2026-07-10"},{"a":"2026-12-20","b":"2026-12-24"}]',lv);
  }
  ok(tag+`B. ${lang} — Aucune erreur de page`,!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// B2. the pause and its date, one bound (asked by Astra, 21/12). Defined: from the first day of the holidays until 00:00, local
+// time, on the 14th day after the last one; the text shows that same time. Holidays ending on 30 November → back on
+// 14 December at 0:00. Just before, at the bound, just after; Astra's reproduction (14 December, 10:00); a summer-time change
+{const T=(y,m,d,h=0,mi=0,se=0,ms=0)=>new Date(y,m,d,h,mi,se,ms).getTime();
+ const p=await open({time:T(2026,11,13,23,59,59,999)-1000});await E(p,SETUP);
+ const look=()=>E(p,()=>{const d=D(),n=nut(),a=advice(n);U.tab='set';go();const v=document.getElementById('v').textContent;
+   return{now:Date.now(),hold:vacHold(),ah:a.hold||0,d:a.d,shown:a.hold?fd(a.hold):'',txt:(v.match(/🏖[^(]*/)||[''])[0].trim(),apply:/Appliquer/.test(v),from:isoDay(Date.now()-13*864e5)}});
+ await E(p,()=>{const d=D();Object.assign(d.pf,{age:35,h:180,w:80,goal:'loss'});d.hd=[];const now=Date.now();for(let i=0;i<28;i++)d.hd.push({d:isoDay(now-i*864e5),w:80+(i<7?1:0)});
+   d.vac=[{a:'2026-11-20',b:'2026-11-30'}];save()});
+ const b4=await look();
+ await p.clock.setFixedTime(T(2026,11,14));const at=await look();
+ await p.clock.setFixedTime(T(2026,11,14,0,0,0,1));const af=await look();
+ await p.clock.setFixedTime(T(2026,11,14,10));const rp=await look();
+ ok(tag+'B2. Le 13 déc. à 23 h 59 min 59,999 s : en pause, reprise calculée = 14 déc. à 0 h, et le texte affiche cette même date',
+   b4.now===T(2026,11,13,23,59,59,999)&&b4.hold===T(2026,11,14)&&b4.ah===b4.hold&&b4.d===0&&b4.shown==='14 déc.'&&b4.txt.includes('il reprend le 14 déc. à 0 h')&&!b4.apply,JSON.stringify(b4));
+ ok(tag+'B2. Le 14 déc. à 0 h pile (la borne) : conseil de retour ; ses 14 jours de pesées commencent le 1er déc., après les congés',at.hold===0&&at.ah===0&&!at.txt&&at.d!==0&&at.from==='2026-12-01',JSON.stringify(at));
+ ok(tag+'B2. Juste après (0 h + 1 ms) et à 10 h (reproduction d\'Astra) : conseil de retour',af.hold===0&&af.d!==0&&rp.hold===0&&rp.d!==0&&!rp.txt,JSON.stringify({af,rp}));
+ const st=await E(p,([a,b,c,dd])=>{const d=D(),o={};
+   // holidays not started yet: no pause; started today: pause
+   d.vac=[{a:'2026-12-20',b:'2026-12-27'}];o.fut=vacHold(new Date(2026,11,19,23,59).getTime());o.day1=vacHold(new Date(2026,11,20,0,0).getTime())===new Date(2027,0,10).getTime();
+   // summer time (29 March 2026 in Paris) inside the pause: back on 3 April at 0:00 local time
+   d.vac=[{a:'2026-03-14',b:'2026-03-20'}];o.dst=[vacHold(a)===b,vacHold(b),vacHold(c)];o.len=(b-new Date(2026,2,20).getTime())/36e5;
+   // two periods: the later end wins
+   d.vac=[{a:'2026-11-01',b:'2026-11-08'},{a:'2026-11-20',b:'2026-11-30'}];o.two=vacHold(dd)===new Date(2026,11,14).getTime();d.vac=[];return o},[T(2026,3,2,23,59,59,999),T(2026,3,3),T(2026,3,3,0,0,0,1),T(2026,10,25)]);
+ ok(tag+'B2. Congés pas encore commencés : pas de pause ; premier jour : pause jusqu\'au 14e jour après la fin',st.fut===0&&st.day1,JSON.stringify(st));
+ ok(tag+'B2. Passage à l\'heure d\'été pendant la pause : reprise le 3 avril à 0 h heure locale (juste avant : pause ; à la borne et après : non)',st.dst[0]&&st.dst[1]===0&&st.dst[2]===0&&st.len===14*24-1,JSON.stringify(st));
+ ok(tag+'B2. Deux périodes : la fin la plus tardive décide',st.two,JSON.stringify(st));
+ ok(tag+'B2. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // ===================================================================== C. going back to v2026-12-19a or the rollback copy
 {const p=await open();await E(p,SETUP);
