@@ -5,6 +5,9 @@
 //    without a workout does not break the streak; the calorie advice waits 14 days after them.
 // C. going back: v2026-12-19a and the rollback copy v2026-12-18r open these data and keep them when they save.
 // Made-up data only.
+// The times this test computes (new Date(y, m, d, h…)) must be in the page's time zone (timezoneId below), whatever the zone of
+// the machine running it: the CI runs in UTC (found 21/12: the bound tests were one hour off there, right where run locally)
+process.env.TZ='Europe/Paris';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFileSync}=require('node:child_process');
 const BR=require('./browser.js');const IOS=require('./iosinit.js');
 const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
