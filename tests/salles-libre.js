@@ -5,7 +5,7 @@
 // workout's warm-up: the one proposed, his own (cardio, minutes, mobility) or none. Made-up data only.
 // 1. per gym: without settings everything is as in v2026-12-19a; with them, only that gym changes (equipment, absent
 //    exercises, loads capped); "Pas dans ma salle" and the library go to the gym chosen; the editor; deleting a gym; load checks;
-//    a session the gym capped is no reference where heavier weights exist
+//    a session the gym capped is no reference where heavier weights exist; clubs sharing machines; one strength curve
 // 2. running in a free workout: rows, duration, running only, before/after the exercises, finish checks, history, repeat
 // 3. a free workout's warm-up: proposed = as before, his own, none (the ramp-up sets stay); the jogs are never drawn
 // 4. going back: v2026-12-19a and the rollback copy v2026-12-18r open this version's data and keep it, then forward again
@@ -98,6 +98,50 @@ const SETUP=()=>{S.p='M';S.lg='fr';const d=D();d.logs=[];d.cur=null;Object.assig
  const ld2=await E(p,()=>JSON.stringify(D().logs.at(-1).cp));
  ok(tag+'1h. Au chargement : marque gardée pour un exercice connu, valeurs invalides retirées',ld2==='{"idp":15}',ld2);
  ok(tag+'1h. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// 1i. clubs of one chain (asked by Anthony on 21/12): a gym can use another gym's machines — usual machine, loads, new machines
+{const p=await open();await E(p,SETUP);
+ const r=await E(p,()=>{const d=D(),o={};d.mach={m1:{ex:'lp',n:'Presse',g:'g1',set:'',inc:null,as:0}};d.lm={'g1|lp':'m1'};
+   const S3=[{w:100,r:10},{w:100,r:10},{w:100,r:10}];d.logs=[{pr:[],date:Date.now()-5*864e5,wk:'L',dur:50,ex:{lp:S3},mc:{lp:'m1'},note:'',...workoutTotals({lp:S3}),tg:{}}];
+   const e=['lp',3,8,12,120,2,5];d.gym='g1';o.a=[mDef('lp'),sug('lp',e,'L').w];d.gym='g2';o.own=[mDef('lp'),sug('lp',e,'L').w];
+   gqMM('g2','g1');o.mm=d.gq?.g2?.mm;o.shared=[mDef('lp'),sug('lp',e,'L').w];o.newG=quickInfo('hc').g;rememberM('hc','');o.key=Object.keys(d.lm).includes('g1|hc');
+   gqMM('g1','g2');o.chain=d.gq?.g1?.mm||null;o.eq=eligible('lp','lp');d.gym='g1';return o});
+ ok(tag+'1i. Sans réglage : la presse au Club B est une nouvelle machine (charge au ressenti)',r.own[0]==='g2'&&r.own[1]==='',JSON.stringify(r));
+ ok(tag+'1i. « Mêmes que Salle A » : au Club B, la presse de Salle A et sa charge (100 kg) ; une nouvelle machine y est rangée avec Salle A',r.mm==='g1'&&r.shared[0]==='m1'&&r.shared[1]===r.a[1]&&r.a[1]>=100&&r.newG==='g1'&&r.key,JSON.stringify(r));
+ ok(tag+'1i. Une salle dont les machines servent à une autre garde les siennes (pas de chaîne)',r.chain===null,JSON.stringify(r));
+ // the editor, 320 px: the choice, the summary line
+ await E(p,()=>{D().gq={};U.tab='set';U.gqe='g2';save();go()});const bt=p.locator('#gq-g2 button[data-gqmm="g1"]');await bt.scrollIntoViewIfNeeded();
+ const vis=await bt.isVisible();await bt.click();await p.waitForTimeout(200);
+ const ed=await E(p,()=>({mm:D().gq?.g2?.mm,on:document.querySelector('#gq-g2 button[data-gqmm="g1"]')?.getAttribute('aria-pressed'),line:document.getElementById('machc')?.textContent.includes('machines de Salle A'),
+   tgt:(U.gqe='g1',go(),document.getElementById('gq-g1')?.textContent.includes('servent aussi à : Salle hôtel')),wide:document.documentElement.scrollWidth<=document.documentElement.clientWidth}));
+ ok(tag+'1i. Éditeur : « Mêmes que Salle A » se choisit d\'un toucher, résumé « machines de Salle A », la salle source le dit, rien ne dépasse à 320 px',vis&&ed.mm==='g1'&&ed.on==='true'&&ed.line&&ed.tgt&&ed.wide,JSON.stringify(ed));
+ // load checks, deleting the source gym
+ await E(p,()=>{const raw=JSON.parse(localStorage.getItem('duofit'));raw.d.M.gyms.push({id:'g3',n:'Club C'});raw.d.M.gq={g1:{mm:'g1'},g2:{mm:'g3'},g3:{mm:'g2'},g9:{mm:'g1'},gx:{mm:'g9'}};localStorage.setItem('duofit',JSON.stringify(raw))});
+ await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const ld=await E(p,()=>{const a=JSON.stringify(D().gq||{});D().gq={g2:{mm:'g1',db:20}};gymDel('g1');return{a,b:JSON.stringify(D().gq||{})}});
+ ok(tag+'1i. Au chargement : vers elle-même, vers une salle inconnue ou en chaîne → retiré ; une seule des deux salles qui se pointent garde le lien',ld.a==='{"g3":{"mm":"g2"}}',ld.a);
+ ok(tag+'1i. Salle source supprimée : le lien disparaît, le reste du réglage reste',ld.b==='{"g2":{"db":20}}',ld.b);
+ ok(tag+'1i. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// 1j. one strength curve whatever the gym (asked by Anthony on 21/12): the other machines converted to the usual one, hollow,
+// through another machine if needed; workouts the gym capped left out of the curve and of the muscle trends
+{const p=await open();await E(p,SETUP);
+ const r=await E(p,()=>{const d=D(),o={},day=n=>Date.now()-n*864e5,lg=(n,m,w)=>({pr:[],date:day(n),wk:'L',dur:40,ex:{lp:[{w,r:10},{w,r:10}]},mc:{lp:m},note:'',...workoutTotals({lp:[{w,r:10},{w,r:10}]}),tg:{}});
+   d.mach={m1:{ex:'lp',n:'Presse A',g:'g1',set:'',inc:null,as:0},m2:{ex:'lp',n:'Presse B',g:'g2',set:'',inc:null,as:0},m3:{ex:'lp',n:'Presse C',g:'g2',set:'',inc:null,as:0}};d.lm={'g1|lp':'m1'};
+   // the same strength everywhere; the machines read 100 / 80 / 60 kg. C was never used within 6 weeks of A, only of B
+   d.logs=[lg(95,'m3',60),lg(80,'m3',60),lg(55,'m2',80),lg(30,'m2',80),lg(20,'m1',100),lg(10,'m1',100),lg(5,'m1',100)].sort((a,b)=>a.date-b.date);
+   U.per=0;U.ex='lp';U.exm=null;navigate('prg');const v=document.getElementById('v');o.on=v.querySelector('.mcv button.on')?.textContent;
+   const sc=()=>document.getElementById('strength-exercise').closest('.c'),hp=()=>{const ch=sc().querySelector('.ch');return ch?CH[+ch.dataset.i].hp:[]};
+   o.cv=sc().querySelectorAll('.ch circle.cv').length;o.txt=v.textContent;o.ys=hp().map(h=>Math.round(h.py*10)/10);
+   // capped hotel workouts of a free weight: not drawn, said; the muscle trend ignores them
+   const lg2=(n,w,cp)=>({pr:[],date:day(n),wk:'U',dur:40,ex:{idp:[{w,r:12},{w,r:12}]},note:'',...workoutTotals({idp:[{w,r:12},{w,r:12}]}),tg:{},...(cp?{cp:{idp:15}}:{})});
+   d.logs=[lg2(40,22),lg2(30,23),lg2(20,15,1),lg2(15,15,1),lg2(10,24),lg2(5,24)];U.ex='idp';navigate('prg');o.n2=hp().length;o.t2=document.getElementById('v').textContent;
+   o.tr=mzTrend('idp',d.logs);d.logs=[];return o});
+ ok(tag+'1j. Plusieurs machines : « Toutes » par défaut, une seule courbe',r.on==='Toutes (≈ indicatif)'&&/Une seule courbe, toutes salles/.test(r.txt),JSON.stringify({on:r.on}));
+ ok(tag+'1j. Machines B et C converties (points creux), C rattachée en passant par B : courbe plate pour une force constante',r.cv===4&&r.ys?.length===7&&new Set(r.ys).size===1&&!/Pas encore comparable/.test(r.txt),JSON.stringify({cv:r.cv,ys:r.ys}));
+ ok(tag+'1j. Séances plafonnées par la salle : non tracées et dit',r.n2===4&&/2 séances où la salle limitait la charge/.test(r.t2),JSON.stringify({n2:r.n2}));
+ ok(tag+'1j. Tendance par muscle : les séances plafonnées n\'y entrent pas (22 → 24 kg = hausse)',r.tr&&r.tr.pct>0&&r.tr.n===4,JSON.stringify(r.tr));
+ ok(tag+'1j. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // 1f. the editor (Profil → Machines → Salles → 🏋️ Matériel), FR and EN, 320 px
 for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await E(p,lang=>{S.lg=lang;D().gq={g2:{no:['fpl']}};U.tab='set';save();go()},lang);
@@ -194,7 +238,7 @@ for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await
 // B. a running-only free workout in progress: the older versions do not know a workout without exercises; they refuse the
 //    data without touching it (their message), and once the run is finished here they open it again
 {const p=await open();await E(p,SETUP);
- await E(p,async()=>{const d=D();d.gq={g2:{gear:['DB','C'],db:15,no:['fpl']}};d.gym='g2';U.tab='today';openFree();U.free.rows=[];freeAdd('idp');freeAddCa('ro');begin(freePlan().wk);if(U.chk)start(U.chk,0);
+ await E(p,async()=>{const d=D();d.gq={g2:{gear:['DB','C'],db:15,no:['fpl'],mm:'g1'}};d.gym='g2';U.tab='today';openFree();U.free.rows=[];freeAdd('idp');freeAddCa('ro');begin(freePlan().wk);if(U.chk)start(U.chk,0);
    caSet(0,'min','25');caOk(0);cx().forEach((e,i)=>cur().ex[i].forEach(x=>{x.w=15;x.r=10;x.ok=1;x.touchedR=true}));save();fin()});
  await accept(p);await p.reload();await p.waitForFunction(()=>typeof go==='function');await E(p,()=>save()); // as this version keeps it
  const mine=await E(p,()=>localStorage.getItem('duofit')),m=JSON.parse(mine);

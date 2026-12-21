@@ -103,7 +103,8 @@ ok(tag+'3. 32.5 kg on the Hammer is a record for the Hammer (even below the 40 k
 // ======================================================================= 4. Progress: one line per machine, one curve converted
 await E(()=>{U.ex='ms';navigate('prg')});let tp=await txt();
 ok(tag+'4. Records: one line per machine',tp.includes('Développé épaules machine · Machine non précisée')&&tp.includes('Développé épaules machine · Hammer'));
-ok(tag+'4. Two machines: one exact curve per machine by default, "Toutes (≈ indicatif)" on request',tp.includes('Courbe exacte')&&tp.includes('Toutes (≈ indicatif)'));
+// v2026-12-21a — changed on purpose (asked by Anthony on 21/12): one curve "Toutes (≈ indicatif)" by default, each machine's exact curve on request
+ok(tag+'4. Two machines: one curve "Toutes (≈ indicatif)" by default, each machine\'s exact curve on request',tp.includes('Une seule courbe, toutes salles')&&tp.includes('Toutes (≈ indicatif)')&&tp.includes('Hammer'));
 ok(tag+'4. Volume per muscle still counted together (both machines in the shoulder sets)',await E(()=>{const s=D().logs.reduce((a,l)=>a+(l.ex.ms?l.ex.ms.length:0),0);return s===9}));
 ok(tag+'4. Fits the screen',await fits());
 
@@ -201,11 +202,12 @@ ok(tag+'11.3 Progress line after the workout: "↑ −10 kg assistance"',pl.c===
 await E(()=>{const d=D();d.logs=d.logs.filter(l=>!l.ex.apu);const ex={apu:[{w:0,r:10},{w:0,r:10}]};d.logs.push({pr:[],date:Date.now()-864e5,wk:'B',dur:50,ex,note:'',...workoutTotals(ex),tg:{},nx:{},mc:{apu:'m3'}});save();U.ex='apu';navigate('prg')});
 tp=await txt();
 ok(tag+'11.4 Only "0 kg × 10" on the counterweight: listed in Progress and in the records',await E(()=>[...document.querySelectorAll('#v select option')].some(o=>o.value==='apu'))&&tp.includes('Traction assistée (machine) · Assist · assistance00'),tp.slice(tp.indexOf('Progrès par exercice'),tp.indexOf('Progrès par exercice')+200));
-// 6. one exact curve per machine by default; "Toutes" only as an indicative estimate; body weight of the day
+// 6. v2026-12-21a — changed on purpose (asked by Anthony on 21/12: "une seule courbe peu importe la salle"): "Toutes" (one
+// curve, the other machines converted, as an estimate) by default, each machine's exact curve one tap away; body weight of the day
 await E(()=>{U.ex='ms';U.exm=null;navigate('prg')});tp=await txt();
-ok(tag+'11.6 Two machines: one exact curve by default, the choice A / B / "Toutes (≈ indicatif)"',await p.locator('.mcv button').count()===3&&(await p.locator('.mcv button.on').textContent())!=='Toutes (≈ indicatif)'&&tp.includes('Courbe exacte'));
-await tap(p.locator('.mcv button',{hasText:'Toutes'}));
-ok(tag+'11.6 "Toutes": said to be indicative, with what can bias it',(await txt()).includes('Indicatif')&&(await txt()).includes('fatigue, répétitions ou progrès'));
+ok(tag+'11.6 Two machines: one curve "Toutes (≈ indicatif)" by default, said to be indicative with what can bias it, and the choice A / B',await p.locator('.mcv button').count()===3&&(await p.locator('.mcv button.on').textContent())==='Toutes (≈ indicatif)'&&tp.includes('Indicatif')&&tp.includes('fatigue, répétitions ou progrès'));
+await tap(p.locator('.mcv button').first());
+ok(tag+'11.6 One machine tapped: its exact curve',(await txt()).includes('Courbe exacte'));
 const bw=await E(()=>{const d=D();d.logs=d.logs.filter(l=>!l.ex.apu);const day=n=>isoDay(Date.now()-n*864e5);d.hd=[{d:day(30),w:90}];d.pf.w=70;
   const ex={apu:[{w:20,r:10}]};d.logs.push({pr:[],date:Date.now()-20*864e5,wk:'B',dur:50,ex,note:'',...workoutTotals(ex),tg:{},nx:{},mc:{apu:'m3'}});save();return{then:bwAt(Date.now()-20*864e5),now:bwAt(Date.now())}});
 ok(tag+'11.6 Counterweight curve: body weight of that day from the weight history (90), not today\'s profile value (70)',bw.then===90,JSON.stringify(bw));

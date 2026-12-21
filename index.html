@@ -317,7 +317,7 @@ function mzRecovery(){const fr=li(),now=Date.now(),f={},ready={},last={};
 // chosen on this screen; the trend = mean of the last 2 workouts vs the first 2 (≥ 3 workouts over ≥ 14 days).
 // Counterweights, timed holds, bodyweight movements (only extra load is known) and sets without load are left out.
 function mzTrend(id,L){if(isT(id)||isBW(id))return null;const byM={},now=Date.now();
-  for(const l of L)if(!l.off&&!l.back&&l.date<=now&&l.ex&&l.ex[id])for(const m of machsIn(l,id)){if(oneOff(m)||asOf(id,m))continue;const b=bestSet(rqWork(setsOn(l,id,m)));if(b)(byM[m]||=[]).push({x:l.date,v:b.v})}
+  for(const l of L)if(!l.off&&!l.back&&l.date<=now&&l.ex&&l.ex[id]&&!Number.isFinite(l.cp?.[id]))for(const m of machsIn(l,id)){if(oneOff(m)||asOf(id,m))continue;const b=bestSet(rqWork(setsOn(l,id,m)));if(b)(byM[m]||=[]).push({x:l.date,v:b.v})}
   const p=Object.values(byM).map(a=>a.sort((x,y)=>x.x-y.x))
     .filter(a=>a.length>=3&&a.at(-1).x-a[0].x>=14*864e5)
     .sort((a,b)=>b.length-a.length||b.at(-1).x-a.at(-1).x)[0];
@@ -520,7 +520,7 @@ Object.assign(L.en,{
   gqB:"Equipment",gqNoGear:"no equipment",gqDbS:w=>`dumbbells ≤ ${w} kg`,gqBbS:w=>`bar ≤ ${w} kg`,gqNoS:n=>`${n} absent`,
   gqX:"Only when this gym is chosen (📍). Your other gyms keep their own.",gqSame:"Same equipment as my profile",gqGearT:"Equipment in this gym",
   gqDb:"Heaviest dumbbell (kg, per dumbbell)",gqBb:"Heaviest barbell load (kg, bar included)",gqNoLim:"no limit",gqNoT:"Absent in this gym",
-  gqBack:"Put back",gqNoNone:"None. Use « Not in my gym » during a workout here.",gqGlob:n=>`${n} exercise(s) excluded in every gym (Settings → Variety).`,gqDone:"Done",gqBad:"Enter a load between 0.5 and 500 kg, or leave empty.",
+  gqBack:"Put back",gqNoNone:"None. Use « Not in my gym » during a workout here.",gqGlob:n=>`${n} exercise(s) excluded in every gym (Settings → Variety).`,gqMmT:"Machines",gqMmOwn:"Its own",gqMmOf:n=>`Same as ${n}`,gqMmX:"For clubs of one chain with the same machines: machines, their loads and settings are shared. Equipment, absent exercises and caps stay this gym's.",gqMmTgt:n=>`This gym's machines are also used at: ${n}.`,gqMmS:n=>`machines of ${n}`,gqDone:"Done",gqBad:"Enter a load between 0.5 and 500 kg, or leave empty.",
   pinT:"Pinned (always the same)",pinNone:"None. 📌 in ⇄ keeps an exercise in its place.",pinB:"Keep it every time",unpinB:"Back to rotation",
   pinN:n=>`${n} pinned: it stays in this place.`,unpinN:"Unpinned: this place rotates again.",
   timX:"The workout adapts to this time: warm-up length, sets, bonus exercises.",
@@ -600,7 +600,7 @@ Object.assign(L.fr,{
   gqB:"Matériel",gqNoGear:"aucun matériel",gqDbS:w=>`haltères ≤ ${w} kg`,gqBbS:w=>`barre ≤ ${w} kg`,gqNoS:n=>`${n} absent${n>1?"s":""}`,
   gqX:"Seulement quand cette salle est choisie (📍). Tes autres salles gardent leurs réglages.",gqSame:"Même matériel que mon profil",gqGearT:"Matériel de cette salle",
   gqDb:"Haltère le plus lourd (kg, par haltère)",gqBb:"Charge max sur la barre (kg, barre comprise)",gqNoLim:"pas de limite",gqNoT:"Absents dans cette salle",
-  gqBack:"Remettre",gqNoNone:"Aucun. Utilise « Pas dans ma salle » pendant une séance ici.",gqGlob:n=>`${n} exercice${n>1?"s":""} exclu${n>1?"s":""} dans toutes les salles (Réglages → Variété).`,gqDone:"Terminé",gqBad:"Entre une charge entre 0,5 et 500 kg, ou laisse vide.",
+  gqBack:"Remettre",gqNoNone:"Aucun. Utilise « Pas dans ma salle » pendant une séance ici.",gqGlob:n=>`${n} exercice${n>1?"s":""} exclu${n>1?"s":""} dans toutes les salles (Réglages → Variété).`,gqMmT:"Machines",gqMmOwn:"Les siennes",gqMmOf:n=>`Mêmes que ${n}`,gqMmX:"Pour les clubs d'une même chaîne aux machines identiques : machines, charges et réglages partagés. Le matériel, les exercices absents et les charges max restent ceux de cette salle.",gqMmTgt:n=>`Les machines de cette salle servent aussi à : ${n}.`,gqMmS:n=>`machines de ${n}`,gqDone:"Terminé",gqBad:"Entre une charge entre 0,5 et 500 kg, ou laisse vide.",
   pinT:"Épinglés (toujours le même)",pinNone:"Aucun. 📌 dans ⇄ garde un exercice à sa place.",pinB:"Garder à chaque fois",unpinB:"Reprendre la rotation",
   pinN:n=>`${n} épinglé : il reste à cette place.`,unpinN:"Désépinglé : cette place tourne à nouveau.",
   timX:"La séance s'adapte à ce temps : durée d'échauffement, nombre de séries, exercices bonus.",
@@ -726,11 +726,11 @@ Object.assign(L.fr,{
   mCard:"Machines et salles",mCardX:"Pour les exercices sur machine ou poulie : choisis la machine pendant la séance (🏷️). L'appli retient la dernière utilisée dans chaque salle.",
   mNoneYet:"Aucune machine pour l'instant : ajoute-la depuis l'exercice, pendant la séance.",gT:"Salle",gCur:"actuelle",gNoneYet:"Aucune salle enregistrée.",gAdd:"Ajouter une salle",gAdded:"Salle ajoutée.",
   gSet:x=>`Salle : ${x}. Les machines de cette salle sont reprises.`,geoHereB:x=>`Je suis ici : enregistrer la position de ${x}`,geoHereS:"Je suis ici : enregistrer sa position",geoSaved:x=>`📍 Position de ${x} enregistrée sur ce téléphone : la salle sera reconnue à l'ouverture de l'appli.`,geoWait:"📍 Lecture de la position…",geoDenied:"📍 Localisation refusée : reconnaissance des salles désactivée. Choisis ta salle avec 📍 ; « Je suis ici » la réactive.",geoFail:"📍 Position introuvable pour l'instant : réessaie près de l'entrée ou d'une fenêtre.",geoWeak:a=>`📍 Signal trop imprécis (± ${a} m) : réessaie près de l'entrée.`,geoSet:x=>`📍 Salle reconnue : ${x}. Ses machines sont reprises.`,geoAsk:"Dans quelle salle es-tu ?",geoOther:"Aucune de celles-ci",geoNew:"Nouvelle salle ici ? Donne-lui un nom : elle sera reconnue la prochaine fois.",geoCreate:"Créer",geoNot:"Pas de salle ici",geoNoOk:"📍 Noté : la question ne reviendra plus à cet endroit. Ta salle choisie ne change pas.",geoFull:"20 salles au maximum.",geoAuto:"Reconnaître ma salle à l'ouverture de l'appli (position lue une fois, jamais envoyée)",geoPosOk:"📍 Position enregistrée",geoForgetB:"Oublier la position",mEditB:"Modifier",mDelB:"Supprimer",mUsed:n=>`utilisée dans ${n} séance${n>1?"s":""}`,
-  mConv:x=>`Indicatif : en équivalent « ${x} » (ta machine habituelle). L'écart entre machines est estimé sur les deux séances les plus proches (moins de 6 semaines) ; fatigue, répétitions ou progrès entre-temps peuvent le fausser.`,
+  mConv:x=>`Une seule courbe, toutes salles : les autres machines sont converties en équivalent « ${x} » (ta machine habituelle), points creux. Indicatif : l'écart entre deux machines est la médiane des 3 paires de séances les plus proches (moins de 6 semaines), au besoin en passant par une autre machine ; fatigue, répétitions ou progrès entre-temps peuvent le fausser. Touche une machine pour sa courbe exacte.`,
   mNoConv:x=>`Pas encore comparable : ${x} (fais-la à moins de 6 semaines d'une séance sur ta machine habituelle).`,
   mAsNoW:"Machine à contrepoids : renseigne ton poids dans Profil pour la suivre sur la courbe.",
   mOldEx:"⚠️ Compatibilité : les machines et salles sont relues par les anciennes versions de l'appli. Mais les tractions et dips assistés sont de nouveaux exercices : une séance qui en contient, même A/B/C, n'est lisible que par cette version ou une plus récente.",
-  mAll:"Toutes (≈ indicatif)",mOne:x=>`Courbe exacte de « ${x} ». Chaque machine a sa courbe ; « Toutes » les rapproche à titre indicatif.`,
+  mAll:"Toutes (≈ indicatif)",mOne:x=>`Courbe exacte de « ${x} ». Chaque machine a sa courbe ; « Toutes » les rapproche à titre indicatif.`,capOutN:n=>`${n} séance${n>1?"s":""} où la salle limitait la charge (charge max) : non tracée${n>1?"s":""}, elle${n>1?"s":""} ne montre${n>1?"nt":""} pas ta force.`,
   mAsBw:"Contrepoids : charge déplacée = ton poids de corps le jour de la séance (enregistré avec la séance, sinon une pesée du mois précédent) − l'assistance. Le tonnage (kg) ne compte pas l'assistance.",
   mAsNoBw:n=>`${n} séance${n>1?"s":""} à contrepoids sans poids de corps connu ce jour-là : non tracée${n>1?"s":""} (aucun poids n'est inventé).`,
   s1m:(lo,hi,rir)=>`Nouvelle machine : trouve la charge pour ${lo}–${hi} reps en gardant ${rir} reps en réserve. Elle devient ta référence ici (pas de conversion devinée).`,
@@ -815,11 +815,11 @@ Object.assign(L.en,{
   mCard:"Machines and gyms",mCardX:"For machine and cable exercises: pick the machine during the workout (🏷️). The app remembers the last one used in each gym.",
   mNoneYet:"No machine yet: add it from the exercise, during the workout.",gT:"Gym",gCur:"current",gNoneYet:"No gym saved.",gAdd:"Add a gym",gAdded:"Gym added.",
   gSet:x=>`Gym: ${x}. This gym's machines are used.`,geoHereB:x=>`I'm here: save ${x}'s position`,geoHereS:"I'm here: save its position",geoSaved:x=>`📍 ${x}'s position saved on this phone: the gym will be recognised when the app opens.`,geoWait:"📍 Reading your position…",geoDenied:"📍 Location refused: gym recognition switched off. Pick your gym with 📍; \"I'm here\" turns it back on.",geoFail:"📍 Couldn't get your position: try near the entrance or a window.",geoWeak:a=>`📍 Signal too imprecise (± ${a} m): try near the entrance.`,geoSet:x=>`📍 Gym recognised: ${x}. Its machines are used.`,geoAsk:"Which gym are you in?",geoOther:"None of these",geoNew:"New gym here? Name it: it will be recognised next time.",geoCreate:"Create",geoNot:"Not a gym",geoNoOk:"📍 Noted: you won't be asked again at this place. Your chosen gym doesn't change.",geoFull:"20 gyms at most.",geoAuto:"Recognise my gym when the app opens (position read once, never sent)",geoPosOk:"📍 Position saved",geoForgetB:"Forget position",mEditB:"Edit",mDelB:"Delete",mUsed:n=>`used in ${n} workout${n>1?"s":""}`,
-  mConv:x=>`Indicative: in "${x}" equivalent (your usual machine). The gap between machines is estimated from the two closest workouts (less than 6 weeks apart); fatigue, reps or progress in between can bias it.`,
+  mConv:x=>`One curve, every gym: the other machines are converted to "${x}" equivalent (your usual machine), hollow points. Indicative: the gap between two machines is the median of the 3 closest pairs of workouts (less than 6 weeks apart), through another machine if needed; fatigue, reps or progress in between can bias it. Tap a machine for its exact curve.`,
   mNoConv:x=>`Not comparable yet: ${x} (use it within 6 weeks of a workout on your usual machine).`,
   mAsNoW:"Counterweight machine: enter your weight in Profile to follow it on the curve.",
   mOldEx:"⚠️ Compatibility: machines and gyms are read by older versions of the app. But assisted pull-ups and dips are new exercises: a workout holding one, even A/B/C, can only be read by this version or a newer one.",
-  mAll:"All (≈ indicative)",mOne:x=>`Exact curve of "${x}". Each machine has its own curve; "All" brings them together as an estimate.`,
+  mAll:"All (≈ indicative)",mOne:x=>`Exact curve of "${x}". Each machine has its own curve; "All" brings them together as an estimate.`,capOutN:n=>`${n} workout${n>1?"s":""} where the gym limited the load (heaviest weight): not drawn, ${n>1?"they do":"it does"} not show your strength.`,
   mAsBw:"Counterweight: load moved = your body weight on the day (saved with the workout, else a weigh-in of the month before) − the assistance. Tonnage (kg) leaves the assistance out.",
   mAsNoBw:n=>`${n} counterweight workout${n>1?"s":""} without a known body weight that day: not drawn (no weight is made up).`,
   s1m:(lo,hi,rir)=>`New machine: find the load for ${lo}–${hi} reps keeping ${rir} reps in reserve. It becomes your reference here (no guessed conversion).`,
@@ -859,7 +859,10 @@ function readState(raw){
       if(Array.isArray(q.gear))o.gear=GQ_GEAR.filter(k=>q.gear.includes(k));
       if(Array.isArray(q.no)){const no=[...new Set(q.no.filter(x=>typeof x==="string"&&known(E,x)))];if(no.length)o.no=no}
       for(const k of ["db","bb"])if(Number.isFinite(+q[k])&&+q[k]>0&&+q[k]<=500)o[k]=+q[k];
+      if(typeof q.mm==="string"&&q.mm!==g&&gids.has(q.mm))o.mm=q.mm;
       if(Object.keys(o).length)profile.gq[g]=o;else delete profile.gq[g]}
+      // machines shared with another gym: one level only (a gym whose machines serve others keeps its own)
+      for(const [g,q] of Object.entries(profile.gq))if(q.mm&&profile.gq[q.mm]?.mm){delete q.mm;if(!Object.keys(q).length)delete profile.gq[g]}
       if(!Object.keys(profile.gq).length)delete profile.gq}}
     if(profile.mach!=null){if(!isRecord(profile.mach))profile.mach={};for(const [m,x] of Object.entries(profile.mach)){
       if(!MID.test(m)||!isRecord(x)||!isMachEx(x.ex)||typeof x.n!=="string"||!x.n.trim()){delete profile.mach[m];continue}
@@ -1562,6 +1565,10 @@ const machs=()=>isRecord(D().mach)?D().mach:{},gyms=()=>Array.isArray(D().gyms)?
 // heaviest barbell load there (they cap the loads proposed). Without a setting, the profile's equipment applies, as before.
 const GQ_GEAR=["M","C","DB","SM","BB","EZ","KB"];
 const gqOf=g=>{const q=g&&isRecord(D().gq)?D().gq[g]:null;return isRecord(q)?q:null};
+// v2026-12-21a — clubs of one chain with the same machines: a gym can use another gym's machines (gq[g].mm): the usual machine,
+// the list, the new machines and their loads are that gym's; its equipment, absent exercises and caps stay its own
+const mGymOf=(d,g)=>{const q=typeof g==="string"&&isRecord(d?.gq)?d.gq[g]:null,t=isRecord(q)?q.mm:null;
+  return typeof t==="string"&&t!==g&&Array.isArray(d.gyms)&&d.gyms.some(x=>x.id===t)&&!(isRecord(d.gq[t])&&d.gq[t].mm)?t:g},mGym=g=>mGymOf(D(),g);
 const gqNow=()=>{const g=D().gym;return g&&gyms().some(x=>x.id===g)?gqOf(g):null};
 const gearNow=()=>{const q=gqNow();return Array.isArray(q?.gear)?q.gear:D().pf.gear};
 const noHere=id=>{const q=gqNow();return Array.isArray(q?.no)&&q.no.includes(id)};
@@ -1576,10 +1583,10 @@ const machOk=(m,id)=>typeof m==="string"&&known(machs(),m)&&machs()[m].ex===id;
 const oneOff=m=>m==="once"||m==="onceAs", pendingM=m=>typeof m==="string"&&GID.test(m);
 const mColors=["🔵","🟠","🟢","🟣","🩷","🟡"],mHueOK=h=>Number.isInteger(h)&&h>=0&&h<mColors.length;
 const mOf=(l,id)=>{const m=isRecord(l.mc)?l.mc[id]:null;return typeof m==="string"&&(MID.test(m)||oneOff(m))?m:""};
-const mKey=(id,g=D().gym)=>(g||"")+"|"+id;
+const mKey=(id,g=D().gym)=>(mGym(g)||"")+"|"+id;
 function mDef(id){
   if(!isMachEx(id))return"";
-  const d=D(),g=d.gym,m=d.lm?.[mKey(id)];
+  const d=D(),g=mGym(d.gym),m=d.lm?.[mKey(id)];
   if(m===""||machOk(m,id))return m;
   if(!g||!gyms().some(x=>x.id===g))return"";
   const local=Object.keys(machs()).filter(k=>machOk(k,id)&&machs()[k].g===g);
@@ -1604,7 +1611,7 @@ function unboundLegacy(d){const lm=isRecord(d.lm)?d.lm:{},bound=new Set(Object.k
     const ms=isRecord(l.ms)&&Array.isArray(l.ms[id])&&l.ms[id].length===a.length?l.ms[id]:null,m0=isRecord(l.mc)&&typeof l.mc[id]==="string"&&(MID.test(l.mc[id])||oneOff(l.mc[id]))?l.mc[id]:"";
     if(a.some((_,k)=>(ms?(ms[k]||""):m0)===""))out.add(id)}
   return out}
-function bindLegacy(d,g=d?.gym){if(!g||!Array.isArray(d.gyms)||!d.gyms.some(x=>x.id===g)||!Array.isArray(d.logs))return false;
+function bindLegacy(d,g=d?.gym){g=mGymOf(d,g);if(!g||!Array.isArray(d.gyms)||!d.gyms.some(x=>x.id===g)||!Array.isArray(d.logs))return false;
   if(d.cur){if(!deferredGym.has(d.cur))deferredGym.set(d.cur,g);return false}
   // an exercise already given a machine choice at any gym keeps it: the unnamed history is only bound where nothing was chosen
   const lm=isRecord(d.lm)?{...d.lm}:{};let ch=false;
@@ -1636,7 +1643,7 @@ function mLabel(m){
   const show=g&&(/^machine [0-9]+$/i.test(x.n)||Object.values(machs()).some(y=>y!==x&&y.ex===x.ex&&y.n===x.n));
   return mName(m)+(show?" · "+g:"")
 }
-function quickInfo(id,g=D().gym||null){
+function quickInfo(id,g=mGym(D().gym)||null){
   const names=new Set(Object.values(machs()).filter(x=>x.ex===id&&x.g===g).map(x=>x.n.toLowerCase()));
   let n=1;while(names.has("machine "+n))n++;
   return {ex:id,g,n:"Machine "+n,hue:(n-1)%mColors.length,set:"",inc:null,as:ASSIST.has(id)?1:0}
@@ -2358,7 +2365,7 @@ function mLine(i,m=mNow(sid(i))){
   return `<div class=mcl><button class="hb mcb" aria-expanded="${U.mcp===i}" onclick="U.mcp=U.mcp===${i}?null:${i};U.mca=0;go()">${mDot(x)||"🏷️ "}${escapeHtml(pendingM(m)?x.n+" · "+gymName(m):mLabel(m))}${x?.set?` <span class=mu>· ${escapeHtml(x.set)}</span>`:""}${asOf(id,m)?` <span class=mu>· ${t("mAsS")}</span>`:""} ▾</button></div>${U.mcp===i?mcPanel(i):""}`
 }
 function mChoices(i,move=false){
-  const id=sid(i),cm=mNow(id),usual=mDef(id),g=D().gym||null;
+  const id=sid(i),cm=mNow(id),usual=mDef(id),g=mGym(D().gym)||null;
   const list=Object.entries(machs()).filter(([m,x])=>x.ex===id&&(!move||cm!==m))
     .sort(([a,x],[b,y])=>(b===usual)-(a===usual)||(y.g===g)-(x.g===g)||x.n.localeCompare(y.n,S.lg,{numeric:true}));
   const row=(m,label,sub)=>`<button class="mcr${cm===m?" on":""}" aria-pressed="${cm===m}" onclick="mPick(${i},'${m}',${move})"><b>${escapeHtml(label)}</b>${sub?`<small class=mu>${escapeHtml(sub)}</small>`:""}</button>`;
@@ -2414,7 +2421,7 @@ function mQuick(i,move=false){
   mPick(i,newMachine(quickInfo(id)),move)
 }
 // add (or edit, from Profile) a machine: short name, optional gym, settings, load step, counterweight
-function mcForm(id,m){const d=D(),x=m?machs()[m]:null,gi=x?.inc||incGear(id),g0=x?x.g:d.gym;
+function mcForm(id,m){const d=D(),x=m?machs()[m]:null,gi=x?.inc||incGear(id),g0=x?x.g:mGym(d.gym);
   return`<div class=mcf data-m="${m||""}"><label>${t("mN")}<input id=mc-n maxlength=24 autocomplete=off placeholder="${t("mNph")}" value="${escapeHtml(x?.n||"")}"></label>
   <label>${t("mG")}<select id=mc-g onchange="$('mc-gw').hidden=this.value!=='+'"><option value="">${t("gNone")}</option>${gyms().map(g=>`<option value="${g.id}" ${g.id===g0?"selected":""}>${escapeHtml(g.n)}</option>`).join("")}<option value="+">${t("mGnew")}</option></select></label>
   <label id=mc-gw hidden>${t("mGn")}<input id=mc-gn maxlength=30 autocomplete=off></label>
@@ -2463,7 +2470,7 @@ function gymDel(g){const d=D();if(!gyms().some(x=>x.id===g))return;
     if(a.some(s=>setEntered(s)&&setMachine(i,s)===g))materialize(id,g);
     else if(cur().mc?.[id]===g)cur().mc[id]=""});
   d.gyms=gyms().filter(x=>x.id!==g);for(const x of Object.values(machs()))if(x.g===g)x.g=null;if(d.gym===g)delete d.gym;
-  if(isRecord(d.gq)){delete d.gq[g];if(!Object.keys(d.gq).length)delete d.gq}
+  if(isRecord(d.gq)){delete d.gq[g];for(const [k,q] of Object.entries(d.gq))if(q?.mm===g){delete q.mm;if(!Object.keys(q).length)delete d.gq[k]}if(!Object.keys(d.gq).length)delete d.gq}
   if(isRecord(d.lm))for(const k of Object.keys(d.lm))if(k.startsWith(g+"|")){
     // Removing a gym is not consent to transfer its old loads to the next gym.
     if(d.lm[k]==="")d.legacySkip={...d.legacySkip,[k.split("|")[1]]:1};
@@ -2547,7 +2554,7 @@ function machCard(){const d=D(),ms=Object.entries(machs()).sort((a,b)=>nm(a[1].e
 // v2026-12-21a — one gym's equipment: a short summary under its name, and its editor
 function gqLine(g){const q=gqOf(g);if(!q)return"";const k=li(),bits=[];
   if(Array.isArray(q.gear))bits.push(q.gear.map(x=>EQ[x][k]).join(", ")||t("gqNoGear"));
-  if(q.db)bits.push(t("gqDbS")(fw(q.db)));if(q.bb)bits.push(t("gqBbS")(fw(q.bb)));if(q.no?.length)bits.push(t("gqNoS")(q.no.length));
+  if(q.db)bits.push(t("gqDbS")(fw(q.db)));if(q.bb)bits.push(t("gqBbS")(fw(q.bb)));if(q.no?.length)bits.push(t("gqNoS")(q.no.length));if(mGym(g)!==g)bits.push(t("gqMmS")(gymName(mGym(g))));
   return`<p class="mu gql">${escapeHtml(bits.join(" · "))}</p>`}
 function gqForm(g){const q=gqOf(g)||{},k=li(),own=Array.isArray(q.gear),gear=own?q.gear:D().pf.gear,no=q.no||[],glob=(D().pf.no||[]).filter(x=>known(E,x));
   return`<div class="c gqf" id="gq-${g}"><p class=mu>${t("gqX")}</p>
@@ -2555,7 +2562,14 @@ function gqForm(g){const q=gqOf(g)||{},k=li(),own=Array.isArray(q.gear),gear=own
   <fieldset class=gear ${own?"":"disabled"}><legend>${t("gqGearT")}</legend>${GQ_GEAR.map(id=>`<label><input type=checkbox data-gq="${id}" ${gear.includes(id)?"checked":""} ${own?"":"disabled"} onchange="gqGear('${g}','${id}',this.checked)"> ${EQ[id][k]}</label>`).join("")}</fieldset>
   ${["db","bb"].map(f=>`<label class=fl>${t(f==="db"?"gqDb":"gqBb")}<input id="gq-${f}-${g}" type=text inputmode=decimal autocomplete=off placeholder="${t("gqNoLim")}" value="${q[f]!=null?String(q[f]).replace(".",k?",":"."):""}" aria-invalid="false" aria-describedby="gq-${f}-x-${g}" oninput="gqNum('${g}','${f}',this.value)"></label><small class=mu id="gq-${f}-x-${g}" role=status></small>`).join("")}
   <p class=lb>${t("gqNoT")}</p>${no.length?no.map(id=>`<div class="r mcrow"><span style="flex:1">${escapeHtml(nm(id))}</span><button class=hb style="flex:0 0 auto" onclick="gqUnNo('${g}','${id}')">${t("gqBack")}</button></div>`).join(""):`<p class=mu>${t("gqNoNone")}</p>`}
-  ${glob.length?`<p class=mu>${t("gqGlob")(glob.length)}</p>`:""}<button class=w onclick="U.gqe=null;go()">${t("gqDone")}</button></div>`}
+  ${glob.length?`<p class=mu>${t("gqGlob")(glob.length)}</p>`:""}${gqMmHtml(g)}<button class=w onclick="U.gqe=null;go()">${t("gqDone")}</button></div>`}
+// the machines of this gym: its own, or the same as another gym (clubs of one chain); a gym whose machines already serve
+// another one keeps its own
+function gqMmHtml(g){const others=gyms().filter(x=>x.id!==g),src=gyms().filter(x=>gqOf(x.id)?.mm===g);if(!others.length)return"";const cur0=mGym(g);
+  if(src.length)return`<p class=lb>${t("gqMmT")}</p><p class=mu>${escapeHtml(t("gqMmTgt")(src.map(x=>x.n).join(", ")))}</p>`;
+  const b=(v,l)=>`<button class="${(v||g)===cur0?"on":""}" aria-pressed="${(v||g)===cur0}" data-gqmm="${v}" onclick="gqMM('${g}','${v}')">${escapeHtml(l)}</button>`;
+  return`<p class=lb>${t("gqMmT")}</p><div class="sg gqmm">${b("",t("gqMmOwn"))}${others.filter(x=>!gqOf(x.id)?.mm).map(x=>b(x.id,t("gqMmOf")(x.n))).join("")}</div><p class=mu>${t("gqMmX")}</p>`}
+function gqMM(g,v){if(gyms().some(x=>gqOf(x.id)?.mm===g))return;gqEdit(g,q=>{if(v&&v!==g&&gyms().some(x=>x.id===v)&&!gqOf(v)?.mm)q.mm=v;else delete q.mm})}
 function gqEdit(g,f){const d=D();if(!gyms().some(x=>x.id===g))return;d.gq=isRecord(d.gq)?d.gq:{};const q=isRecord(d.gq[g])?d.gq[g]:{};f(q);
   if(Array.isArray(q.no)&&!q.no.length)delete q.no;if(Object.keys(q).length)d.gq[g]=q;else delete d.gq[g];if(!Object.keys(d.gq).length)delete d.gq;save();go()}
 function gqOwn(g,on){gqEdit(g,q=>{if(on)q.gear=[...D().pf.gear];else delete q.gear})}
@@ -3685,7 +3699,8 @@ g+=`<text x=${L} y=${H-6} class=axl>${fd(x0)}</text><text x=${W-R} y=${H-6} text
 const ln=a=>a.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join(""),main=o.ma||pts;
 let m=o.ma?pts.map(p=>`<circle cx=${X(p.x)} cy=${Y(p.y)} r=3 fill="var(--mu)" opacity=.55 />`).join(""):"";
 m+=`<path d="${ln(main)}" fill=none stroke="var(--ch)" stroke-width=2 stroke-linejoin=round stroke-linecap=round />`;
-if(!o.ma&&pts.length<=14)m+=pts.map(p=>`<circle cx=${X(p.x)} cy=${Y(p.y)} r=4 fill="var(--ch)" stroke="var(--cd)" stroke-width=2 />`).join("");
+if(!o.ma&&pts.length<=14)m+=pts.map(p=>`<circle cx=${X(p.x)} cy=${Y(p.y)} r=4 fill="${p.cv?"var(--cd)":"var(--ch)"}" stroke="${p.cv?"var(--ch)":"var(--cd)"}" stroke-width=2${p.cv?" class=cv":""} />`).join("");
+else if(!o.ma)m+=pts.filter(p=>p.cv).map(p=>`<circle cx=${X(p.x)} cy=${Y(p.y)} r=3 fill="var(--cd)" stroke="var(--ch)" stroke-width=1.5 class=cv />`).join("");
 const hp=main.map(p=>({px:X(p.x),py:Y(p.y),tip:p.tip}));
 const id=CH.push({W,H,T,B,hp})-1;
 return`<div class=ch data-i=${id}><svg viewBox="0 0 ${W} ${H}" role=img>${g}${m}<line class=xh x1=0 x2=0 y1=${T} y2=${H-B} stroke="var(--mu)" stroke-width=1 stroke-dasharray="3 3" style=display:none /><circle class=hc r=5 fill="var(--ch)" stroke="var(--cd)" stroke-width=2 style=display:none /></svg><div class=tt></div></div>`}
@@ -3738,22 +3753,30 @@ let h=`<h1>${t("prog")}</h1>${rqCard()}${per}<div class=tg>${tile(L.length,t("se
 const ids=[...new Set(L.flatMap(l=>Object.keys(l.ex)))].filter(i=>L.some(l=>l.ex[i]&&l.ex[i].some((s,k)=>!oneOff(setM(l,i,k))&&(e1(s.w,s.r)>0||(asOf(i,setM(l,i,k))&&+s.r>0&&+s.w>=0)))));ids.sort((a,b)=>L.filter(l=>l.ex[b]).length-L.filter(l=>l.ex[a]).length);
 if(!ids.includes(U.ex))U.ex=ids[0]||"";
 let sc=`<p class=mu>${t("nod")}</p>`,sub="";
-if(U.ex){const X=U.ex,ls=L.filter(l=>l.ex[X]&&machsIn(l,X).some(m=>!oneOff(m)));
+if(U.ex){const X=U.ex,ls0=L.filter(l=>l.ex[X]&&machsIn(l,X).some(m=>!oneOff(m))),capN=ls0.filter(l=>Number.isFinite(l.cp?.[X])).length,
+    // a workout where the gym capped the load does not show the strength (v2026-12-21a): left out, unless it is all there is
+    ls=capN&&capN<ls0.length?ls0.filter(l=>!Number.isFinite(l.cp?.[X])):ls0;
   // counterweight: the load moved = body weight on that day (weight history, else Profile) − assistance
   const ew=(l,m,s)=>{if(!asOf(X,m))return e1(s.w,s.r);const bw=bwLog(l);return bw>(+s.w||0)&&+s.r>0?e1(bw-s.w,s.r):0};
   const noBw=ls.filter(l=>machsIn(l,X).some(m=>!oneOff(m)&&asOf(X,m))&&!bwLog(l)).length;
   const best=(l,m)=>setsOn(l,X,m).reduce((a,s)=>!a||ew(l,m,s)>ew(l,m,a)?s:a,null);
   const byM={};for(const l of ls)for(const m of machsIn(l,X))if(!oneOff(m)&&best(l,m)&&ew(l,m,best(l,m))>0)(byM[m]=byM[m]||[]).push(l);
   const ms=Object.keys(byM).sort((a,b)=>byM[b].length-byM[a].length||byM[b].at(-1).date-byM[a].at(-1).date),u=ms[0];
-  // one machine at a time (exact) by default; all machines in the usual one's equivalent only on request, as an estimate
-  const v=ms.length>1&&(U.exm==="*"||ms.includes(U.exm))?U.exm:u;
-  const ratio={};if(u!=null)ratio[u]=1;if(v==="*")for(const m of ms.slice(1)){let bx=null;for(const a of byM[m])for(const b of byM[u]){const dt=Math.abs(a.date-b.date),va=ew(a,m,best(a,m)),vb=ew(b,u,best(b,u));if(dt<=42*864e5&&va>0&&vb>0&&(!bx||dt<bx.dt))bx={dt,r:va/vb}}if(bx)ratio[m]=bx.r}
+  // v2026-12-21a (asked by Anthony): one curve whatever the gym by default — the other machines in the usual one's equivalent,
+  // drawn hollow, as an estimate; one machine's exact curve on request. The gap between two machines: the median of the 3
+  // closest pairs of workouts (each workout used once, less than 6 weeks apart), linked through another machine if needed
+  const v=ms.length>1?(U.exm==="*"||ms.includes(U.exm)?U.exm:"*"):u;
+  const gap=(m,n)=>{const c=[];for(const a of byM[m])for(const b of byM[n]){const dt=Math.abs(a.date-b.date),va=ew(a,m,best(a,m)),vb=ew(b,n,best(b,n));if(dt<=42*864e5&&va>0&&vb>0)c.push({dt,a,b,r:va/vb})}
+    c.sort((x,y)=>x.dt-y.dt);const ua=new Set(),ub=new Set(),k=[];for(const x of c){if(ua.has(x.a)||ub.has(x.b))continue;ua.add(x.a);ub.add(x.b);k.push(x.r);if(k.length===3)break}
+    if(!k.length)return null;k.sort((x,y)=>x-y);return k.length%2?k[(k.length-1)/2]:(k[k.length/2-1]+k[k.length/2])/2};
+  const ratio={};if(u!=null)ratio[u]=1;if(v==="*"){let front=[u];while(front.length){const nx=[];for(const n of front)for(const m of ms)if(!ratio[m]){const r=gap(m,n);if(r>0){ratio[m]=r*ratio[n];nx.push(m)}}front=nx}}
   const rows2=v==="*"?ms.filter(m=>ratio[m]).flatMap(m=>byM[m].map(l=>[l,m])).sort((x,y)=>x[0].date-y[0].date):(v!=null?byM[v].map(l=>[l,v]):[]);
-  const pts=rows2.map(([l,m])=>{const b=best(l,m),y=ew(l,m,b)/(v==="*"?ratio[m]:1);return{x:l.date,y:Math.round(y*10)/10,top:Math.max(...setsOn(l,X,m).map(s=>s.w)),
+  const pts=rows2.map(([l,m])=>{const b=best(l,m),y=ew(l,m,b)/(v==="*"?ratio[m]:1);return{x:l.date,y:Math.round(y*10)/10,cv:v==="*"&&m!==u,top:Math.max(...setsOn(l,X,m).map(s=>s.w)),
     tip:`<b>${fd(l.date)}</b>${ms.length>1?`<br>${escapeHtml(mLabel(m))}`:""}<br>${fw(b.w)} kg × ${b.r}${asOf(X,m)?" ("+t("mAsS")+")":""}<br>${t("e1")} ${f1(y)} kg${v==="*"&&m!==u?" ≈":""}`}});
 sc=lc(pts);if(pts.length>1){const a=pts[0].y,z=pts[pts.length-1].y,dd=z-a;sub=`<div class=ts style="margin:2px 0 6px">${dd>=0?"▲":"▼"} ${dd>=0?"+":""}${f1(dd)} kg (${dd>=0?"+":""}${Math.round(dd/a*100)} %)${ms.length>1?"":` · ${t("top")} ${fw(pts[0].top)} → ${fw(pts[pts.length-1].top)} kg`}</div>`}
   if(ms.length>1){const out=ms.filter(m=>!ratio[m]);sc=`<div class="sg mcv">${[...ms,"*"].map(m=>`<button class="${v===m?"on":""}" aria-pressed="${v===m}" onclick="U.exm='${m}';go()">${m==="*"?t("mAll"):escapeHtml(mLabel(m))}</button>`).join("")}</div>`+sc+
     `<p class="mu mconv">${v==="*"?t("mConv")(escapeHtml(mLabel(u)))+(out.length?" "+t("mNoConv")(out.map(m=>escapeHtml(mLabel(m))).join(", ")):""):t("mOne")(escapeHtml(mLabel(v)))}</p>`}
+  if(capN&&capN<ls0.length)sc+=`<p class="mu capout">${t("capOutN")(capN)}</p>`;
   if(ms.some(m=>asOf(X,m))||noBw)sc+=`<p class=mu>${t("mAsBw")}</p>`;if(noBw)sc+=`<p class=mu>${t("mAsNoBw")(noBw)}</p>`;if(asOf(X,"")||Object.values(machs()).some(x=>x.ex===X&&x.as))if(!ms.length)sc+=`<p class=mu>${t("mAsNoW")}</p>`;
   if(Object.values(machs()).some(x=>x.ex===X)&&asgCands(X).length)sc+=`<p class="mu asgo">${t("asgGo")}</p>`}
 h+=`<div class=c><b>${t("str")}</b><p class=mu style=margin:2px 0>${t("e1x")}</p><select id="strength-exercise" style="width:100%;margin:6px 0" onchange="U.ex=this.value;go()">${ids.map(i=>`<option value=${i} ${i==U.ex?"selected":""}>${nm(i)}</option>`).join("")}</select>${sub}${sc}</div>`;
