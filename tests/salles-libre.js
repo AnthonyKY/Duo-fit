@@ -1,0 +1,202 @@
+// v2026-12-21a — asked by Anthony on 21/12: each gym can have its own equipment, and a free workout can have running and its
+// own warm-up. His decisions: the exclusions already saved stay for every gym (no migration), "Pas dans ma salle" from now
+// on marks the gym chosen (📍); per gym: absent exercises, equipment present, heaviest dumbbell, heaviest barbell load;
+// running (outdoors or treadmill) in a free workout with minutes planned, then minutes done and km (optional); a free
+// workout's warm-up: the one proposed, his own (cardio, minutes, mobility) or none. Made-up data only.
+// 1. per gym: without settings everything is as in v2026-12-19a; with them, only that gym changes (equipment, absent
+//    exercises, loads capped); "Pas dans ma salle" and the library go to the gym chosen; the editor; deleting a gym; load checks
+// 2. running in a free workout: rows, duration, running only, before/after the exercises, finish checks, history, repeat
+// 3. a free workout's warm-up: proposed = as before, his own, none (the ramp-up sets stay); the jogs are never drawn
+// 4. going back: v2026-12-19a and the rollback copy v2026-12-18r open this version's data and keep it, then forward again
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{execFileSync}=require('node:child_process');
+const BR=require('./browser.js');const IOS=require('./iosinit.js');
+const root=path.join(__dirname,'..'),base='/Duo-fit/',FILES=['index.html','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const REFS={'19a':'3d07647','18r':'2f4c1b5'};
+const R=[];let fails=0;const ok=(n,c,x='')=>{const l=(c?'PASS ':'FAIL ')+n+(x?' — '+String(x).slice(0,500):'');R.push(l);console.log(l);if(!c)fails++};
+const html=Object.fromEntries(Object.entries(REFS).map(([k,c])=>[k,execFileSync('git',['show',`${c}:index.html`],{cwd:root,maxBuffer:64<<20}).toString()]));
+let serve=null;
+(async()=>{
+const server=http.createServer((req,res)=>{const route=new URL(req.url,'http://x').pathname,name=route===base?'index.html':route.slice(base.length);
+  if(!route.startsWith(base)||!FILES.includes(name)){res.writeHead(404);return res.end()}
+  res.setHeader('Content-Type',name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'application/javascript':name.endsWith('png')?'image/png':'application/manifest+json');
+  res.setHeader('Cache-Control','no-store');res.end(name==='index.html'&&serve?html[serve]:fs.readFileSync(path.join(root,name)))});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+base;
+const b=await BR.launch(),dev=BR.dev(BR.device||'iPhone 16 Plus'),tag=`[${BR.device||'iPhone 16 Plus'}] `;
+const MON=new Date(2026,11,21,10,0).getTime();
+async function open({ver=null,lang='fr'}={}){serve=ver;const ctx=await b.newContext({...dev,locale:lang==='fr'?'fr-FR':'en-GB',timezoneId:'Europe/Paris',serviceWorkers:'block'});
+  await ctx.addInitScript(IOS);const p=await ctx.newPage();p.setDefaultTimeout(15000);p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+  await p.clock.install({time:MON});await p.clock.pauseAt(MON+1000);await p.goto(url);await p.waitForFunction(()=>typeof go==='function');p.ctx=ctx;return p}
+const E=(p,f,a)=>p.evaluate(f,a);
+const accept=async p=>{await p.waitForTimeout(150);if(await p.locator('#action-dialog[open]').count())await p.locator('#action-accept').click();await p.waitForTimeout(150)};
+const SEEDJS="var seed=k=>{let a=k>>>0;Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};";
+// two made-up gyms: g1 = full equipment; g2 = a hotel gym (dumbbells up to 15 kg, cables, no barbell, no machines)
+const SETUP=()=>{S.p='M';S.lg='fr';const d=D();d.logs=[];d.cur=null;Object.assign(d.pf,{lvl:'adv',time:60,goal:'gain',back:false,var:'fix',split:'ulu',erm:false,gear:['M','DB','C','SM','BB','EZ','KB'],no:['mlr']});
+  delete d.pf.pri;d.gyms=[{id:'g1',n:'Salle A'},{id:'g2',n:'Salle hôtel'}];d.gym='g1';delete d.gq;save()};
+
+// ===================================================================== 1. per gym
+// 1a. without equipment of its own, every workout is the one of v2026-12-19a (both profiles, both programmes, many settings)
+{const sweep=([SEEDJS])=>{eval(SEEDJS);const out=[];
+   for(const k of ['M','F']){S.p=k;const d=D();d.cur=null;delete d.pf.pri;d.gyms=[{id:'g1',n:'A'},{id:'g2',n:'B'}];d.gym='g2';delete d.gq;
+     for(const split of ['abc','ulu'])for(const lvl of ['int','adv'])for(const time of [30,45,60,75])for(const gear of [['M','DB','C','SM','BB','EZ','KB'],['DB','C']]){
+       d.draw={};seed(11);if(split==='ulu')d.pf.split='ulu';else delete d.pf.split;Object.assign(d.pf,{lvl,time,gear,back:false,var:'bal',goal:'gain'});
+       for(const w of Object.keys(P[k])){const e=eff(w);out.push([k,split,lvl,time,gear.length,w,e.dur,e.ex.map(x=>x.slice(0,9).join(',')).join(' ')].join('|'))}}}
+   return out};
+ const pn=await open(),po=await open({ver:'19a'});const a=await E(pn,sweep,[SEEDJS]),c=await E(po,sweep,[SEEDJS]);const diff=a.filter((x,i)=>x!==c[i]);
+ ok(tag+`1a. Sans matériel propre à la salle : séances identiques à v2026-12-19a (${a.length} cas, 2 profils, 2 programmes, 2 jeux de matériel)`,a.length>=700&&a.length===c.length&&!diff.length,diff.slice(0,2).join(' / '));
+ ok(tag+'1a. Aucune erreur de page',!pn.errs.length&&!po.errs.length,[...pn.errs,...po.errs].join(' | '));await pn.ctx.close();await po.ctx.close()}
+
+// 1b-1f. a gym's own equipment applies only there
+{const p=await open();await E(p,SETUP);
+ const r=await E(p,()=>{const d=D(),out={};const plans=()=>Object.fromEntries(['U','L','V','A','B','C'].map(w=>[w,eff(w).ex.map(x=>x[0])]));
+   d.gq={g2:{gear:['DB','C'],db:15,bb:60,no:['fpl']}};
+   d.gym='g2';out.g2=plans();d.gym='g1';out.g1=plans();
+   out.kinds2=[...new Set(Object.values(out.g2).flat().map(id=>E[id][4]))];out.kinds1=[...new Set(Object.values(out.g1).flat().map(id=>E[id][4]))];
+   out.g1Fpl=eligible('fpl','fpl');d.gym='g2';out.g2Fpl=eligible('fpl','fpl');out.mlr2=eligible('mlr','mlr');d.gym='g1';out.mlr1=eligible('mlr','mlr');
+   return out});
+ ok(tag+'1b. Salle hôtel (haltères + poulie) : aucun exercice machine, barre, Smith, EZ ou kettlebell dans aucune séance',r.kinds2.every(k=>['DB','C','BW'].includes(k)),JSON.stringify(r.kinds2));
+ ok(tag+'1b. Un exercice absent de la salle hôtel reste possible dans l\'autre salle ; une exclusion du profil vaut partout',!r.g2Fpl&&r.g1Fpl&&!r.mlr1&&!r.mlr2,JSON.stringify(r).slice(0,200));
+ ok(tag+'1b. Dans l\'autre salle, les machines reviennent',r.kinds1.includes('M'),JSON.stringify(r.kinds1));
+ // 1c. loads capped by the gym
+ const cap=await E(p,()=>{const d=D(),out={};const lg=(id,w)=>({pr:[],date:Date.now()-2*864e5,wk:'U',dur:40,ex:{[id]:[{w,r:12},{w,r:12},{w,r:12}]},note:'',...workoutTotals({[id]:[{w,r:12},{w,r:12},{w,r:12}]}),tg:{}});
+   d.logs=[lg('idp',24),lg('bbp',90)];const e=(id)=>[id,3,8,12,120,2,2.5];
+   d.gym='g2';out.db=sug('idp',e('idp'),'U');out.bb=sug('bbp',e('bbp'),'U');d.gym='g1';out.db1=sug('idp',e('idp'),'U');out.bb1=sug('bbp',e('bbp'),'U');d.logs=[];return out});
+ ok(tag+'1c. Haltères à 15 kg max dans cette salle : charge proposée 15 kg (et non 24+), haut de la fourchette visé, consigne affichée',cap.db.w===15&&cap.db.r===12&&/15 kg par haltère.*12 répétitions/.test(cap.db.t),JSON.stringify(cap.db));
+ ok(tag+'1c. Barre chargée à 60 kg max : charge proposée 60 kg',cap.bb.w===60&&/60 kg sur la barre/.test(cap.bb.t),JSON.stringify(cap.bb));
+ ok(tag+'1c. Dans l\'autre salle, la progression normale',cap.db1.w>24&&cap.bb1.w>=90,JSON.stringify([cap.db1.w,cap.bb1.w]));
+ // 1d. "Pas dans ma salle" during a workout: the gym chosen only; without a gym: every gym (as before)
+ const ng=await E(p,()=>{const d=D(),out={};d.gym='g2';d.gq={g2:{gear:['DB','C']}};start('V',0);const i=cx().findIndex(e=>E[e[0]][4]==='DB'||E[e[0]][4]==='C');const id=sid(i);
+   noGym(i);out.id=id;out.gq=JSON.parse(JSON.stringify(d.gq));out.pfno=[...d.pf.no];writeSessionEnd(null);clearView();
+   delete d.gym;start('V',0);const j=cx().findIndex(e=>e[0]!==id&&E[e[0]][4]!=='BW');const id2=sid(j);noGym(j);out.id2=id2;out.pfno2=[...d.pf.no];out.gq2=JSON.parse(JSON.stringify(d.gq||{}));writeSessionEnd(null);clearView();
+   d.pf.no=['mlr'];d.gym='g1';return out});
+ ok(tag+'1d. « Pas dans ma salle » avec la salle hôtel choisie : absent de cette salle seulement',ng.gq.g2.no?.includes(ng.id)&&!ng.pfno.includes(ng.id),JSON.stringify(ng));
+ ok(tag+'1d. Sans salle choisie : absent de toutes les salles (comme avant)',ng.pfno2.includes(ng.id2)&&!(ng.gq2.g2?.no||[]).includes(ng.id2),JSON.stringify(ng));
+ // 1e. the library follows the gym chosen too
+ const lib=await E(p,()=>{const d=D();d.gym='g2';tgNo('clr','lib');const a=[...(d.gq?.g2?.no||[])],b=[...d.pf.no];tgNo('clr','lib');const c=[...(d.gq?.g2?.no||[])];return{a,b,c}});
+ ok(tag+'1e. Bibliothèque : « Pas dans ma salle » puis « Autoriser » sur la salle choisie, l\'exclusion du profil ne bouge pas',lib.a.includes('clr')&&!lib.b.includes('clr')&&!lib.c.includes('clr'),JSON.stringify(lib));
+ ok(tag+'1. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// 1f. the editor (Profil → Machines → Salles → 🏋️ Matériel), FR and EN, 320 px
+for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await E(p,lang=>{S.lg=lang;D().gq={g2:{no:['fpl']}};U.tab='set';save();go()},lang);
+ const btn=p.locator(`#machc button[aria-label="${lang==='fr'?'Matériel':'Equipment'} · Salle hôtel"]`);await btn.scrollIntoViewIfNeeded();await btn.click();
+ ok(tag+`1f. [${lang}] L\'éditeur de la salle hôtel s\'ouvre, « même matériel que mon profil » coché, l\'exercice absent listé`,await p.locator('#gq-g2').count()===1&&await p.locator('#gq-same-g2').isChecked()&&(await p.textContent('#gq-g2')).includes(await E(p,()=>nm('fpl'))));
+ await p.locator('#gq-same-g2').uncheck();await p.locator('#gq-g2 input[data-gq="BB"]').uncheck();await p.locator('#gq-g2 input[data-gq="M"]').uncheck();
+ // typed: saved as typed (the iOS simulation sends no "change" to text fields)
+ await p.fill('#gq-db-g2',lang==='fr'?'17,5':'17.5');await p.fill('#gq-bb-g2','abc');
+ const st=await E(p,()=>JSON.parse(JSON.stringify(D().gq))),bad=await E(p,()=>[document.getElementById('gq-bb-g2').getAttribute('aria-invalid'),document.getElementById('gq-bb-x-g2').textContent]);
+ ok(tag+`1f. [${lang}] Charge invalide signalée sous le champ, non enregistrée`,bad[0]==='true'&&/0[,.]5/.test(bad[1]),JSON.stringify(bad));
+ await E(p,()=>go());
+ ok(tag+`1f. [${lang}] Matériel propre : copie du profil sans barre ni machines ; haltère max 17,5 kg ; une charge invalide est refusée`,JSON.stringify(st.g2.gear)===JSON.stringify(['C','DB','SM','EZ','KB'])&&st.g2.db===17.5&&st.g2.bb==null,JSON.stringify(st));
+ await p.locator('#gq-g2 button',{hasText:lang==='fr'?'Remettre':'Put back'}).click();
+ ok(tag+`1f. [${lang}] « Remettre » : l\'exercice redevient possible dans cette salle`,!(await E(p,()=>D().gq.g2.no||[])).includes('fpl'));
+ ok(tag+`1f. [${lang}] Le résumé sous le nom de la salle`,(await p.textContent('#machc')).includes(lang==='fr'?'haltères ≤ 17.5 kg':'dumbbells ≤ 17.5 kg')||(await p.textContent('#machc')).includes(lang==='fr'?'haltères ≤ 17,5 kg':'dumbbells ≤ 17.5 kg'),await p.textContent('#machc .gql'));
+ await p.setViewportSize({width:320,height:700});ok(tag+`1f. [${lang}] 320 px : rien ne dépasse`,await E(p,()=>document.documentElement.scrollWidth<=innerWidth));await p.setViewportSize(dev.viewport);
+ await E(p,()=>gymDel('g2'));await accept(p);
+ ok(tag+`1f. [${lang}] Supprimer la salle supprime son matériel`,await E(p,()=>!D().gq||!('g2' in D().gq)),JSON.stringify(await E(p,()=>D().gq)));
+ ok(tag+`1f. [${lang}] Aucune erreur de page`,!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// 1g. load checks: only gyms that exist, known equipment and exercises, sensible loads; nothing else changes (no migration)
+{const p=await open();await E(p,SETUP);
+ const r=await E(p,()=>{const o=JSON.parse(localStorage.getItem('duofit'));const before=JSON.stringify(o.d.M.pf.no);
+   o.d.M.gq={g1:{gear:['DB','XX','C'],no:['fpl','zzz'],db:'15',bb:-3},g9:{db:10},g2:'x'};localStorage.setItem('duofit',JSON.stringify(o));return before});
+ await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const a=await E(p,()=>({gq:S.d.M.gq,no:JSON.stringify(S.d.M.pf.no),err:document.body.innerText.includes('illisible')}));
+ ok(tag+'1g. Au chargement : salle inconnue retirée, matériel et exercices inconnus filtrés, charges invalides retirées',JSON.stringify(a.gq)===JSON.stringify({g1:{gear:['C','DB'],no:['fpl'],db:15}})&&!a.err,JSON.stringify(a.gq));
+ ok(tag+'1g. Les exclusions déjà enregistrées ne bougent pas (pas de migration)',a.no===r,a.no+' / '+r);
+ ok(tag+'1g. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 2. running in a free workout
+{const p=await open();await E(p,SETUP);
+ const r=await E(p,async()=>{const d=D(),out={};delete d.gym;U.tab='today';openFree();freeAdd('idp');freeAdd('clr');freeAddCa('ro');freeAddCa('rt');freeAddCa('ro');
+   out.rows=JSON.parse(JSON.stringify(U.free.rows));const p0=freePlan();
+   freeEdit(2,1);freeEdit(2,1);for(let k=0;k<40;k++)freeEdit(3,-1);const p1=freePlan();out.mins=U.free.rows.filter(x=>x.cd).map(x=>x.min);
+   out.dur=[p0.dur,p1.dur,p0.timing.cardio,p1.timing.cardio];out.after=p1.caFirst;
+   out.txt=document.getElementById('v').textContent;
+   freeEdit(2,'up');freeEdit(1,'up');out.first=freePlan().caFirst;out.order=U.free.rows.map(x=>x.id||x.cd).join(',');
+   return out});
+ ok(tag+'2a. Séance libre : « Course dehors » et « Course sur tapis » s\'ajoutent une fois chacune, 30 min par défaut',JSON.stringify(r.rows)===JSON.stringify([{id:'idp',n:2},{id:'clr',n:2},{cd:'ro',min:30},{cd:'rt',min:30}]),JSON.stringify(r.rows));
+ ok(tag+'2a. Minutes par pas de 5, entre 5 et 180 ; la durée prévue suit (course comptée en entier)',JSON.stringify(r.mins)===JSON.stringify([40,5])&&r.dur[2]===3600&&r.dur[3]===2700&&r.dur[1]===r.dur[0]-15,JSON.stringify(r));
+ ok(tag+'2a. Course placée en premier : avant les exercices',r.after===0&&r.first===1,r.order);
+ ok(tag+'2a. Libellés visibles',/Course dehors/.test(r.txt)&&/Course sur tapis/.test(r.txt)&&/minutes prévues/.test(r.txt));
+ // a workout with the run first, then exercises
+ const s=await E(p,async()=>{const d=D(),out={};begin(freePlan().wk);if(U.chk)start(U.chk,0);const c=cur();
+   out.card=document.getElementById('v').innerHTML.indexOf('class="c cac"')<document.getElementById('v').innerHTML.indexOf(nm('idp'));out.rem0=remMin();
+   caSet(0,'min','42');caSet(0,'km','8,3');caOk(0);out.rem1=remMin();
+   caSet(1,'min','0');fin();out.err=document.querySelector('.notice,#notice')?.textContent||'';out.still=!!cur();
+   caSet(1,'min','');caSet(1,'km','999');caOk(1);fin();out.still2=!!cur();caSet(1,'km','');caOk(1);
+   cx().forEach((e,i)=>c.ex[i].forEach(x=>{x.w=x.w||10;x.r=10;x.ok=1;x.touchedR=true}));save();fin();return out});
+ await accept(p);
+ const lg=await E(p,()=>{const d=D(),l=d.logs.at(-1);U.tab='hist';go();return{l:JSON.parse(JSON.stringify(l)),h:document.getElementById('v').textContent,n:d.logs.length}});
+ ok(tag+'2b. En séance : la carte « Course » avant les exercices ; temps restant = prévu tant que non cochée',s.card&&Math.round(s.rem0-s.rem1)===40,JSON.stringify(s));
+ ok(tag+'2b. Minutes 0 refusées, km 999 refusés : la séance n\'est pas enregistrée',s.still&&s.still2);
+ ok(tag+'2b. Enregistrée : course dehors 42 min · 8,3 km ; le tapis non coché et vide n\'est pas gardé ; les exercices aussi',JSON.stringify(lg.l.ca)===JSON.stringify([{k:'ro',min:42,km:8.3}])&&lg.l.free===1&&Object.keys(lg.l.ex).length===2,JSON.stringify(lg.l.ca));
+ ok(tag+'2b. Historique : « 🏃 Course dehors 42 min · 8,3 km »',lg.h.includes('Course dehors 42 min · 8,3 km'),lg.h.slice(0,200));
+ // history edit: km changed, then minutes cleared → the run is removed (the workout stays: it has sets)
+ const ed=await E(p,()=>{const d=D(),i=d.logs.length-1;U.ed=i;U.tab='hist';go();document.getElementById('ed-ca-km-0').value='10';sved();const a=JSON.parse(JSON.stringify(d.logs[i].ca));
+   U.ed=i;go();document.getElementById('ed-ca-min-0').value='';sved();return{a,b:d.logs[i].ca??null,n:d.logs.length}});
+ ok(tag+'2c. Historique modifiable : km 8,3 → 10 ; minutes vidées → course retirée, séance gardée',JSON.stringify(ed.a)===JSON.stringify([{k:'ro',min:42,km:10}])&&ed.b===null&&ed.n===lg.n,JSON.stringify(ed));
+ // running only, run last; then "repeat my last free workout"
+ const o=await E(p,async()=>{const d=D(),out={};U.tab='today';U.ed=null;openFree();U.free.rows=[];freeAddCa('rt');const pl=freePlan();out.pl={un:!!pl.unavailable,ex:pl.ex.length,ramp:pl.ramp};
+   begin(pl.wk);if(U.chk)start(U.chk,0);out.started=!!cur();out.v=document.getElementById('v').textContent;caOk(0);fin();return out});
+ await accept(p);
+ const o2=await E(p,()=>{const d=D(),l=d.logs.at(-1);U.tab='today';openFree();U.free.rows=[];repeatFree();const rows=JSON.parse(JSON.stringify(U.free.rows));U.free=null;U.draft=null;return{l:JSON.parse(JSON.stringify(l)),rows}});
+ ok(tag+'2d. Course seule : séance possible (pas de séries d\'approche), « 0/0 séries » non affiché, enregistrée avec 30 min prévues',!o.pl.un&&o.pl.ex===0&&o.pl.ramp===0&&o.started&&!/0\/0/.test(o.v)&&JSON.stringify(o2.l.ca)===JSON.stringify([{k:'rt',min:30}]),JSON.stringify({o,l:o2.l.ca}));
+ ok(tag+'2d. « Reprendre ma dernière séance libre » remet la course',JSON.stringify(o2.rows)===JSON.stringify([{cd:'rt',min:30}]),JSON.stringify(o2.rows));
+ // load checks
+ const lc=await E(p,()=>{const o=JSON.parse(localStorage.getItem('duofit'));const l=o.d.M.logs.at(-1);l.ca=[{k:'ro',min:20,km:'5'},{k:'zz',min:5},{k:'rt',min:-2},{k:'rt',min:30,km:900}];localStorage.setItem('duofit',JSON.stringify(o));return 1});
+ await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const lc2=await E(p,()=>S.d.M.logs.at(-1).ca);
+ ok(tag+'2e. Au chargement : sorte inconnue et minutes invalides retirées, km invalides ignorés',JSON.stringify(lc2)===JSON.stringify([{k:'ro',min:20,km:5},{k:'rt',min:30}]),JSON.stringify(lc2));
+ ok(tag+'2. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 3. a free workout's warm-up
+{const pn=await open(),po=await open({ver:'19a'});
+ const auto=f=>E(f,(SEEDJS)=>{eval(SEEDJS);S.p='M';const d=D();d.cur=null;d.draw={};seed(5);U.tab='today';openFree();U.free.rows=[];freeAdd('idp');freeAdd('lp');const p=freePlan();U.free=null;U.draft=null;return JSON.stringify({g:p.g,gm:p.gm,wu:p.wu,ramp:p.ramp,wm:p.wm,dur:p.dur})},SEEDJS);
+ const a=await auto(pn),c=await auto(po);
+ ok(tag+'3a. Échauffement « Proposé » = celui de v2026-12-19a',a===c,a+' / '+c);
+ const r=await E(pn,async()=>{const d=D(),out={};U.tab='today';openFree();U.free.rows=[];freeAdd('idp');const p0=freePlan();
+   U.fwo=1;fwMode('own');fwSet('g','rnt');fwSet('gm',10);const d0=p0.wu[0];fwDrill(d0,false);fwDrill('dh',true);const p1=freePlan();out.own={g:p1.g,gm:p1.gm,wu:p1.wu,wm:p1.wm,dur:p1.dur,dur0:p0.dur,d0};
+   out.html=document.getElementById('freeWarm').textContent;
+   begin(p1.wk);if(U.chk)start(U.chk,0);out.wd=JSON.parse(JSON.stringify(cur().wd));out.card=wuCard();writeSessionEnd(null);clearView();
+   openFree();U.free.rows=[];freeAdd('idp');fwMode('skip');const p2=freePlan();out.skip={gm:p2.gm,wu:p2.wu,ramp:p2.ramp,wm:p2.wm};begin(p2.wk);if(U.chk)start(U.chk,0);
+   out.skipCard=wuCard();out.ramp=cur().wd.ramp;out.wuHtml=wuHtml(0);writeSessionEnd(null);clearView();return out});
+ ok(tag+'3b. « Le mien » : course légère sur tapis 10 min, mobilité choisie ; la durée suit ; la séance démarre avec ce choix',r.own.g==='rnt'&&r.own.gm===10&&!r.own.wu.includes(r.own.d0)&&r.own.wu.includes('dh')&&r.wd.g==='rnt'&&r.wd.gm===10&&JSON.stringify(r.wd.d)===JSON.stringify(r.own.wu)&&r.card.includes('Course légère sur tapis'),JSON.stringify(r.own));
+ ok(tag+'3c. « Aucun » : pas de carte d\'échauffement, les séries d\'approche du premier exercice restent',r.skip.gm===0&&!r.skip.wu.length&&r.skip.ramp>0&&r.skipCard===''&&r.ramp>0&&r.wuHtml.includes('🔥'),JSON.stringify(r.skip));
+ const dr=await E(pn,(SEEDJS)=>{eval(SEEDJS);const found=[];for(const k of ['M','F']){S.p=k;const d=D();for(const gear of [['M','DB','C'],['DB']])for(let i=0;i<20;i++){d.pf.gear=gear;seed(i);for(const w of Object.keys(P[k])){const x=draw(w,true);if(['rno','rnt'].includes(x.g)||x.wu.some(y=>['rno','rnt'].includes(y)))found.push(k+w)}}}return found},SEEDJS);
+ ok(tag+'3d. Les footings d\'échauffement ne sont jamais tirés dans les séances du programme',!dr.length,dr.join(','));
+ ok(tag+'3. Aucune erreur de page',!pn.errs.length&&!po.errs.length,[...pn.errs,...po.errs].join(' | '));await pn.ctx.close();await po.ctx.close()}
+
+// ===================================================================== 4. going back and forward again
+// A. finished workouts and gym equipment: v2026-12-19a and the rollback copy open them and keep them when they save
+// B. a running-only free workout in progress: the older versions do not know a workout without exercises; they refuse the
+//    data without touching it (their message), and once the run is finished here they open it again
+{const p=await open();await E(p,SETUP);
+ await E(p,async()=>{const d=D();d.gq={g2:{gear:['DB','C'],db:15,no:['fpl']}};U.tab='today';openFree();U.free.rows=[];freeAdd('idp');freeAddCa('ro');begin(freePlan().wk);if(U.chk)start(U.chk,0);
+   caSet(0,'min','25');caOk(0);cx().forEach((e,i)=>cur().ex[i].forEach(x=>{x.w=20;x.r=10;x.ok=1;x.touchedR=true}));save();fin()});
+ await accept(p);await p.reload();await p.waitForFunction(()=>typeof go==='function');await E(p,()=>save()); // as this version keeps it
+ const mine=await E(p,()=>localStorage.getItem('duofit')),m=JSON.parse(mine);
+ for(const ver of ['19a','18r']){serve=ver;await p.reload();await p.waitForTimeout(800);
+   const r=await E(p,()=>{const ill=/illisible|could not be read/i.test(document.body.innerText);if(ill)return{VER,ill};const raw0=localStorage.getItem('duofit');
+     U.tab='hist';go();S.d.M.note2=1;delete S.d.M.note2;save();const o2=JSON.parse(localStorage.getItem('duofit'));
+     return{VER,ill,gq:JSON.stringify(o2.d.M.gq),ca:JSON.stringify(o2.d.M.logs.at(-1).ca),logs:o2.d.M.logs.length}});
+   ok(tag+`4A. v${ver==='19a'?'2026-12-19a':'2026-12-18r (copie de retour)'} : ouvre ces données sans message d\'erreur et garde, en enregistrant, le matériel des salles et la course`,
+     !r.ill&&r.gq===JSON.stringify(m.d.M.gq)&&r.ca===JSON.stringify(m.d.M.logs.at(-1).ca)&&r.logs===m.d.M.logs.length,JSON.stringify(r))}
+ serve=null;await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ await E(p,()=>{U.tab='today';openFree();U.free.rows=[];freeAddCa('rt');begin(freePlan().wk);if(U.chk)start(U.chk,0);caSet(0,'min','12');save()});
+ const run=await E(p,()=>localStorage.getItem('duofit'));
+ await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const here=await E(p,()=>({cur:JSON.stringify(S.d.M.cur?.ca),ill:/illisible|could not be read/i.test(document.body.innerText)}));
+ ok(tag+'4B. Une course seule en cours se relit dans cette version (rechargement)',!here.ill&&here.cur===JSON.stringify(JSON.parse(run).d.M.cur.ca),JSON.stringify(here));
+ serve='19a';await p.reload();await p.waitForTimeout(800);
+ const old=await E(p,()=>({VER,ill:/illisible|could not be read/i.test(document.body.innerText),raw:localStorage.getItem('duofit')}));
+ ok(tag+'4B. v2026-12-19a pendant une course seule en cours : message « illisible », données non modifiées',old.VER==='2026-12-19a'&&old.ill&&old.raw===run,JSON.stringify({VER:old.VER,ill:old.ill,same:old.raw===run}));
+ serve=null;await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ await E(p,()=>{caOk(0);fin()});await accept(p);
+ serve='19a';await p.reload();await p.waitForTimeout(800);
+ const old2=await E(p,()=>({ill:/illisible|could not be read/i.test(document.body.innerText),n:S.d?.M?.logs?.length}));
+ ok(tag+'4B. Course terminée ici : v2026-12-19a rouvre les données',!old2.ill&&old2.n===m.d.M.logs.length+1,JSON.stringify(old2));
+ serve=null;await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const back=await E(p,()=>({VER,gq:JSON.stringify(S.d.M.gq),ca:JSON.stringify(S.d.M.logs.at(-1).ca),ca0:JSON.stringify(S.d.M.logs.at(-2).ca)}));
+ ok(tag+'4. Retour à cette version : tout est là',back.VER==='2026-12-21a'&&back.gq===JSON.stringify(m.d.M.gq)&&back.ca0===JSON.stringify(m.d.M.logs.at(-1).ca)&&back.ca==='[{"k":"rt","min":12}]',JSON.stringify(back));
+ ok(tag+'4. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+await b.close();server.close();console.log(`${R.length-fails}/${R.length} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});

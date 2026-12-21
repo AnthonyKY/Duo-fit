@@ -486,7 +486,9 @@ Object.assign(L.en,{
   bBmrEst:"Estimated BMR (Cunningham)",bAsym:"Left / right gap (muscle)",bArms:"arms",bLegs:"legs",bAsymOk:"within rounding"
 });
 Object.assign(L.en,{
-  rampT:"Ramp-up sets",apprT:"1 light approach set before the working sets",apprNone:"about half your working load × 8",apprWu:(m,x)=>`+ ${m} min later: a light approach set before ${x} (shown on the exercise).`,wuShow:"show",wuThen:"Then do the ramp-up sets shown on the first exercise.",wuClose:"Warm-up done",
+  rampT:"Ramp-up sets",caT:"Running",caPlanS:m=>`planned ${m} min`,caKmPh:"km (optional)",caX:"Enter the minutes done (empty = the planned ones once ticked) and the distance if you know it.",
+  caErr:"Running: enter minutes between 1 and 600.",caKmErr:"Running: the distance must be between 0 and 300 km, or empty.",caPlanned:"planned minutes",caAdd:"Running",caAddX:"Outdoors or on a treadmill: choose the minutes now, enter what you did at the end.",
+  fwAuto:"Proposed",fwOwn:"My own",fwSkip:"None",fwSkipS:"none",fwSkipX:"No warm-up: the light ramp-up sets before the first exercise stay.",fwCardio:"Cardio",fwMin:"Minutes",fwDrills:"Mobility",apprT:"1 light approach set before the working sets",apprNone:"about half your working load × 8",apprWu:(m,x)=>`+ ${m} min later: a light approach set before ${x} (shown on the exercise).`,wuShow:"show",wuThen:"Then do the ramp-up sets shown on the first exercise.",wuClose:"Warm-up done",
   durE:(m,w)=>`≈ ${m} min including ${w} min of warm-up.`,addS:"+1 set on the main lifts (75 min+ / advanced).",
   redS:m=>`Fitted to ${m} min: some accessories drop to 2 sets.`,bonS:n=>`+${n} bonus exercise${n>1?"s":""} (you have the time).`,
   priT:"Muscle priority",pri_off:"Balanced",pri_arms:"Shoulders & arms",pri_chest:"Chest",pri_back:"Back",pri_legs:"Legs",
@@ -512,6 +514,13 @@ Object.assign(L.en,{
   varX_max:()=>"Main and accessory movements rotate when alternatives are available. You can keep a favourite exercise as a reference.",
   exclT:"Not in my gym / excluded",exclNone:"None. Exclude an exercise with ⇄ during a workout, or from the Library.",exclTag:"excluded",reallow:"Allow again",noGymB:"Not in my gym",
   noGymN:(a,b)=>b?`${a} won't be drawn again: replaced by ${b} today.`:`${a} won't be drawn again.`,
+  noGymG:(a,b,g)=>b?`${a} won't be drawn again at ${g}: replaced by ${b} today. Other gyms keep it.`:`${a} won't be drawn again at ${g}. Other gyms keep it.`,
+  capN:(w,db,r)=>`This gym goes up to ${w} kg${db?" per dumbbell":" on the bar"}: take ${w} kg, aim for ${r} reps and lower slowly (3 s); too easy? Change the exercise (⇄).`,
+  exclHere:g=>`Absent at ${g}`,allGyms:"every gym",gearAll:"This equipment applies to every gym that has no equipment of its own (Machines → Gyms → 🏋️ Equipment).",
+  gqB:"Equipment",gqNoGear:"no equipment",gqDbS:w=>`dumbbells ≤ ${w} kg`,gqBbS:w=>`bar ≤ ${w} kg`,gqNoS:n=>`${n} absent`,
+  gqX:"Only when this gym is chosen (📍). Your other gyms keep their own.",gqSame:"Same equipment as my profile",gqGearT:"Equipment in this gym",
+  gqDb:"Heaviest dumbbell (kg, per dumbbell)",gqBb:"Heaviest barbell load (kg, bar included)",gqNoLim:"no limit",gqNoT:"Absent in this gym",
+  gqBack:"Put back",gqNoNone:"None. Use « Not in my gym » during a workout here.",gqGlob:n=>`${n} exercise(s) excluded in every gym (Settings → Variety).`,gqDone:"Done",gqBad:"Enter a load between 0.5 and 500 kg, or leave empty.",
   pinT:"Pinned (always the same)",pinNone:"None. 📌 in ⇄ keeps an exercise in its place.",pinB:"Keep it every time",unpinB:"Back to rotation",
   pinN:n=>`${n} pinned: it stays in this place.`,unpinN:"Unpinned: this place rotates again.",
   timX:"The workout adapts to this time: warm-up length, sets, bonus exercises.",
@@ -557,7 +566,9 @@ Object.assign(L.en,{
   rfUrg:"Emergency (15 in France, 112 in Europe) if you lose bladder or bowel control, or feel numb between the legs.",rfEnd:"Finish the workout now (keeps what you did)"
 });
 Object.assign(L.fr,{
-  rampT:"Séries d'approche",apprT:"1 série d'approche légère avant les séries de travail",apprNone:"environ la moitié de ta charge de travail × 8",apprWu:(m,x)=>`+ ${m} min plus tard : une série d'approche légère avant ${x} (indiquée sur l'exercice).`,wuShow:"afficher",wuThen:"Ensuite : les séries d'approche indiquées sur le 1er exercice.",wuClose:"Échauffement terminé",
+  rampT:"Séries d'approche",caT:"Course",caPlanS:m=>`prévu ${m} min`,caKmPh:"km (facultatif)",caX:"Entre les minutes faites (vide = celles prévues une fois coché) et la distance si tu la connais.",
+  caErr:"Course : entre un nombre de minutes entre 1 et 600.",caKmErr:"Course : la distance doit être entre 0 et 300 km, ou vide.",caPlanned:"minutes prévues",caAdd:"Course",caAddX:"Dehors ou sur tapis : choisis les minutes maintenant, entre ce que tu as fait à la fin.",
+  fwAuto:"Proposé",fwOwn:"Le mien",fwSkip:"Aucun",fwSkipS:"aucun",fwSkipX:"Sans échauffement : les séries d'approche légères du premier exercice restent.",fwCardio:"Cardio",fwMin:"Minutes",fwDrills:"Mobilité",apprT:"1 série d'approche légère avant les séries de travail",apprNone:"environ la moitié de ta charge de travail × 8",apprWu:(m,x)=>`+ ${m} min plus tard : une série d'approche légère avant ${x} (indiquée sur l'exercice).`,wuShow:"afficher",wuThen:"Ensuite : les séries d'approche indiquées sur le 1er exercice.",wuClose:"Échauffement terminé",
   durE:(m,w)=>`≈ ${m} min, dont ${w} min d'échauffement.`,addS:"+1 série sur les exercices principaux (75 min et plus / avancé).",
   redS:m=>`Adapté à ${m} min : certains exercices d'appoint passent à 2 séries.`,bonS:n=>`+${n} exercice${n>1?"s":""} bonus (tu as le temps).`,
   priT:"Priorité musculaire",pri_off:"Équilibrée",pri_arms:"Épaules & bras",pri_chest:"Pecs",pri_back:"Dos",pri_legs:"Jambes",
@@ -583,6 +594,13 @@ Object.assign(L.fr,{
   varX_max:()=>"Les exercices principaux et les exercices d’appoint changent quand il existe une variante adaptée. Tu peux épingler un exercice pour suivre ta progression.",
   exclT:"Pas dans ma salle / exclus",exclNone:"Aucun. Exclus un exercice avec ⇄ pendant la séance, ou depuis la Bibliothèque.",exclTag:"exclu",reallow:"Réautoriser",noGymB:"Pas dans ma salle",
   noGymN:(a,b)=>b?`${a} ne sera plus tiré : remplacé par ${b} aujourd'hui.`:`${a} ne sera plus tiré.`,
+  noGymG:(a,b,g)=>b?`${a} ne sera plus tiré à ${g} : remplacé par ${b} aujourd'hui. Tes autres salles le gardent.`:`${a} ne sera plus tiré à ${g}. Tes autres salles le gardent.`,
+  capN:(w,db,r)=>`Cette salle va jusqu'à ${w} kg${db?" par haltère":" sur la barre"} : prends ${w} kg, vise ${r} répétitions et ralentis la descente (3 s) ; trop facile ? Change d'exercice (⇄).`,
+  exclHere:g=>`Absent à ${g}`,allGyms:"toutes les salles",gearAll:"Ce matériel vaut pour toutes les salles qui n'ont pas leur propre matériel (Machines → Salles → 🏋️ Matériel).",
+  gqB:"Matériel",gqNoGear:"aucun matériel",gqDbS:w=>`haltères ≤ ${w} kg`,gqBbS:w=>`barre ≤ ${w} kg`,gqNoS:n=>`${n} absent${n>1?"s":""}`,
+  gqX:"Seulement quand cette salle est choisie (📍). Tes autres salles gardent leurs réglages.",gqSame:"Même matériel que mon profil",gqGearT:"Matériel de cette salle",
+  gqDb:"Haltère le plus lourd (kg, par haltère)",gqBb:"Charge max sur la barre (kg, barre comprise)",gqNoLim:"pas de limite",gqNoT:"Absents dans cette salle",
+  gqBack:"Remettre",gqNoNone:"Aucun. Utilise « Pas dans ma salle » pendant une séance ici.",gqGlob:n=>`${n} exercice${n>1?"s":""} exclu${n>1?"s":""} dans toutes les salles (Réglages → Variété).`,gqDone:"Terminé",gqBad:"Entre une charge entre 0,5 et 500 kg, ou laisse vide.",
   pinT:"Épinglés (toujours le même)",pinNone:"Aucun. 📌 dans ⇄ garde un exercice à sa place.",pinB:"Garder à chaque fois",unpinB:"Reprendre la rotation",
   pinN:n=>`${n} épinglé : il reste à cette place.`,unpinN:"Désépinglé : cette place tourne à nouveau.",
   timX:"La séance s'adapte à ce temps : durée d'échauffement, nombre de séries, exercices bonus.",
@@ -834,6 +852,15 @@ function readState(raw){
     // machines and gyms: ids in the app's format, names as short plain text (always escaped when shown), links checked
     if(profile.gyms!=null)profile.gyms=Array.isArray(profile.gyms)?profile.gyms.filter(g=>isRecord(g)&&GID.test(g.id)&&typeof g.n==="string"&&g.n.trim()).slice(0,20).map(g=>{const o={id:g.id,n:g.n.trim().slice(0,30)};if(geoOk(g)){o.lat=geoRound(g.lat,5);o.lon=geoRound(g.lon,5)}return o}):[];
     const gids=new Set((profile.gyms||[]).map(g=>g.id));
+    // v2026-12-21a — each gym's own equipment (D().gq, kept apart from the gym list so older versions keep it): gear present,
+    // exercises absent there, heaviest dumbbell and barbell loads; only for gyms that exist, only known values
+    if(profile.gq!=null){if(!isRecord(profile.gq))delete profile.gq;else{for(const [g,q] of Object.entries(profile.gq)){
+      if(!gids.has(g)||!isRecord(q)){delete profile.gq[g];continue}const o={};
+      if(Array.isArray(q.gear))o.gear=GQ_GEAR.filter(k=>q.gear.includes(k));
+      if(Array.isArray(q.no)){const no=[...new Set(q.no.filter(x=>typeof x==="string"&&known(E,x)))];if(no.length)o.no=no}
+      for(const k of ["db","bb"])if(Number.isFinite(+q[k])&&+q[k]>0&&+q[k]<=500)o[k]=+q[k];
+      if(Object.keys(o).length)profile.gq[g]=o;else delete profile.gq[g]}
+      if(!Object.keys(profile.gq).length)delete profile.gq}}
     if(profile.mach!=null){if(!isRecord(profile.mach))profile.mach={};for(const [m,x] of Object.entries(profile.mach)){
       if(!MID.test(m)||!isRecord(x)||!isMachEx(x.ex)||typeof x.n!=="string"||!x.n.trim()){delete profile.mach[m];continue}
       profile.mach[m]={ex:x.ex,n:x.n.trim().slice(0,24),g:gids.has(x.g)?x.g:null,set:typeof x.set==="string"?x.set.slice(0,60):"",inc:MINC.includes(x.inc)?x.inc:null,as:x.as===1?1:0,...(mHueOK(x.hue)?{hue:x.hue}:{})}}}
@@ -884,6 +911,8 @@ function readState(raw){
       if(!nonnegative(log.dur))log.dur=0;
       for(const k of ["xs","wu","clock","durSec"])if(log[k]!=null&&!nonnegative(log[k]))delete log[k];
       if(log.cardio!=null){requireData(nonnegative(+log.cardio));log.cardio=+log.cardio}
+      // running of a free workout (v2026-12-21a): known kinds, 1-600 min, optional km; anything else is left out
+      if(log.ca!=null){log.ca=Array.isArray(log.ca)?log.ca.filter(a=>isRecord(a)&&known(CA,a.k)&&Number.isSafeInteger(+a.min)&&+a.min>0&&+a.min<=600).map(a=>{const o={k:a.k,min:+a.min};if(Number.isFinite(+a.km)&&+a.km>0&&+a.km<=300)o.km=+a.km;return o}):[];if(!log.ca.length)delete log.ca}
       if(log.off){log.off=1;log.mg=Array.isArray(log.mg)?[...new Set(log.mg.filter(g=>OFF_G.includes(g)))]:[];if(!log.mg.length)log.mg=["co"]}else{delete log.off;delete log.mg}
       if(log.nx!=null&&!isRecord(log.nx))delete log.nx;if(log.mc!=null){if(!isRecord(log.mc))delete log.mc;else for(const [id,m] of Object.entries(log.mc))if(!loggedM(m,id))delete log.mc[id]}
       if(log.bw!=null&&!(Number.isFinite(log.bw)&&log.bw>=20&&log.bw<=400))delete log.bw;
@@ -896,10 +925,13 @@ function readState(raw){
     if(c!=null){
       requireData(isRecord(c)&&known(P[key],c.wk)&&Number.isFinite(c.start)&&isRecord(c.ex));
       if(c.free!==1)delete c.free;
+      if(c.ca!=null){c.ca=Array.isArray(c.ca)?c.ca.filter(a=>isRecord(a)&&known(CA,a.k)&&Number.isSafeInteger(+a.plan)&&+a.plan>0&&+a.plan<=600).map(a=>({k:a.k,plan:+a.plan,min:String(a.min??"").slice(0,8),km:String(a.km??"").slice(0,8),ok:a.ok?1:0})):[];if(!c.ca.length)delete c.ca}
+      if(c.caF!==1)delete c.caF;
       requireData(c.cm==null||nonnegative(c.cm));
       for(const f of ["m","gm","ramp"])requireData(c.wd?.[f]==null||nonnegative(c.wd[f]));
       const plan=c.pl||P[key][c.wk].ex;
-      requireData(Array.isArray(plan)&&plan.length&&plan.every((entry,i)=>Array.isArray(entry)&&known(E,entry[0])&&entry.slice(1,7).length===6&&entry.slice(1,7).every(nonnegative)&&Array.isArray(c.ex[i])&&c.ex[i].every(isRecord)));
+      // a free workout of running only has no exercises (v2026-12-21a)
+      requireData(Array.isArray(plan)&&(plan.length||(c.free===1&&Array.isArray(c.ca)&&c.ca.length))&&plan.every((entry,i)=>Array.isArray(entry)&&known(E,entry[0])&&entry.slice(1,7).length===6&&entry.slice(1,7).every(nonnegative)&&Array.isArray(c.ex[i])&&c.ex[i].every(isRecord)));
       // slot index, superset flag, original rest: what the app writes, nothing else (the index becomes a timer key in the page)
       requireData(plan.every(e=>e.length<=10&&(e[7]==null||(Number.isInteger(e[7])&&e[7]>=0&&e[7]<=9999))&&(e[8]==null||[0,1,2].includes(e[8]))&&(e[9]==null||nonnegative(e[9]))));
       if(c.mc!=null){if(!isRecord(c.mc))delete c.mc;else for(const [id,m] of Object.entries(c.mc))if(!(m===""||loggedM(m,id)||(isMachEx(id)&&gids.has(m))))delete c.mc[id]}
@@ -1357,7 +1389,12 @@ function afterBack(id,c,m,date){
   const goal=!o.as&&D().pf.erm&&rqRef(rqKey(id,m))?`${load} · ${c[1]} × ${r} reps`:`${load} · ${r} reps × ${c[1]}`;
   return{w,r,rs,rep:1,goal,t:t("s_bkret")(load,r)}
 }
-function sug(id,c,wk,m=mNow(id),light=cur()?.back){
+// v2026-12-21a — the load proposed never goes above what the gym has (its heaviest dumbbell, its heaviest barbell load):
+// at the cap, progress by reps and a slower lowering, or change the exercise
+function sug(id,c,wk,m=mNow(id),light=cur()?.back){const r=sugRaw(id,c,wk,m,light),cap=capOf(id);
+  if(cap==null||!(+r.w>cap))return r;
+  return{...r,w:cap,rep:1,r:c[3],goal:undefined,t:t("capN")(fw(cap),E[id][4]==="DB",c[3])}}
+function sugRaw(id,c,wk,m=mNow(id),light=cur()?.back){
   const l=lastWork(id,m);
   const g=(l?.back>=1&&afterBack(id,c,m,l.date))||sug0(id,c,wk,m,light);
   if(!l||Date.now()-l.date<PAUSE_D*864e5||isBW(id))return g;
@@ -1408,7 +1445,7 @@ function start(wk,back){
   });
   D().cur={wk,start:Date.now(),ex,note:"",pl:plan.ex,cm:back===2?0:plan.cm,cmv:"",cmok:0,back,swp,snapshot:true,budget:plan.budget,mode:vmode(),wu:[],wd:{g:plan.g,gm:plan.gm,m:plan.wm,d:plan.wu,ramp:plan.ramp,ok:[],x:0}};
   U.mcp=null;U.mca=0;
-  if(U.free)D().cur.free=1;
+  if(U.free){D().cur.free=1;if(plan.ca?.length){D().cur.ca=plan.ca.map(a=>({k:a.k,plan:a.plan,min:"",km:"",ok:0}));if(plan.caFirst)D().cur.caF=1}}
   {const mc={};plan.ex.forEach((e,i)=>{const id=swp[e[7]??i]||e[0],m=mDef(id);if(m)mc[id]=m});if(Object.keys(mc).length)D().cur.mc=mc}
   {const c=D().cur;c.xt={};c.xr=null;c.xf={};c.rk="k"+(plan.ex[0]?.[7]??0)}
   U.comp=null;if(U.free)U.draft=null;U.free=null;U.chooser=false;U.fromPlan=null;U.pick=null;U.sum=null;U.open=-1;U.gi=null;U.sw=null;U.tl=false;U.wuo=0;save();go();scrollTo(0,0);
@@ -1519,6 +1556,15 @@ const NEWEX=new Set(["apu","adp"]);
 const MACH_EQ=["M","C","SM"],ASSIST=new Set(["apu","adp"]),MID=/^m[0-9a-z]{1,8}$/,GID=/^g[0-9a-z]{1,8}$/,MINC=[0.5,1,1.25,2,2.5,4,5,10];
 const isMachEx=id=>known(E,id)&&MACH_EQ.includes(E[id][4]);
 const machs=()=>isRecord(D().mach)?D().mach:{},gyms=()=>Array.isArray(D().gyms)?D().gyms:[];
+// v2026-12-21a — the gym where he is (D().gym) can have its own equipment: the gear present there (replaces the profile's when
+// set), exercises absent there (added to the profile's exclusions, which stay for every gym), the heaviest dumbbell and the
+// heaviest barbell load there (they cap the loads proposed). Without a setting, the profile's equipment applies, as before.
+const GQ_GEAR=["M","C","DB","SM","BB","EZ","KB"];
+const gqOf=g=>{const q=g&&isRecord(D().gq)?D().gq[g]:null;return isRecord(q)?q:null};
+const gqNow=()=>{const g=D().gym;return g&&gyms().some(x=>x.id===g)?gqOf(g):null};
+const gearNow=()=>{const q=gqNow();return Array.isArray(q?.gear)?q.gear:D().pf.gear};
+const noHere=id=>{const q=gqNow();return Array.isArray(q?.no)&&q.no.includes(id)};
+const capOf=id=>{const q=gqNow(),k=E[id]?.[4];if(!q)return null;const v=k==="DB"?q.db:k==="BB"||k==="EZ"?q.bb:null;return Number.isFinite(v)&&v>0?v:null};
 const machOk=(m,id)=>typeof m==="string"&&known(machs(),m)&&machs()[m].ex===id;
 // A gym id is a pending first machine. Previewing or abandoning a workout never creates it.
 // Temporary selections are only stored with the workout. They can never be a profile preference.
@@ -2053,6 +2099,19 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
     }
     return
   }
+  if(is('rno rnt')){
+    // easy jog (v2026-12-21a): a longer stride and a higher heel than the walk, bent arms swinging; on a treadmill, its frame
+    const hip=[146,120],a=P(hip,6,-55);
+    if(id==='rnt')rail([75,220],[234,204],[234,98],[208,98]);
+    body(hip,a);
+    for(const s of [-1,1]){
+      const dx=s*Math.cos(cycle),dy=s*Math.sin(cycle);
+      const f=[148+28*dx,204-2*dx-24*Math.max(0,-dy)],c=[162-24*dx,112];
+      leg(hip,bend(hip,f,47,-1),f,P(f,11,1),s===1?pants:far);
+      arm(a,bend(a,c,30,1),c,s===1?skin:far);mark(f)
+    }
+    return
+  }
   throw Error('Missing movement '+id)
 }
 
@@ -2399,6 +2458,7 @@ function gymDel(g){const d=D();if(!gyms().some(x=>x.id===g))return;
     if(a.some(s=>setEntered(s)&&setMachine(i,s)===g))materialize(id,g);
     else if(cur().mc?.[id]===g)cur().mc[id]=""});
   d.gyms=gyms().filter(x=>x.id!==g);for(const x of Object.values(machs()))if(x.g===g)x.g=null;if(d.gym===g)delete d.gym;
+  if(isRecord(d.gq)){delete d.gq[g];if(!Object.keys(d.gq).length)delete d.gq}
   if(isRecord(d.lm))for(const k of Object.keys(d.lm))if(k.startsWith(g+"|")){
     // Removing a gym is not consent to transfer its old loads to the next gym.
     if(d.lm[k]==="")d.legacySkip={...d.legacySkip,[k.split("|")[1]]:1};
@@ -2476,9 +2536,31 @@ function machCard(){const d=D(),ms=Object.entries(machs()).sort((a,b)=>nm(a[1].e
   const row=([m,x])=>U.mce===m?mcForm(x.ex,m):`<div class=mcrow data-m="${m}"><div><b>${mDot(x)}${escapeHtml(x.n)}</b> <span class=mu>· ${escapeHtml(nm(x.ex))}${x.g?" · "+escapeHtml(gymName(x.g)):""}${x.set?" · "+escapeHtml(x.set):""} · ${fw(x.inc||incGear(x.ex))} kg${x.as?" · "+t("mAsS"):""}</span></div>
     <div class=r><button class=hb onclick="U.mce='${m}';go()">✎ ${t("mEditB")}</button>${mUses(m)?`<span class=mu>${t("mUsed")(mUses(m))}</span>`:`<button class=hb onclick="mDel('${m}')">🗑 ${t("mDelB")}</button>`}</div>${asgLine(m)}</div>`;
   return`<div class=c id=machc><b>🏷️ ${t("mCard")}</b><p class=mu>${t("mCardX")}</p><p class="mu spw">${t("mOldEx")}</p>${ms.length?ms.map(row).join(""):`<p class=mu>${t("mNoneYet")}</p>`}
-  <p class=lb>${t("gT")}</p>${gyms().length?gyms().map(g=>`<div class="r mcrow"><b style="flex:1">${escapeHtml(g.n)}</b>${d.gym===g.id?`<span class=xtg style="flex:0 0 auto">${t("gCur")}</span>`:""}<button class=hb style="flex:0 0 auto" aria-label="${t("mDelB")} · ${escapeHtml(g.n)}" onclick="gymDel('${g.id}')">🗑</button></div>
+  <p class=lb>${t("gT")}</p>${gyms().length?gyms().map(g=>`<div class="r mcrow"><b style="flex:1">${escapeHtml(g.n)}</b>${d.gym===g.id?`<span class=xtg style="flex:0 0 auto">${t("gCur")}</span>`:""}<button class=hb style="flex:0 0 auto" aria-expanded="${U.gqe===g.id}" aria-label="${t("gqB")} · ${escapeHtml(g.n)}" onclick="U.gqe=U.gqe==='${g.id}'?null:'${g.id}';go()">🏋️ ${t("gqB")}</button><button class=hb style="flex:0 0 auto" aria-label="${t("mDelB")} · ${escapeHtml(g.n)}" onclick="gymDel('${g.id}')">🗑</button></div>${gqLine(g.id)}${U.gqe===g.id?gqForm(g.id):""}
   <div class="r geor">${geoOk(g)?`<span class=mu style="flex:1">${t("geoPosOk")}</span><button class=hb style="flex:0 0 auto" onclick="geoForget('${g.id}')">${t("geoForgetB")}</button>`:`<button class=hb onclick="geoHere('${g.id}')">📍 ${t("geoHereS")}</button>`}</div>`).join("")+`<label class="r geot"><input type=checkbox ${d.pf.geo===1?"checked":""} onchange="geoToggle(this.checked)"> <span>${t("geoAuto")}</span></label>`:`<p class=mu>${t("gNoneYet")}</p>`}
   ${U.gya?`<div class=mcf><label>${t("mGn")}<input id=gy-n maxlength=30 autocomplete=off></label><button class="p w" onclick="gymAdd()">${t("mSave")}</button></div>`:`<button class=w onclick="U.gya=1;go()">➕ ${t("gAdd")}</button>`}</div>`}
+// v2026-12-21a — one gym's equipment: a short summary under its name, and its editor
+function gqLine(g){const q=gqOf(g);if(!q)return"";const k=li(),bits=[];
+  if(Array.isArray(q.gear))bits.push(q.gear.map(x=>EQ[x][k]).join(", ")||t("gqNoGear"));
+  if(q.db)bits.push(t("gqDbS")(fw(q.db)));if(q.bb)bits.push(t("gqBbS")(fw(q.bb)));if(q.no?.length)bits.push(t("gqNoS")(q.no.length));
+  return`<p class="mu gql">${escapeHtml(bits.join(" · "))}</p>`}
+function gqForm(g){const q=gqOf(g)||{},k=li(),own=Array.isArray(q.gear),gear=own?q.gear:D().pf.gear,no=q.no||[],glob=(D().pf.no||[]).filter(x=>known(E,x));
+  return`<div class="c gqf" id="gq-${g}"><p class=mu>${t("gqX")}</p>
+  <label class=tg2><input type=checkbox id="gq-same-${g}" ${own?"":"checked"} onchange="gqOwn('${g}',!this.checked)"> ${t("gqSame")}</label>
+  <fieldset class=gear ${own?"":"disabled"}><legend>${t("gqGearT")}</legend>${GQ_GEAR.map(id=>`<label><input type=checkbox data-gq="${id}" ${gear.includes(id)?"checked":""} ${own?"":"disabled"} onchange="gqGear('${g}','${id}',this.checked)"> ${EQ[id][k]}</label>`).join("")}</fieldset>
+  ${["db","bb"].map(f=>`<label class=fl>${t(f==="db"?"gqDb":"gqBb")}<input id="gq-${f}-${g}" type=text inputmode=decimal autocomplete=off placeholder="${t("gqNoLim")}" value="${q[f]!=null?String(q[f]).replace(".",k?",":"."):""}" aria-invalid="false" aria-describedby="gq-${f}-x-${g}" oninput="gqNum('${g}','${f}',this.value)"></label><small class=mu id="gq-${f}-x-${g}" role=status></small>`).join("")}
+  <p class=lb>${t("gqNoT")}</p>${no.length?no.map(id=>`<div class="r mcrow"><span style="flex:1">${escapeHtml(nm(id))}</span><button class=hb style="flex:0 0 auto" onclick="gqUnNo('${g}','${id}')">${t("gqBack")}</button></div>`).join(""):`<p class=mu>${t("gqNoNone")}</p>`}
+  ${glob.length?`<p class=mu>${t("gqGlob")(glob.length)}</p>`:""}<button class=w onclick="U.gqe=null;go()">${t("gqDone")}</button></div>`}
+function gqEdit(g,f){const d=D();if(!gyms().some(x=>x.id===g))return;d.gq=isRecord(d.gq)?d.gq:{};const q=isRecord(d.gq[g])?d.gq[g]:{};f(q);
+  if(Array.isArray(q.no)&&!q.no.length)delete q.no;if(Object.keys(q).length)d.gq[g]=q;else delete d.gq[g];if(!Object.keys(d.gq).length)delete d.gq;save();go()}
+function gqOwn(g,on){gqEdit(g,q=>{if(on)q.gear=[...D().pf.gear];else delete q.gear})}
+function gqGear(g,id,on){if(!GQ_GEAR.includes(id))return;gqEdit(g,q=>{const a=Array.isArray(q.gear)?q.gear:[...D().pf.gear];q.gear=GQ_GEAR.filter(x=>x===id?on:a.includes(x))})}
+// typed loads are saved as they are typed (iOS sends no "change" to a text field), without redrawing the form
+function gqNum(g,f,raw){const s=String(raw??"").trim(),v=s===""?null:num(s),good=v==null||(v>0&&v<=500),d=D();
+  $("gq-"+f+"-"+g)?.setAttribute("aria-invalid",good?"false":"true");const x=$("gq-"+f+"-x-"+g);if(x)x.textContent=good?"":t("gqBad");
+  if(!good||!gyms().some(y=>y.id===g)||!["db","bb"].includes(f))return;d.gq=isRecord(d.gq)?d.gq:{};const q=isRecord(d.gq[g])?d.gq[g]:{};
+  if(v==null)delete q[f];else q[f]=v;if(Object.keys(q).length)d.gq[g]=q;else delete d.gq[g];if(!Object.keys(d.gq).length)delete d.gq;save()}
+function gqUnNo(g,id){gqEdit(g,q=>{q.no=(q.no||[]).filter(x=>x!==id)})}
 function incGear(id){const q=E[id][4];if(q==="BW")return 0;const v=+((D().pf.inc||{})[q]);return v>0?v:INC0[q]||2.5}
 // m: the machine the calculation is about — passed explicitly by history code (an old workout keeps its machine);
 // left out, it is the machine in use now
@@ -2599,9 +2681,10 @@ function remMin(){const c=cur(),pl=cx();
     const w=c.wd,worked=Object.values(c.ex).some(a=>a.some(s=>s.ok));
     const warm=(w&&!worked?Math.max(0,(w.x?0:(w.ok?.[0]?0:w.gm)+w.d.filter((_,i)=>!w.ok?.[i+(w.gm>0?1:0)]).length)+(w.ramp||0)):0)
       +pl.reduce((a,e,i)=>a+(c.ex[i].some(s=>s.ok)?0:apprOf(c.wk,e)),0); // approach set of the hip thrust, until it starts
-    return remainingParts().total/60+(c.cmok?0:(num(c.cmv)||c.cm)||0)+warm+(c.rest?restRemaining(c.rest)/60000:0);
+    return remainingParts().total/60+(c.cmok?0:(num(c.cmv)||c.cm)||0)+warm+(c.rest?restRemaining(c.rest)/60000:0)+caLeft(c);
   }
-  let s=0;pl.forEach((e,i)=>{const un=c.ex[i].filter(x=>!x.ok).length;if(un)s+=(un*(40+e[4])+(c.ex[i].some(x=>x.ok)?0:90))/60});if(c.cm&&!c.cmok)s+=c.cm;return s}
+  let s=0;pl.forEach((e,i)=>{const un=c.ex[i].filter(x=>!x.ok).length;if(un)s+=(un*(40+e[4])+(c.ex[i].some(x=>x.ok)?0:90))/60});if(c.cm&&!c.cmok)s+=c.cm;return s+caLeft(c)}
+const caLeft=c=>(Array.isArray(c.ca)?c.ca:[]).reduce((a,x)=>a+(x.ok?0:x.plan),0);
 function timeLeft(N){const c=cur();if(!c)return;ensurePl();U.tl=false;
   if(remMin()<=N){go();notice(t("fits")(Math.ceil(remMin())));return}
   let rm=0,rs=0,cd=false;if(c.cm&&!c.cmok&&!num(c.cmv)){c.cm=0;cd=true}
@@ -2709,7 +2792,7 @@ function guidedWorkout(){
     <div class=stp><span class=sl>${isT(id)?t("seconds"):t("reps")}</span><button aria-label="− ${t("reps")}" onclick="stp(${i},${j},'r',-1)">−</button><input id="r${i}_${j}" type=text inputmode=numeric pattern="[0-9]*" autocomplete=off aria-label="${t("reps")}" placeholder="${tgr(id,e,j,c.wk,sm)}" value="${escapeHtml(s.r)}" oninput="setv(${i},${j},'r',this.value)"><button aria-label="+ ${t("reps")}" onclick="stp(${i},${j},'r',1)">+</button></div>
     ${D().pf.erm&&rqState(id,sm)?.done?`<div class="tip-text rqd">${t("rqDone")(fw(rqState(id,sm).ref.w),rqState(id,sm).ref.r)}</div>`:""}
     ${holdPanel(i)}<button class="p w big" onclick="done(${i},${j})">✓ ${t("valid")}</button>${j===0?mHintBox(i):""}${D().pf.erm&&!U.more?busyRow(i):exTools(i)}</div>`}
-  else main=`<div class="c gd"><h2>🎉 ${t("allDone")}</h2><p class=mu>${t("allDoneX")}</p></div>`;
+  else main=plan.length?`<div class="c gd"><h2>🎉 ${t("allDone")}</h2><p class=mu>${t("allDoneX")}</p></div>`:"";
   const list=`<div class=c><b>${t("planT")}</b>${plan.map((e,i)=>{const id=sid(i),a=c.ex[i],fin=a.every(s=>s.ok);return`<div class=plr><button class="pli ${pos&&pos[0]===i?"cur":""}" onclick="U.gi=${i};U.sw=null;U.open=-1;go();scrollTo(0,0)"><span>${nm(id)}${c.swp&&c.swp[oix(i)]?" · "+t("today1"):""}</span><span class=dots>${dotsOf(i)}</span></button>${fin?`<button class="hb plp" aria-label="+ ${t("setAdd")} · ${escapeHtml(nm(id))}" onclick="addSet(${i});scrollTo(0,0)">＋ ${t("setOne")}</button>`:""}</div>`}).join("")}</div>`;
   const cardio=c.cm?`<div class=c><h2>🚶 ${t("cdT")}</h2><p class=mu>${t("cdx")}</p>
     <div class=s style="grid-template-columns:1fr 48px"><input type=text inputmode=numeric pattern="[0-9]*" aria-label="${t("cdl")} (min)" id=cmin placeholder="${escapeHtml(c.cm)} min" value="${escapeHtml(c.cmv)}" oninput="cur().cmv=this.value;cur().cmTouched=true;save()"><button class="${c.cmok?"ok":""}" aria-label="${t("cdl")} ✓" aria-pressed="${!!c.cmok}" onclick="cdo()">✓</button></div></div>`:"";
@@ -2719,8 +2802,8 @@ function guidedWorkout(){
   return `<h1>${sessionName(c)}${D().pf.erm?` <span class="xtg ermb">${t("ermBadge")}</span>`:""}</h1>${modeBar()}
     <div class="session-clock"><div><span class=mu>${t("wallT")}${c.pausedAt!=null?" · "+t("paused"):""}</span><strong id="session-clock" role="timer" aria-live="off">${timeText(elapsedSeconds(c))}</strong></div>
     <button onclick="toggleSessionClock()">${t(c.pausedAt==null?"pause":"resume")}</button></div>
-    <div class=bar><i style="width:${count/sets.length*100}%"></i></div><p class=mu>${count}/${sets.length} ${t("sets")}</p>
-    ${c.xt&&!zen?`<p class=mu>${t("xHint")}</p>`:""}${backBanner()}${preCard()}${wuCard()}${zen?"":lastCoach()}${main}${more}${list}${cardio}${zen?"":tlPanel()+addPanel()}
+    ${sets.length?`<div class=bar><i style="width:${count/sets.length*100}%"></i></div><p class=mu>${count}/${sets.length} ${t("sets")}</p>`:""}
+    ${c.xt&&!zen?`<p class=mu>${t("xHint")}</p>`:""}${backBanner()}${preCard()}${wuCard()}${caCard(true)}${zen?"":lastCoach()}${main}${more}${list}${cardio}${caCard(false)}${zen?"":tlPanel()+addPanel()}
     ${zen?"":`<textarea aria-label="${t("notes")}" placeholder="${t("notes")}" oninput="cur().note=this.value;save()">${escapeHtml(c.note)}</textarea>`}
     <button class="p w" onclick="fin()">${t("fin")}</button><button class=w onclick="abandon()">${t("disc")}</button>`;
 }
@@ -2787,10 +2870,15 @@ function fin(){
     cardio=num(c.cmv===""||c.cmv==null?c.cm:c.cmv);
     if(!Number.isSafeInteger(cardio)||cardio<=0){notice(t("cardioError"));return}
   }
+  // running of a free workout (v2026-12-21a): ticked or minutes entered → kept; minutes 1-600, km optional (0-300)
+  const ca=[];for(const a of Array.isArray(c.ca)?c.ca:[]){const raw=String(a.min??"").trim();if(raw===""&&!a.ok)continue;
+    const mins=num(raw===""?a.plan:raw);if(!Number.isSafeInteger(mins)||mins<=0||mins>600){notice(t("caErr"));return}
+    const kr=String(a.km??"").trim(),km=kr===""?null:num(kr);if(km!=null&&!(km>0&&km<=300)){notice(t("caKmErr"));return}
+    ca.push(km!=null?{k:a.k,min:mins,km:Math.round(km*100)/100}:{k:a.k,min:mins})}
   const ents={};cx().forEach((e,i)=>{ents[sid(i)]=e});
   const totals=workoutTotals(ex,(id,k)=>asOf(id,xm[id][k])),end=Date.now(),seconds=elapsedSeconds(c,end),real=c.xt?Math.floor(Object.keys(c.xt).reduce((a,k)=>a+xMs(k,end),0)/1000):0;
   const xsNow=c.xt?Math.floor(Object.keys(c.xt).filter(k=>k!=="wu").reduce((a,k)=>a+xMs(k,end),0)/1000):0;
-  const detail=totals.sets||cardio?[t("sessT")+" "+timeText(seconds)+(xsNow>0?" · "+t("exTime")+" "+timeText(xsNow):""),unit(totals.sets,"oneSet","sets"),totals.vol.toLocaleString(S.lg)+" kg",cardio?cardio+" min "+t("cdl"):""].filter(Boolean).join(" · ")+(pending?"\n"+t("autoSets")(pending):""):t("emptyFinish");
+  const detail=totals.sets||cardio||ca.length?[t("sessT")+" "+timeText(seconds)+(xsNow>0?" · "+t("exTime")+" "+timeText(xsNow):""),totals.sets?unit(totals.sets,"oneSet","sets"):"",totals.sets?totals.vol.toLocaleString(S.lg)+" kg":"",cardio?cardio+" min "+t("cdl"):"",ca.length?"🏃 "+caText(ca):""].filter(Boolean).join(" · ")+(pending?"\n"+t("autoSets")(pending):""):t("emptyFinish");
   askAction(t("finishQ"),detail,t("saveSession"),()=>{
     if(cur()!==c)return;
     const oldMach=D().mach,oldLm=D().lm;
@@ -2818,7 +2906,7 @@ function fin(){
       Object.assign(log,workoutTotals(ex,(id,k)=>asOf(id,xm[id][k])))}
     if(c.xt){log.clock=seconds;log.xs=xs;log.xt=parts;if(c.xt.wu&&c.xt.wu.ms>0)log.wu=Math.floor(c.xt.wu.ms/1000);log.plan=Math.round(Object.keys(c.xt).reduce((a,k)=>a+xPlan(k),0)/60)}
     if(c.snapshot){log.mode=c.mode;log.budget=c.budget}
-    if(cardio)log.cardio=cardio;if(c.back!=null)log.back=c.back;
+    if(cardio)log.cardio=cardio;if(ca.length)log.ca=ca;if(c.back!=null)log.back=c.back;
     if(!writeSessionEnd(log)){
       if(cur()===c){D().mach=oldMach;D().lm=oldLm}
       return
@@ -2877,6 +2965,12 @@ function exerciseCard(entry,i){
     ${ssLine(i)}<div class=mu>${t("last")}: ${previous?fd(previous.date)+" — "+setsOn(previous,id,mNow(id)).map(s=>fs(id,s)).join(", "):"—"}</div>
     <div class=tip-text>${sug(id,entry,c.wk).t}</div>${U.sw===i?swapPanel(i):""}${U.open===i?card(id,1):""}${noteLine(id)}<div id="ramp-${i}">${wuHtml(i)}</div>${rows}<div class="r tools" data-sets="${i}">${setBtns(i)}</div>${compCard(i)}${holdPanel(i)}${exCoach(i)}${(entry[7]??0)>=200&&cx().length>1&&!c.ex[i].some(s=>s.ok||s.touchedR||s.touchedW)?`<button class="hb rmx" onclick="removeEx(${i})">🗑 ${t("remB")}</button>`:""}</div>`;
 }
+// v2026-12-21a — running in a free workout: before the exercises when it was put first, after them otherwise
+function caCard(first){const c=cur();if(!Array.isArray(c?.ca)||!c.ca.length||!!c.caF!==first)return"";const k=li();
+  return`<div class="c cac"><h2>🏃 ${t("caT")}</h2>${c.ca.map((a,j)=>`<div class=car><b>${CA[a.k][k]}</b> <span class=mu>${t("caPlanS")(a.plan)}</span>
+    <div class=s style="grid-template-columns:1fr 1fr 48px"><input type=text inputmode=numeric pattern="[0-9]*" id="ca-min-${j}" aria-label="${CA[a.k][k]} · min" placeholder="${a.plan} min" value="${escapeHtml(a.min)}" oninput="caSet(${j},'min',this.value)"><input type=text inputmode=decimal id="ca-km-${j}" aria-label="${CA[a.k][k]} · km" placeholder="${t("caKmPh")}" value="${escapeHtml(a.km)}" oninput="caSet(${j},'km',this.value)"><button class="${a.ok?"ok":""}" aria-label="${CA[a.k][k]} ✓" aria-pressed="${!!a.ok}" onclick="caOk(${j})">✓</button></div></div>`).join("")}<p class=mu>${t("caX")}</p></div>`}
+function caSet(j,f,v){const a=cur()?.ca?.[j];if(!a||!["min","km"].includes(f))return;a[f]=String(v??"").slice(0,8);save()}
+function caOk(j){const a=cur()?.ca?.[j];if(!a)return;a.ok=a.ok?0:1;save();go()}
 function activeWorkout(){
   if(isGuided())return guidedWorkout();
   const c=cur(),plan=cx(),sets=Object.values(c.ex).flat(),count=sets.filter(s=>s.ok).length;
@@ -2885,15 +2979,15 @@ function activeWorkout(){
   return `<h1>${sessionName(c)}${D().pf.erm?` <span class="xtg ermb">${t("ermBadge")}</span>`:""}</h1>${modeBar()}
     <div class="session-clock"><div><span class=mu>${t("wallT")}${c.pausedAt!=null?" · "+t("paused"):""}</span><strong id="session-clock" role="timer" aria-live="off">${timeText(elapsedSeconds(c))}</strong></div>
     <button onclick="toggleSessionClock()">${t(c.pausedAt==null?"pause":"resume")}</button></div>
-    <div class=bar><i style="width:${count/sets.length*100}%"></i></div><p class=mu>${count}/${sets.length} ${t("sets")} · ${t("seriesHelp")}</p>
-    ${c.xt?`<p class=mu>${t("xHint")}</p>`:""}${backBanner()}${preCard()}${wuCard()}${plan.map(exerciseCard).join("")}${cardio}${tlPanel()}${addPanel()}
+    ${sets.length?`<div class=bar><i style="width:${count/sets.length*100}%"></i></div><p class=mu>${count}/${sets.length} ${t("sets")} · ${t("seriesHelp")}</p>
+    ${c.xt?`<p class=mu>${t("xHint")}</p>`:""}`:""}${backBanner()}${preCard()}${wuCard()}${caCard(true)}${plan.map(exerciseCard).join("")}${cardio}${caCard(false)}${tlPanel()}${addPanel()}
     <textarea aria-label="${t("notes")}" placeholder="${t("notes")}" oninput="cur().note=this.value;save()">${escapeHtml(c.note)}</textarea>
     <button class="p w" onclick="fin()">${t("fin")}</button><button class=w onclick="abandon()">${t("disc")}</button>`;
 }
 function workoutSummary(){
   const {lg,prs,pv}=U.sum;
   return `<h1>${t("done")}</h1><div class=c><h2>${sessionName(lg)}</h2>
-    ${timeLine(lg)} · ${unit(Object.keys(lg.ex).length,"oneExercise","exs")} · ${unit(lg.sets,"oneSet","sets")} · ${lg.vol.toLocaleString(S.lg)} kg${lg.cardio?" · 🚶 "+lg.cardio+" min":""}
+    ${timeLine(lg)} · ${unit(Object.keys(lg.ex).length,"oneExercise","exs")} · ${unit(lg.sets,"oneSet","sets")} · ${lg.vol.toLocaleString(S.lg)} kg${lg.cardio?" · 🚶 "+lg.cardio+" min":""}${lg.ca?.length?" · 🏃 "+caText(lg.ca):""}
     ${lg.free?"":`<p>${pv==null?t("first"):t("prev")+" : "+pv.toLocaleString(S.lg)+" kg ("+(lg.vol>=pv?"+":"")+(lg.vol-pv).toLocaleString(S.lg)+" kg)"}</p>`}
     ${lg.sets?`<p>${prs.length?t("prs")+" · "+prs.map(escapeHtml).join(", "):t("nopr")}</p>`:""}
     ${U.sum.nx&&U.sum.nx.length?`<div class=nxt><b>${t("nxT")}</b>${U.sum.nx.map(r=>`<div class=nxr><b>${nm(r.id)}</b>${r.x?` <span class="xt ${xCls(r.x.sec*1000,r.x.plan)}">⏱ ${mmss(r.x.sec)} / ${mmss(r.x.plan)}</span>`:""}<br>${r.temp?`<span class=mu>${t("mTemp")} · ${t("mTempX")}</span>`:`<span class="${r.p.c}">${r.p.x}</span> · → ${r.n}`}${r.co&&r.co.length?coachBox("",r.co):""}</div>`).join("")}</div>`:""}
@@ -2920,24 +3014,34 @@ function backToPlan(){
 // format only. Slots 200+ cannot pin an exercise in the programme. Rebuild before
 // starting to enforce current equipment and back settings after a tab change.
 const freeTitle=()=>li()?"Séance libre":"Custom workout";
+// v2026-12-21a — running in a free workout (outdoors or on a treadmill): planned minutes, then minutes done and km (optional).
+// Logged apart from the exercises (log.ca), so older versions keep it without having to know these activities.
+const CA={ro:["Outdoor run","Course dehors"],rt:["Treadmill run","Course sur tapis"]},CA_MIN=[5,180];
+const caText=a=>a.map(x=>`${CA[x.k]?.[li()]||x.k} ${x.min} min${x.km?" · "+String(x.km).replace(".",li()?",":".")+" km":""}`).join(" · ");
 const sessionName=l=>l.free?freeTitle():prog()[l.wk].n[li()];
 function openFree(){
   if(cur())return;
   U.chooser=false;U.free=U.draft||{rows:[],group:""};U.draft=null;go();scrollTo(0,0)
 }
 function freePlan(){
-  const rows=U.free.rows,pf=D().pf,budget=+pf.time||60;
-  const lower=rows.some(x=>["lg","gl"].includes(GR[x.id]));
+  const rows=U.free.rows,pf=D().pf,budget=+pf.time||60,sr=rows.filter(x=>x.id),cr=rows.filter(x=>x.cd&&known(CA,x.cd));
+  const lower=sr.some(x=>["lg","gl"].includes(GR[x.id]));
   const wk=S.p==="F"?(lower?"A":"B"):(lower?"C":"A");
-  const ex=rows.map(({id,n},i)=>{const e=addEntry(id,200+i);e[1]=n;return e});
+  const ex=sr.map(({id,n},i)=>{const e=addEntry(id,200+i);e[1]=n;return e});
   rqFit(wk,ex);
-  if(!ex.length)return{wk,ex,unavailable:true};
-  const dr=draw(wk),gm=wGen(budget),wu=dr.wu.slice(0,wDrills(budget,wk));
-  const ramp=isBW(ex[0][0])?1:budget<=30?2:3,wm=gm+wu.length+ramp;
-  const timing=budgetParts(ex,0,wm);
-  return{wk,ex,cm:0,gm,wu,g:dr.g,ramp,wm,budget,timing,dur:Math.ceil(timing.total/60),
-    unavailable:rows.some(x=>!eligible(x.id,x.id))}
+  const ca=cr.map(x=>({k:x.cd,plan:x.min})),cam=ca.reduce((a,x)=>a+x.plan,0);
+  if(!ex.length&&!ca.length)return{wk,ex,ca,unavailable:true};
+  // warm-up (v2026-12-21a): the one proposed, his own (cardio, minutes, mobility) or none; the ramp-up sets before the first
+  // exercise always stay
+  const dr=draw(wk),W=isRecord(U.free.wu)?U.free.wu:null,skip=!!W?.skip;
+  const g=!skip&&W&&known(WU,W.g)&&WU[W.g][6]==="g"?W.g:dr.g,gm=skip?0:W&&Number.isFinite(W.gm)?W.gm:wGen(budget);
+  const wu=skip?[]:W&&Array.isArray(W.d)?W.d.filter(x=>known(WU,x)&&WU[x][6]!=="g"):dr.wu.slice(0,wDrills(budget,wk));
+  const ramp=!ex.length?0:isBW(ex[0][0])?1:budget<=30?2:3,wm=gm+wu.length+ramp;
+  const timing=budgetParts(ex,cam,wm);
+  return{wk,ex,ca,caFirst:rows[0]?.cd?1:0,cm:0,gm,wu,g,ramp,wm,budget,timing,dur:Math.ceil(timing.total/60),skip,
+    unavailable:sr.some(x=>!eligible(x.id,x.id))}
 }
+function freeAddCa(k){const f=U.free;if(!f||!known(CA,k)||f.rows.some(x=>x.cd===k))return;f.rows.push({cd:k,min:30});go();$("freeTotal")?.scrollIntoView({block:"center"})}
 function freeAdd(id){
   const f=U.free;if(!f||!eligible(id,id)||f.rows.some(x=>x.id===id))return;
   f.rows.push({id,n:2});f.group="";go();$("freeTotal")?.scrollIntoView({block:"center"})
@@ -2946,11 +3050,12 @@ function freeEdit(i,op){
   const a=U.free?.rows,x=a?.[i];if(!x)return;
   if(op==="remove")a.splice(i,1);
   else if(op==="up"&&i>0)[a[i-1],a[i]]=[x,a[i-1]];
+  else if((op===1||op===-1)&&x.cd)x.min=Math.min(CA_MIN[1],Math.max(CA_MIN[0],x.min+op*5));
   else if(op===1||op===-1)x.n=Math.min(MAXSETS,Math.max(1,x.n+op));
   go()
 }
 function freeEditor(){
-  const f=U.free,fr=li(),p=freePlan(),rows=f.rows;
+  const f=U.free,fr=li(),p=freePlan(),rows=f.rows,xi=rows.map((x,i)=>rows.slice(0,i).filter(y=>y.id).length);
   const choices=Object.keys(E).filter(id=>eligible(id,id)&&!rows.some(x=>x.id===id));
   const groups=Object.keys(GN).filter(g=>choices.some(id=>GR[id]===g));
   const prev=[...D().logs].reverse().find(l=>l.free);
@@ -2958,8 +3063,13 @@ function freeEditor(){
     <h1>${freeTitle()}</h1>
     <p class=mu>${fr?"Choisis les exercices dans l’ordre souhaité. Ton planning reste inchangé.":"Choose exercises in the order you want. Your schedule stays the same."}</p>
     ${!rows.length&&prev?`<button class=w onclick="repeatFree()">↺ ${fr?"Reprendre ma dernière séance libre":"Repeat last custom workout"}</button>`:""}
-    ${rows.length?`<div class=c>${rows.map(({id,n},i)=>`<div class=manual>
-      <span>${i+1}. ${nm(id)}${bkTag(id)}<br><small>${p.ex[i][2]}–${p.ex[i][3]}${isT(id)?" s":" reps"} · ${p.ex[i][4]} s ${t("rest")}</small></span>${previewMotion(id)}
+    ${rows.length?`<div class=c>${rows.map(({id,n,cd,min},i)=>cd?`<div class=manual>
+      <span>${i+1}. 🏃 ${CA[cd][li()]}<br><small>${t("caPlanned")}</small></span>
+      <div class=step><button aria-label="− 5 min" onclick="freeEdit(${i},-1)" ${min<=CA_MIN[0]?"disabled":""}>−</button>
+      ${min} min<button aria-label="+ 5 min" onclick="freeEdit(${i},1)" ${min>=CA_MIN[1]?"disabled":""}>＋</button></div>
+      ${i?`<button aria-label="${fr?"Monter":"Move up"}" onclick="freeEdit(${i},'up')">↑</button>`:""}
+      <button aria-label="${t("remB")}" onclick="freeEdit(${i},'remove')">✕</button></div>`:`<div class=manual>
+      <span>${i+1}. ${nm(id)}${bkTag(id)}<br><small>${p.ex[xi[i]][2]}–${p.ex[xi[i]][3]}${isT(id)?" s":" reps"} · ${p.ex[xi[i]][4]} s ${t("rest")}</small></span>${previewMotion(id)}
       <div class=step><button aria-label="− ${t("setOne")}" onclick="freeEdit(${i},-1)" ${n<=1?"disabled":""}>−</button>
       ${n} ${t(n===1?"setOne":"sets")}<button aria-label="+ ${t("setOne")}" onclick="freeEdit(${i},1)" ${n>=MAXSETS?"disabled":""}>＋</button></div>
       ${i?`<button aria-label="${fr?"Monter":"Move up"}" onclick="freeEdit(${i},'up')">↑</button>`:""}
@@ -2967,16 +3077,31 @@ function freeEditor(){
       ${eligible(id,id)?"":`<small role=alert>${t("mainGone")(nm(id))}</small>`}</div>`).join("")}
       <div id=freeTotal><b>≈ ${p.dur} min / ${p.budget} min</b>
       ${p.dur>p.budget?`<p role=status>${fr?"Durée prévue dépassée. Tu peux enlever des séries ou garder ton choix.":"Over your time budget. Remove sets or keep your selection."}</p>`:""}
-      ${previewWarm(p)}<button class="p w" id=freeStart onclick="begin('${p.wk}')" ${p.unavailable?"disabled":""}>${t("start")}</button></div></div>`:""}
+      ${freeWarm(p)}<button class="p w" id=freeStart onclick="begin('${p.wk}')" ${p.unavailable?"disabled":""}>${t("start")}</button></div></div>`:""}
     <div class="c freepick"><b>${t("addB")}</b>
       <div class=sg>${groups.map(g=>`<button aria-pressed="${g===f.group}" onclick="U.free.group='${g}';go();$('freeList').scrollIntoView({block:'nearest'})">${GN[g][li()]}</button>`).join("")}</div>
       <div id=freeList>${choices.filter(id=>GR[id]===f.group).map(id=>`<div class=manual><span>${nm(id)}${bkTag(id)}<br><small>${EQ[E[id][4]][li()]}</small></span>
         ${previewMotion(id)}<button data-free="${id}" aria-label="${t("addOne")} · ${escapeHtml(nm(id))}" onclick="freeAdd('${id}')">＋</button></div>`).join("")}</div>
-      ${groups.length?"":`<p class=mu>${t("addNone")}</p>`}</div>`
+      ${groups.length?"":`<p class=mu>${t("addNone")}</p>`}</div>
+    <div class="c freepick"><b>🏃 ${t("caAdd")}</b><div class=sg>${Object.keys(CA).map(k=>`<button data-ca="${k}" ${rows.some(x=>x.cd===k)?"disabled":""} onclick="freeAddCa('${k}')">${CA[k][li()]}</button>`).join("")}</div><p class=mu>${t("caAddX")}</p></div>`
 }
+// v2026-12-21a — a free workout's warm-up: the one proposed, his own (cardio and its minutes, mobility exercises), or none
+const FW_MIN=[0,3,5,8,10,15];
+function freeWarm(p){const W=U.free?.wu,k=li(),mode=W?.skip?"skip":W?"own":"auto";
+  const gs=Object.keys(WU).filter(x=>WU[x][6]==="g"),ds=Object.keys(WU).filter(x=>WU[x][6]!=="g");
+  return`<details class=wul id=freeWarm ${U.fwo?"open":""} ontoggle="U.fwo=this.open"><summary>🔥 <b>${t("wuT")}</b> <span class=mu>≈ ${p.wm} min${mode==="skip"?" · "+t("fwSkipS"):` · ${nmW(p.g)} ${p.gm} min${p.wu.length?" · "+p.wu.map(nmW).join(" · "):""}`}${p.ramp?` · ${t("rampT")} ${p.ramp} min`:""}</span></summary>
+  <div class=sg>${[["auto",t("fwAuto")],["own",t("fwOwn")],["skip",t("fwSkip")]].map(([m,l])=>`<button data-fw="${m}" class="${mode===m?"on":""}" aria-pressed="${mode===m}" onclick="fwMode('${m}')">${l}</button>`).join("")}</div>
+  ${mode==="own"?`<p class=lb>${t("fwCardio")}</p><div class=sg>${gs.map(x=>`<button data-fwg="${x}" class="${p.g===x?"on":""}" aria-pressed="${p.g===x}" onclick="fwSet('g','${x}')">${nmW(x)}</button>`).join("")}</div>
+  <p class=lb>${t("fwMin")}</p><div class=sg>${FW_MIN.map(m=>`<button data-fwm="${m}" class="${p.gm===m?"on":""}" aria-pressed="${p.gm===m}" onclick="fwSet('gm',${m})">${m} min</button>`).join("")}</div>
+  <p class=lb>${t("fwDrills")}</p>${ds.map(x=>`<label class=tg2><input type=checkbox data-fwd="${x}" ${p.wu.includes(x)?"checked":""} onchange="fwDrill('${x}',this.checked)"> ${nmW(x)} <span class=mu>${WU[x][2+k]}</span></label>`).join("")}`:""}
+  ${mode==="skip"?`<p class=mu>${t("fwSkipX")}</p>`:[...(p.gm>0?[p.g]:[]),...p.wu].map(id=>`<div class=preview><span>${nmW(id)}</span>${previewMotion(id)}</div>`).join("")}</details>`}
+function fwMode(m){const f=U.free;if(!f)return;const p=freePlan();if(m==="auto")delete f.wu;else if(m==="skip")f.wu={skip:1};else if(m==="own"){const g0=p.skip?wGen(+D().pf.time||60):p.gm;f.wu={g:p.g,gm:FW_MIN.reduce((a,x)=>Math.abs(x-g0)<Math.abs(a-g0)?x:a,FW_MIN[0]),d:[...p.wu]}}U.fwo=1;go()}
+function fwSet(k,v){const W=U.free?.wu;if(!W||W.skip)return;if(k==="g"&&known(WU,v)&&WU[v][6]==="g")W.g=v;if(k==="gm"&&FW_MIN.includes(v))W.gm=v;go()}
+function fwDrill(x,on){const W=U.free?.wu;if(!W||W.skip||!known(WU,x)||WU[x][6]==="g")return;W.d=on?[...new Set([...W.d,x])]:W.d.filter(y=>y!==x);go()}
 function repeatFree(){
   const l=[...D().logs].reverse().find(x=>x.free);if(!l||!U.free)return;
-  U.free.rows=Object.entries(l.ex).filter(([,a])=>a.length).map(([id,a])=>({id,n:Math.min(MAXSETS,a.length)}));
+  U.free.rows=[...Object.entries(l.ex).filter(([,a])=>a.length).map(([id,a])=>({id,n:Math.min(MAXSETS,a.length)})),
+    ...(Array.isArray(l.ca)?l.ca.filter((a,i,arr)=>known(CA,a.k)&&arr.findIndex(b=>b.k===a.k)===i).map(a=>({cd:a.k,min:Math.min(CA_MIN[1],Math.max(CA_MIN[0],Math.round(a.min/5)*5))})):[])];
   go()
 }
 // v2026-12-14a (Claude review): one place to choose — the row of workouts above the preview, with "⋯" for any other
@@ -3186,7 +3311,7 @@ return`<h1>${t("lib")}</h1><input id=lq style=width:100% placeholder="${t("searc
 <label class=tg2><input type=checkbox ${U.fb?"checked":""} onclick="U.fb=this.checked;document.getElementById('ll').innerHTML=ll()"> ${t("bkf")}</label><p class=mu>${t("txt")}</p><div id=ll>${ll()}</div>`}
 function ll(){const q=String(U.q||"").trim().toLowerCase(),r=Object.keys(E).filter(k=>{const e=E[k];if(U.fm&&GR[k]!=U.fm)return false;if(U.fe&&e[4]!=U.fe)return false;if(U.fl!==""&&U.fl!=null&&String(e[5])!=U.fl)return false;if(U.fb&&BK[k])return false;
  return!q||(e.slice(0,4).join(" ")+" "+EQ[e[4]].join(" ")+" "+LV[e[5]].join(" ")+" "+(GN[GR[k]]||[]).join(" ")).toLowerCase().includes(q)});
- return`<p class=mu>${r.length} ${t("exs")}</p>`+(r.length?r.map(k=>{const ex=(D().pf.no||[]).includes(k);return`<div class="c ${ex?"exd":""}">${ex?`<span class="xtg nw">🚫 ${t("exclTag")}</span>`:""}${card(k)}${motionBtn(k)}<button class="hb" onclick="tgNo('${k}','lib')">${ex?"↩︎ "+t("reallow"):"🚫 "+t("noGymB")}</button></div>`}).join(""):`<p class=mu>${t("nores")}</p>`)}
+ return`<p class=mu>${r.length} ${t("exs")}</p>`+(r.length?r.map(k=>{const ex=(D().pf.no||[]).includes(k),here=!ex&&noHere(k);return`<div class="c ${ex||here?"exd":""}">${ex?`<span class="xtg nw">🚫 ${t("exclTag")}</span>`:""}${here?`<span class="xtg nw">🚫 ${t("exclHere")(gymName(D().gym))}</span>`:""}${card(k)}${motionBtn(k)}<button class="hb" onclick="tgNo('${k}','lib')">${ex||here?"↩︎ "+t("reallow"):"🚫 "+t("noGymB")}</button></div>`}).join(""):`<p class=mu>${t("nores")}</p>`)}
 function validTracking(row){
   if(dms(row.d)===null||row.d>tday())return false;
   return ["w","st","hr","sl"].every(k=>row[k]==null||(nonnegative(row[k])&&
@@ -3323,7 +3448,11 @@ const bonOf=(w,p=S.p)=>{const b=[...(BON[p]?.[w]||[]),...(BASE_ADD[p]?.[w]||[])]
 const XR={apu:[[6,10],[8,12]],adp:[[6,10],[8,12]],pl:[[30,60],[20,40]],sp:[[20,45],[15,30]],dbg:[[8,12],[6,10]],pal:[[10,15],[10,12]],cc:[[10,15],[12,15]],dsu:[[10,15],[8,12]],bex:[[10,15],[10,12]],scm:[[10,15],[12,15]],lpc:[[10,15],[12,15]]};
 const TM=["pl","sp"],isT=id=>TM.includes(id);
 // warm-up drills: [name EN, name FR, dose EN, dose FR, how EN, how FR, regions: g general, u upper push, p upper pull, l lower, b spine-sparing (McGill)]
+// v2026-12-21a: the two easy jogs are chosen in a free workout's warm-up only, never drawn (WU_FREE)
+const WU_FREE=["rno","rnt"];
 const WU={
+ rno:["Easy jog outdoors","Footing léger dehors","","","Easy pace: you can still talk.","Allure facile : tu peux encore parler.","g"],
+ rnt:["Easy treadmill jog","Course légère sur tapis","","","Easy pace: you can still talk.","Allure facile : tu peux encore parler.","g"],
  march:["March in place","Marche sur place","","","Start at an easy pace and gradually pick it up.","Commence doucement puis augmente progressivement le rythme.","g"],
  bike:["Easy bike","Vélo tranquille","","","Easy pace: you can still talk.","Allure facile : tu peux encore parler.","g"],
  ell:["Elliptical","Elliptique","","","Easy pace: you can still talk.","Allure facile : tu peux encore parler.","g"],
@@ -3359,7 +3488,7 @@ function blkInfo(){const pf=D().pf,n=wkNo(Date.now()),r0=pf.r0!=null?pf.r0:n,L=b
   return{b,end:wk(Date.now())+(r0+(b+1)*L-n)*6048e5-12*36e5}}
 function eligible(id,base){
   const pf=D().pf;
-  return known(E,id)&&!(pf.no||[]).includes(id)&&(isBW(id)||pf.gear.includes(E[id][4]))&&
+  return known(E,id)&&!(pf.no||[]).includes(id)&&!noHere(id)&&(isBW(id)||gearNow().includes(E[id][4]))&&
     !(pf.back&&AX.includes(id))&&!(pf.noOverhead&&["ms","dsp","ssq","hsq","rdl","cc","oce"].includes(id))&&
     (pf.lvl!=="beg"||E[id][5]===0||(vmode()==="fix"&&id===base));
 }
@@ -3418,9 +3547,10 @@ function draw(w,again){const d=D(),pf=d.pf;if(!isRecord(d.draw))d.draw={};let di
     res[o]=id;used.add(id);
   }
   const drillGear={cer:"C",fpw:"C",scp:"C",dh:"M",bpa:"band",mwk:"band"};
-  const warmAllowed=id=>!drillGear[id]||pf.gear.includes(drillGear[id]);
-  // a cardio machine when the gym has machines, marching in place only when it has none
-  const cardioAllowed=id=>id==="march"?!pf.gear.includes("M"):pf.gear.includes("M");
+  const gear=gearNow(),warmAllowed=id=>!drillGear[id]||gear.includes(drillGear[id]);
+  // a cardio machine when the gym has machines, marching in place only when it has none; the easy jogs (v2026-12-21a) only
+  // when chosen for a free workout, never drawn
+  const cardioAllowed=id=>!WU_FREE.includes(id)&&(id==="march"?!gear.includes("M"):gear.includes("M"));
   const r=REG[S.p][w],must=pf.back?(r==="l"?["cup","spw","bdg"]:["bdg"]):[];let wu,g;
   if((keep||soft)&&Array.isArray(old.wu)&&old.wu.every(x=>known(WU,x)&&warmAllowed(x))&&known(WU,old.g)&&cardioAllowed(old.g)&&must.every(x=>old.wu.includes(x))){wu=old.wu;g=old.g}
   else{const pool=Object.keys(WU).filter(x=>warmAllowed(x)&&WU[x][6]!=="g"&&WU[x][6].includes(r)&&!must.includes(x)&&!(again&&isRecord(old)&&(old.wu||[]).includes(x)&&!must.includes(x)));
@@ -3436,22 +3566,31 @@ function reroll(w){
   const visible=()=>eff(w).ex.map(e=>e[0]).join(",");
   const before=visible();draw(w,true);const changed=visible()!==before;save();go();notice(t(changed?"rerolled":"sameDraw"));
 }
-function tgNo(id,where){if(!known(E,id))return;const pf=D().pf,no=pf.no||[];pf.no=no.includes(id)?no.filter(x=>x!==id):[...no,id];save();
+// v2026-12-21a: from the library, "Not in my gym" marks the gym chosen (📍) when there is one, every gym otherwise (as before);
+// "Allow again" removes it from where it is
+function tgNo(id,where){if(!known(E,id))return;const pf=D().pf,no=pf.no||[],d=D(),g=d.gym&&gyms().some(x=>x.id===d.gym)?d.gym:null;
+  if(no.includes(id))pf.no=no.filter(x=>x!==id);
+  else if(g&&noHere(id)){const q=d.gq[g];q.no=q.no.filter(x=>x!==id);if(!q.no.length)delete q.no;if(!Object.keys(q).length)delete d.gq[g];if(!Object.keys(d.gq).length)delete d.gq}
+  else if(g){d.gq=isRecord(d.gq)?d.gq:{};const q=isRecord(d.gq[g])?d.gq[g]:(d.gq[g]={});q.no=[...new Set([...(q.no||[]),id])]}
+  else pf.no=[...no,id];save();
   if(where==="lib"){const el=$("ll");if(el)el.innerHTML=ll()}else go()}
 function unpin(key){const d=D();if(!known(d.sub,key))return;delete d.sub[key];save();go()} // the next draw only refills that slot
 function pinCur(i){const c=cur();if(!c)return;const o=oix(i),id=sid(i),d=D();
   if(d.sub[c.wk+o]===id){delete d.sub[c.wk+o];U.sw=null;save();go();notice(t("unpinN"))}
   else{d.sub[c.wk+o]=id;if(c.swp&&!c.snapshot)delete c.swp[o];U.sw=null;save();go();notice(t("pinN")(nm(id)))}}
-function noGym(i){const c=cur();if(!c)return;const o=oix(i),id=sid(i),s=slotOf(c.wk,o),pf=D().pf;
-  pf.no=[...new Set([...(pf.no||[]),id])];if(D().sub[c.wk+o]===id)delete D().sub[c.wk+o];
+function noGym(i){const c=cur();if(!c)return;const o=oix(i),id=sid(i),s=slotOf(c.wk,o),pf=D().pf,d=D(),g=d.gym&&gyms().some(x=>x.id===d.gym)?d.gym:null;
+  // v2026-12-21a: with a gym chosen, absent from that gym only; without one, from every gym (as before)
+  if(g){d.gq=isRecord(d.gq)?d.gq:{};const q=isRecord(d.gq[g])?d.gq[g]:(d.gq[g]={});q.no=[...new Set([...(q.no||[]),id])]}
+  else pf.no=[...new Set([...(pf.no||[]),id])];if(D().sub[c.wk+o]===id)delete D().sub[c.wk+o];
   const nx=swapOptions(i)[0];
-  save();if(nx)swapTo(i,nx,0);else{U.sw=null;go()}notice(t("noGymN")(nm(id),nx?nm(nx):""))}
+  save();if(nx)swapTo(i,nx,0);else{U.sw=null;go()}notice(g?t("noGymG")(nm(id),nx?nm(nx):"",gymName(g)):t("noGymN")(nm(id),nx?nm(nx):""))}
 // warm-up general part: minutes of easy cardio and number of drills, by time budget
 const wGen=tm=>tm<=30?2:tm<=45?3:tm<75?4:5;
 function wDrills(tm,w){const pf=D().pf,must=pf.back?(REG[S.p][w]==="l"?3:1):0;return Math.max(tm<=20?1:tm<=45?2:tm<75?3:4,must+(tm>45?1:0))}
 function finishPrep(){const w=cur()?.wd;if(!w)return;w.ok=Array(w.d.length+1).fill(true);w.x=1;U.wuo=0;save();go()}
 function wuCard(){const c=cur(),w=c.wd;if(!isRecord(w)||!Array.isArray(w.d)||!known(WU,w.g)||(c.pre?.sk&&!U.wuo))return"";const k=li();w.ok=Array.isArray(w.ok)?w.ok:[];
   const its=[...(+w.gm>0?[[w.g,w.gm+" min",WU[w.g][4+k]]]:[]),...w.d.map(x=>[x,WU[x][2+k],WU[x][4+k]])],n=its.filter((_,j)=>w.ok[j]).length,started=Object.values(c.ex).flat().some(s=>s.ok);
+  if(!its.length)return""; // a free workout started without warm-up (v2026-12-21a): the ramp-up sets stay on the first exercise
   if(w.x||(started&&!U.wuo))return`<button class="w wub" onclick="U.wuo=1;cur().wd.x=0;save();go()">🔥 ${t("wuT")} · ${n}/${its.length} ✓ — ${t("wuShow")}</button>`;
   return`<div class="c wuc"><div class="r wuh"><h2>🔥 ${t("wuT")}</h2><span class=mu>≈ ${escapeHtml(w.m||"")} min</span></div>${c.xt?`<div class=xline>${xChip("wu")}</div>`:""}${its.map(([x,dose,how],j)=>`<button class="wur ${w.ok[j]?"ok":""}" aria-pressed="${!!w.ok[j]}" onclick="wdT(${j})"><span class=wck>${w.ok[j]?"✓":""}</span><span class=wtx><b>${nmW(x)}</b>${dose?` <span class=wds>${dose}</span>`:""}<br><span class=mu>${how}</span></span></button>${motionBtn(x,"")}`).join("")}<p class=mu>${t("wuThen")}</p>${cx().map((e,i)=>apprOf(c.wk,e)?`<p class=mu>${t("apprWu")(apprOf(c.wk,e),nm(sid(i)))}</p>`:"").join("")}<button class=w onclick="finishPrep()">${t("wuClose")}</button></div>`}
 // ===== the warm-up adapts to what was done on the way (v2026-11-25a): cycling or walking to the gym already warmed the
@@ -3514,7 +3653,7 @@ function gearSettings(){
 }
 function varCard(){const pf=D().pf,m=vmode(),no=(pf.no||[]).filter(x=>known(E,x)),pins=Object.entries(D().sub).filter(([,v])=>known(E,v));
   return`<div class=c id=varc><b>🎲 ${t("varT")}</b>${seg("var",[["fix",t("var_fix")],["bal",t("var_bal")],["max",t("var_max")]])}<p class=mu>${t("varX_"+m)(blkLen())}</p>${m==="bal"?`<p class=ts>${t("blkL")(fd(blkInfo().end))}</p>`:""}
-  ${gearSettings()}<p class=lb>${t("exclT")}</p>${no.length?`<div class=chips>${no.map(x=>`<button class=chip aria-label="${t("reallow")} · ${nm(x)}" onclick="tgNo('${x}')">${nm(x)} ✕</button>`).join("")}</div>`:`<p class=mu>${t("exclNone")}</p>`}
+  ${gearSettings()}${gyms().length?`<p class=mu>${t("gearAll")}</p>`:""}<p class=lb>${t("exclT")}${gyms().length?" · "+t("allGyms"):""}</p>${no.length?`<div class=chips>${no.map(x=>`<button class=chip aria-label="${t("reallow")} · ${nm(x)}" onclick="tgNo('${x}')">${nm(x)} ✕</button>`).join("")}</div>`:`<p class=mu>${t("exclNone")}</p>`}
   <p class=lb>${t("pinT")}</p>${pins.length?`<div class=chips>${pins.map(([key,v])=>`<button class=chip aria-label="${t("unpinB")} · ${nm(v)}" onclick="unpin('${key}')">${wl(key[0])} · ${nm(v)} ✕</button>`).join("")}</div>`:`<p class=mu>${t("pinNone")}</p>`}</div>`}
 let CH=[];
 const fd=ms=>new Date(ms).toLocaleDateString(S.lg,{day:"numeric",month:"short"}),f1=v=>(Math.round(v*10)/10).toLocaleString(S.lg),
@@ -3643,6 +3782,7 @@ function historyEditor(log){
     <label class=fl>${t("date")}<input id=edd type=date value="${tday(log.date)}" max="${tday()}"></label>
     ${rows?`<p class=mu>${t("edh")}</p>${rows}`:""}
     ${profileCardio?`<label class=fl>${t("cdl")} (min)<input id=ed-cardio type=text inputmode=numeric value="${log.cardio}"></label>`:""}
+    ${(log.ca||[]).map((a,j)=>`<div class=r><label class=fl style="flex:1">🏃 ${CA[a.k][li()]} (min)<input id="ed-ca-min-${j}" type=text inputmode=numeric value="${a.min}"></label><label class=fl style="flex:1">km<input id="ed-ca-km-${j}" type=text inputmode=decimal value="${a.km!=null?String(a.km).replace(".",li()?",":"."):""}"></label></div>`).join("")}
     <textarea id=edn aria-label="${t("notes")}" placeholder="${t("notes")}">${escapeHtml(log.note)}</textarea>
     <button class="p w" onclick="sved()">${t("save")}</button><button class=w onclick="navigate('hist')">${t("cancel")}</button></div>`;
 }
@@ -3706,8 +3846,8 @@ function hist(){
       <button class=hb onclick="U.ed=${i};go();scrollTo(0,0)">${t("edit")}</button><button class=hb onclick="deleteLog(${i})">${t("del")}</button></div>
       <div class=mu>${date} · ${timeText(times(log).wall)} · ${unit(log.sets,"oneSet","sets")} · ${log.vol.toLocaleString(S.lg)} kg${log.back!=null?" · "+t("bkL")+" "+BKI[log.back]:""}</div>
       ${Object.entries(log.ex).map(([id,sets])=>`<div>${nm(id)}${machsIn(log,id).some(Boolean)?machsIn(log,id).map(m=>` <span class=xtg>${escapeHtml(mLabel(m))}</span>`).join(""):""} : <span class=mu>${sets.map((s,k)=>fs(id,s)+(log.ms?.[id]?" · "+escapeHtml(mLabel(setM(log,id,k))):"")).join(", ")}</span></div>`).join("")}
-      ${log.cardio?`<div>🚶 ${t("cdl")} · ${log.cardio} min</div>`:""}
-      ${!log.sets&&!log.cardio?`<div class=mu>${t("timedOnly")}</div>`:""}
+      ${log.cardio?`<div>🚶 ${t("cdl")} · ${log.cardio} min</div>`:""}${log.ca?.length?`<div>🏃 ${caText(log.ca)}</div>`:""}
+      ${!log.sets&&!log.cardio&&!log.ca?.length?`<div class=mu>${t("timedOnly")}</div>`:""}
       ${log.note?`<p class="mu saved-note">📝 ${escapeHtml(log.note)}</p>`:""}${log.clock!=null?`<details class=bkm><summary>${timeLine(log)}</summary>${(log.xt||[]).map(q=>`<div>${q.ids.map(nm).join(" + ")} · <span class="xt ${xCls(q.sec*1000,q.plan)}">${mmss(q.sec)} / ${mmss(q.plan)}</span></div>`).join("")}</details>`:""}${log.sets?aiBox(log,false):""}</div>`;
   }
   return html;
@@ -3753,7 +3893,13 @@ function sved(){
     if(raw!==""&&(!Number.isSafeInteger(mins)||mins<=0)){notice(t("cardioError"));return}
     if(raw==="")delete log.cardio;else log.cardio=mins;
   }
-  if(!log.sets&&!log.cardio&&(original.sets||original.cardio)){deleteLog(U.ed);return}
+  // running of a free workout: minutes (empty = removed) and km (empty = none)
+  if(Array.isArray(log.ca)){const ca=[];for(const [j,a] of log.ca.entries()){const mr=($("ed-ca-min-"+j)?.value??String(a.min)).trim();if(mr==="")continue;
+      const mins=num(mr);if(!Number.isSafeInteger(mins)||mins<=0||mins>600){notice(t("caErr"));return}
+      const kr=($("ed-ca-km-"+j)?.value??(a.km!=null?String(a.km):"")).trim(),km=kr===""?null:num(kr);if(km!=null&&!(km>0&&km<=300)){notice(t("caKmErr"));return}
+      ca.push(km!=null?{k:a.k,min:mins,km:Math.round(km*100)/100}:{k:a.k,min:mins})}
+    if(ca.length)log.ca=ca;else delete log.ca}
+  if(!log.sets&&!log.cardio&&!log.ca?.length&&(original.sets||original.cardio||original.ca?.length)){deleteLog(U.ed);return}
   if(date!==tday(original.date)){
     const previous=new Date(original.date),edited=new Date(stamp);
     edited.setHours(previous.getHours(),previous.getMinutes(),previous.getSeconds(),previous.getMilliseconds());
@@ -4164,7 +4310,7 @@ let PRI_C={k:"",v:null};
 // the week's priority plan: what each chosen group adds in each workout, then each workout built; what a workout could not
 // take goes to another workout of the week that kept all its additions, or that kept some less needed ones (which then give
 // way, and are moved in turn) — a few rounds, never back to a workout that already failed it
-function priWeek(){const d=D(),key=[S.p,JSON.stringify(d.pf),JSON.stringify(d.draw||{}),JSON.stringify(d.rq||{}),JSON.stringify(d.rqm||{}),JSON.stringify(d.sub||{}),wk(Date.now()),priRamp(),weekWs().join("")].join("|");
+function priWeek(){const d=D(),key=[S.p,JSON.stringify(d.pf),JSON.stringify(d.draw||{}),JSON.stringify(d.rq||{}),JSON.stringify(d.rqm||{}),JSON.stringify(d.sub||{}),wk(Date.now()),priRamp(),weekWs().join(""),d.gym||"",JSON.stringify(d.gq||{})].join("|");
   if(PRI_C.k===key)return PRI_C.v;
   const ws=weekWs(),G=[...new Set(priKeys().flatMap(k=>PRIG[k]))],bal={},per={},base={},need={},can={},ramp=priRamp(),load=Object.fromEntries(ws.map(s=>[s,0]));
   for(const s of ws){bal[s]=effCore(s);per[s]=grpSets(bal[s].ex)}
@@ -4539,7 +4685,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-19a";
+const VER="2026-12-21a";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
