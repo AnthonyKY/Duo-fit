@@ -69,6 +69,10 @@ node tests/salles-libre.js                 # v2026-12-21a (asked by Anthony on 2
                                            # chosen; editor FR/EN 320 px; load checks, no migration); running in a free workout (outdoors /
                                            # treadmill, minutes planned and done, km, history, repeat, running only); a free workout's warm-up
                                            # (proposed = 19a, his own, none); v2026-12-19a and the 18r copy keep the new data
+node tests/hors-appli-conges.js            # v2026-12-21a (asked by Anthony on 21/12): a workout done without the app can say exercises,
+                                           # sets per exercise and reps on average (optional; history; ≈ in the sets per muscle; FR/EN 320 px; load
+                                           # checks); holidays (yellow on the calendar, the streak not broken, the calorie advice paused 14 days after;
+                                           # load checks); v2026-12-19a and the rollback copy keep these data, then forward again
 node tests/priorite.js                     # v2026-12-18e: "Priorité musculaire" rebuilt after Astra's audit and arbitrations — balanced = v2026-12-18d
                                            # without his base additions (2376 cases); leg curl (A / Haut 2) and machine hip thrust (Bas) only in
                                            # place of 4th main sets or non-arm accessory sets, guard rails kept, exclusions and pins respected;
