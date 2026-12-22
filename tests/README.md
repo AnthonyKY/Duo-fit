@@ -64,6 +64,23 @@ node tests/singe.js                         # v2026-12-05b: random actions durin
 node tests/contrerevue.js                   # v2026-12-14a: Claude's counter-review of #28–#30 — unnamed history stays the default at a gym; a free workout keeps the day's draw; "changed machine?" needs 20 % and 2 steps; one bad workout = one step off; a back day is not the next base and does not compound; ≥ 4 weeks off = a little lighter; Ermite: Epley ≤ 12 reps, consolidation keeps reps done, "at least" one more rep; a free workout with fewer sets adds no load; her own lower day in Upper/Lower/Upper; one row to choose on Today; an older store round-trips unchanged; v2026-12-14d: a workout in progress when the update arrives keeps its unnamed machine history until it ends (no "Machine 1" splitting it), then the binding applies
 node tests/muscles.js                      # v2026-12-15a: muscle map — every exercise mapped (chest split upper/middle/lower), session thumbnails + zoom, map of the workout, last 7 days, recovery, progress; read-only; FR/EN; Elle
 node tests/anatomie.js                     # v2026-12-16b: anatomical movement animations — every animation redrawn as a mannequin, same movement and equipment, main muscle in red, right side of the body, window, 320 px, cost per frame
+node tests/salles-libre.js                 # v2026-12-21a (asked by Anthony on 21/12): each gym's own equipment (gear, absent exercises, heaviest
+                                           # dumbbell / barbell load; without settings = v2026-12-19a, 704 cases; "Pas dans ma salle" to the gym
+                                           # chosen; editor FR/EN 320 px; load checks, no migration); running in a free workout (outdoors /
+                                           # treadmill, minutes planned and done, km, history, repeat, running only); a free workout's warm-up
+                                           # (proposed = 19a, his own, none); v2026-12-19a and the 18r copy keep the new data
+node tests/hors-appli-conges.js            # v2026-12-21a (asked by Anthony on 21/12): a workout done without the app can say exercises,
+                                           # sets per exercise and reps on average (optional; history; ≈ in the sets per muscle; FR/EN 320 px; load
+                                           # checks); holidays (yellow on the calendar, the streak not broken, the calorie advice paused 14 days after;
+                                           # load checks); v2026-12-19a and the rollback copy keep these data, then forward again
+node --test tests/audit-astra-45.test.cjs  # Astra's counter-audit of 22/12 (B1-B5, C2, C4, as she wrote them) + checks added with
+                                           # the fixes: capped mark after history edits and at load, one prescription at the cap, the cap kept for
+                                           # the workout in progress, runs before/after the exercises, capped workouts always out of the curve
+                                           # Astra's check of 4dd9049 (B3 complément, her test as written): every proposal of the workout keeps its
+                                           # cap — 15→30, 30→15, gym deleted, reload, Ermite, both profiles; added exercise takes the new setting
+node --test tests/audit-astra-46.test.cjs  # Astra's counter-audit of 22/12 (B6-B8, C1, C3, as she wrote them) + checks added with
+                                           # the fixes: 31st holiday period refused, nothing cut; weigh-ins and pause on the same calendar (spring,
+                                           # autumn, just before / at / after the bound); holiday dates of a week across both clock changes
 node tests/priorite.js                     # v2026-12-18e: "Priorité musculaire" rebuilt after Astra's audit and arbitrations — balanced = v2026-12-18d
                                            # without his base additions (2376 cases); leg curl (A / Haut 2) and machine hip thrust (Bas) only in
                                            # place of 4th main sets or non-arm accessory sets, guard rails kept, exclusions and pins respected;
