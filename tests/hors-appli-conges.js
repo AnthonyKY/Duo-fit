@@ -152,6 +152,39 @@ for(const lang of ['fr','en']){const p=await open({lang,width:320});await E(p,SE
  ok(tag+'B2. Deux périodes : la fin la plus tardive décide',st.two,JSON.stringify(st));
  ok(tag+'B2. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
+// ===================================================================== B3. Astra's counter-audit (22/12): B6 to B8, as journeys
+// B6 — 30 periods: the 31st is refused with a message and nothing is removed (after a reload too); the same period again is
+// said already saved; after deleting one, adding works. FR/EN
+for(const lang of ['fr','en']){const p=await open({lang,width:320});await E(p,SETUP,lang);const fr=lang==='fr';
+ await E(p,()=>{D().vac=Array.from({length:30},(_,i)=>({a:'2026-11-'+String(i+1).padStart(2,'0'),b:'2026-11-'+String(i+1).padStart(2,'0')}));save();U.tab='hist';U.vac=1;go()});
+ const add=async(a,b)=>{await p.fill('#vac-a',a);await p.fill('#vac-b',b);await p.locator('#vacf button.p').click();await p.waitForTimeout(120);
+   return E(p,()=>({n:D().vac.length,first:D().vac[0].a,last:D().vac.at(-1).a,msg:document.getElementById('notice')?.textContent||'',rows:document.querySelectorAll('#vacf .mcrow').length}))};
+ const r1=await add('2026-12-01','2026-12-01'),r2=await add('2026-10-01','2026-10-02'),r3=await add('2026-11-05','2026-11-05');
+ await p.reload();await p.waitForFunction(()=>typeof go==='function');const rl=await E(p,()=>({n:D().vac.length,first:D().vac[0].a}));
+ await E(p,()=>{U.tab='hist';U.vac=1;go()});await p.locator('#vacf .mcrow button').first().click();await p.waitForTimeout(100);const r4=await add('2026-12-01','2026-12-03');
+ ok(tag+`B3. ${lang} — B6 : 31e période refusée avec le message « ${fr?'30 périodes au maximum':'30 periods at most'} », rien de retiré (1er novembre toujours là, 30 lignes), aussi après rechargement`,
+   r1.n===30&&r1.first==='2026-11-01'&&r1.last==='2026-11-30'&&r1.rows===30&&(fr?/30 périodes au maximum.*rien n'a été retiré/:/30 periods at most.*nothing was removed/).test(r1.msg)&&r2.n===30&&r2.first==='2026-11-01'&&rl.n===30&&rl.first==='2026-11-01',JSON.stringify({r1,r2,rl}));
+ ok(tag+`B3. ${lang} — B6 : même période déjà enregistrée — dit, aucune place prise ; après une suppression, l'ajout passe`,r3.n===30&&(fr?/déjà enregistrés/:/already saved/).test(r3.msg)&&r4.n===30&&r4.last==='2026-12-01'&&r4.first==='2026-11-02',JSON.stringify({r3,r4}));
+ ok(tag+`B3. ${lang} — B6 : aucune erreur de page`,!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+// B7 — spring clock change: holidays 15-20 March, weigh-ins of 20 March (90 kg) then 80 kg. Just before 3 April 0:00: paused
+// (said) and that weigh-in still in the two weeks; at 0:00 and after: advice back, the holiday weigh-in out (change 0 kg)
+{const T=(y,m,d,h=0,mi=0,se=0,ms=0)=>new Date(y,m,d,h,mi,se,ms).getTime();const bound=T(2026,3,3);
+ const p=await open({time:bound-1-1000});await E(p,SETUP);
+ await E(p,()=>{const d=D();Object.assign(d.pf,{age:35,h:180,w:80,goal:'maint'});d.vac=[{a:'2026-03-15',b:'2026-03-20'}];
+   d.hd=['2026-03-20','2026-03-21','2026-03-23','2026-03-25','2026-03-29','2026-03-31','2026-04-02'].map((x,i)=>({d:x,w:i===0?90:80}));save()});
+ const look=()=>E(p,()=>{const tr=trend();U.tab='set';go();const v=document.getElementById('v').textContent;return{now:Date.now(),hold:vacHold(),rate:tr?.rate,pause:/Congés : conseil en pause, il reprend le 3 avr\. à 0 h/.test(v)}});
+ const b4=await look();await p.clock.setFixedTime(bound);const at=await look();await p.clock.setFixedTime(bound+1);const af=await look();
+ ok(tag+'B3. B7 — Le 2 avril à 23:59:59,999 (heure d\'été) : conseil en pause, dit, la pesée de congés encore dans les deux semaines',b4.now===bound-1&&b4.hold===bound&&b4.pause&&b4.rate!==0,JSON.stringify(b4));
+ ok(tag+'B3. B7 — Le 3 avril à 0 h pile et 1 ms après : conseil de retour, pesée du 20 mars hors des deux semaines (variation 0 kg)',at.hold===0&&!at.pause&&at.rate===0&&af.hold===0&&af.rate===0,JSON.stringify({at,af}));
+ ok(tag+'B3. B7 — Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+// B8 — holidays 27-29 March, the 6 April at 00:30 (after the spring change): that week of holidays does not break the streak
+{const p=await open({time:new Date(2026,3,6,0,30).getTime()-1000});await E(p,SETUP);
+ const r=await E(p,()=>{const d=D(),lg=n=>({pr:[],date:Date.now()-n*864e5,wk:'U',dur:40,ex:{idp:[{w:20,r:10}]},note:'',...workoutTotals({idp:[{w:20,r:10}]}),tg:{}});
+   d.logs=[lg(16),lg(2)];d.vac=[{a:'2026-03-27',b:'2026-03-29'}];save();U.tab='today';go();const v=document.getElementById('v').textContent;
+   const o={n:vacIn(Date.now()-14*864e5,Date.now()-7*864e5),s:streak(),ui:/🔥 2 /.test(v)};d.vac=[{a:'2026-03-28',b:'2026-03-29'}];o.two=streak();return o});
+ ok(tag+'B3. B8 — 6 avril 00:30, congés du 27 au 29 mars : 3 jours comptés, la série reste à 2 semaines (affichée) ; avec 2 jours seulement elle se casse',r.n===3&&r.s===2&&r.ui&&r.two===1,JSON.stringify(r));
+ ok(tag+'B3. B8 — Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
 // ===================================================================== C. going back to v2026-12-19a or the rollback copy
 {const p=await open();await E(p,SETUP);
  await E(p,()=>{const d=D(),now=Date.now();d.logs=[{pr:[],date:now-864e5,wk:'U',ex:{},off:1,mg:['ch','ar'],dur:45,note:'hôtel',tg:{},nx:{},...workoutTotals({}),oq:{x:4,s:3,r:10}}];

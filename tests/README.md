@@ -76,6 +76,9 @@ node tests/hors-appli-conges.js            # v2026-12-21a (asked by Anthony on 2
 node --test tests/audit-astra-45.test.cjs  # Astra's counter-audit of 22/12 (B1-B5, C2, C4, as she wrote them) + checks added with
                                            # the fixes: capped mark after history edits and at load, one prescription at the cap, the cap kept for
                                            # the workout in progress, runs before/after the exercises, capped workouts always out of the curve
+node --test tests/audit-astra-46.test.cjs  # Astra's counter-audit of 22/12 (B6-B8, C1, C3, as she wrote them) + checks added with
+                                           # the fixes: 31st holiday period refused, nothing cut; weigh-ins and pause on the same calendar (spring,
+                                           # autumn, just before / at / after the bound); holiday dates of a week across both clock changes
 node tests/priorite.js                     # v2026-12-18e: "Priorité musculaire" rebuilt after Astra's audit and arbitrations — balanced = v2026-12-18d
                                            # without his base additions (2376 cases); leg curl (A / Haut 2) and machine hip thrust (Bas) only in
                                            # place of 4th main sets or non-arm accessory sets, guard rails kept, exclusions and pins respected;
