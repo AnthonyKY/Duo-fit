@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [session-history.test.cjs, full.js, nut2.js, ios.js, all.js, v2.js, variety.js, pages.js, budget.test.cjs, budget-iphone.js, priorities.js, backup.js, erase.js, coach.js, tanita.js, tanita-calc.js, stabilite.js, fixes.js, session.js, ermite.js, horsappli.js, semaine.js, parite.js, salles.js, series.js, principaux.js, injection.js, revue.js, machines.js, migration.js, singe.js, contrerevue.js, muscles.js, anatomie.js, priorite.js, ermite-mouvement.js, rest-budget.test.cjs, rest-budget.js, salles-libre.js, hors-appli-conges.js]
+        suite: [session-history.test.cjs, full.js, nut2.js, ios.js, all.js, v2.js, variety.js, pages.js, budget.test.cjs, budget-iphone.js, priorities.js, backup.js, erase.js, coach.js, tanita.js, tanita-calc.js, stabilite.js, fixes.js, session.js, ermite.js, horsappli.js, semaine.js, parite.js, salles.js, series.js, principaux.js, injection.js, revue.js, machines.js, migration.js, singe.js, contrerevue.js, muscles.js, anatomie.js, priorite.js, ermite-mouvement.js, rest-budget.test.cjs, rest-budget.js, salles-libre.js, hors-appli-conges.js, audit-astra-45.test.cjs]
         engine: [chromium]
         device: ['']
         # the same browser suites again in WebKit (Safari's engine, used by every browser on iPhone) on an iPhone 16 Plus

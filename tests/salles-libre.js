@@ -117,10 +117,14 @@ const SETUP=()=>{S.p='M';S.lg='fr';const d=D();d.logs=[];d.cur=null;Object.assig
  const t0=await run(15,S4(24),16,12,false);await accept(p);const tt=await after();
  ok(tag+'1h. Charge tapée au-dessus de la charge max (16 kg) : rien de marqué (la charge max est fausse)',!tt.cp,JSON.stringify([t0,tt]));
  // checks on load: only known exercises and loads from 0 to 500 kg
- const ld=await E(p,()=>{const d=D();d.logs.at(-1).cp={idp:15,zzz:5,bbp:'x',dbr:-3};save();const raw=JSON.parse(localStorage.getItem('duofit'));raw.d.M.logs.at(-1).cp={idp:15,zzz:5,bbp:'x',dbr:-3};
+ // (22/12, Astra B1: a mark now has to agree with its sets, so the mark under test sits on a workout done at 15 kg; the last
+ // workout above, typed at 16 kg, gets a stale mark that must go)
+ const ld=await E(p,()=>{const d=D();save();const raw=JSON.parse(localStorage.getItem('duofit')),L=raw.d.M.logs,S=[{w:15,r:10},{w:15,r:10},{w:15,r:10}];
+   L.at(-1).cp={idp:15};L.push({pr:[],date:Date.now()-3600e3,wk:'U',dur:40,ex:{idp:S},note:'',sets:3,vol:450,tg:{},nx:{},cp:{idp:15,zzz:5,bbp:'x',dbr:-3}});
    localStorage.setItem('duofit',JSON.stringify(raw));return 1});await p.reload();await p.waitForFunction(()=>typeof go==='function');
- const ld2=await E(p,()=>JSON.stringify(D().logs.at(-1).cp));
- ok(tag+'1h. Au chargement : marque gardée pour un exercice connu, valeurs invalides retirées',ld2==='{"idp":15}',ld2);
+ const ld2=await E(p,()=>{const L=D().logs;return{a:JSON.stringify(L.find(l=>l.ex.idp?.[0]?.w===15&&l.date>Date.now()-7200e3)?.cp),b:JSON.stringify(L.find(l=>l.ex.idp?.[0]?.w===16)?.cp??null)}});
+ ok(tag+'1h. Au chargement : marque gardée pour un exercice connu, valeurs invalides retirées',ld2.a==='{"idp":15}',JSON.stringify(ld2));
+ ok(tag+'1h. Au chargement : une marque à 15 kg sur des séries à 16 kg est retirée (charge au-dessus = charge max fausse)',ld2.b==='null',JSON.stringify(ld2));
  ok(tag+'1h. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // 1i. clubs of one chain (asked by Anthony on 21/12): a gym can use another gym's machines — usual machine, loads, new machines
@@ -325,5 +329,120 @@ for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await
  const back=await E(p,()=>({VER,gq:JSON.stringify(S.d.M.gq),ca:JSON.stringify(S.d.M.logs.at(-1).ca),ca0:JSON.stringify(S.d.M.logs.at(-2).ca)}));
  ok(tag+'4. Retour à cette version : tout est là',back.VER==='2026-12-21a'&&back.gq===JSON.stringify(m.d.M.gq)&&back.ca0===JSON.stringify(m.d.M.logs.at(-1).ca)&&back.ca==='[{"k":"rt","min":12}]',JSON.stringify(back));
  ok(tag+'4. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 5. Astra's counter-audit (22/12): B1 to B5, as journeys
+const HIST=`(d,w,r,n)=>({pr:[],date:Date.now()-n*864e5,wk:'U',dur:50,ex:{idp:[{w,r},{w,r},{w,r}]},note:'',...workoutTotals({idp:[{w,r},{w,r},{w,r}]}),tg:{}})`;
+// a free workout at the hotel (dumbbells up to 15 kg): idp at w × r (2 sets, the free default), lateral raises at 6 × 12
+const HOTEL=async(p,w,r,{tick=true,extra=null}={})=>{await E(p,([w,r,tick,extra])=>{const d=D();d.gq={...(d.gq||{}),g2:{gear:['DB','C'],db:15}};d.gym='g2';U.tab='today';openFree();U.free.rows=[];freeAdd('idp');freeAdd('dlr');
+  begin(freePlan().wk);if(U.chk)start(U.chk,0);const c=cur();c.ex[0].forEach(x=>{x.w=w;x.r=r;x.ok=tick?1:0;x.touchedR=true});c.ex[1].forEach(x=>{x.w=6;x.r=12;x.ok=1;x.touchedR=true});save();if(extra)(0,eval)(extra);fin()},[w,r,tick,extra]);await accept(p)};
+const homeSug=p=>E(p,()=>{const d=D(),g=d.gym;d.gym='g1';const e=['idp',3,8,12,120,2,2],o={w:sug('idp',e,'U').w,last:(last('idp',0,'U')?.ex.idp||[]).map(x=>x.w).join(',')};d.gym=g;return o});
+// B1 — a correction in the history (Historique → Modifier)
+{const p=await open();await E(p,SETUP);
+ await E(p,h=>{const lg=(0,eval)(h);D().logs=[lg(0,24,10,20)];save()},HIST);
+ await HOTEL(p,15,10);
+ const m0=await E(p,()=>({cp:JSON.stringify(D().logs.at(-1).cp),cpc:!!D().logs.at(-1).cpc?.idp}));const h0=await homeSug(p);
+ // note only: the mark stays
+ await E(p,()=>{U.tab='hist';U.ed=D().logs.length-1;go()});await p.fill('#edn','note corrigée');await E(p,()=>sved());
+ const m1=await E(p,()=>JSON.stringify(D().logs.at(-1).cp));
+ // the loads corrected to 24 kg: above the old cap, a valid reference again
+ await E(p,()=>{U.tab='hist';U.ed=D().logs.length-1;go()});for(let j=0;j<2;j++)await p.fill(`[data-e="idp"][data-j="${j}"][data-k="w"]`,'24');await E(p,()=>sved());
+ const m2=await E(p,()=>JSON.stringify(D().logs.at(-1).cp??null));const h2=await homeSug(p);
+ await p.reload();await p.waitForFunction(()=>typeof go==='function');const m3=await E(p,()=>JSON.stringify(D().logs.at(-1).cp??null));
+ ok(tag+'5. B1 — Modifier la note seule : la marque « plafonnée » reste ; contexte du jour gardé avec la séance',m0.cp==='{"idp":15}'&&m0.cpc&&m1==='{"idp":15}'&&h0.last==='24,24,24',JSON.stringify({m0,m1,h0}));
+ ok(tag+'5. B1 — Charges corrigées à 24 kg : marque retirée, la séance redevient la référence à la maison (« Dernière fois » 24 kg), aussi après rechargement',m2==='null'&&m3==='null'&&h2.last==='24,24'&&+h2.w>=24,JSON.stringify({m2,m3,h2}));
+ // rule B corrected: 15 × 16 (too light) → 15 × 10: the workout is no longer limited; rule A corrected reps: still limited
+ await E(p,h=>{const lg=(0,eval)(h);D().logs=[lg(0,12,8,20)];save()},HIST);await HOTEL(p,15,16);
+ const b0=await E(p,()=>JSON.stringify(D().logs.at(-1).cp??null));
+ await E(p,()=>{U.tab='hist';U.ed=D().logs.length-1;go()});for(let j=0;j<2;j++)await p.fill(`[data-e="idp"][data-j="${j}"][data-k="r"]`,'10');await E(p,()=>sved());
+ const b1=await E(p,()=>JSON.stringify(D().logs.at(-1).cp??null));
+ await E(p,h=>{const lg=(0,eval)(h);D().logs=[lg(0,24,10,20)];save()},HIST);await HOTEL(p,15,10);
+ await E(p,()=>{U.tab='hist';U.ed=D().logs.length-1;go()});for(let j=0;j<2;j++)await p.fill(`[data-e="idp"][data-j="${j}"][data-k="r"]`,'8');await E(p,()=>sved());
+ const a1=await E(p,()=>JSON.stringify(D().logs.at(-1).cp??null));
+ ok(tag+'5. B1 — Répétitions corrigées : 15 × 16 → 15 × 10 (règle B) n\'est plus « limitée » ; 15 × 10 → 15 × 8 alors que 26 kg était dû (règle A) le reste',b0==='{"idp":15}'&&b1==='null'&&a1==='{"idp":15}',JSON.stringify({b0,b1,a1}));
+ // the exercise removed from the workout (its reps cleared): mark and context go; the other exercise stays
+ await E(p,()=>{U.tab='hist';U.ed=D().logs.length-1;go()});for(let j=0;j<2;j++)await p.fill(`[data-e="idp"][data-j="${j}"][data-k="r"]`,'');await E(p,()=>sved());
+ const x1=await E(p,()=>{const l=D().logs.at(-1);return{ex:Object.keys(l.ex).join(','),cp:l.cp??null,cpc:l.cpc??null}});
+ ok(tag+'5. B1 — Exercice retiré de la séance : marque et contexte retirés, l\'autre exercice reste',x1.ex==='dlr'&&x1.cp===null&&!x1.cpc?.idp,JSON.stringify(x1));
+ // corrected in v2026-12-19a (which keeps cp and cpc as they were), then back here: the mark follows the sets
+ await E(p,h=>{const lg=(0,eval)(h);D().logs=[lg(0,24,10,20)];save()},HIST);await HOTEL(p,15,10);
+ serve='19a';await p.reload();await p.waitForTimeout(800);
+ const o19=await E(p,()=>{const i=S.d.M.logs.length-1;U.tab='hist';U.ed=i;go();for(let j=0;j<2;j++)document.querySelector(`[data-e="idp"][data-j="${j}"][data-k="w"]`).value='24';sved();
+   const l=JSON.parse(localStorage.getItem('duofit')).d.M.logs[i];return{VER,w:l.ex.idp.map(x=>x.w).join(','),cp:JSON.stringify(l.cp)}});
+ serve=null;await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const o21=await E(p,()=>({VER,cp:JSON.stringify(D().logs.at(-1).cp??null)}));const h21=await homeSug(p);
+ ok(tag+'5. B1 — Corrigée dans v2026-12-19a (qui garde l\'ancienne marque), puis retour ici : la marque suit les séries corrigées, la maison repart de 24 kg',o19.VER==='2026-12-19a'&&o19.w==='24,24'&&o19.cp==='{"idp":15}'&&o21.cp==='null'&&h21.last==='24,24',JSON.stringify({o19,o21,h21}));
+ ok(tag+'5. B1 — Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// B2 — at the cap, one prescription: the text, the fields of List and Guided, a set left empty, Ermite; both profiles
+for(const prof of ['M','F']){const p=await open();await E(p,SETUP);
+ const r=await E(p,([h,prof])=>{const lg=(0,eval)(h),d0=()=>D();S.p=prof;const d=d0();Object.assign(d.pf,{lvl:'adv',time:60,back:false,gear:['M','DB','C','SM','BB','EZ','KB'],no:[]});d.gyms=[{id:'g1',n:'Salle A'},{id:'g2',n:'Salle hôtel'}];d.cur=null;
+   d.logs=[lg(0,24,8,40)];d.gq={g2:{gear:['DB','C'],db:15}};d.gym='g2';save();const e=['idp',3,8,12,120,2,2],raw=sugRaw('idp',e,'U'),g=sug('idp',e,'U'),o={raw:[raw.w,!!raw.rs],g:[g.w,g.r,!!g.rs],tgr:[0,1,2].map(j=>tgr('idp',e,j,'U'))};
+   U.tab='today';openFree();U.free.rows=[];freeAdd('idp');begin(freePlan().wk);if(U.chk)start(U.chk,0);setGuided(false);go();o.list=[0,1,2].map(j=>document.getElementById('r0_'+j)?.placeholder).filter(x=>x!=null);o.txt=/12 répétitions|12 reps/.test(document.getElementById('v').textContent);
+   setGuided(true);go();o.guided=document.getElementById('r0_0')?.placeholder;setGuided(false);
+   // sets ticked (✓, done()) with the reps left empty: filled with the prescription, 12 — not 8
+   const c=cur();c.ex[0].forEach((x,j)=>{x.w=15;x.r='';done(0,j)});save();fin();return o},[HIST,prof]);
+ await accept(p);
+ const f=await E(p,()=>D().logs.at(-1)?.ex.idp.map(x=>x.r).join(','));
+ // Ermite: a reference of 24 kg × 10 — at the hotel the same single prescription
+ const er=await E(p,()=>{const d=D();d.cur=null;d.pf.erm=true;d.rq={idp:{w:24,r:10,src:'man',at:Date.now()-30*864e5}};save();const e=['idp',2,8,12,120,2,2],raw=sugRaw('idp',e,'U'),g=sug('idp',e,'U');
+   return{raw:raw.w,w:g.w,r:g.r,rs:!!g.rs,tgr:[0,1].map(j=>tgr('idp',e,j,'U')).join(',')}});
+ ok(tag+`5. B2 (${prof==='M'?'Lui':'Elle'}) — Au plafond : 15 kg et 12 répétitions partout (texte, champs Liste et Guidé, séries laissées vides enregistrées à 12) ; l\'ancien tableau de répétitions (retour de pause, 8) n\'est plus repris`,
+   r.raw[1]&&r.g[0]===15&&r.g[1]===12&&!r.g[2]&&r.tgr.join(',')==='12,12,12'&&r.list.join(',')==='12,12'&&r.guided==='12'&&r.txt&&f==='12,12',JSON.stringify({r,f}));
+ ok(tag+`5. B2 (${prof==='M'?'Lui':'Elle'}) — Ermite au plafond : même prescription (15 kg, 12 partout)`,er.raw>15&&er.w===15&&er.r===12&&!er.rs&&er.tgr==='12,12',JSON.stringify(er));
+ ok(tag+`5. B2 (${prof==='M'?'Lui':'Elle'}) — Aucune erreur de page`,!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// B3 — the cap of the workout stays the one it started with: equipment changed (typed in the editor) or gym deleted before
+// "Terminer"; a cap added during a workout started without one is for the next workouts; a reload in between
+{const p=await open();await E(p,SETUP);
+ const one=async(mid)=>{await E(p,h=>{const lg=(0,eval)(h);D().logs=[lg(0,24,10,20)];D().gq={g2:{gear:['DB','C'],db:15}};save()},HIST);
+   await E(p,()=>{const d=D();d.gym='g2';U.tab='today';openFree();U.free.rows=[];freeAdd('idp');begin(freePlan().wk);if(U.chk)start(U.chk,0);cur().ex[0].forEach(x=>{x.w=15;x.r=12;x.ok=1;x.touchedR=true});save()});
+   await mid();await E(p,()=>{U.tab='today';go();fin()});await accept(p);return{cp:await E(p,()=>JSON.stringify(D().logs.at(-1).cp??null)),h:await homeSug(p)}};
+ const typed=await one(async()=>{await E(p,()=>{U.tab='set';U.gqe='g2';go()});await p.fill('#gq-db-g2','30');});
+ const reloaded=await one(async()=>{await p.reload();await p.waitForFunction(()=>typeof go==='function');await E(p,()=>{U.tab='set';U.gqe='g2';go()});await p.fill('#gq-db-g2','30')});
+ const deleted=await one(async()=>{await E(p,()=>gymDel('g2'))});
+ await E(p,()=>{const d=D();d.gyms=[{id:'g1',n:'Salle A'},{id:'g2',n:'Salle hôtel'}];d.gq={};d.gym='g2';d.logs=[];save()});
+ await E(p,h=>{const lg=(0,eval)(h);D().logs=[lg(0,24,10,20)];save()},HIST);
+ await E(p,()=>{const d=D();U.tab='today';openFree();U.free.rows=[];freeAdd('idp');begin(freePlan().wk);if(U.chk)start(U.chk,0);cur().ex[0].forEach(x=>{x.w=15;x.r=12;x.ok=1;x.touchedR=true});d.gq={g2:{db:15}};save();fin()});await accept(p);
+ const added=await E(p,()=>JSON.stringify(D().logs.at(-1).cp??null));
+ ok(tag+'5. B3 — Charge max passée de 15 à 30 kg dans l\'éditeur avant « Terminer » : la séance reste « limitée à 15 kg », la maison garde sa référence de 24 kg',typed.cp==='{"idp":15}'&&typed.h.last==='24,24,24'&&+typed.h.w>=24,JSON.stringify(typed));
+ ok(tag+'5. B3 — Même chose avec un rechargement de la page entre les séries et la modification',reloaded.cp==='{"idp":15}'&&reloaded.h.last==='24,24,24'&&+reloaded.h.w>=24,JSON.stringify(reloaded));
+ ok(tag+'5. B3 — Salle supprimée avant « Terminer » : la séance reste « limitée à 15 kg »',deleted.cp==='{"idp":15}'&&deleted.h.last==='24,24,24'&&+deleted.h.w>=24,JSON.stringify(deleted));
+ ok(tag+'5. B3 — Charge max ajoutée pendant une séance commencée sans limite : rien de marqué (réglage pour les prochaines séances)',added==='null',added);
+ ok(tag+'5. B3 — Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// B4 — runs before or after the exercises: the editor says it and keeps it, the workout follows it (List and Guided), the
+// save keeps it, "repeat" puts it back; FR/EN; both profiles
+for(const [lang,prof] of [['fr','M'],['en','F']]){const p=await open({lang});await E(p,SETUP);const fr=lang==='fr';
+ const r=await E(p,([lang,prof])=>{S.lg=lang;S.p=prof;const d=D();d.cur=null;d.logs=[];Object.assign(d.pf,{lvl:'adv',time:60,back:false,gear:['M','DB','C','SM','BB','EZ','KB'],no:[]});delete d.gym;
+   U.tab='today';openFree();U.free.rows=[];freeAddCa('ro');freeAdd('idp');freeAddCa('rt');freeAdd('bbp');go();const v=()=>document.getElementById('v'),o={};
+   const rows=()=>[...v().querySelectorAll('.manual')].map(x=>x.querySelector('span').textContent.replace(/\s+/g,' ').trim().slice(0,30));
+   const pressed=i=>[...v().querySelectorAll('.manual')[i].querySelectorAll('.capos button')].map(b=>b.getAttribute('aria-pressed')+':'+b.textContent).join('|');
+   o.order=U.free.rows.map(x=>x.id||x.cd).join(',');o.rows=rows();o.p0=pressed(0);o.p3=pressed(3);o.x=v().querySelector('.caposx')?.textContent||'';
+   // an exercise moves among the exercises only; a run never lands between two exercises
+   freeEdit(2,'up');o.up=U.free.rows.map(x=>x.id||x.cd).join(',');freeEdit(2,'up');
+   v().querySelectorAll('.manual')[3].querySelectorAll('.capos button')[0].click();o.toBefore=U.free.rows.map(x=>x.id||x.cd).join(',');
+   v().querySelectorAll('.manual')[1].querySelectorAll('.capos button')[1].click();o.back=U.free.rows.map(x=>x.id||x.cd).join(',');
+   o.wide=document.documentElement.scrollWidth<=document.documentElement.clientWidth;
+   begin(freePlan().wk);if(U.chk)start(U.chk,0);setGuided(false);go();let h=v().innerHTML;const pos=s=>h.indexOf(s);
+   o.list=[pos('cac1'),pos(nm('idp')),pos('cac2')];o.c1=v().querySelector('.cac1')?.textContent.includes(CA.ro[li()])&&!v().querySelector('.cac1')?.textContent.includes(CA.rt[li()]);o.c2=v().querySelector('.cac2')?.textContent.includes(CA.rt[li()]);
+   setGuided(true);go();h=v().innerHTML;o.guided=[h.indexOf('cac1'),h.indexOf('cac2')];o.g1=v().querySelector('.cac1')?.textContent.includes(CA.ro[li()]);setGuided(false);
+   caSet(0,'min','10');caOk(0);caSet(1,'min','20');caOk(1);cx().forEach((e,i)=>cur().ex[i].forEach(x=>{x.w=x.w||20;x.r=10;x.ok=1;x.touchedR=true}));save();fin();return o},[lang,prof]);
+ await accept(p);await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const s2=await E(p,()=>{const l=D().logs.at(-1);U.tab='today';openFree();repeatFree();return{ca:JSON.stringify(l.ca),rows:U.free.rows.map(x=>x.id||x.cd).join(',')}});
+ ok(tag+`5. B4 (${lang}) — Éditeur : course dehors 1re, tapis après les exercices, numérotés dans cet ordre, choix « ${fr?'Avant/Après les exercices':'Before/After the exercises'} » et la règle dite`,
+   r.order==='ro,idp,bbp,rt'&&/^1\. 🏃/.test(r.rows[0])&&/^4\. 🏃/.test(r.rows[3])&&r.p0.startsWith('true:'+(fr?'Avant':'Before'))&&r.p3.includes('true:'+(fr?'Après':'After'))&&r.x.length>20&&r.wide,JSON.stringify(r));
+ ok(tag+`5. B4 (${lang}) — Un exercice ne monte qu\'entre exercices ; « Avant » place le tapis avant les exercices, « Après » le remet après`,r.up==='ro,bbp,idp,rt'&&r.toBefore==='ro,rt,idp,bbp'&&r.back==='ro,idp,bbp,rt',JSON.stringify(r));
+ ok(tag+`5. B4 (${lang}) — En séance (Liste et Guidé) : course dehors avant les exercices, tapis après`,r.list[0]>=0&&r.list[0]<r.list[1]&&r.list[1]<r.list[2]&&r.c1&&r.c2&&r.guided[0]>=0&&r.guided[0]<r.guided[1]&&r.g1,JSON.stringify(r));
+ ok(tag+`5. B4 (${lang}) — Enregistrée avec sa place (tapis « après ») ; après rechargement, « Reprendre » remet course dehors → exercices → tapis`,s2.ca==='[{"k":"ro","min":10},{"k":"rt","min":20,"af":1}]'&&s2.rows==='ro,idp,bbp,rt',JSON.stringify(s2));
+ ok(tag+`5. B4 (${lang}) — Aucune erreur de page`,!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// B5 — only capped workouts in the period: no curve, "no comparable reference", FR/EN
+for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);
+ const r=await E(p,lang=>{S.lg=lang;const d=D(),S3=[{w:15,r:10},{w:15,r:10}],lg=n=>({pr:[],date:Date.now()-n*864e5,wk:'U',dur:40,ex:{idp:S3},note:'',...workoutTotals({idp:S3}),tg:{},cp:{idp:15},cpc:{idp:[15,26,12]}});
+   d.logs=[lg(10),lg(5)];save();U.per=0;U.ex='idp';navigate('prg');const sc=document.getElementById('strength-exercise').closest('.c'),ch=sc.querySelector('.ch');
+   return{pts:ch?CH[+ch.dataset.i].hp.length:0,msg:sc.querySelector('.capout')?.textContent||'',trend:mzTrend('idp',d.logs)}},lang);
+ ok(tag+`5. B5 (${lang}) — Seulement des séances plafonnées : aucune courbe, « ${lang==='fr'?'Aucune référence comparable':'No comparable reference'} » et les 2 séances écartées expliquées ; la tendance par muscle aussi les écarte`,
+   r.pts===0&&(lang==='fr'?/Aucune référence comparable sur cette période : tes 2 séances étaient limitées/:/No comparable reference in this period: your 2 workouts were limited/).test(r.msg)&&!r.trend,JSON.stringify(r));
+ ok(tag+`5. B5 (${lang}) — Aucune erreur de page`,!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 await b.close();server.close();console.log(`${R.length-fails}/${R.length} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});
