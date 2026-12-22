@@ -529,7 +529,7 @@ Object.assign(L.en,{
   gqB:"Equipment",gqNoGear:"no equipment",gqDbS:w=>`dumbbells ≤ ${w} kg`,gqBbS:w=>`bar ≤ ${w} kg`,gqNoS:n=>`${n} absent`,
   gqX:"Only when this gym is chosen (📍). Your other gyms keep their own.",gqSame:"Same equipment as my profile",gqGearT:"Equipment in this gym",
   gqDb:"Heaviest dumbbell (kg, per dumbbell)",gqBb:"Heaviest barbell load (kg, bar included)",gqNoLim:"no limit",gqNoT:"Absent in this gym",
-  gqBack:"Put back",gqNoNone:"None. Use « Not in my gym » during a workout here.",gqGlob:n=>`${n} exercise(s) excluded in every gym (Settings → Variety).`,gqMmT:"Machines",gqMmOwn:"Its own",gqMmOf:n=>`Same as ${n}`,gqMmX:"For clubs of one chain with the same machines: machines, their loads and settings are shared. Equipment, absent exercises and caps stay this gym's.",gqMmTgt:n=>`This gym's machines are also used at: ${n}.`,gqMmS:n=>`machines of ${n}`,gqDone:"Done",gqBad:"Enter a load between 0.5 and 500 kg, or leave empty.",
+  gqBack:"Put back",gqNoNone:"None. Use « Not in my gym » during a workout here.",gqGlob:n=>`${n} exercise(s) excluded in every gym (Settings → Variety).`,gqMmT:"Machines",gqMmOwn:"Its own",gqMmOf:n=>`Same as ${n}`,gqMmX:"For clubs of one chain with the same machines: machines, their loads and settings are shared. Equipment, absent exercises and caps stay this gym's.",gqMmTgt:n=>`This gym's machines are also used at: ${n}.`,gqMmS:n=>`machines of ${n}`,gqLive:"A workout is in progress: these settings are for your next workouts; the one in progress keeps the heaviest weights it started with.",gqDone:"Done",gqBad:"Enter a load between 0.5 and 500 kg, or leave empty.",
   pinT:"Pinned (always the same)",pinNone:"None. 📌 in ⇄ keeps an exercise in its place.",pinB:"Keep it every time",unpinB:"Back to rotation",
   pinN:n=>`${n} pinned: it stays in this place.`,unpinN:"Unpinned: this place rotates again.",
   timX:"The workout adapts to this time: warm-up length, sets, bonus exercises.",
@@ -609,7 +609,7 @@ Object.assign(L.fr,{
   gqB:"Matériel",gqNoGear:"aucun matériel",gqDbS:w=>`haltères ≤ ${w} kg`,gqBbS:w=>`barre ≤ ${w} kg`,gqNoS:n=>`${n} absent${n>1?"s":""}`,
   gqX:"Seulement quand cette salle est choisie (📍). Tes autres salles gardent leurs réglages.",gqSame:"Même matériel que mon profil",gqGearT:"Matériel de cette salle",
   gqDb:"Haltère le plus lourd (kg, par haltère)",gqBb:"Charge max sur la barre (kg, barre comprise)",gqNoLim:"pas de limite",gqNoT:"Absents dans cette salle",
-  gqBack:"Remettre",gqNoNone:"Aucun. Utilise « Pas dans ma salle » pendant une séance ici.",gqGlob:n=>`${n} exercice${n>1?"s":""} exclu${n>1?"s":""} dans toutes les salles (Réglages → Variété).`,gqMmT:"Machines",gqMmOwn:"Les siennes",gqMmOf:n=>`Mêmes que ${n}`,gqMmX:"Pour les clubs d'une même chaîne aux machines identiques : machines, charges et réglages partagés. Le matériel, les exercices absents et les charges max restent ceux de cette salle.",gqMmTgt:n=>`Les machines de cette salle servent aussi à : ${n}.`,gqMmS:n=>`machines de ${n}`,gqDone:"Terminé",gqBad:"Entre une charge entre 0,5 et 500 kg, ou laisse vide.",
+  gqBack:"Remettre",gqNoNone:"Aucun. Utilise « Pas dans ma salle » pendant une séance ici.",gqGlob:n=>`${n} exercice${n>1?"s":""} exclu${n>1?"s":""} dans toutes les salles (Réglages → Variété).`,gqMmT:"Machines",gqMmOwn:"Les siennes",gqMmOf:n=>`Mêmes que ${n}`,gqMmX:"Pour les clubs d'une même chaîne aux machines identiques : machines, charges et réglages partagés. Le matériel, les exercices absents et les charges max restent ceux de cette salle.",gqMmTgt:n=>`Les machines de cette salle servent aussi à : ${n}.`,gqMmS:n=>`machines de ${n}`,gqLive:"Une séance est en cours : ces réglages vaudront pour tes prochaines séances ; celle en cours garde les charges max de son démarrage.",gqDone:"Terminé",gqBad:"Entre une charge entre 0,5 et 500 kg, ou laisse vide.",
   pinT:"Épinglés (toujours le même)",pinNone:"Aucun. 📌 dans ⇄ garde un exercice à sa place.",pinB:"Garder à chaque fois",unpinB:"Reprendre la rotation",
   pinN:n=>`${n} épinglé : il reste à cette place.`,unpinN:"Désépinglé : cette place tourne à nouveau.",
   timX:"La séance s'adapte à ce temps : durée d'échauffement, nombre de séries, exercices bonus.",
@@ -1415,7 +1415,10 @@ function afterBack(id,c,m,date){
 }
 // v2026-12-21a — the load proposed never goes above what the gym has (its heaviest dumbbell, its heaviest barbell load):
 // at the cap, progress by reps and a slower lowering, or change the exercise
-function sug(id,c,wk,m=mNow(id),light=cur()?.back){const r=sugRaw(id,c,wk,m,light),cap=capOf(id);
+// B3, completed after Astra's check (22/12): an exercise of the workout in progress keeps the cap its workout started with
+// (cur.cq) for every proposal — instructions, fields, "Recommencer l'exercice", Guided, Ermite — and not only when saved;
+// the gym's current setting is for the next workouts (and for an exercise added after the change)
+function sug(id,c,wk,m=mNow(id),light=cur()?.back){const r=sugRaw(id,c,wk,m,light),cap=capAt(cur(),id);
   if(cap==null||!(+r.w>cap))return r;
   // B2 (Astra, 22/12): one prescription — the top of the range on every set; the per-set reps of the path below (rs: the
   // return after a pause) no longer apply, so they go, and tgr() (fields, guided steppers, sets left empty) gives c[3]
@@ -1555,7 +1558,7 @@ function swap(i){
   const apply=()=>{
     const next=id===base?alt[0]:base;
     if(c.swp)delete c.swp[oix(i)];if(next===base)delete D().sub[c.wk+oix(i)];else D().sub[c.wk+oix(i)]=next;
-    const g=sug(next,entry,c.wk);
+    cqNote(c,next);const g=sug(next,entry,c.wk);
     c.ex[i]=c.ex[i].map(()=>({w:g.w,r:"",ok:0}));save();go();
   };
   if(c.ex[i].some(s=>s.ok||s.touchedR||String(s.r??"").trim()!==""))askAction(t("swap"),t("swq"),t("swap"),apply);
@@ -1600,7 +1603,7 @@ const noHere=id=>{const q=gqNow();return Array.isArray(q?.no)&&q.no.includes(id)
 // hotel session at 15 kg brought the home suggestion from 26 kg down to 15 kg). Where the cap is the same or lower, it counts
 // capAll: while finishing a workout, the reference "where heavier weights exist" is read without any capped session (capRef)
 let capAll=false;
-const capOut=(l,id)=>{const v=isRecord(l?.cp)?l.cp[id]:null;if(!Number.isFinite(v))return false;if(capAll)return true;const c=capOf(id);return c==null||v<c};
+const capOut=(l,id)=>{const v=isRecord(l?.cp)?l.cp[id]:null;if(!Number.isFinite(v))return false;if(capAll)return true;const c=capAt(cur(),id);return c==null||v<c};
 const capRef=(id,e,wk,m,light)=>{capAll=true;try{return+sugRaw(id,e,wk,m,light).w||0}finally{capAll=false}};
 // The rule, in one place (fin, history edits, loading): sets of an exercise were limited by the gym's equipment when none is
 // above the cap and A. the load wanted where heavier weights exist (ref) was above it, or B. a set at the cap has more reps
@@ -2600,7 +2603,7 @@ function gqLine(g){const q=gqOf(g);if(!q)return"";const k=li(),bits=[];
   if(q.db)bits.push(t("gqDbS")(fw(q.db)));if(q.bb)bits.push(t("gqBbS")(fw(q.bb)));if(q.no?.length)bits.push(t("gqNoS")(q.no.length));if(mGym(g)!==g)bits.push(t("gqMmS")(gymName(mGym(g))));
   return`<p class="mu gql">${escapeHtml(bits.join(" · "))}</p>`}
 function gqForm(g){const q=gqOf(g)||{},k=li(),own=Array.isArray(q.gear),gear=own?q.gear:D().pf.gear,no=q.no||[],glob=(D().pf.no||[]).filter(x=>known(E,x));
-  return`<div class="c gqf" id="gq-${g}"><p class=mu>${t("gqX")}</p>
+  return`<div class="c gqf" id="gq-${g}"><p class=mu>${t("gqX")}</p>${cur()?`<p class="mu gqlive" role=note>${t("gqLive")}</p>`:""}
   <label class=tg2><input type=checkbox id="gq-same-${g}" ${own?"":"checked"} onchange="gqOwn('${g}',!this.checked)"> ${t("gqSame")}</label>
   <fieldset class=gear ${own?"":"disabled"}><legend>${t("gqGearT")}</legend>${GQ_GEAR.map(id=>`<label><input type=checkbox data-gq="${id}" ${gear.includes(id)?"checked":""} ${own?"":"disabled"} onchange="gqGear('${g}','${id}',this.checked)"> ${EQ[id][k]}</label>`).join("")}</fieldset>
   ${["db","bb"].map(f=>`<label class=fl>${t(f==="db"?"gqDb":"gqBb")}<input id="gq-${f}-${g}" type=text inputmode=decimal autocomplete=off placeholder="${t("gqNoLim")}" value="${q[f]!=null?String(q[f]).replace(".",k?",":"."):""}" aria-invalid="false" aria-describedby="gq-${f}-x-${g}" oninput="gqNum('${g}','${f}',this.value)"></label><small class=mu id="gq-${f}-x-${g}" role=status></small>`).join("")}
@@ -4216,8 +4219,8 @@ function addEntry(id,q){const rx=rxOf(id),pf=D().pf,c=cur(),e=[id,...rx,q];e[1]=
 function addTime(id){return budgetParts([addEntry(id,999)],0,0).total}
 function addEx(id){const c=cur();if(!c||!known(E,id)||!eligible(id,id)||(c.back===2&&(SAFE[id]||AX.includes(id))))return;ensurePl();const pf=D().pf;let q=200;while(c.pl.some(e=>e[7]===q)||c.xt?.["k"+q]||c.xf?.["k"+q]||c.swp?.[q])q++;
   const e=addEntry(id,q);
-  const w=startW(id,e,c.wk,c.back);
-  cqNote(c,id);c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(budgetParts([e],0,0).total)))}
+  cqNote(c,id);const w=startW(id,e,c.wk,c.back);
+  c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(budgetParts([e],0,0).total)))}
 function removeEx(i){const c=cur();if(!c)return;const e=cx()[i];if(!e||cx().length<=1||(e[7]??0)<200||c.ex[i].some(s=>s.ok||s.touchedR||s.touchedW))return;ensurePl();if(c.xr&&xIdx(c.xr).includes(i))xStop();if(c.xt&&c.xt[xkey(i)]&&!c.xt[xkey(i)].ms)delete c.xt[xkey(i)];
   const name=nm(sid(i)),ha=holdOf(c),sets=c.pl.map((_,k)=>c.ex[k]);c.pl.splice(i,1);sets.splice(i,1);c.ex=Object.fromEntries(sets.entries());fixPairs(c.pl);holdFollow(c,ha);save();go();notice(t("removed")(name))}
 // ===== Backup copy: share sheet (Mail, WhatsApp, Notes, Files…) with a .json file, restore from that file, weekly reminder =====

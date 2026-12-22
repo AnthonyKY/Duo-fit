@@ -428,6 +428,31 @@ for(const prof of ['M','F']){const p=await open();await E(p,SETUP);
  ok(tag+'5. B3 — Charge max ajoutée pendant une séance commencée sans limite : rien de marqué (réglage pour les prochaines séances)',added==='null',added);
  ok(tag+'5. B3 — Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
+// B3, completed after Astra's check of 4dd9049 (22/12): during the workout every proposal of its exercises keeps the cap it
+// started with — instruction, List and Guided fields, "Recommencer l'exercice", Ermite — the editor says so; 15 → 30, 30 → 15,
+// gym deleted, reload; both profiles. Loads typed by hand stay free
+for(const [prof,erm] of [['M',false],['F',false],['M',true]]){const p=await open();await E(p,SETUP);
+ const setup=db=>E(p,([prof,erm,db,h])=>{const lg=(0,eval)(h);S.p=prof;const d=D();Object.assign(d.pf,{lvl:'adv',time:60,back:false,erm,gear:['M','DB','C','SM','BB','EZ','KB'],no:[]});d.gyms=[{id:'g1',n:'Salle A'},{id:'g2',n:'Salle hôtel'}];
+   d.cur=null;d.logs=[lg(0,24,12,1)];if(erm)d.rq={idp:{w:26,r:10,src:'man',at:Date.now()-30*864e5}};d.gq={g2:{gear:['DB','C'],db}};d.gym='g2';save();
+   U.tab='today';openFree();U.free.rows=[];freeAdd('idp');begin(freePlan().wk);if(U.chk)start(U.chk,0);setGuided(false);go();setv(0,0,'r','12');return 1},[prof,erm,db,HIST]);
+ const view=()=>E(p,()=>{setGuided(false);U.tab='today';go();const v=document.getElementById('v'),o={tip:v.querySelector('.tip-text')?.textContent||'',list:[0,1].map(j=>document.getElementById('w0_'+j)?.value),reps:[0,1].map(j=>document.getElementById('r0_'+j)?.placeholder)};
+   setGuided(true);go();o.guided=document.getElementById('w0_0')?.value??document.querySelector('input[id^="w0_"]')?.value;setGuided(false);go();return o});
+ const reset=async()=>{await E(p,()=>resetEx(0));await accept(p);return view()};
+ await setup(15);await E(p,()=>{U.tab='set';U.gqe='g2';go()});const note=await E(p,()=>document.querySelector('#gq-g2 .gqlive')?.textContent||'');await p.fill('#gq-db-g2','30');
+ const a=await view(),a2=await reset();
+ await setup(15);await E(p,()=>{U.tab='set';U.gqe='g2';go()});await p.fill('#gq-db-g2','30');await p.reload();await p.waitForFunction(()=>typeof go==='function');const rl=await reset();
+ await setup(15);await E(p,()=>gymDel('g2'));const del=await reset();
+ await setup(30);const b0=await view();await E(p,()=>{U.tab='set';U.gqe='g2';go()});await p.fill('#gq-db-g2','15');const b1=await view(),b2=await reset();
+ // a load typed by hand stays as typed
+ await setup(15);await E(p,()=>{setv(0,1,'w','17,5')});await E(p,()=>gqNum('g2','db','30'));const typed=await E(p,()=>cur().ex[0][1].w);
+ const lab=`${prof==='M'?'Lui':'Elle'}${erm?', Ermite':''}`;
+ ok(tag+`5. B3 complément (${lab}) — Charge max 15 → 30 pendant la séance (tapée dans l'éditeur, qui prévient) : consigne, champs Liste et Guidé et « Recommencer l'exercice » restent à 15 kg × 12`,
+   /prochaines séances/.test(note)&&/15/.test(a.tip)&&a.list.join(',')==='15,15'&&a.reps.join(',')==='12,12'&&String(a.guided)==='15'&&a2.list.join(',')==='15,15'&&String(a2.guided)==='15',JSON.stringify({note,a,a2}));
+ ok(tag+`5. B3 complément (${lab}) — Avec un rechargement entre la modification et « Recommencer », et avec la salle supprimée : 15 kg`,rl.list.join(',')==='15,15'&&del.list.join(',')==='15,15',JSON.stringify({rl,del}));
+ ok(tag+`5. B3 complément (${lab}) — Charge max 30 → 15 pendant la séance : la séance garde sa charge proposée (au-dessus de 15), aussi après « Recommencer »`,+b0.list[0]>15&&b1.list.join(',')===b0.list.join(',')&&b2.list.join(',')===b0.list.join(','),JSON.stringify({b0,b1,b2}));
+ ok(tag+`5. B3 complément (${lab}) — Une charge tapée à la main reste telle quelle`,typed===17.5||typed==='17,5'||typed==='17.5',JSON.stringify(typed));
+ ok(tag+`5. B3 complément (${lab}) — Aucune erreur de page`,!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
 // B4 — runs before or after the exercises: the editor says it and keeps it, the workout follows it (List and Guided), the
 // save keeps it, "repeat" puts it back; FR/EN; both profiles
 for(const [lang,prof] of [['fr','M'],['en','F']]){const p=await open({lang});await E(p,SETUP);const fr=lang==='fr';
