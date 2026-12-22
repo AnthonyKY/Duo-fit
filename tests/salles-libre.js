@@ -330,6 +330,24 @@ for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await
  ok(tag+'4. Retour à cette version : tout est là',back.VER==='2026-12-21a'&&back.gq===JSON.stringify(m.d.M.gq)&&back.ca0===JSON.stringify(m.d.M.logs.at(-1).ca)&&back.ca==='[{"k":"rt","min":12}]',JSON.stringify(back));
  ok(tag+'4. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
+// C. a workout in progress with exercises, a run after them and the cap snapshot (cur.cq, cur.ca[].af — 22/12): v2026-12-19a
+//    and the rollback copy open it; finished there, the exercises are saved but not the run nor the capped mark (they do not
+//    know them: the limit stated in the PR); back here, everything they saved is read
+{const p=await open();await E(p,SETUP);
+ await E(p,()=>{const d=D();d.gq={g2:{gear:['DB','C'],db:15}};d.gym='g2';U.tab='today';openFree();U.free.rows=[];freeAdd('idp');freeAddCa('rt');begin(freePlan().wk);if(U.chk)start(U.chk,0);
+   cur().ex[0].forEach(x=>{x.w=15;x.r=10;x.ok=1;x.touchedR=true});caSet(0,'min','20');caOk(0);save()});
+ const run=await E(p,()=>localStorage.getItem('duofit')),rc=JSON.parse(run).d.M.cur;
+ for(const ver of ['19a','18r']){serve=ver;await p.reload();await p.waitForTimeout(800);
+   const r=await E(p,()=>{const ill=/illisible|could not be read/i.test(document.body.innerText);if(ill)return{VER,ill};const c=S.d.M.cur;return{VER,ill,cur:!!c,cq:JSON.stringify(c?.cq),ca:JSON.stringify(c?.ca)}});
+   ok(tag+`4C. v${ver==='19a'?'2026-12-19a':'2026-12-18r'} : ouvre une séance en cours avec course « après » et charge max figée, sans message d'erreur`,!r.ill&&r.cur&&r.cq===JSON.stringify(rc.cq)&&r.ca===JSON.stringify(rc.ca),JSON.stringify(r))}
+ serve='19a';await p.reload();await p.waitForTimeout(800);
+ await E(p,()=>{fin()});await accept(p);
+ const f19=await E(p,()=>{const l=JSON.parse(localStorage.getItem('duofit')).d.M.logs.at(-1);return{ex:Object.keys(l.ex).join(','),ca:l.ca??null,cp:l.cp??null,cur:!!JSON.parse(localStorage.getItem('duofit')).d.M.cur}});
+ serve=null;await p.reload();await p.waitForFunction(()=>typeof go==='function');
+ const back=await E(p,()=>({VER,ex:Object.keys(D().logs.at(-1).ex).join(','),cur:!!D().cur}));
+ ok(tag+'4C. Terminée dans v2026-12-19a : exercices enregistrés ; la course et la marque « plafonnée » ne le sont pas (limite annoncée) ; retour ici : lisible',f19.ex==='idp'&&f19.ca===null&&f19.cp===null&&!f19.cur&&back.VER==='2026-12-21a'&&back.ex==='idp'&&!back.cur,JSON.stringify({f19,back}));
+ ok(tag+'4C. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
 // ===================================================================== 5. Astra's counter-audit (22/12): B1 to B5, as journeys
 const HIST=`(d,w,r,n)=>({pr:[],date:Date.now()-n*864e5,wk:'U',dur:50,ex:{idp:[{w,r},{w,r},{w,r}]},note:'',...workoutTotals({idp:[{w,r},{w,r},{w,r}]}),tg:{}})`;
 // a free workout at the hotel (dumbbells up to 15 kg): idp at w × r (2 sets, the free default), lateral raises at 6 × 12
