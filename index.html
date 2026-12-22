@@ -487,7 +487,7 @@ Object.assign(L.en,{
 });
 Object.assign(L.en,{
   rampT:"Ramp-up sets",caT:"Running",caPlanS:m=>`planned ${m} min`,caKmPh:"km (optional)",caX:"Enter the minutes done (empty = the planned ones once ticked) and the distance if you know it.",
-  caErr:"Running: enter minutes between 1 and 600.",caKmErr:"Running: the distance must be between 0 and 300 km, or empty.",caPlanned:"planned minutes",caAdd:"Running",caAddX:"Outdoors or on a treadmill: choose the minutes now, enter what you did at the end.",
+  caErr:"Running: enter minutes between 1 and 600.",caKmErr:"Running: the distance must be between 0 and 300 km, or empty.",caPlanned:"planned minutes",caBefore:"Before the exercises",caAfter:"After the exercises",caPosX:"A run goes before or after the exercises, not in between: the workout follows this order.",caAdd:"Running",caAddX:"Outdoors or on a treadmill: choose the minutes now, enter what you did at the end.",
   fwAuto:"Proposed",fwOwn:"My own",fwSkip:"None",fwSkipS:"none",fwSkipX:"No warm-up: the light ramp-up sets before the first exercise stay.",fwCardio:"Cardio",fwMin:"Minutes",fwDrills:"Mobility",apprT:"1 light approach set before the working sets",apprNone:"about half your working load × 8",apprWu:(m,x)=>`+ ${m} min later: a light approach set before ${x} (shown on the exercise).`,wuShow:"show",wuThen:"Then do the ramp-up sets shown on the first exercise.",wuClose:"Warm-up done",
   durE:(m,w)=>`≈ ${m} min including ${w} min of warm-up.`,addS:"+1 set on the main lifts (75 min+ / advanced).",
   redS:m=>`Fitted to ${m} min: some accessories drop to 2 sets.`,bonS:n=>`+${n} bonus exercise${n>1?"s":""} (you have the time).`,
@@ -567,7 +567,7 @@ Object.assign(L.en,{
 });
 Object.assign(L.fr,{
   rampT:"Séries d'approche",caT:"Course",caPlanS:m=>`prévu ${m} min`,caKmPh:"km (facultatif)",caX:"Entre les minutes faites (vide = celles prévues une fois coché) et la distance si tu la connais.",
-  caErr:"Course : entre un nombre de minutes entre 1 et 600.",caKmErr:"Course : la distance doit être entre 0 et 300 km, ou vide.",caPlanned:"minutes prévues",caAdd:"Course",caAddX:"Dehors ou sur tapis : choisis les minutes maintenant, entre ce que tu as fait à la fin.",
+  caErr:"Course : entre un nombre de minutes entre 1 et 600.",caKmErr:"Course : la distance doit être entre 0 et 300 km, ou vide.",caPlanned:"minutes prévues",caBefore:"Avant les exercices",caAfter:"Après les exercices",caPosX:"Une course se fait avant ou après les exercices, pas entre deux : la séance suit cet ordre.",caAdd:"Course",caAddX:"Dehors ou sur tapis : choisis les minutes maintenant, entre ce que tu as fait à la fin.",
   fwAuto:"Proposé",fwOwn:"Le mien",fwSkip:"Aucun",fwSkipS:"aucun",fwSkipX:"Sans échauffement : les séries d'approche légères du premier exercice restent.",fwCardio:"Cardio",fwMin:"Minutes",fwDrills:"Mobilité",apprT:"1 série d'approche légère avant les séries de travail",apprNone:"environ la moitié de ta charge de travail × 8",apprWu:(m,x)=>`+ ${m} min plus tard : une série d'approche légère avant ${x} (indiquée sur l'exercice).`,wuShow:"afficher",wuThen:"Ensuite : les séries d'approche indiquées sur le 1er exercice.",wuClose:"Échauffement terminé",
   durE:(m,w)=>`≈ ${m} min, dont ${w} min d'échauffement.`,addS:"+1 série sur les exercices principaux (75 min et plus / avancé).",
   redS:m=>`Adapté à ${m} min : certains exercices d'appoint passent à 2 séries.`,bonS:n=>`+${n} exercice${n>1?"s":""} bonus (tu as le temps).`,
@@ -730,7 +730,7 @@ Object.assign(L.fr,{
   mNoConv:x=>`Pas encore comparable : ${x} (fais-la à moins de 6 semaines d'une séance sur ta machine habituelle ou sur une machine déjà comparée).`,
   mAsNoW:"Machine à contrepoids : renseigne ton poids dans Profil pour la suivre sur la courbe.",
   mOldEx:"⚠️ Compatibilité : les machines et salles sont relues par les anciennes versions de l'appli. Mais les tractions et dips assistés sont de nouveaux exercices : une séance qui en contient, même A/B/C, n'est lisible que par cette version ou une plus récente.",
-  mAll:"Toutes (≈ indicatif)",mOne:x=>`Courbe exacte de « ${x} ». Chaque machine a sa courbe ; « Toutes » les rapproche à titre indicatif.`,capOutN:n=>`${n} séance${n>1?"s":""} où la salle limitait la charge (charge max) : non tracée${n>1?"s":""}, elle${n>1?"s":""} ne montre${n>1?"nt":""} pas ta force.`,
+  mAll:"Toutes (≈ indicatif)",mOne:x=>`Courbe exacte de « ${x} ». Chaque machine a sa courbe ; « Toutes » les rapproche à titre indicatif.`,capOutN:n=>`${n} séance${n>1?"s":""} où la salle limitait la charge (charge max) : non tracée${n>1?"s":""}, elle${n>1?"s":""} ne montre${n>1?"nt":""} pas ta force.`,capOutAll:n=>`Aucune référence comparable sur cette période : ${n>1?`tes ${n} séances étaient limitées`:"ta seule séance était limitée"} par la charge max de la salle, donc non tracée${n>1?"s":""} (elle${n>1?"s":""} ne montre${n>1?"nt":""} pas ta force).`,
   mAsBw:"Contrepoids : charge déplacée = ton poids de corps le jour de la séance (enregistré avec la séance, sinon une pesée du mois précédent) − l'assistance. Le tonnage (kg) ne compte pas l'assistance.",
   mAsNoBw:n=>`${n} séance${n>1?"s":""} à contrepoids sans poids de corps connu ce jour-là : non tracée${n>1?"s":""} (aucun poids n'est inventé).`,
   s1m:(lo,hi,rir)=>`Nouvelle machine : trouve la charge pour ${lo}–${hi} reps en gardant ${rir} reps en réserve. Elle devient ta référence ici (pas de conversion devinée).`,
@@ -819,7 +819,7 @@ Object.assign(L.en,{
   mNoConv:x=>`Not comparable yet: ${x} (use it within 6 weeks of a workout on your usual machine or on a machine already compared).`,
   mAsNoW:"Counterweight machine: enter your weight in Profile to follow it on the curve.",
   mOldEx:"⚠️ Compatibility: machines and gyms are read by older versions of the app. But assisted pull-ups and dips are new exercises: a workout holding one, even A/B/C, can only be read by this version or a newer one.",
-  mAll:"All (≈ indicative)",mOne:x=>`Exact curve of "${x}". Each machine has its own curve; "All" brings them together as an estimate.`,capOutN:n=>`${n} workout${n>1?"s":""} where the gym limited the load (heaviest weight): not drawn, ${n>1?"they do":"it does"} not show your strength.`,
+  mAll:"All (≈ indicative)",mOne:x=>`Exact curve of "${x}". Each machine has its own curve; "All" brings them together as an estimate.`,capOutN:n=>`${n} workout${n>1?"s":""} where the gym limited the load (heaviest weight): not drawn, ${n>1?"they do":"it does"} not show your strength.`,capOutAll:n=>`No comparable reference in this period: ${n>1?`your ${n} workouts were`:"your only workout was"} limited by the gym's heaviest weight, so not drawn (${n>1?"they do":"it does"} not show your strength).`,
   mAsBw:"Counterweight: load moved = your body weight on the day (saved with the workout, else a weigh-in of the month before) − the assistance. Tonnage (kg) leaves the assistance out.",
   mAsNoBw:n=>`${n} counterweight workout${n>1?"s":""} without a known body weight that day: not drawn (no weight is made up).`,
   s1m:(lo,hi,rir)=>`New machine: find the load for ${lo}–${hi} reps keeping ${rir} reps in reserve. It becomes your reference here (no guessed conversion).`,
@@ -915,8 +915,11 @@ function readState(raw){
       for(const k of ["xs","wu","clock","durSec"])if(log[k]!=null&&!nonnegative(log[k]))delete log[k];
       if(log.cardio!=null){requireData(nonnegative(+log.cardio));log.cardio=+log.cardio}
       // running of a free workout (v2026-12-21a): known kinds, 1-600 min, optional km; anything else is left out
-      if(log.ca!=null){log.ca=Array.isArray(log.ca)?log.ca.filter(a=>isRecord(a)&&known(CA,a.k)&&Number.isSafeInteger(+a.min)&&+a.min>0&&+a.min<=600).map(a=>{const o={k:a.k,min:+a.min};if(Number.isFinite(+a.km)&&+a.km>0&&+a.km<=300)o.km=+a.km;return o}):[];if(!log.ca.length)delete log.ca}
+      if(log.ca!=null){log.ca=Array.isArray(log.ca)?log.ca.filter(a=>isRecord(a)&&known(CA,a.k)&&Number.isSafeInteger(+a.min)&&+a.min>0&&+a.min<=600).map(a=>{const o={k:a.k,min:+a.min};if(Number.isFinite(+a.km)&&+a.km>0&&+a.km<=300)o.km=+a.km;if(a.af===1)o.af=1;return o}):[];if(!log.ca.length)delete log.ca}
       if(log.cp!=null){const cp={};if(isRecord(log.cp))for(const [k,v] of Object.entries(log.cp))if(known(E,k)&&Number.isFinite(+v)&&+v>0&&+v<=500)cp[k]=+v;if(Object.keys(cp).length)log.cp=cp;else delete log.cp}
+      if(log.cpc!=null){const cx={};if(isRecord(log.cpc))for(const [k,v] of Object.entries(log.cpc))if(known(E,k)&&Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(+x))&&+v[0]>0&&+v[0]<=500&&+v[1]>=0&&+v[1]<=2000&&+v[2]>=1&&+v[2]<=999)cx[k]=v.map(Number);if(Object.keys(cx).length)log.cpc=cx;else delete log.cpc}
+      // B1: an older version may have corrected these sets (it keeps cp and cpc as they were): the mark follows the sets
+      if(log.cp||log.cpc)capSync(log);
       if(log.off){log.off=1;log.mg=Array.isArray(log.mg)?[...new Set(log.mg.filter(g=>OFF_G.includes(g)))]:[];if(!log.mg.length)log.mg=["co"]}else{delete log.off;delete log.mg}
       if(log.nx!=null&&!isRecord(log.nx))delete log.nx;if(log.mc!=null){if(!isRecord(log.mc))delete log.mc;else for(const [id,m] of Object.entries(log.mc))if(!loggedM(m,id))delete log.mc[id]}
       if(log.bw!=null&&!(Number.isFinite(log.bw)&&log.bw>=20&&log.bw<=400))delete log.bw;
@@ -929,8 +932,9 @@ function readState(raw){
     if(c!=null){
       requireData(isRecord(c)&&known(P[key],c.wk)&&Number.isFinite(c.start)&&isRecord(c.ex));
       if(c.free!==1)delete c.free;
-      if(c.ca!=null){c.ca=Array.isArray(c.ca)?c.ca.filter(a=>isRecord(a)&&known(CA,a.k)&&Number.isSafeInteger(+a.plan)&&+a.plan>0&&+a.plan<=600).map(a=>({k:a.k,plan:+a.plan,min:String(a.min??"").slice(0,8),km:String(a.km??"").slice(0,8),ok:a.ok?1:0})):[];if(!c.ca.length)delete c.ca}
+      if(c.ca!=null){c.ca=Array.isArray(c.ca)?c.ca.filter(a=>isRecord(a)&&known(CA,a.k)&&Number.isSafeInteger(+a.plan)&&+a.plan>0&&+a.plan<=600).map(a=>({k:a.k,plan:+a.plan,...(a.af===0||a.af===1?{af:a.af}:{}),min:String(a.min??"").slice(0,8),km:String(a.km??"").slice(0,8),ok:a.ok?1:0})):[];if(!c.ca.length)delete c.ca}
       if(c.caF!==1)delete c.caF;
+      if(c.cq!=null){const q={};if(isRecord(c.cq))for(const [k,v] of Object.entries(c.cq))if(known(E,k)&&(v===null||Number.isFinite(+v)&&+v>0&&+v<=500))q[k]=v===null?null:+v;if(Object.keys(q).length)c.cq=q;else delete c.cq}
       requireData(c.cm==null||nonnegative(c.cm));
       for(const f of ["m","gm","ramp"])requireData(c.wd?.[f]==null||nonnegative(c.wd[f]));
       const plan=c.pl||P[key][c.wk].ex;
@@ -1397,7 +1401,9 @@ function afterBack(id,c,m,date){
 // at the cap, progress by reps and a slower lowering, or change the exercise
 function sug(id,c,wk,m=mNow(id),light=cur()?.back){const r=sugRaw(id,c,wk,m,light),cap=capOf(id);
   if(cap==null||!(+r.w>cap))return r;
-  return{...r,w:cap,rep:1,r:c[3],goal:undefined,t:t("capN")(fw(cap),E[id][4]==="DB",c[3])}}
+  // B2 (Astra, 22/12): one prescription — the top of the range on every set; the per-set reps of the path below (rs: the
+  // return after a pause) no longer apply, so they go, and tgr() (fields, guided steppers, sets left empty) gives c[3]
+  const {rs,...o}=r;return{...o,w:cap,rep:1,r:c[3],goal:undefined,t:t("capN")(fw(cap),E[id][4]==="DB",c[3])}}
 function sugRaw(id,c,wk,m=mNow(id),light=cur()?.back){
   const l=lastWork(id,m);
   const g=(l?.back>=1&&afterBack(id,c,m,l.date))||sug0(id,c,wk,m,light);
@@ -1449,7 +1455,8 @@ function start(wk,back){
   });
   D().cur={wk,start:Date.now(),ex,note:"",pl:plan.ex,cm:back===2?0:plan.cm,cmv:"",cmok:0,back,swp,snapshot:true,budget:plan.budget,mode:vmode(),wu:[],wd:{g:plan.g,gm:plan.gm,m:plan.wm,d:plan.wu,ramp:plan.ramp,ok:[],x:0}};
   U.mcp=null;U.mca=0;
-  if(U.free){D().cur.free=1;if(plan.ca?.length){D().cur.ca=plan.ca.map(a=>({k:a.k,plan:a.plan,min:"",km:"",ok:0}));if(plan.caFirst)D().cur.caF=1}}
+  if(U.free){D().cur.free=1;if(plan.ca?.length)D().cur.ca=plan.ca.map(a=>({k:a.k,plan:a.plan,af:a.af,min:"",km:"",ok:0}))}
+  {const c=D().cur;c.pl.forEach((_,i)=>cqNote(c,sid(i)))}
   {const mc={};plan.ex.forEach((e,i)=>{const id=swp[e[7]??i]||e[0],m=mDef(id);if(m)mc[id]=m});if(Object.keys(mc).length)D().cur.mc=mc}
   {const c=D().cur;c.xt={};c.xr=null;c.xf={};c.rk="k"+(plan.ex[0]?.[7]??0)}
   U.comp=null;if(U.free)U.draft=null;U.free=null;U.chooser=false;U.fromPlan=null;U.pick=null;U.sum=null;U.open=-1;U.gi=null;U.sw=null;U.tl=false;U.wuo=0;save();go();scrollTo(0,0);
@@ -1579,6 +1586,23 @@ const noHere=id=>{const q=gqNow();return Array.isArray(q?.no)&&q.no.includes(id)
 let capAll=false;
 const capOut=(l,id)=>{const v=isRecord(l?.cp)?l.cp[id]:null;if(!Number.isFinite(v))return false;if(capAll)return true;const c=capOf(id);return c==null||v<c};
 const capRef=(id,e,wk,m,light)=>{capAll=true;try{return+sugRaw(id,e,wk,m,light).w||0}finally{capAll=false}};
+// The rule, in one place (fin, history edits, loading): sets of an exercise were limited by the gym's equipment when none is
+// above the cap and A. the load wanted where heavier weights exist (ref) was above it, or B. a set at the cap has more reps
+// than the top of the range (hi). The context [cap, ref, hi] is kept with the workout (log.cpc, B1): a correction made later
+// in the history is judged with the conditions of that day, not with the gym chosen now
+const capHit=(sets,cap,ref,hi)=>{const dn=(Array.isArray(sets)?sets:[]).filter(s=>+s.r>0&&!s.add);if(!dn.length)return false;
+  if(Math.max(...dn.map(s=>+s.w||0))>cap+1e-9)return false;return ref>cap+1e-9||dn.some(s=>+s.w>=cap-1e-9&&+s.r>hi)};
+// log.cp from log.cpc and the sets; a mark without context (made before the context was kept) only goes when its exercise
+// is gone or a set is above it — the rule "a load above the cap means the cap was wrong"; nothing else is guessed
+function capSync(l){const cx=isRecord(l.cpc)?{...l.cpc}:{},cp={}; // a copy: a history edit must not touch the original before it is saved
+  for(const [id,v] of Object.entries(cx)){if(!l.ex?.[id]){delete cx[id];continue}if(capHit(l.ex[id],v[0],v[1],v[2]))cp[id]=v[0]}
+  if(isRecord(l.cp))for(const [id,v] of Object.entries(l.cp))if(!(id in cx)&&l.ex?.[id]){const dn=l.ex[id].filter(s=>+s.r>0&&!s.add);if(dn.length&&Math.max(...dn.map(s=>+s.w||0))<=v+1e-9)cp[id]=v}
+  if(Object.keys(cx).length)l.cpc=cx;else delete l.cpc;if(Object.keys(cp).length)l.cp=cp;else delete l.cp;return l}
+// B3 (Astra, 22/12): the cap an exercise had when its workout started (or when it was added) stays the one of that workout —
+// changing or deleting the gym's equipment before "Terminer" is for the next workouts. cur.cq = {id: cap or null}; a workout
+// started before (no cq) keeps the gym's cap at the end, as before (no cap is invented)
+const cqNote=(c,id)=>{if(!c||!E[id])return;if(!isRecord(c.cq))c.cq={};if(!(id in c.cq))c.cq[id]=capOf(id)};
+const capAt=(c,id)=>isRecord(c?.cq)&&id in c.cq?c.cq[id]:capOf(id);
 const capOf=id=>{const q=gqNow(),k=E[id]?.[4];if(!q)return null;const v=k==="DB"?q.db:k==="BB"||k==="EZ"?q.bb:null;return Number.isFinite(v)&&v>0?v:null};
 const machOk=(m,id)=>typeof m==="string"&&known(machs(),m)&&machs()[m].ex===id;
 // A gym id is a pending first machine. Previewing or abandoning a workout never creates it.
@@ -2670,7 +2694,7 @@ function swapTo(i,nid,always){const c=cur();if(!c||!known(E,nid))return;ensurePl
   if(always&&oi<100){if(nid===base&&(c.mode||vmode())==="fix")delete D().sub[c.wk+oi];else D().sub[c.wk+oi]=nid}
   c.swp=c.swp||{};
   if(nid===(c.snapshot?base:(D().sub[c.wk+oi]||base)))delete c.swp[oi];else c.swp[oi]=nid;
-  const ne=[...c.pl[i]];fitRange(ne,c.wk,nid);const w=startW(nid,ne,c.wk,c.back),fresh=n=>Array.from({length:n},()=>({w,r:"",ok:0}));
+  const ne=[...c.pl[i]];fitRange(ne,c.wk,nid);cqNote(c,nid);const w=startW(nid,ne,c.wk,c.back),fresh=n=>Array.from({length:n},()=>({w,r:"",ok:0}));
   let at=i;
   if(kept.length){let q=100+oi;while(c.pl.some(e=>e[7]===q))q+=100;const dn=[...c.pl[i]];dn[0]=old;dn[1]=kept.length;dn[7]=q;ne[1]=rest;
     // the sets already done stay a row of their own, outside any superset, placed before the pair it belonged to; the new
@@ -2901,7 +2925,7 @@ function fin(){
   const ca=[];for(const a of Array.isArray(c.ca)?c.ca:[]){const raw=String(a.min??"").trim();if(raw===""&&!a.ok)continue;
     const mins=num(raw===""?a.plan:raw);if(!Number.isSafeInteger(mins)||mins<=0||mins>600){notice(t("caErr"));return}
     const kr=String(a.km??"").trim(),km=kr===""?null:num(kr);if(km!=null&&!(km>0&&km<=300)){notice(t("caKmErr"));return}
-    ca.push(km!=null?{k:a.k,min:mins,km:Math.round(km*100)/100}:{k:a.k,min:mins})}
+    ca.push({...(km!=null?{k:a.k,min:mins,km:Math.round(km*100)/100}:{k:a.k,min:mins}),...(caBefore(c,a)||!c.pl?.length?{}:{af:1})})}
   const ents={};cx().forEach((e,i)=>{ents[sid(i)]=e});
   const totals=workoutTotals(ex,(id,k)=>asOf(id,xm[id][k])),end=Date.now(),seconds=elapsedSeconds(c,end),real=c.xt?Math.floor(Object.keys(c.xt).reduce((a,k)=>a+xMs(k,end),0)/1000):0;
   const xsNow=c.xt?Math.floor(Object.keys(c.xt).filter(k=>k!=="wu").reduce((a,k)=>a+xMs(k,end),0)/1000):0;
@@ -2933,10 +2957,9 @@ function fin(){
     //     — the hotel at 15 kg while 26 kg was due: every workout there, the first and the next ones;
     //  B. or he used the heaviest weight and still did more reps than the top of the range: too light to stay in it.
     // A load typed above the cap means the cap is wrong: not marked
-    const cps={};for(const id of Object.keys(ex)){const cap=capOf(id),e=ents[id];if(cap==null)continue;const dn=fin1(id).filter(s=>+s.r>0&&!s.add);if(!dn.length)continue;
-      const top=Math.max(...dn.map(s=>+s.w||0));if(top>cap+1e-9)continue;const ref=e?capRef(id,e,c.wk,xm[id].at(-1),c.back):0;
-      const over=!!e&&dn.some(s=>+s.w>=cap-1e-9&&+s.r>+e[3]);if(ref>cap+1e-9||over)cps[id]=cap}
-    const log={pr:prs,date:end,wk:c.wk,...(c.free?{free:1}:{}),dur:Math.round(durSec/60),durSec,ex,note:c.note,...totals,tg,nx:nxs,...(Object.keys(cps).length?{cp:cps}:{})};
+    const cpc={};for(const id of Object.keys(ex)){const cap=capAt(c,id),e=ents[id];if(!Number.isFinite(cap)||cap<=0)continue;
+      cpc[id]=[cap,e?capRef(id,e,c.wk,xm[id].at(-1),c.back):0,e?+e[3]:999]}
+    const log=capSync({pr:prs,date:end,wk:c.wk,...(c.free?{free:1}:{}),dur:Math.round(durSec/60),durSec,ex,note:c.note,...totals,tg,nx:nxs,...(Object.keys(cpc).length?{cpc}:{})});
     {const mc={},ms={};for(const id of Object.keys(ex)){const a=xm[id],fm=a.at(-1);if(fm)mc[id]=fm;if(a.some(m=>m!==fm))ms[id]=a}if(Object.keys(mc).length)log.mc=mc;if(Object.keys(ms).length)log.ms=ms;
       // counterweight: the body weight of the day is kept with the workout (a later change of weight rewrites nothing)
       if(Object.keys(ex).some(id=>xm[id].some(m=>asOf(id,m)))){const bw=bwAt(end);if(bw>0)log.bw=bw}
@@ -3003,8 +3026,10 @@ function exerciseCard(entry,i){
     <div class=tip-text>${sug(id,entry,c.wk).t}</div>${U.sw===i?swapPanel(i):""}${U.open===i?card(id,1):""}${noteLine(id)}<div id="ramp-${i}">${wuHtml(i)}</div>${rows}<div class="r tools" data-sets="${i}">${setBtns(i)}</div>${compCard(i)}${holdPanel(i)}${exCoach(i)}${(entry[7]??0)>=200&&cx().length>1&&!c.ex[i].some(s=>s.ok||s.touchedR||s.touchedW)?`<button class="hb rmx" onclick="removeEx(${i})">🗑 ${t("remB")}</button>`:""}</div>`;
 }
 // v2026-12-21a — running in a free workout: before the exercises when it was put first, after them otherwise
-function caCard(first){const c=cur();if(!Array.isArray(c?.ca)||!c.ca.length||!!c.caF!==first)return"";const k=li();
-  return`<div class="c cac"><h2>🏃 ${t("caT")}</h2>${c.ca.map((a,j)=>`<div class=car><b>${CA[a.k][k]}</b> <span class=mu>${t("caPlanS")(a.plan)}</span>
+// a run's place: af (v2026-12-21a, B4); a workout started before af kept caF (1 = every run first), as it was
+const caBefore=(c,a)=>a.af===0||a.af===1?!a.af:!!c.caF;
+function caCard(first){const c=cur();if(!Array.isArray(c?.ca)||!c.ca.some(a=>caBefore(c,a)===first))return"";const k=li();
+  return`<div class="c cac${first?" cac1":" cac2"}"><h2>🏃 ${t("caT")}</h2>${c.ca.map((a,j)=>caBefore(c,a)!==first?"":`<div class=car><b>${CA[a.k][k]}</b> <span class=mu>${t("caPlanS")(a.plan)}</span>
     <div class=s style="grid-template-columns:1fr 1fr 48px"><input type=text inputmode=numeric pattern="[0-9]*" id="ca-min-${j}" aria-label="${CA[a.k][k]} · min" placeholder="${a.plan} min" value="${escapeHtml(a.min)}" oninput="caSet(${j},'min',this.value)"><input type=text inputmode=decimal id="ca-km-${j}" aria-label="${CA[a.k][k]} · km" placeholder="${t("caKmPh")}" value="${escapeHtml(a.km)}" oninput="caSet(${j},'km',this.value)"><button class="${a.ok?"ok":""}" aria-label="${CA[a.k][k]} ✓" aria-pressed="${!!a.ok}" onclick="caOk(${j})">✓</button></div></div>`).join("")}<p class=mu>${t("caX")}</p></div>`}
 function caSet(j,f,v){const a=cur()?.ca?.[j];if(!a||!["min","km"].includes(f))return;a[f]=String(v??"").slice(0,8);save()}
 function caOk(j){const a=cur()?.ca?.[j];if(!a)return;a.ok=a.ok?0:1;save();go()}
@@ -3060,13 +3085,19 @@ function openFree(){
   if(cur())return;
   U.chooser=false;U.free=U.draft||{rows:[],group:""};U.draft=null;go();scrollTo(0,0)
 }
+// B4 (Astra, 22/12): a run goes before or after the exercises, not in between — a run placed before the first exercise is
+// "before", any other one "after" (af). The editor shows and keeps that order (freeNorm), the workout follows it, the save
+// keeps it (log.ca[].af = 1 after), and "repeat" puts it back
+const caAfter=(rows,i)=>{const fi=rows.findIndex(x=>x.id);return fi>=0&&i>fi};
+function freeNorm(rows){const fi=rows.findIndex(x=>x.id);if(fi<0)return rows;const run=x=>x.cd&&known(CA,x.cd);
+  return[...rows.filter((x,i)=>run(x)&&i<fi),...rows.filter(x=>!run(x)),...rows.filter((x,i)=>run(x)&&i>fi)]}
 function freePlan(){
-  const rows=U.free.rows,pf=D().pf,budget=+pf.time||60,sr=rows.filter(x=>x.id),cr=rows.filter(x=>x.cd&&known(CA,x.cd));
+  const rows=U.free.rows,pf=D().pf,budget=+pf.time||60,sr=rows.filter(x=>x.id),cr=rows.map((x,i)=>[x,i]).filter(([x])=>x.cd&&known(CA,x.cd));
   const lower=sr.some(x=>["lg","gl"].includes(GR[x.id]));
   const wk=S.p==="F"?(lower?"A":"B"):(lower?"C":"A");
   const ex=sr.map(({id,n},i)=>{const e=addEntry(id,200+i);e[1]=n;return e});
   rqFit(wk,ex);
-  const ca=cr.map(x=>({k:x.cd,plan:x.min})),cam=ca.reduce((a,x)=>a+x.plan,0);
+  const ca=cr.map(([x,i])=>({k:x.cd,plan:x.min,af:caAfter(rows,i)?1:0})),cam=ca.reduce((a,x)=>a+x.plan,0);
   if(!ex.length&&!ca.length)return{wk,ex,ca,unavailable:true};
   // warm-up (v2026-12-21a): the one proposed, his own (cardio, minutes, mobility) or none; the ramp-up sets before the first
   // exercise always stay
@@ -3075,24 +3106,32 @@ function freePlan(){
   const wu=skip?[]:W&&Array.isArray(W.d)?W.d.filter(x=>known(WU,x)&&WU[x][6]!=="g"):dr.wu.slice(0,wDrills(budget,wk));
   const ramp=!ex.length?0:isBW(ex[0][0])?1:budget<=30?2:3,wm=gm+wu.length+ramp;
   const timing=budgetParts(ex,cam,wm);
-  return{wk,ex,ca,caFirst:rows[0]?.cd?1:0,cm:0,gm,wu,g,ramp,wm,budget,timing,dur:Math.ceil(timing.total/60),skip,
+  return{wk,ex,ca,caFirst:ca.some(a=>!a.af)&&ex.length?1:0,cm:0,gm,wu,g,ramp,wm,budget,timing,dur:Math.ceil(timing.total/60),skip,
     unavailable:sr.some(x=>!eligible(x.id,x.id))}
 }
 function freeAddCa(k){const f=U.free;if(!f||!known(CA,k)||f.rows.some(x=>x.cd===k))return;f.rows.push({cd:k,min:30});go();$("freeTotal")?.scrollIntoView({block:"center"})}
+// a run before or after the exercises (its place inside its group is kept)
+function freeCaPos(i,before){const a=U.free?.rows,x=a?.[i];if(!x?.cd)return;a.splice(i,1);const fi=a.findIndex(y=>y.id);
+  if(before&&fi>=0)a.splice(fi,0,x);else a.push(x);go()}
 function freeAdd(id){
   const f=U.free;if(!f||!eligible(id,id)||f.rows.some(x=>x.id===id))return;
-  f.rows.push({id,n:2});f.group="";go();$("freeTotal")?.scrollIntoView({block:"center"})
+  // after the last exercise, so that a run already placed after the exercises stays after them
+  let at=f.rows.length;for(let i=f.rows.length-1;i>=0;i--)if(f.rows[i].id){at=i+1;break}
+  f.rows.splice(at,0,{id,n:2});f.group="";go();$("freeTotal")?.scrollIntoView({block:"center"})
 }
 function freeEdit(i,op){
   const a=U.free?.rows,x=a?.[i];if(!x)return;
   if(op==="remove")a.splice(i,1);
-  else if(op==="up"&&i>0)[a[i-1],a[i]]=[x,a[i-1]];
+  // an exercise moves up among the exercises; a run "up" goes before the exercises
+  else if(op==="up"&&x.cd){freeCaPos(i,true);return}
+  else if(op==="up"){let j=i-1;while(j>=0&&!a[j].id)j--;if(j>=0){a[i]=a[j];a[j]=x}}
   else if((op===1||op===-1)&&x.cd)x.min=Math.min(CA_MIN[1],Math.max(CA_MIN[0],x.min+op*5));
   else if(op===1||op===-1)x.n=Math.min(MAXSETS,Math.max(1,x.n+op));
   go()
 }
 function freeEditor(){
-  const f=U.free,fr=li(),p=freePlan(),rows=f.rows,xi=rows.map((x,i)=>rows.slice(0,i).filter(y=>y.id).length);
+  U.free.rows=freeNorm(U.free.rows);
+  const f=U.free,fr=li(),p=freePlan(),rows=f.rows,hasEx=rows.some(x=>x.id),xi=rows.map((x,i)=>rows.slice(0,i).filter(y=>y.id).length);
   const choices=Object.keys(E).filter(id=>eligible(id,id)&&!rows.some(x=>x.id===id));
   const groups=Object.keys(GN).filter(g=>choices.some(id=>GR[id]===g));
   const prev=[...D().logs].reverse().find(l=>l.free);
@@ -3104,15 +3143,15 @@ function freeEditor(){
       <span>${i+1}. 🏃 ${CA[cd][li()]}<br><small>${t("caPlanned")}</small></span>
       <div class=step><button aria-label="− 5 min" onclick="freeEdit(${i},-1)" ${min<=CA_MIN[0]?"disabled":""}>−</button>
       ${min} min<button aria-label="+ 5 min" onclick="freeEdit(${i},1)" ${min>=CA_MIN[1]?"disabled":""}>＋</button></div>
-      ${i?`<button aria-label="${fr?"Monter":"Move up"}" onclick="freeEdit(${i},'up')">↑</button>`:""}
+      ${hasEx?`<div class="sg capos">${[[1,t("caBefore")],[0,t("caAfter")]].map(([b,l])=>{const on=b?!caAfter(rows,i):caAfter(rows,i);return`<button class="${on?"on":""}" aria-pressed="${on}" onclick="freeCaPos(${i},${b})">${l}</button>`}).join("")}</div>`:""}
       <button aria-label="${t("remB")}" onclick="freeEdit(${i},'remove')">✕</button></div>`:`<div class=manual>
       <span>${i+1}. ${nm(id)}${bkTag(id)}<br><small>${p.ex[xi[i]][2]}–${p.ex[xi[i]][3]}${isT(id)?" s":" reps"} · ${p.ex[xi[i]][4]} s ${t("rest")}</small></span>${previewMotion(id)}
       <div class=step><button aria-label="− ${t("setOne")}" onclick="freeEdit(${i},-1)" ${n<=1?"disabled":""}>−</button>
       ${n} ${t(n===1?"setOne":"sets")}<button aria-label="+ ${t("setOne")}" onclick="freeEdit(${i},1)" ${n>=MAXSETS?"disabled":""}>＋</button></div>
-      ${i?`<button aria-label="${fr?"Monter":"Move up"}" onclick="freeEdit(${i},'up')">↑</button>`:""}
+      ${xi[i]?`<button aria-label="${fr?"Monter":"Move up"}" onclick="freeEdit(${i},'up')">↑</button>`:""}
       <button aria-label="${t("remB")}" onclick="freeEdit(${i},'remove')">✕</button>
       ${eligible(id,id)?"":`<small role=alert>${t("mainGone")(nm(id))}</small>`}</div>`).join("")}
-      <div id=freeTotal><b>≈ ${p.dur} min / ${p.budget} min</b>
+      ${hasEx&&rows.some(x=>x.cd)?`<p class="mu caposx">${t("caPosX")}</p>`:""}<div id=freeTotal><b>≈ ${p.dur} min / ${p.budget} min</b>
       ${p.dur>p.budget?`<p role=status>${fr?"Durée prévue dépassée. Tu peux enlever des séries ou garder ton choix.":"Over your time budget. Remove sets or keep your selection."}</p>`:""}
       ${freeWarm(p)}<button class="p w" id=freeStart onclick="begin('${p.wk}')" ${p.unavailable?"disabled":""}>${t("start")}</button></div></div>`:""}
     <div class="c freepick"><b>${t("addB")}</b>
@@ -3137,8 +3176,8 @@ function fwSet(k,v){const W=U.free?.wu;if(!W||W.skip)return;if(k==="g"&&known(WU
 function fwDrill(x,on){const W=U.free?.wu;if(!W||W.skip||!known(WU,x)||WU[x][6]==="g")return;W.d=on?[...new Set([...W.d,x])]:W.d.filter(y=>y!==x);go()}
 function repeatFree(){
   const l=[...D().logs].reverse().find(x=>x.free);if(!l||!U.free)return;
-  U.free.rows=[...Object.entries(l.ex).filter(([,a])=>a.length).map(([id,a])=>({id,n:Math.min(MAXSETS,a.length)})),
-    ...(Array.isArray(l.ca)?l.ca.filter((a,i,arr)=>known(CA,a.k)&&arr.findIndex(b=>b.k===a.k)===i).map(a=>({cd:a.k,min:Math.min(CA_MIN[1],Math.max(CA_MIN[0],Math.round(a.min/5)*5))})):[])];
+  const runs=(Array.isArray(l.ca)?l.ca:[]).filter((a,i,arr)=>known(CA,a.k)&&arr.findIndex(b=>b.k===a.k)===i),row=a=>({cd:a.k,min:Math.min(CA_MIN[1],Math.max(CA_MIN[0],Math.round(a.min/5)*5))});
+  U.free.rows=[...runs.filter(a=>a.af!==1).map(row),...Object.entries(l.ex).filter(([,a])=>a.length).map(([id,a])=>({id,n:Math.min(MAXSETS,a.length)})),...runs.filter(a=>a.af===1).map(row)];
   go()
 }
 // v2026-12-14a (Claude review): one place to choose — the row of workouts above the preview, with "⋯" for any other
@@ -3768,8 +3807,9 @@ const ids=[...new Set(L.flatMap(l=>Object.keys(l.ex)))].filter(i=>L.some(l=>l.ex
 if(!ids.includes(U.ex))U.ex=ids[0]||"";
 let sc=`<p class=mu>${t("nod")}</p>`,sub="";
 if(U.ex){const X=U.ex,ls0=L.filter(l=>l.ex[X]&&machsIn(l,X).some(m=>!oneOff(m))),capN=ls0.filter(l=>Number.isFinite(l.cp?.[X])).length,
-    // a workout where the gym capped the load does not show the strength (v2026-12-21a): left out, unless it is all there is
-    ls=capN&&capN<ls0.length?ls0.filter(l=>!Number.isFinite(l.cp?.[X])):ls0;
+    // a workout where the gym capped the load does not show the strength (v2026-12-21a): always left out (B5, Astra 22/12 — no
+    // more exception when it is all there is), and said, with "no comparable reference" when nothing is left
+    ls=ls0.filter(l=>!Number.isFinite(l.cp?.[X]));
   // counterweight: the load moved = body weight on that day (weight history, else Profile) − assistance
   const ew=(l,m,s)=>{if(!asOf(X,m))return e1(s.w,s.r);const bw=bwLog(l);return bw>(+s.w||0)&&+s.r>0?e1(bw-s.w,s.r):0};
   const noBw=ls.filter(l=>machsIn(l,X).some(m=>!oneOff(m)&&asOf(X,m))&&!bwLog(l)).length;
@@ -3790,7 +3830,7 @@ if(U.ex){const X=U.ex,ls0=L.filter(l=>l.ex[X]&&machsIn(l,X).some(m=>!oneOff(m)))
 sc=lc(pts);if(pts.length>1){const a=pts[0].y,z=pts[pts.length-1].y,dd=z-a;sub=`<div class=ts style="margin:2px 0 6px">${dd>=0?"▲":"▼"} ${dd>=0?"+":""}${f1(dd)} kg (${dd>=0?"+":""}${Math.round(dd/a*100)} %)${ms.length>1?"":` · ${t("top")} ${fw(pts[0].top)} → ${fw(pts[pts.length-1].top)} kg`}</div>`}
   if(ms.length>1){const out=ms.filter(m=>!ratio[m]);sc=`<div class="sg mcv">${[...ms,"*"].map(m=>`<button class="${v===m?"on":""}" aria-pressed="${v===m}" onclick="U.exm='${m}';go()">${m==="*"?t("mAll"):escapeHtml(mLabel(m))}</button>`).join("")}</div>`+sc+
     `<p class="mu mconv">${v==="*"?t("mConv")(escapeHtml(mLabel(u)))+(out.length?" "+t("mNoConv")(out.map(m=>escapeHtml(mLabel(m))).join(", ")):""):t("mOne")(escapeHtml(mLabel(v)))}</p>`}
-  if(capN&&capN<ls0.length)sc+=`<p class="mu capout">${t("capOutN")(capN)}</p>`;
+  if(capN)sc+=`<p class="mu capout">${ls.length?t("capOutN")(capN):t("capOutAll")(capN)}</p>`;
   if(ms.some(m=>asOf(X,m))||noBw)sc+=`<p class=mu>${t("mAsBw")}</p>`;if(noBw)sc+=`<p class=mu>${t("mAsNoBw")(noBw)}</p>`;if(asOf(X,"")||Object.values(machs()).some(x=>x.ex===X&&x.as))if(!ms.length)sc+=`<p class=mu>${t("mAsNoW")}</p>`;
   if(Object.values(machs()).some(x=>x.ex===X)&&asgCands(X).length)sc+=`<p class="mu asgo">${t("asgGo")}</p>`}
 h+=`<div class=c><b>${t("str")}</b><p class=mu style=margin:2px 0>${t("e1x")}</p><select id="strength-exercise" style="width:100%;margin:6px 0" onchange="U.ex=this.value;go()">${ids.map(i=>`<option value=${i} ${i==U.ex?"selected":""}>${nm(i)}</option>`).join("")}</select>${sub}${sc}</div>`;
@@ -3943,8 +3983,9 @@ function sved(){
   if(Array.isArray(log.ca)){const ca=[];for(const [j,a] of log.ca.entries()){const mr=($("ed-ca-min-"+j)?.value??String(a.min)).trim();if(mr==="")continue;
       const mins=num(mr);if(!Number.isSafeInteger(mins)||mins<=0||mins>600){notice(t("caErr"));return}
       const kr=($("ed-ca-km-"+j)?.value??(a.km!=null?String(a.km):"")).trim(),km=kr===""?null:num(kr);if(km!=null&&!(km>0&&km<=300)){notice(t("caKmErr"));return}
-      ca.push(km!=null?{k:a.k,min:mins,km:Math.round(km*100)/100}:{k:a.k,min:mins})}
+      ca.push({...(km!=null?{k:a.k,min:mins,km:Math.round(km*100)/100}:{k:a.k,min:mins}),...(a.af===1?{af:1}:{})})}
     if(ca.length)log.ca=ca;else delete log.ca}
+  capSync(log);
   if(!log.sets&&!log.cardio&&!log.ca?.length&&(original.sets||original.cardio||original.ca?.length)){deleteLog(U.ed);return}
   if(date!==tday(original.date)){
     const previous=new Date(original.date),edited=new Date(stamp);
@@ -4119,7 +4160,7 @@ function addTime(id){return budgetParts([addEntry(id,999)],0,0).total}
 function addEx(id){const c=cur();if(!c||!known(E,id)||!eligible(id,id)||(c.back===2&&(SAFE[id]||AX.includes(id))))return;ensurePl();const pf=D().pf;let q=200;while(c.pl.some(e=>e[7]===q)||c.xt?.["k"+q]||c.xf?.["k"+q]||c.swp?.[q])q++;
   const e=addEntry(id,q);
   const w=startW(id,e,c.wk,c.back);
-  c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(budgetParts([e],0,0).total)))}
+  cqNote(c,id);c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(budgetParts([e],0,0).total)))}
 function removeEx(i){const c=cur();if(!c)return;const e=cx()[i];if(!e||cx().length<=1||(e[7]??0)<200||c.ex[i].some(s=>s.ok||s.touchedR||s.touchedW))return;ensurePl();if(c.xr&&xIdx(c.xr).includes(i))xStop();if(c.xt&&c.xt[xkey(i)]&&!c.xt[xkey(i)].ms)delete c.xt[xkey(i)];
   const name=nm(sid(i)),ha=holdOf(c),sets=c.pl.map((_,k)=>c.ex[k]);c.pl.splice(i,1);sets.splice(i,1);c.ex=Object.fromEntries(sets.entries());fixPairs(c.pl);holdFollow(c,ha);save();go();notice(t("removed")(name))}
 // ===== Backup copy: share sheet (Mail, WhatsApp, Notes, Files…) with a .json file, restore from that file, weekly reminder =====

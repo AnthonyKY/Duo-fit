@@ -69,6 +69,9 @@ node tests/salles-libre.js                 # v2026-12-21a (asked by Anthony on 2
                                            # chosen; editor FR/EN 320 px; load checks, no migration); running in a free workout (outdoors /
                                            # treadmill, minutes planned and done, km, history, repeat, running only); a free workout's warm-up
                                            # (proposed = 19a, his own, none); v2026-12-19a and the 18r copy keep the new data
+node --test tests/audit-astra-45.test.cjs  # Astra's counter-audit of 22/12 (B1-B5, C2, C4, as she wrote them) + checks added with
+                                           # the fixes: capped mark after history edits and at load, one prescription at the cap, the cap kept for
+                                           # the workout in progress, runs before/after the exercises, capped workouts always out of the curve
 node tests/priorite.js                     # v2026-12-18e: "Priorité musculaire" rebuilt after Astra's audit and arbitrations — balanced = v2026-12-18d
                                            # without his base additions (2376 cases); leg curl (A / Haut 2) and machine hip thrust (Bas) only in
                                            # place of 4th main sets or non-arm accessory sets, guard rails kept, exclusions and pins respected;
