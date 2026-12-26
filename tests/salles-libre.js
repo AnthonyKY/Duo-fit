@@ -327,7 +327,7 @@ for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await
  ok(tag+'4B. Course terminée ici : v2026-12-19a rouvre les données',!old2.ill&&old2.n===m.d.M.logs.length+1,JSON.stringify(old2));
  serve=null;await p.reload();await p.waitForFunction(()=>typeof go==='function');
  const back=await E(p,()=>({VER,gq:JSON.stringify(S.d.M.gq),ca:JSON.stringify(S.d.M.logs.at(-1).ca),ca0:JSON.stringify(S.d.M.logs.at(-2).ca)}));
- ok(tag+'4. Retour à cette version : tout est là',back.VER==='2026-12-21a'&&back.gq===JSON.stringify(m.d.M.gq)&&back.ca0===JSON.stringify(m.d.M.logs.at(-1).ca)&&back.ca==='[{"k":"rt","min":12}]',JSON.stringify(back));
+ ok(tag+'4. Retour à cette version : tout est là',back.VER>='2026-12-21a'&&back.gq===JSON.stringify(m.d.M.gq)&&back.ca0===JSON.stringify(m.d.M.logs.at(-1).ca)&&back.ca==='[{"k":"rt","min":12}]',JSON.stringify(back));
  ok(tag+'4. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // C. a workout in progress with exercises, a run after them and the cap snapshot (cur.cq, cur.ca[].af — 22/12): v2026-12-19a
@@ -345,7 +345,7 @@ for(const lang of ['fr','en']){const p=await open({lang});await E(p,SETUP);await
  const f19=await E(p,()=>{const l=JSON.parse(localStorage.getItem('duofit')).d.M.logs.at(-1);return{ex:Object.keys(l.ex).join(','),ca:l.ca??null,cp:l.cp??null,cur:!!JSON.parse(localStorage.getItem('duofit')).d.M.cur}});
  serve=null;await p.reload();await p.waitForFunction(()=>typeof go==='function');
  const back=await E(p,()=>({VER,ex:Object.keys(D().logs.at(-1).ex).join(','),cur:!!D().cur}));
- ok(tag+'4C. Terminée dans v2026-12-19a : exercices enregistrés ; la course et la marque « plafonnée » ne le sont pas (limite annoncée) ; retour ici : lisible',f19.ex==='idp'&&f19.ca===null&&f19.cp===null&&!f19.cur&&back.VER==='2026-12-21a'&&back.ex==='idp'&&!back.cur,JSON.stringify({f19,back}));
+ ok(tag+'4C. Terminée dans v2026-12-19a : exercices enregistrés ; la course et la marque « plafonnée » ne le sont pas (limite annoncée) ; retour ici : lisible',f19.ex==='idp'&&f19.ca===null&&f19.cp===null&&!f19.cur&&back.VER>='2026-12-21a'&&back.ex==='idp'&&!back.cur,JSON.stringify({f19,back}));
  ok(tag+'4C. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
 
 // ===================================================================== 5. Astra's counter-audit (22/12): B1 to B5, as journeys
