@@ -18,8 +18,9 @@ test('R5: room add estimate equals the added remaining duration',()=>{
  const r=JSON.parse(h.run(`JSON.stringify((()=>{const before=remainingParts().total,shown=addTime('scu');addEx('scu');return {shown,actual:remainingParts().total-before}})())`));
  assert.equal(r.shown,r.actual,JSON.stringify(r));
 });
+// v2026-12-27b: her nine exercises written out (her code read the first three families, which now hold 18 exercises)
 test('Astra, search: 12,288 exclusions — allowed exercises, no duplicate, families covered, time chosen never exceeded',()=>{
  const h=harness();h.run(`go=()=>{};D().logs=[];D().cur=null;D().draw={};`);
- const r=JSON.parse(h.run(`JSON.stringify((()=>{const bad=[];let n=0;const core=HM_FAM.slice(0,3).flat();for(const p of ['M','F'])for(const lvl of ['beg','adv'])for(let mask=0;mask<2**core.length;mask++){S.p=p;Object.assign(D().pf,{lvl,time:60,back:false,gear:[],no:core.filter((x,i)=>mask&(1<<i)),var:'fix',split:'ulu'});for(const min of HM_MIN)for(const v of [0,1]){openHome(min);hmSet('v',v);const f=freePlan(),rows=U.free.rows,ids=rows.map(x=>x.id);n++;if(ids.some(id=>!hmOk(id))||new Set(ids).size!==ids.length||f.dur>min||hmMiss(rows).some(k=>HM_FAM[k].some(hmOk)))bad.push({p,lvl,mask,min,v,ids,dur:f.dur});U.free=null;}}return {n,bad,fail:bad.length}})())`));
+ const r=JSON.parse(h.run(`JSON.stringify((()=>{const bad=[];let n=0;const core=['pup','cpu','kpu','pik','tsq','sls','wst','elb','prn'];for(const p of ['M','F'])for(const lvl of ['beg','adv'])for(let mask=0;mask<2**core.length;mask++){S.p=p;Object.assign(D().pf,{lvl,time:60,back:false,gear:[],no:core.filter((x,i)=>mask&(1<<i)),var:'fix',split:'ulu'});for(const min of HM_MIN)for(const v of [0,1]){openHome(min);hmSet('v',v);const f=freePlan(),rows=U.free.rows,ids=rows.map(x=>x.id);n++;if(ids.some(id=>!hmOk(id))||new Set(ids).size!==ids.length||f.dur>min||hmMiss(rows).some(k=>HM_FAM[k].some(hmOk)))bad.push({p,lvl,mask,min,v,ids,dur:f.dur});U.free=null;}}return {n,bad,fail:bad.length}})())`));
  assert.equal(r.n,12288);assert.equal(r.fail,0,JSON.stringify(r.bad.slice(0,5)));
 });
