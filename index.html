@@ -77,7 +77,7 @@ dialog::backdrop{background:rgb(0 0 0 / .58)}dialog .r{margin-top:18px}
 .manual .step{display:flex;align-items:center;gap:6px}.manual .step button{font-size:18px}
 .freepick .sg button{flex-basis:40%}.freepick [aria-pressed=true]{color:var(--ac)}
 .compc{margin-top:8px;background:var(--c2)}
-#preview .morew,#preview #freebtn{flex:0 0 auto;white-space:nowrap;padding-left:14px;padding-right:14px}
+#preview .morew,#preview #freebtn,#preview #homebtn{flex:0 0 auto;white-space:nowrap;padding-left:14px;padding-right:14px}
 /* Short equipment choices, including narrow phones with large text */
 .mcp button,.mhint button{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:44px}
 .mcp .mq,.mhint .mq{margin:6px 0}.mcp .mcr small,.mhint .mcr small{display:block;font-weight:400;margin-top:3px}
@@ -110,6 +110,20 @@ cc:["Cable crunch","Crunch à la poulie","Abs","Abdos","C",0,"Kneel, curl ribs t
   // glutes, hamstrings, lower back — so it sits with the glute accessories, not in the abs
   dsu:["Decline bench sit-up","Relevé de buste au banc incliné","Abs","Abdos","BW",0,"Feet hooked under the pads: curl up vertebra by vertebra to halfway, then lower in 2-3 s. Harder: steeper bench, then a plate on the chest.","Pieds calés sous les boudins : enrouler le buste vertèbre par vertèbre jusqu'à mi-hauteur, redescendre en 2-3 s. Plus dur : banc plus incliné, puis un disque sur la poitrine.","Pulling on the neck, or dropping back down.","Tirer sur la nuque, ou se laisser retomber.",["cc","pl"]],
   bex:["45° back extension","Extension lombaire au banc à 45°","Glutes, hamstrings, lower back","Fessiers, ischios, lombaires","BW",0,"Pad just below the hips, ankles locked: lower the trunk with a flat back, come up until body and legs are in line, no higher. Harder: hold a plate on the chest.","Coussin juste sous les hanches, chevilles calées : descendre le buste dos droit, remonter jusqu'à l'alignement buste-jambes, pas plus haut. Plus dur : un disque contre la poitrine.","Arching above the line, or swinging up.","Se cambrer au-dessus de l'alignement, ou monter avec élan.",["gkm","ckb","qhe"]],
+  // v2026-12-27a (asked by Anthony: "sans matériel ni rien… dans une chambre… qui ne dérangeront personne"): the "Sans matériel"
+  // workout — floor and a wall only, no jump, nothing that knocks on the floor, nothing that loads the lower back
+  pup:["Push-up","Pompes","Chest, triceps","Pectoraux, triceps","BW",0,"Hands under the shoulders, body in one line. Lower in 3 s, chest close to the floor, push back up without a sound. Harder: 2 s pause at the bottom.","Mains sous les épaules, corps aligné. Descends en 3 s, poitrine près du sol, remonte sans bruit. Plus dur : 2 s de pause en bas.","Hips sagging; elbows flared straight out.","Bassin qui s'affaisse ; coudes écartés à l'horizontale.",["kpu","cpu"]],
+  kpu:["Knee push-up","Pompes sur les genoux","Chest, triceps","Pectoraux, triceps","BW",0,"Knees on something soft, straight line from knees to head. Lower in 3 s. Too hard: hands on a wall. Too easy: feet on the floor.","Genoux sur du mou, corps aligné des genoux à la tête. Descends en 3 s. Trop dur : mains contre un mur. Trop facile : sur les pieds.","Hips staying behind; neck dropping.","Fesses en arrière ; tête qui tombe.",["pup"]],
+  cpu:["Close-grip push-up","Pompes serrées","Triceps, chest","Triceps, pectoraux","BW",1,"Hands slightly narrower than the shoulders, elbows along the ribs. Lower in 3 s, push with the triceps. Too hard: on the knees.","Mains un peu plus serrées que les épaules, coudes le long des côtes. Descends en 3 s, pousse avec les triceps. Trop dur : sur les genoux.","Elbows opening; hands touching (hard on the wrists).","Coudes qui s'ouvrent ; mains collées (dur pour les poignets).",["pup","kpu"]],
+  pik:["Pike push-up","Pompes piquées (épaules)","Front and side delts, triceps","Deltoïdes avant et latéral, triceps","BW",1,"Hips high, body in an upside-down V, knees soft if needed. Bring the top of the head towards the floor in front of the hands, push back.","Bassin haut, corps en V renversé, genoux souples si besoin. Amène le haut du crâne vers le sol devant les mains, puis repousse.","Hips dropping into a push-up; resting on the head.","Bassin qui redescend en pompe ; s'appuyer sur la tête.",["pup","cpu"]],
+  tsq:["Slow bodyweight squat","Squat lent sans charge","Quads, glutes","Quadriceps, fessiers","BW",0,"Lower in 4 s, 2 s pause at the bottom, come up without locking the knees: the tension never stops. Back flat, heels down.","Descends en 4 s, 2 s de pause en bas, remonte sans verrouiller les genoux : la tension ne s'arrête jamais. Dos plat, talons au sol.","Rounding the lower back; bouncing at the bottom.","Arrondir le bas du dos ; rebondir en bas.",["sls","wst"]],
+  sls:["Split squat on the spot","Fente sur place","Quads, glutes","Quadriceps, fessiers","BW",0,"One foot in front, one behind, neither moves. Straight down in 3 s, back knee just above the floor; reps per side. Hand on a wall if needed.","Un pied devant, un derrière, aucun ne bouge. Descends droit en 3 s, genou arrière juste au-dessus du sol ; reps par côté. Main au mur si besoin.","Knee knocking on the floor; trunk falling forward.","Genou qui tape au sol ; buste qui tombe en avant.",["tsq","wst"]],
+  wst:["Wall sit (seconds)","Chaise contre le mur (secondes)","Quads","Quadriceps","BW",0,"Back flat on the wall, thighs level with the floor, heels under the knees. Hold and breathe.","Dos plaqué au mur, cuisses à l'horizontale, talons sous les genoux. Tiens et respire.","Hands pushing on the thighs; sitting too high.","Mains qui poussent sur les cuisses ; assis trop haut.",["tsq","sls"]],
+  slb:["Single-leg glute bridge","Pont fessier sur une jambe","Glutes, hamstrings","Fessiers, ischios","BW",0,"On your back, one foot on the floor, the other leg straight. Push through the heel, 2 s at the top, ribs down; reps per side. Too hard: both feet.","Sur le dos, un pied au sol, l'autre jambe tendue. Pousse sur le talon, 2 s en haut, côtes basses ; reps par côté. Trop dur : les deux pieds.","Arching the lower back at the top; pelvis tilting.","Cambrer le bas du dos en haut ; bassin qui penche.",["gb","qhe"]],
+  cfr:["Single-leg calf raise on the floor","Mollets debout sur une jambe","Calves","Mollets","BW",0,"One hand on the wall, up on the toes, 2 s at the top, down in 3 s without dropping the heel; reps per side.","Une main au mur, monte sur la pointe, 2 s en haut, redescends en 3 s sans laisser tomber le talon ; reps par côté.","Bouncing; heel hitting the floor.","Rebondir ; talon qui tape au sol.",["wst"]],
+  prn:["Floor pull, face down","Tirage au sol sur le ventre","Mid back, rear delts","Milieu du dos, deltoïdes arrière","BW",0,"Face down, forehead on the floor, arms stretched ahead. Slide the elbows back to the ribs, squeeze the shoulder blades 2 s, stretch again. The chest stays low.","Sur le ventre, front au sol, bras tendus devant. Ramène les coudes vers les côtes, serre les omoplates 2 s, retends. La poitrine reste basse.","Lifting the chest and arching the lower back.","Décoller la poitrine et cambrer le bas du dos.",["elb"]],
+  elb:["Floor row on your back (elbows)","Rowing au sol sur le dos (coudes)","Mid back, rear delts","Milieu du dos, deltoïdes arrière","BW",0,"On your back, knees bent, elbows on the floor at 45°, fists up. Press the elbows down to lift the upper back a little, squeeze 2 s, lower softly.","Sur le dos, genoux pliés, coudes au sol à 45°, poings vers le plafond. Enfonce les coudes pour décoller un peu le haut du dos, serre 2 s, repose en douceur.","Pushing with the legs; pulling the chin forward.","Pousser avec les jambes ; avancer le menton.",["prn"]],
+  scu:["Self-resisted curl","Curl freiné par l'autre main","Biceps","Biceps","BW",0,"One hand curls, the other pushes down on the wrist: about 4 s up, 4 s down, as hard as you can keep smooth; reps per side.","Une main fait le curl, l'autre appuie sur le poignet : environ 4 s pour monter, 4 s pour descendre, aussi fort que tu peux en restant fluide ; reps par côté.","Too little resistance; elbow drifting forward.","Résistance trop faible ; coude qui avance.",["elb"]],
 pl:["Plank (seconds)","Gainage (secondes)","Core","Sangle abdominale","BW",0,"Forearms down, glutes tight, ribs down, straight line.","Avant-bras au sol, fessiers serrés, côtes basses, corps aligné.","Sagging hips.","Bassin qui s'affaisse.",["cc"]],
 lpd:["Lat pulldown","Tirage vertical","Lats, biceps","Grand dorsal, biceps","C",0,"Sit with thighs anchored and a slight, steady backward lean. Drive the elbows down to bring the bar in front towards the upper chest.","Assis, cuisses calées, buste légèrement incliné en arrière et stable. Descendre les coudes pour amener la barre devant soi vers le haut de la poitrine.","Pulling behind neck; swinging.","Tirer derrière la nuque ; balancer.",["scr"]],
 csr:["Chest-supported row","Rowing poitrine appuyée","Mid back, lats","Milieu du dos, dorsaux","M",0,"For the version shown, face the inclined chest pad with feet planted. Pull the handles towards the ribs with the chest supported.","Sur la variante illustrée, prendre appui face au coussin incliné, pieds stables. Tirer les poignées vers les côtes sans décoller la poitrine.","Chest leaving pad.","Décoller la poitrine.",["scr"]],
@@ -219,7 +233,11 @@ const MZ={ms:"da3 dl2 tr2 tu1 pu1",dsp:"da3 dl2 tr2 tu1 pu1",idp:"pu3 pm2 da2 tr
   ibb:"pu3 pm2 da2 tr2 pb1",cgb:"tr3 pm2 da2 pu1 pb1",ezc:"bi3 fa1",ezs:"tr3",ezp:"bi3 fa1",dbf:"pm3 pu2 pb2 da1",
   cfh:"pb3 pm2 pu1 da1",czc:"bi3",spc:"bi3",crc:"bi3 fa2",crd:"dp3 tm2",dpo:"pm3 la3 pu2 pb2 tr2",mpo:"la3 tr1 pb1",
   mtr:"tr3",hsr:"la3 tm2 tl2 bi2 dp1",kbr:"la3 tm2 dp2 bi2 fa1",barpd:"tr3 fa1",ibpu:"pm3 pb2 tr2 da1 ab1",
-  qhe:"gl3 ha1",step:"qu3 gl2 ad1 ca1"};
+  qhe:"gl3 ha1",step:"qu3 gl2 ad1 ca1",
+  // v2026-12-27a, no equipment. ≈ prn, elb (back work with no load), scu (depends on the resistance given)
+  pup:"pm3 pb2 pu2 tr2 da2 ab1",kpu:"pm3 pb2 pu2 tr2 da2",cpu:"tr3 pm2 da2 pu1 pb1 ab1",pik:"da3 dl2 tr2 pu1 tu1",
+  tsq:"qu3 gl2 ad1",sls:"qu3 gl2 ad2 ha1",wst:"qu3 gl1",slb:"gl3 ha2 ab1",cfr:"ca3",
+  prn:"tm3 dp2 tl2 la1",elb:"tm3 dp2 la1",scu:"bi3 fa1"};
 const MZN={tu:["Upper traps","Trapèzes (haut)"],tm:["Mid traps & rhomboids","Trapèzes moyens, rhomboïdes"],tl:["Lower traps","Trapèzes (bas)"],
   da:["Front delts","Deltoïde avant"],dl:["Side delts","Deltoïde latéral"],dp:["Rear delts","Deltoïde arrière"],
   pu:["Upper chest","Pecs (haut)"],pm:["Mid chest","Pecs (milieu)"],pb:["Lower chest","Pecs (bas)"],
@@ -496,7 +514,7 @@ Object.assign(L.en,{
 });
 Object.assign(L.en,{
   rampT:"Ramp-up sets",caT:"Running",caPlanS:m=>`planned ${m} min`,caKmPh:"km (optional)",caX:"Enter the minutes done (empty = the planned ones once ticked) and the distance if you know it.",
-  caErr:"Running: enter minutes between 1 and 600.",caKmErr:"Running: the distance must be between 0 and 300 km, or empty.",caPlanned:"planned minutes",caBefore:"Before the exercises",caAfter:"After the exercises",caPosX:"A run goes before or after the exercises, not in between: the workout follows this order.",caAdd:"Running",caAddX:"Outdoors or on a treadmill: choose the minutes now, enter what you did at the end.",
+  caErr:"Running: enter minutes between 1 and 600.",caKmErr:"Running: the distance must be between 0 and 300 km, or empty.",caPlanned:"planned minutes",hmT:"No equipment",hmB:"Room",hmX:"Full body, on the floor and against a wall: no equipment, no jumping, nothing that knocks. The two workouts alternate by themselves.",hmMin:"Time available",hmV:"Workout",hmVn:n=>`Workout ${n}`,hmFam:["pushing (chest, shoulders)","legs","back"],hmPart:x=>`Partial workout: nothing for ${x}. Your profile or your choices leave these exercises out.`,hmQ:"🔇 No beep or vibration during this workout: the end of the rest shows on screen. Without load, slow reps and the last hard ones do the work: stop 1-2 reps short of your maximum.",caBefore:"Before the exercises",caAfter:"After the exercises",caPosX:"A run goes before or after the exercises, not in between: the workout follows this order.",caAdd:"Running",caAddX:"Outdoors or on a treadmill: choose the minutes now, enter what you did at the end.",
   fwAuto:"Proposed",fwOwn:"My own",fwSkip:"None",fwSkipS:"none",fwSkipX:"No warm-up: the light ramp-up sets before the first exercise stay.",fwCardio:"Cardio",fwMin:"Minutes",fwDrills:"Mobility",apprT:"1 light approach set before the working sets",apprNone:"about half your working load × 8",apprWu:(m,x)=>`+ ${m} min later: a light approach set before ${x} (shown on the exercise).`,wuShow:"show",wuThen:"Then do the ramp-up sets shown on the first exercise.",wuClose:"Warm-up done",
   durE:(m,w)=>`≈ ${m} min including ${w} min of warm-up.`,addS:"+1 set on the main lifts (75 min+ / advanced).",
   redS:m=>`Fitted to ${m} min: some accessories drop to 2 sets.`,bonS:n=>`+${n} bonus exercise${n>1?"s":""} (you have the time).`,
@@ -562,7 +580,7 @@ Object.assign(L.en,{
   rq1n:n=>`Erase all data of ${n}?`,rqD:(s,m)=>`${s} workout${s>1?"s":""}, ${m} measurement/tracking entr${m>1?"ies":"y"}, settings and nutrition of this profile will be deleted. The other profile is not touched. Tip: send a backup copy first.`,cont:"Continue",
   rq2:"Last check",rqW:w=>`Type ${w} to confirm.`,eraseWord:"ERASE",erasedN:d=>`Profile erased. You can undo it until ${d} (Profile).`,erasedX:"Profile erased.",
   erasedL:d=>`Data erased on ${d}`,undoB:"Undo the erase",undoQ:"Bring back the erased data?",undoQd:"The workouts recorded since the erase will be replaced.",undone:"Data restored.",
-  bkn2:"Your data saves itself on this phone, in the app opened from its home-screen icon. A copy protects you if you change phones or delete the icon.",bkCompat:"Compatibility: a backup from any earlier version imports here with nothing lost (earlier loads stay “Machine not specified”). The other way, an earlier version reads your data again unless it holds a D, X, Y, Z, U1, L, U2, U3 workout or assisted pull-ups/dips: it says so and writes nothing.",
+  bkn2:"Your data saves itself on this phone, in the app opened from its home-screen icon. A copy protects you if you change phones or delete the icon.",bkCompat:"Compatibility: a backup from any earlier version imports here with nothing lost (earlier loads stay “Machine not specified”). The other way, an earlier version reads your data again unless it holds a D, X, Y, Z, U1, L, U2, U3 workout assisted pull-ups/dips or a no-equipment exercise: it says so and writes nothing.",
   bkLast:(d,a)=>`Last copy: ${d}${a?` (${a} day${a>1?"s":""} ago)`:" (today)"}`,bkNever:"No copy sent yet.",
   bkSend:"Send a copy (Mail, WhatsApp, Notes, Files…)",bkSendS:"Send a copy",bkSendX:"Your phone's share menu opens: pick Mail, WhatsApp (your own chat), Notes or Files. The file restores everything in one tap.",
   bkFile:"Restore from a file",bkManual:"Copy / paste as text",bkNone:"No backup copy yet",bkOld:a=>`Backup copy: ${a} days ago`,bkSendR:"Send",
@@ -576,7 +594,7 @@ Object.assign(L.en,{
 });
 Object.assign(L.fr,{
   rampT:"Séries d'approche",caT:"Course",caPlanS:m=>`prévu ${m} min`,caKmPh:"km (facultatif)",caX:"Entre les minutes faites (vide = celles prévues une fois coché) et la distance si tu la connais.",
-  caErr:"Course : entre un nombre de minutes entre 1 et 600.",caKmErr:"Course : la distance doit être entre 0 et 300 km, ou vide.",caPlanned:"minutes prévues",caBefore:"Avant les exercices",caAfter:"Après les exercices",caPosX:"Une course se fait avant ou après les exercices, pas entre deux : la séance suit cet ordre.",caAdd:"Course",caAddX:"Dehors ou sur tapis : choisis les minutes maintenant, entre ce que tu as fait à la fin.",
+  caErr:"Course : entre un nombre de minutes entre 1 et 600.",caKmErr:"Course : la distance doit être entre 0 et 300 km, ou vide.",caPlanned:"minutes prévues",hmT:"Sans matériel",hmB:"Chambre",hmX:"Corps entier, au sol et contre un mur : aucun matériel, aucun saut, rien qui tape. Les deux séances alternent toutes seules.",hmMin:"Temps disponible",hmV:"Séance",hmVn:n=>`Séance ${n}`,hmFam:["pousser (pecs, épaules)","jambes","dos"],hmPart:x=>`Séance partielle : rien pour ${x}. Ton profil ou tes choix écartent ces exercices.`,hmQ:"🔇 Pas de bip ni de vibration pendant cette séance : la fin du repos s'affiche à l'écran. Sans charge, c'est la lenteur et les dernières reps difficiles qui font travailler : arrête-toi à 1-2 reps du maximum.",caBefore:"Avant les exercices",caAfter:"Après les exercices",caPosX:"Une course se fait avant ou après les exercices, pas entre deux : la séance suit cet ordre.",caAdd:"Course",caAddX:"Dehors ou sur tapis : choisis les minutes maintenant, entre ce que tu as fait à la fin.",
   fwAuto:"Proposé",fwOwn:"Le mien",fwSkip:"Aucun",fwSkipS:"aucun",fwSkipX:"Sans échauffement : les séries d'approche légères du premier exercice restent.",fwCardio:"Cardio",fwMin:"Minutes",fwDrills:"Mobilité",apprT:"1 série d'approche légère avant les séries de travail",apprNone:"environ la moitié de ta charge de travail × 8",apprWu:(m,x)=>`+ ${m} min plus tard : une série d'approche légère avant ${x} (indiquée sur l'exercice).`,wuShow:"afficher",wuThen:"Ensuite : les séries d'approche indiquées sur le 1er exercice.",wuClose:"Échauffement terminé",
   durE:(m,w)=>`≈ ${m} min, dont ${w} min d'échauffement.`,addS:"+1 série sur les exercices principaux (75 min et plus / avancé).",
   redS:m=>`Adapté à ${m} min : certains exercices d'appoint passent à 2 séries.`,bonS:n=>`+${n} exercice${n>1?"s":""} bonus (tu as le temps).`,
@@ -642,7 +660,7 @@ Object.assign(L.fr,{
   rq1n:n=>`Effacer toutes les données de ${n} ?`,rqD:(s,m)=>`${s} séance${s>1?"s":""}, ${m} mesure${m>1?"s":""} ou suivi${m>1?"s":""}, les réglages et la nutrition de ce profil seront supprimés. L'autre profil n'est pas touché. Conseil : envoie une copie de sauvegarde avant.`,cont:"Continuer",
   rq2:"Dernière vérification",rqW:w=>`Tape ${w} pour confirmer.`,eraseWord:"EFFACER",erasedN:d=>`Profil effacé. Tu peux annuler jusqu'au ${d} (dans Profil).`,erasedX:"Profil effacé.",
   erasedL:d=>`Données effacées le ${d}`,undoB:"Annuler l'effacement",undoQ:"Remettre les données effacées ?",undoQd:"Les séances enregistrées depuis l'effacement seront remplacées.",undone:"Données restaurées.",
-  bkn2:"Tes données s'enregistrent toutes seules sur ce téléphone, dans l'app ouverte depuis son icône. Une copie te protège si tu changes de téléphone ou supprimes l'icône.",bkCompat:"Compatibilité : une sauvegarde de n'importe quelle version précédente s'importe ici sans perte (les charges d'avant restent « Machine non précisée »). Dans l'autre sens, une version précédente relit tes données, sauf si elles contiennent une séance D, X, Y, Z, H1, B, H2, H3 ou des tractions/dips assistés : elle l'indique et n'écrit rien.",
+  bkn2:"Tes données s'enregistrent toutes seules sur ce téléphone, dans l'app ouverte depuis son icône. Une copie te protège si tu changes de téléphone ou supprimes l'icône.",bkCompat:"Compatibilité : une sauvegarde de n'importe quelle version précédente s'importe ici sans perte (les charges d'avant restent « Machine non précisée »). Dans l'autre sens, une version précédente relit tes données, sauf si elles contiennent une séance D, X, Y, Z, H1, B, H2, H3 des tractions/dips assistés ou un exercice sans matériel : elle l'indique et n'écrit rien.",
   bkLast:(d,a)=>`Dernière copie : ${d}${a?` (il y a ${a} jour${a>1?"s":""})`:" (aujourd'hui)"}`,bkNever:"Aucune copie envoyée pour l'instant.",
   bkSend:"Envoyer une copie (Mail, WhatsApp, Notes, Fichiers…)",bkSendS:"Envoyer une copie",bkSendX:"Le menu de partage du téléphone s'ouvre : choisis Mail, WhatsApp (ta propre discussion), Notes ou Fichiers. Le fichier restaure tout en un geste.",
   bkFile:"Restaurer depuis un fichier",bkManual:"Copier / coller en texte",bkNone:"Pas encore de copie",bkOld:a=>`Copie : il y a ${a} jours`,bkSendR:"Envoyer",
@@ -924,7 +942,7 @@ function readState(raw){
         if(!sets.length){delete log.ex[id];continue}
         for(const s of sets){requireData(isRecord(s)&&nonnegative(+s.w)&&Number.isInteger(+s.r)&&+s.r>0);s.w=+s.w;s.r=+s.r}
       }
-      if(log.free!==1)delete log.free;
+      if(log.free!==1)delete log.free;if(log.hm!=null&&!(log.free===1&&(log.hm===1||log.hm===2)))delete log.hm;
       requireData(log.plan==null||nonnegative(log.plan)); log.note=String(log.note??"");
       if(!nonnegative(log.dur))log.dur=0;
       for(const k of ["xs","wu","clock","durSec"])if(log[k]!=null&&!nonnegative(log[k]))delete log[k];
@@ -947,7 +965,7 @@ function readState(raw){
     const c=profile.cur;
     if(c!=null){
       requireData(isRecord(c)&&known(P[key],c.wk)&&Number.isFinite(c.start)&&isRecord(c.ex));
-      if(c.free!==1)delete c.free;
+      if(c.free!==1)delete c.free;if(c.hm!=null&&!(c.free===1&&(c.hm===1||c.hm===2)))delete c.hm;
       if(c.ca!=null){c.ca=Array.isArray(c.ca)?c.ca.filter(a=>isRecord(a)&&known(CA,a.k)&&Number.isSafeInteger(+a.plan)&&+a.plan>0&&+a.plan<=600).map(a=>({k:a.k,plan:+a.plan,...(a.af===0||a.af===1?{af:a.af}:{}),min:String(a.min??"").slice(0,8),km:String(a.km??"").slice(0,8),ok:a.ok?1:0})):[];if(!c.ca.length)delete c.ca}
       if(c.caF!==1)delete c.caF;
       if(c.cq!=null){const q={};if(isRecord(c.cq))for(const [k,v] of Object.entries(c.cq))if(known(E,k)&&(v===null||Number.isFinite(+v)&&+v>0&&+v<=500))q[k]=v===null?null:+v;if(Object.keys(q).length)c.cq=q;else delete c.cq}
@@ -1119,6 +1137,7 @@ function enableAudio(){
 }
 function signalRestEnd(){
   try{
+    if(cur()?.hm)return; // "Sans matériel": no beep, no vibration in a room where someone sleeps — the screen shows the end of the rest
     if(navigator.vibrate)navigator.vibrate([150,80,150]);
     if(!audioContext||audioContext.state!=="running")return;
     const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
@@ -1474,11 +1493,12 @@ function start(wk,back){
   });
   D().cur={wk,start:Date.now(),ex,note:"",pl:plan.ex,cm:back===2?0:plan.cm,cmv:"",cmok:0,back,swp,snapshot:true,budget:plan.budget,mode:vmode(),wu:[],wd:{g:plan.g,gm:plan.gm,m:plan.wm,d:plan.wu,ramp:plan.ramp,ok:[],x:0}};
   U.mcp=null;U.mca=0;
+  if(U.free?.hm)D().cur.hm=U.free.hm.v+1;
   if(U.free){D().cur.free=1;if(plan.ca?.length)D().cur.ca=plan.ca.map(a=>({k:a.k,plan:a.plan,af:a.af,min:"",km:"",ok:0}))}
   {const c=D().cur;c.pl.forEach((_,i)=>cqNote(c,sid(i)))}
   {const mc={};plan.ex.forEach((e,i)=>{const id=swp[e[7]??i]||e[0],m=mDef(id);if(m)mc[id]=m});if(Object.keys(mc).length)D().cur.mc=mc}
   {const c=D().cur;c.xt={};c.xr=null;c.xf={};c.rk="k"+(plan.ex[0]?.[7]??0)}
-  U.comp=null;if(U.free)U.draft=null;U.free=null;U.chooser=false;U.fromPlan=null;U.pick=null;U.sum=null;U.open=-1;U.gi=null;U.sw=null;U.tl=false;U.wuo=0;save();go();scrollTo(0,0);
+  U.comp=null;if(U.free)U.draft=U.free.hm?U.hmBack||null:null;delete U.hmBack;U.free=null;U.chooser=false;U.fromPlan=null;U.pick=null;U.sum=null;U.open=-1;U.gi=null;U.sw=null;U.tl=false;U.wuo=0;save();go();scrollTo(0,0);
 }
 function num(value){
   const raw=String(value??"").trim().replace(",",".");
@@ -2030,16 +2050,17 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
     leg(hip,knee,foot,toe);body(hip,a,lying?[40,150]:null);
     arm(a,lying?[64,185]:[102,133],lying?[42,166]:[131,158]);mark(id==='lpc'?toe:foot);return
   }
-  if(is('gb hp sht')){
-    const floor=id==='gb',a=[96,floor?203:159],hip=arc(a,59,floor?-25*q:42-42*q),foot=[205,211];
+  if(is('gb slb hp sht')){
+    const floor=is('gb slb'),a=[96,floor?203:159],hip=arc(a,59,floor?-25*q:42-42*q),foot=[205,211];
     if(!floor)bench([60,174],[101,174]);
+    if(id==='slb'){const d=-18-14*q;leg(hip,arc(hip,49,d),arc(hip,97,d),P(arc(hip,97,d),-3,-13),far)}
     leg(hip,bend(hip,foot,52,-1),foot);body(hip,a,P(a,-22,floor?0:-10));
     arm(a,P(a,30,floor?7:20),floor?P(a,61,7):hip);
     if(id==='sht'){rail([151,72],[151,217]);bar(hip)}
     if(id==='hp'){rail([70,208],hip);pad(P(hip,-10,-10),P(hip,10,-10))}
     mark(hip);return
   }
-  if(is('ssq bsq hsq rdl bsw step hfs ckb gkm lsw adp')){
+  if(is('ssq sls bsq hsq rdl bsw tsq step hfs ckb gkm lsw adp')){
     let hip=mix([151,117],[126,161]),foot=[153,211],a,b,c;
     if(id==='adp'){
       hip=[150,111+32*q];a=P(hip,10,-56);c=[153,122];b=bend(a,c,34,1);
@@ -2066,20 +2087,59 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
       if(id==='bsw')bench([88,176],[135,176]);
       if(id==='bsq'){cable([150,215],hip);pad(P(hip,-13,0),P(hip,13,0))}
       if(id==='rdl')hip=mix([151,117],[111,135]);
-      if(id==='ssq'){hip=[148,124+38*q];foot=[187,211];leg(hip,bend(hip,[97,204],48,-1),[97,204],[104,214],far)}
+      if(is('ssq sls')){hip=[148,124+38*q];foot=[187,211];leg(hip,bend(hip,[97,204],48,-1),[97,204],[104,214],far)}
       if(id==='hsq'){hip=mix([124,133],[148,165]);foot=[184,207];rail([56,67],[156,200]);pad([170,217],[211,188])}
       if(id==='step'){hip=mix([132,119],[177,96]);foot=[178,190];bench([162,198],[210,198]);const f=mix([119,211],[153,183]);leg(hip,bend(hip,f,47,-1),f,P(f,11,2),far)}
       if(id==='hfs'){hip=[135+11*q,163];foot=[187,211];leg(hip,[130,210],[83,210],[70,213],far)}
-      a=id==='rdl'?arc(hip,58,-90+70*q):P(hip,id==='hsq'?-34:id==='bsw'?22*q:0,id==='hsq'?-46:-56);
+      a=id==='rdl'?arc(hip,58,-90+70*q):P(hip,id==='hsq'?-34:is('bsw tsq')?22*q:0,id==='hsq'?-46:-56);
       if(id==='hsq')pad(P(hip,-13,8),P(a,-13,8),P(a,6,-9));
-      leg(hip,bend(hip,foot,is('hsq ssq')?49:47.5,-1),foot,id==='hsq'?P(foot,13,-10):P(foot,12,2));
-      c=id==='rdl'?P(a,1,65):id==='hsq'?P(a,13,1):id==='bsw'?P(a,58,4):id==='hfs'?P(hip,34,-4):P(a,48,18);
+      leg(hip,bend(hip,foot,is('hsq ssq sls')?49:47.5,-1),foot,id==='hsq'?P(foot,13,-10):P(foot,12,2));
+      c=id==='rdl'?P(a,1,65):id==='hsq'?P(a,13,1):id==='sls'?P(hip,8,-6):is('bsw tsq')?P(a,58,4):id==='hfs'?P(hip,34,-4):P(a,48,18);
       if(is('step bsq')){rail([133,91],[226,91],[226,217]);c=P(a,39,91-a[1])}
       if(id==='ssq')c=P(a,12,-3); // hands on the Smith bar, just in front of the shoulders
       b=id==='rdl'?mix(a,c,.5):bend(a,c,33,1)
     }
     body(hip,a,id==='rdl'?arc(a,23,-90+70*q):null);arm(a,b,c);
     if(id==='rdl')db(c);if(id==='ssq'){rail([a[0],26],[a[0],217]);bar(a)};mark(hip);return
+  }
+  if(is('pup cpu kpu')){
+    // push-up on the floor (v2026-12-27a): the body turns around the toes (or the knees), the hands stay planted
+    const kn=id==='kpu',o=kn?[112,211]:[66,211],L=kn?116:160,ang=kn?-34+25*q:-23.5+15.5*q,a=arc(o,L,ang),hip=kn?mix(o,a,.49):mix(o,a,.63),hand=[id==='cpu'?204:216,211];
+    if(kn)leg(hip,o,[70,197],[62,190]);else leg(hip,mix(hip,o,.5),P(o,3,-6),P(o,8,2));
+    body(hip,a,arc(a,23,ang+(kn?6:3)));arm(a,bend(a,hand,34,1),hand);pad(P(hand,-6,5),P(hand,9,5));mark(a);return
+  }
+  if(id==='pik'){
+    // hips high, upside-down V: the head goes to the floor in front of the hands and back
+    const hip=mix([158,124],[170,139]),ang=48+15*q,a=arc(hip,58,ang),foot=[106,206],hand=[242,211];
+    leg(hip,mix(hip,foot,.5),foot,P(foot,9,7));body(hip,a,arc(a,23,ang+4));arm(a,bend(a,hand,34,-1),hand);pad(P(hand,-6,5),P(hand,9,5));mark(a);return
+  }
+  if(id==='wst'){
+    const hip=mix([124,124],[124,163]),a=P(hip,0,-56),foot=[173,211];
+    line(steel,7,[106,60],[106,217]);leg(hip,bend(hip,foot,49,-1),foot);body(hip,a);arm(a,P(a,12,31),P(a,36,46));mark(hip);return
+  }
+  if(id==='cfr'){
+    // standing on one leg, a hand on the wall: the heel goes up, the toes stay
+    const up=15*q,ank=[148,203-up],hip=[146,111-up],a=P(hip,1,-56),k2=P(hip,8,46),far2=P(k2,-34,30);
+    line(steel,7,[208,30],[208,217]);leg(hip,k2,far2,P(far2,-5,11),far);
+    leg(hip,mix(hip,ank,.5),ank,[163,212]);body(hip,a);arm(a,bend(a,[202,84-up*.4],33,1),[202,84-up*.4]);mark(ank);return
+  }
+  if(id==='prn'){
+    // face down, forehead on the floor: the elbows slide back to the ribs
+    const hip=[146,205],a=[202,203],el=P(mix([233,204],[177,196]),0,-9*Math.sin(Math.PI*q)),hand=mix([264,206],[207,190]);
+    leg(hip,[98,207],[52,208],[41,212]);body(hip,a,P(a,23,1));
+    arm(a,el,hand);mark(hand);return
+  }
+  if(id==='elb'){
+    // on the back, elbows pressed into the floor: the upper back lifts a little
+    const hip=[158,204],a=[101,204-13*q],el=[116,212],hand=[116,179];
+    leg(hip,bend(hip,[212,211],50,-1),[212,211]);body(hip,a,P(a,-23,1));
+    pad([106,217],[126,217]);arm(a,el,hand);mark(el);return
+  }
+  if(id==='scu'){
+    // standing: one forearm curls up, the other hand pushes down on the wrist all the way
+    const hip=[146,119],a=P(hip,1,-56),el=P(a,3,33),hand=arc(el,33,72-125*q),top=P(hand,2,-8);
+    leg(hip,[149,165],[147,211]);arm(P(a,5,2),bend(P(a,5,2),top,34,q>.6?1:-1),top,far);
+    body(hip,a);arm(a,el,hand);dot(mint,5,...top);mark(hand);return
   }
   if(is('pl sp ibpu spu')){
     const push=is('ibpu spu'),incl=id==='ibpu',toe=[70,212],hand=[218,incl?161:211];
@@ -2176,7 +2236,7 @@ function motionScene(id,q,u,line,dot,head,steel,skin,shirt,pants,mint,gold){
 function motionBtn(id,m=mNow(id)){
   return motionIds.includes(id)?`<button type="button" class="hb" style="display:block;min-height:44px" data-machine="${escapeHtml(m)}" onclick="event.stopPropagation();showMotion('${id}',this.dataset.machine)">▶ ${li()?'Voir le mouvement':'Watch movement'}</button>`:''
 }
-const motionHold=id=>['pl','sp','spw','dh','hfs','cup','bdg','pal'].includes(id);
+const motionHold=id=>['pl','sp','wst','spw','dh','hfs','cup','bdg','pal'].includes(id);
 function motionPose(id,u){
   id=motionAlias[id]||id;
   if(motionHold(id))u=Math.min(.5,2*Math.min(u,1-u));
@@ -2231,7 +2291,7 @@ const MA_SKIN='#f6bc91',MA_SHIRT='#538aff',MA_PANTS='#a5b8d9',MA_FAR='#667fa7',M
 // views that cannot be read from the drawing: seen from above (chest on the pad → back visible; back on the backrest → front)
 const MA_VIEW={clr:'front',rcf:'back',lrr:'back',crd:'back',rdf:'back',pd:'front',bpa:'front',dlr:'front'};
 // lying flat, knees and toes along the body: say which way the chest faces on screen
-const MA_FACE={fdp:'up',bbp:'up',cgb:'up',ske:'up',ezs:'up',dpo:'up',llc:'down',ssq:'right',ckb:'right',gkm:'right',adp:'right',hp:'up',gb:'up',sht:'up',dbg:'up',qhe:'down',pl:'down'};
+const MA_FACE={fdp:'up',bbp:'up',cgb:'up',ske:'up',ezs:'up',dpo:'up',llc:'down',ssq:'right',sls:'right',slb:'up',elb:'up',prn:'down',pup:'down',kpu:'down',cpu:'down',ckb:'right',gkm:'right',adp:'right',hp:'up',gb:'up',sht:'up',dbg:'up',qhe:'down',pl:'down'};
 const MA_DEFS=`<defs><linearGradient id="maS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfc7d1"/><stop offset="1" stop-color="#8e97a4"/></linearGradient><linearGradient id="maF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8996"/><stop offset="1" stop-color="#5f6875"/></linearGradient><linearGradient id="ma3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e04646"/><stop offset="1" stop-color="#a91f1f"/></linearGradient><linearGradient id="ma2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ea8585"/><stop offset="1" stop-color="#c25151"/></linearGradient><linearGradient id="ma1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2baba"/><stop offset="1" stop-color="#d79494"/></linearGradient></defs>`;
 const MA_FARRED=['','#b98a8a','#a85656','#962a2a'],maFill=(l,far)=>l?(far?MA_FARRED[l]:`url(#ma${l})`):(far?'url(#maF)':'url(#maS)');
 const maV=(a,b)=>[b[0]-a[0],b[1]-a[1]],maL=v=>Math.hypot(v[0],v[1])||1,maA=(a,v,k=1)=>[a[0]+v[0]*k,a[1]+v[1]*k],maN=v=>{const l=maL(v);return[-v[1]/l,v[0]/l]},maD=(a,b)=>a[0]*b[0]+a[1]*b[1],maF1=n=>Math.round(n*10)/10;
@@ -2699,7 +2759,7 @@ function curPos(){const c=cur(),pl=cx(),next=i=>c.ex[i].findIndex(s=>!s.ok);
 function swapOptions(i){
   const c=cur(),o=oix(i),base=cx()[i][0],id=sid(i),s=slotOf(c.wk,o),pool=s?allowed(s[0],s[2]):[];
   const fixed=(c.mode||vmode())==="fix"||!!c.free;
-  const choices=fixed?[...new Set([base,...pool,...E[base][10],...E[id][10]])]:pool;
+  const choices=c.hm?[...new Set([base,...E[base][10],...E[id][10],...HMX.filter(x=>GR[x]===GR[base])])].filter(hmOk):fixed?[...new Set([base,...pool,...E[base][10],...E[id][10]])]:pool;
   return choices.filter(x=>x!==id&&eligible(x,s?.[2]||base)&&((fixed&&!c.free)||!cx().some((_,k)=>k!==i&&sid(k)===x)));
 }
 function swapPanel(i){const c=cur(),o=oix(i),id=sid(i),pin=D().sub[c.wk+o]===id,opts=swapOptions(i);
@@ -2707,7 +2767,7 @@ function swapPanel(i){const c=cur(),o=oix(i),id=sid(i),pin=D().sub[c.wk+o]===id,
   <div class="r tools">${o<100?`<button class=hb onclick="pinCur(${i})">${pin?"↺ "+t("unpinB"):"📌 "+t("pinB")}</button>`:""}<button class=hb onclick="noGym(${i})">🚫 ${t("noGymB")}</button></div><button class="hb" onclick="U.sw=null;go()">${t("cancel")}</button></div>`}
 // replace an exercise in the running workout; sets already entered stay with the old exercise (nothing is lost),
 // the remaining sets move to the new one with its own rep range (seconds for holds, reps per side…)
-function swapTo(i,nid,always){const c=cur();if(!c||!known(E,nid))return;ensurePl();const oi=oix(i),base=cx()[i][0],old=sid(i),a=c.ex[i],
+function swapTo(i,nid,always){const c=cur();if(!c||!known(E,nid)||(c.hm&&!hmOk(nid)&&nid!==cx()[i]?.[0]))return;ensurePl();const oi=oix(i),base=cx()[i][0],old=sid(i),a=c.ex[i],
     entered=s=>!!(s.ok||s.touchedR||s.touchedW||String(s.r??"").trim()!==""),kept=a.filter(entered),rest=a.length-kept.length;
   if(kept.length&&!rest){U.sw=null;go();notice(t("nothingLeft"));return}const ha=holdOf(c);
   if(always&&oi<100){if(nid===base&&(c.mode||vmode())==="fix")delete D().sub[c.wk+oi];else D().sub[c.wk+oi]=nid}
@@ -2745,7 +2805,7 @@ function remainingParts(){const c=cur(),pl=cx(),transitions=new Map();
     if(e[8]===1&&pl[i+1]?.[8]===2){const last=(c.ex[i+1]||[]).findLastIndex(s=>!s.ok);
       transitions.set(r,a.filter((s,j)=>!s.ok&&j<=last).length)}
     return[r]});
-  return budgetParts(fixPairs(remaining),0,0,transitions)}
+  return budgetParts(fixPairs(remaining),0,0,transitions,stationOf(c))}
 function remMin(){const c=cur(),pl=cx();
   if(c.snapshot){
     const w=c.wd,worked=Object.values(c.ex).some(a=>a.some(s=>s.ok));
@@ -2978,7 +3038,7 @@ function fin(){
     // A load typed above the cap means the cap is wrong: not marked
     const cpc={};for(const id of Object.keys(ex)){const cap=capAt(c,id),e=ents[id];if(!Number.isFinite(cap)||cap<=0)continue;
       cpc[id]=[cap,e?capRef(id,e,c.wk,xm[id].at(-1),c.back):0,e?+e[3]:999]}
-    const log=capSync({pr:prs,date:end,wk:c.wk,...(c.free?{free:1}:{}),dur:Math.round(durSec/60),durSec,ex,note:c.note,...totals,tg,nx:nxs,...(Object.keys(cpc).length?{cpc}:{})});
+    const log=capSync({pr:prs,date:end,wk:c.wk,...(c.free?{free:1}:{}),...(c.free&&c.hm?{hm:c.hm}:{}),dur:Math.round(durSec/60),durSec,ex,note:c.note,...totals,tg,nx:nxs,...(Object.keys(cpc).length?{cpc}:{})});
     {const mc={},ms={};for(const id of Object.keys(ex)){const a=xm[id],fm=a.at(-1);if(fm)mc[id]=fm;if(a.some(m=>m!==fm))ms[id]=a}if(Object.keys(mc).length)log.mc=mc;if(Object.keys(ms).length)log.ms=ms;
       // counterweight: the body weight of the day is kept with the workout (a later change of weight rewrites nothing)
       if(Object.keys(ex).some(id=>xm[id].some(m=>asOf(id,m)))){const bw=bwAt(end);if(bw>0)log.bw=bw}
@@ -3111,7 +3171,7 @@ const freeTitle=()=>li()?"Séance libre":"Custom workout";
 // Logged apart from the exercises (log.ca), so older versions keep it without having to know these activities.
 const CA={ro:["Outdoor run","Course dehors"],rt:["Treadmill run","Course sur tapis"]},CA_MIN=[5,180];
 const caText=a=>a.map(x=>`${CA[x.k]?.[li()]||x.k} ${x.min} min${x.km?" · "+String(x.km).replace(".",li()?",":".")+" km":""}`).join(" · ");
-const sessionName=l=>l.free?freeTitle():prog()[l.wk].n[li()];
+const sessionName=l=>l.hm&&l.free?t("hmT"):l.free?freeTitle():prog()[l.wk].n[li()];
 function openFree(){
   if(cur())return;
   U.chooser=false;U.free=U.draft||{rows:[],group:""};U.draft=null;go();scrollTo(0,0)
@@ -3119,33 +3179,69 @@ function openFree(){
 // B4 (Astra, 22/12): a run goes before or after the exercises, not in between — a run placed before the first exercise is
 // "before", any other one "after" (af). The editor shows and keeps that order (freeNorm), the workout follows it, the save
 // keeps it (log.ca[].af = 1 after), and "repeat" puts it back
+// v2026-12-27a (asked by Anthony, 27/12) — "Sans matériel": a full-body workout for any room. Two workouts in turn (A then B),
+// 15, 25 or 40 minutes; it is a free workout (rows, editor, history) whose choices are the exercises of HMX only. Short rests
+// (45 s, 30 s in 15 minutes): push, legs and back follow each other. The programme, the draws and the schedule are not touched
+const HMX=["pup","kpu","cpu","pik","tsq","sls","wst","slb","cfr","prn","elb","scu","gb","qhe","pl","sp","dbg"];
+const HM_MIN=[15,25,40],hmRest=min=>min<=15?30:45,HM_WU={g:"march",d:["acr","ccm","adr","gbw"]},HM_DR=["acr","wsl","spu","obk","gbw","bdg","spw","cup","ccm","hfs","adr"];
+const HM_L={M:[["pup","tsq","elb","scu","pl","slb","pik"],["cpu","sls","prn","pik","slb","cfr","wst"]],
+  F:[["tsq","kpu","elb","slb","sls","cfr","pl"],["sls","kpu","prn","qhe","wst","slb","dbg"]]};
+// R2 (Astra, 27/12): one rule for this mode, everywhere an exercise can come in (built, added, swapped): a no-equipment
+// exercise the profile allows, never a harder one for a beginner — whatever the variety setting ("fixe" lets the gym
+// programme keep a harder main lift: eligible() is left as it is)
+const hmOk=id=>HMX.includes(id)&&!(D().pf.lvl==="beg"&&E[id][5]>0)&&eligible(id,id);
+// R4: the families of movements; an exercise left out is replaced by another one of its family. Push, legs and back make
+// the full body: when nothing is left for one of them, the screen says the workout is partial (hmMiss)
+const HM_FAM=[["pup","cpu","kpu","pik"],["tsq","sls","wst"],["elb","prn"],["slb","gb","qhe"],["scu"],["cfr"],["pl","dbg","sp"]];
+function hmList(v){const L=HM_L[S.p][v].map(id=>D().pf.lvl==="beg"&&["pup","cpu"].includes(id)?"kpu":id),o=[];
+  for(const id of L){if(o.includes(id))continue;if(hmOk(id)){o.push(id);continue}
+    const fam=HM_FAM.find(x=>x.includes(id));if(fam.some(x=>o.includes(x)))continue; // already one of that family
+    const f=fam.filter(hmOk),alt=f.find(x=>!L.includes(x))||f[0];if(alt)o.push(alt)}return o}
+const hmMiss=rows=>[0,1,2].filter(k=>!rows.some(x=>HM_FAM[k].includes(x.id)));
+// full body first: up to 5 exercises (2 sets each), then the most sets that fit in the time, then the most exercises.
+// 3 exercises (push, legs, back) × 2 sets at least, unless exclusions leave no such workout within the time
+const hmBetter=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
+function hmBuild(){const f=U.free,L=hmList(f.hm.v),min=f.hm.min;let best=null;
+  const put=(ids,n)=>(f.rows=ids.map(id=>({id,n})),f.rows.length>0&&freePlan().dur<=min);
+  const keep=(ids,n)=>{const k=ids.length,r=[Math.min(k,5),k*n,k];if(put(ids,n)&&(!best||hmBetter(r,best.r)))best={rows:f.rows,r}};
+  for(let k=Math.min(3,L.length);k<=L.length;k++)for(let n=2;n<=4;n++)keep(L.slice(0,k),n);
+  // Astra, 27/12 (9d89c0c): with some exercises left out, the first three may be too long for 15 minutes. The time chosen is
+  // never exceeded: each exercise is then taken in turn only if it still fits, a shorter accessory in place of a longer one
+  if(!best){const ids=[];for(const id of L)if(put([...ids,id],2))ids.push(id);for(let n=2;n<=4;n++)keep(ids,n)}
+  f.rows=best?best.rows:[]}
+const hmLast=()=>D().logs.filter(l=>l.hm===1||l.hm===2).at(-1);
+function openHome(min){if(cur())return;const l=hmLast();U.chooser=false;U.hmBack=U.free&&!U.free.hm?U.free:U.draft;
+  U.free={rows:[],group:"",hm:{v:l?l.hm%2:0,min:HM_MIN.includes(min)?min:25}};hmBuild();go();scrollTo(0,0)}
+function hmSet(k,v){const h=U.free?.hm;if(!h)return;if(k==="min"&&HM_MIN.includes(v))h.min=v;if(k==="v"&&(v===0||v===1))h.v=v;hmBuild();go()}
+function freeBack(){U.draft=U.free?.hm?U.hmBack||null:U.free;delete U.hmBack;U.free=null;go();scrollTo(0,0)}
 const caAfter=(rows,i)=>{const fi=rows.findIndex(x=>x.id);return fi>=0&&i>fi};
 function freeNorm(rows){const fi=rows.findIndex(x=>x.id);if(fi<0)return rows;const run=x=>x.cd&&known(CA,x.cd);
   return[...rows.filter((x,i)=>run(x)&&i<fi),...rows.filter(x=>!run(x)),...rows.filter((x,i)=>run(x)&&i>fi)]}
 function freePlan(){
-  const rows=U.free.rows,pf=D().pf,budget=+pf.time||60,sr=rows.filter(x=>x.id),cr=rows.map((x,i)=>[x,i]).filter(([x])=>x.cd&&known(CA,x.cd));
+  const hm=U.free.hm,rows=U.free.rows,pf=D().pf,budget=hm?hm.min:+pf.time||60,sr=rows.filter(x=>x.id),cr=rows.map((x,i)=>[x,i]).filter(([x])=>x.cd&&known(CA,x.cd));
   const lower=sr.some(x=>["lg","gl"].includes(GR[x.id]));
   const wk=S.p==="F"?(lower?"A":"B"):(lower?"C":"A");
-  const ex=sr.map(({id,n},i)=>{const e=addEntry(id,200+i);e[1]=n;return e});
+  const ex=sr.map(({id,n},i)=>{const e=addEntry(id,200+i);e[1]=n;if(hm)e[4]=hmRest(hm.min);return e});
   rqFit(wk,ex);
   const ca=cr.map(([x,i])=>({k:x.cd,plan:x.min,af:caAfter(rows,i)?1:0})),cam=ca.reduce((a,x)=>a+x.plan,0);
   if(!ex.length&&!ca.length)return{wk,ex,ca,unavailable:true};
   // warm-up (v2026-12-21a): the one proposed, his own (cardio, minutes, mobility) or none; the ramp-up sets before the first
   // exercise always stay
-  const dr=draw(wk),W=isRecord(U.free.wu)?U.free.wu:null,skip=!!W?.skip;
+  // R3 (Astra, 27/12): the room mode never touches the programme's draws, not even to look at them
+  const dr=hm?{g:HM_WU.g,wu:[]}:draw(wk),W=isRecord(U.free.wu)?U.free.wu:hm?{g:HM_WU.g,gm:hm.min<=15?1:hm.min<=25?2:3,d:HM_WU.d.slice(0,hm.min<=15?0:hm.min<=25?1:4)}:null,skip=!!W?.skip;
   const g=!skip&&W&&known(WU,W.g)&&WU[W.g][6]==="g"?W.g:dr.g,gm=skip?0:W&&Number.isFinite(W.gm)?W.gm:wGen(budget);
   const wu=skip?[]:W&&Array.isArray(W.d)?W.d.filter(x=>known(WU,x)&&WU[x][6]!=="g"):dr.wu.slice(0,wDrills(budget,wk));
   const ramp=!ex.length?0:isBW(ex[0][0])?1:budget<=30?2:3,wm=gm+wu.length+ramp;
-  const timing=budgetParts(ex,cam,wm);
+  const timing=budgetParts(ex,cam,wm,undefined,hm?hmRest(hm.min):60);
   return{wk,ex,ca,caFirst:ca.some(a=>!a.af)&&ex.length?1:0,cm:0,gm,wu,g,ramp,wm,budget,timing,dur:Math.ceil(timing.total/60),skip,
-    unavailable:sr.some(x=>!eligible(x.id,x.id))}
+    unavailable:sr.some(x=>!(hm?hmOk(x.id):eligible(x.id,x.id)))}
 }
 function freeAddCa(k){const f=U.free;if(!f||!known(CA,k)||f.rows.some(x=>x.cd===k))return;f.rows.push({cd:k,min:30});go();$("freeTotal")?.scrollIntoView({block:"center"})}
 // a run before or after the exercises (its place inside its group is kept)
 function freeCaPos(i,before){const a=U.free?.rows,x=a?.[i];if(!x?.cd)return;a.splice(i,1);const fi=a.findIndex(y=>y.id);
   if(before&&fi>=0)a.splice(fi,0,x);else a.push(x);go()}
 function freeAdd(id){
-  const f=U.free;if(!f||!eligible(id,id)||f.rows.some(x=>x.id===id))return;
+  const f=U.free;if(!f||!(f.hm?hmOk(id):eligible(id,id))||f.rows.some(x=>x.id===id))return;
   // after the last exercise, so that a run already placed after the exercises stays after them
   let at=f.rows.length;for(let i=f.rows.length-1;i>=0;i--)if(f.rows[i].id){at=i+1;break}
   f.rows.splice(at,0,{id,n:2});f.group="";go();$("freeTotal")?.scrollIntoView({block:"center"})
@@ -3163,12 +3259,13 @@ function freeEdit(i,op){
 function freeEditor(){
   U.free.rows=freeNorm(U.free.rows);
   const f=U.free,fr=li(),p=freePlan(),rows=f.rows,hasEx=rows.some(x=>x.id),xi=rows.map((x,i)=>rows.slice(0,i).filter(y=>y.id).length);
-  const choices=Object.keys(E).filter(id=>eligible(id,id)&&!rows.some(x=>x.id===id));
+  const hm=f.hm,choices=(hm?HMX:Object.keys(E)).filter(id=>(hm?hmOk(id):eligible(id,id))&&!rows.some(x=>x.id===id));
   const groups=Object.keys(GN).filter(g=>choices.some(id=>GR[id]===g));
-  const prev=[...D().logs].reverse().find(l=>l.free);
-  return `<button class="hb returnbtn" onclick="U.draft=U.free;U.free=null;go();scrollTo(0,0)">← ${t("tab")[0]}</button>
-    <h1>${freeTitle()}</h1>
-    <p class=mu>${fr?"Choisis les exercices dans l’ordre souhaité. Ton planning reste inchangé.":"Choose exercises in the order you want. Your schedule stays the same."}</p>
+  const prev=hm?null:[...D().logs].reverse().find(l=>l.free&&!l.hm);
+  return `<button class="hb returnbtn" onclick="freeBack()">← ${t("tab")[0]}</button>
+    <h1>${hm?"🏠 "+t("hmT"):freeTitle()}</h1>
+    ${hm?`<div class=c id=hmc><p class=mu>${t("hmX")}</p><p class=lb>${t("hmMin")}</p><div class=sg>${HM_MIN.map(m=>`<button data-hmm="${m}" class="${hm.min===m?"on":""}" aria-pressed="${hm.min===m}" onclick="hmSet('min',${m})">${m} min</button>`).join("")}</div>
+      <p class=lb>${t("hmV")}</p><div class=sg>${[0,1].map(v=>`<button data-hmv="${v}" class="${hm.v===v?"on":""}" aria-pressed="${hm.v===v}" onclick="hmSet('v',${v})">${t("hmVn")(v+1)}</button>`).join("")}</div>${hmMiss(rows).length?`<p class=hmpart role=status>⚠️ ${t("hmPart")(hmMiss(rows).map(k=>t("hmFam")[k]).join(", "))}</p>`:""}<p class=mu>${t("hmQ")}</p></div>`:`<p class=mu>${fr?"Choisis les exercices dans l’ordre souhaité. Ton planning reste inchangé.":"Choose exercises in the order you want. Your schedule stays the same."}</p>`}
     ${!rows.length&&prev?`<button class=w onclick="repeatFree()">↺ ${fr?"Reprendre ma dernière séance libre":"Repeat last custom workout"}</button>`:""}
     ${rows.length?`<div class=c>${rows.map(({id,n,cd,min},i)=>cd?`<div class=manual>
       <span>${i+1}. 🏃 ${CA[cd][li()]}<br><small>${t("caPlanned")}</small></span>
@@ -3190,12 +3287,12 @@ function freeEditor(){
       <div id=freeList>${choices.filter(id=>GR[id]===f.group).map(id=>`<div class=manual><span>${nm(id)}${bkTag(id)}<br><small>${EQ[E[id][4]][li()]}</small></span>
         ${previewMotion(id)}<button data-free="${id}" aria-label="${t("addOne")} · ${escapeHtml(nm(id))}" onclick="freeAdd('${id}')">＋</button></div>`).join("")}</div>
       ${groups.length?"":`<p class=mu>${t("addNone")}</p>`}</div>
-    <div class="c freepick"><b>🏃 ${t("caAdd")}</b><div class=sg>${Object.keys(CA).map(k=>`<button data-ca="${k}" ${rows.some(x=>x.cd===k)?"disabled":""} onclick="freeAddCa('${k}')">${CA[k][li()]}</button>`).join("")}</div><p class=mu>${t("caAddX")}</p></div>`
+    ${hm?"":`<div class="c freepick"><b>🏃 ${t("caAdd")}</b><div class=sg>${Object.keys(CA).map(k=>`<button data-ca="${k}" ${rows.some(x=>x.cd===k)?"disabled":""} onclick="freeAddCa('${k}')">${CA[k][li()]}</button>`).join("")}</div><p class=mu>${t("caAddX")}</p></div>`}`
 }
 // v2026-12-21a — a free workout's warm-up: the one proposed, his own (cardio and its minutes, mobility exercises), or none
 const FW_MIN=[0,3,5,8,10,15];
 function freeWarm(p){const W=U.free?.wu,k=li(),mode=W?.skip?"skip":W?"own":"auto";
-  const gs=Object.keys(WU).filter(x=>WU[x][6]==="g"),ds=Object.keys(WU).filter(x=>WU[x][6]!=="g");
+  const hm=U.free?.hm,gs=hm?["march"]:Object.keys(WU).filter(x=>WU[x][6]==="g"),ds=hm?HM_DR:Object.keys(WU).filter(x=>WU[x][6]!=="g");
   return`<details class=wul id=freeWarm ${U.fwo?"open":""} ontoggle="U.fwo=this.open"><summary>🔥 <b>${t("wuT")}</b> <span class=mu>≈ ${p.wm} min${mode==="skip"?" · "+t("fwSkipS"):` · ${nmW(p.g)} ${p.gm} min${p.wu.length?" · "+p.wu.map(nmW).join(" · "):""}`}${p.ramp?` · ${t("rampT")} ${p.ramp} min`:""}</span></summary>
   <div class=sg>${[["auto",t("fwAuto")],["own",t("fwOwn")],["skip",t("fwSkip")]].map(([m,l])=>`<button data-fw="${m}" class="${mode===m?"on":""}" aria-pressed="${mode===m}" onclick="fwMode('${m}')">${l}</button>`).join("")}</div>
   ${mode==="own"?`<p class=lb>${t("fwCardio")}</p><div class=sg>${gs.map(x=>`<button data-fwg="${x}" class="${p.g===x?"on":""}" aria-pressed="${p.g===x}" onclick="fwSet('g','${x}')">${nmW(x)}</button>`).join("")}</div>
@@ -3206,7 +3303,7 @@ function fwMode(m){const f=U.free;if(!f)return;const p=freePlan();if(m==="auto")
 function fwSet(k,v){const W=U.free?.wu;if(!W||W.skip)return;if(k==="g"&&known(WU,v)&&WU[v][6]==="g")W.g=v;if(k==="gm"&&FW_MIN.includes(v))W.gm=v;go()}
 function fwDrill(x,on){const W=U.free?.wu;if(!W||W.skip||!known(WU,x)||WU[x][6]==="g")return;W.d=on?[...new Set([...W.d,x])]:W.d.filter(y=>y!==x);go()}
 function repeatFree(){
-  const l=[...D().logs].reverse().find(x=>x.free);if(!l||!U.free)return;
+  const l=[...D().logs].reverse().find(x=>x.free&&!x.hm);if(!l||!U.free)return;
   const runs=(Array.isArray(l.ca)?l.ca:[]).filter((a,i,arr)=>known(CA,a.k)&&arr.findIndex(b=>b.k===a.k)===i),row=a=>({cd:a.k,min:Math.min(CA_MIN[1],Math.max(CA_MIN[0],Math.round(a.min/5)*5))});
   U.free.rows=[...runs.filter(a=>a.af!==1).map(row),...Object.entries(l.ex).filter(([,a])=>a.length).map(([id,a])=>({id,n:Math.min(MAXSETS,a.length)})),...runs.filter(a=>a.af===1).map(row)];
   go()
@@ -3215,7 +3312,7 @@ function repeatFree(){
 // workout and "✦ Libre" to build one. The top bar is gone: it repeated these buttons and the Planning tab of the bottom bar,
 // and pushed "Commencer" one more screen down.
 function pickExtras(){const fr=li();
-  return `<button class="morew${U.chooser?" p":""}" aria-expanded="${!!U.chooser}" aria-label="${fr?"Autre séance":"Other workout"}" onclick="U.chooser=!U.chooser;go()">⋯</button><button id=freebtn onclick="openFree()">${U.draft?.rows.length?"↺":"✦"} ${fr?"Libre":"Free"}</button>`}
+  return `<button class="morew${U.chooser?" p":""}" aria-expanded="${!!U.chooser}" aria-label="${fr?"Autre séance":"Other workout"}" onclick="U.chooser=!U.chooser;go()">⋯</button><button id=freebtn onclick="openFree()">${U.draft?.rows.length?"↺":"✦"} ${fr?"Libre":"Free"}</button><button id=homebtn aria-label="${t("hmT")}" onclick="openHome()">🏠 ${t("hmB")}</button>`}
 function chooserPanel(){const fr=li();if(!U.chooser)return"";
   return `<div class=c id=choices><p class=mu>${fr?"Choix pour aujourd’hui, même si tu as déjà fait cette séance. Ton planning reste inchangé.":"Choose for today, even if you already did this workout. Your schedule stays the same."}</p>
       ${[split(),split()==="ulu"?"abc":"ulu"].map(x=>`<p class=lb>${t("spS_"+x)}</p>${FREQ[S.p][x][4].map(dayLink).join("")}`).join("")}
@@ -3397,6 +3494,7 @@ const AX=["ssq","dsp","hsq","rdl","cc","dsu","bex"];
 // but with a back fault to avoid (leg press, hip thrust, seated presses, pullover). One line each: what to do, then what not to do.
 // Shown on the workout card (always open), in Today's list, the library, ⇄ Changer, the main-lift picker and the demo.
 const BK={
+ prn:["Forehead on the floor, glutes tight: only the arms and shoulder blades move, the chest never lifts.","Front au sol, fessiers serrés : seuls les bras et les omoplates bougent, la poitrine ne décolle jamais."],
  ssq:["Trunk upright, pelvis neutral: don't lean forward or arch on the way down.","Buste droit, bassin neutre : ne te penche pas en avant et ne cambre pas en descendant."],
  dsp:["Back and glutes against the backrest, ribs down: don't arch to press.","Dos et fessiers collés au dossier, côtes basses : ne cambre pas pour pousser."],
  ms:["Back and glutes against the backrest, ribs down: don't arch to press.","Dos et fessiers collés au dossier, côtes basses : ne cambre pas pour pousser."],
@@ -3460,7 +3558,7 @@ function impH(){
   mergeH(rows);save();go();notice(t("ok")+" · "+rows.length);
 }
 
-const GR={dsu:"co",bex:"gl",apu:"bk",adp:"ch",bbp:"ch",ibb:"ch",cgb:"ar",ezc:"ar",ezs:"ar",ezp:"ar",dbf:"ch",cfh:"ch",czc:"ar",spc:"ar",crc:"ar",crd:"sh",dpo:"bk",mpo:"bk",mtr:"ar",hsr:"bk",kbr:"bk",barpd:"ar",ibpu:"ch",qhe:"gl",step:"lg",ms:"sh",dsp:"sh",clr:"sh",dlr:"sh",rdf:"sh",idp:"ch",lip:"ch",cp:"ch",pd:"ch",lpd:"bk",csr:"bk",scr:"bk",rpd:"ar",oce:"ar",idc:"ar",lp:"lg",slc:"lg",le:"lg",ssq:"lg",hp:"gl",gb:"gl",ckb:"gl",cc:"co",pl:"co",fdp:"ch",sip:"ch",cfl:"ch",mlr:"sh",lrr:"sh",cyr:"sh",fpl:"sh",rcf:"sh",lpn:"bk",slp:"bk",tbr:"bk",sdr:"bk",mrw:"bk",ocr:"bk",sap:"bk",
+const GR={pup:"ch",kpu:"ch",cpu:"ar",pik:"sh",tsq:"lg",sls:"lg",wst:"lg",cfr:"lg",slb:"gl",prn:"bk",elb:"bk",scu:"ar",dsu:"co",bex:"gl",apu:"bk",adp:"ch",bbp:"ch",ibb:"ch",cgb:"ar",ezc:"ar",ezs:"ar",ezp:"ar",dbf:"ch",cfh:"ch",czc:"ar",spc:"ar",crc:"ar",crd:"sh",dpo:"bk",mpo:"bk",mtr:"ar",hsr:"bk",kbr:"bk",barpd:"ar",ibpu:"ch",qhe:"gl",step:"lg",ms:"sh",dsp:"sh",clr:"sh",dlr:"sh",rdf:"sh",idp:"ch",lip:"ch",cp:"ch",pd:"ch",lpd:"bk",csr:"bk",scr:"bk",rpd:"ar",oce:"ar",idc:"ar",lp:"lg",slc:"lg",le:"lg",ssq:"lg",hp:"gl",gb:"gl",ckb:"gl",cc:"co",pl:"co",fdp:"ch",sip:"ch",cfl:"ch",mlr:"sh",lrr:"sh",cyr:"sh",fpl:"sh",rcf:"sh",lpn:"bk",slp:"bk",tbr:"bk",sdr:"bk",mrw:"bk",ocr:"bk",sap:"bk",
 bcc:"ar",pcm:"ar",hmc:"ar",rvc:"ar",wcl:"ar",rwc:"ar",bcu:"ar",ske:"ar",tdm:"ar",bsq:"lg",ulp:"lg",hsq:"lg",llc:"lg",rdl:"lg",add:"lg",scm:"lg",lpc:"lg",sht:"gl",gkm:"gl",abd:"gl",sp:"co",dbg:"co",pal:"co"};
 const GN={sh:["Shoulders","Épaules"],ch:["Chest","Pectoraux"],bk:["Back","Dos"],ar:["Arms","Bras"],lg:["Legs","Jambes"],gl:["Glutes","Fessiers"],co:["Core","Abdos/gainage"]};
 
@@ -3552,8 +3650,9 @@ const guardFloor=(g,had)=>GUARD[g]&&weekWs().length>=3?Math.min(had,GUARD[g]):0;
 // slots: the programme's, then the bonus slots, then his balanced additions, then the chosen priorities' slots
 const bonOf=(w,p=S.p)=>{const b=[...(BON[p]?.[w]||[]),...(BASE_ADD[p]?.[w]||[])];return p===S.p&&pri()?[...b,...priKeys().flatMap(k=>PRIS[k].add[w]||[])]:b};
 // rep ranges that belong to the exercise rather than the slot (timed holds, reps per side): [standard, beginner]
-const XR={apu:[[6,10],[8,12]],adp:[[6,10],[8,12]],pl:[[30,60],[20,40]],sp:[[20,45],[15,30]],dbg:[[8,12],[6,10]],pal:[[10,15],[10,12]],cc:[[10,15],[12,15]],dsu:[[10,15],[8,12]],bex:[[10,15],[10,12]],scm:[[10,15],[12,15]],lpc:[[10,15],[12,15]]};
-const TM=["pl","sp"],isT=id=>TM.includes(id);
+const XR={pup:[[8,20],[5,12]],kpu:[[8,20],[6,12]],cpu:[[8,15],[5,10]],pik:[[6,15],[5,10]],tsq:[[8,15],[6,12]],sls:[[8,15],[6,12]],wst:[[30,60],[20,40]],
+  slb:[[8,12],[6,10]],cfr:[[8,12],[8,12]],prn:[[10,15],[8,12]],elb:[[10,15],[8,12]],scu:[[6,10],[6,8]],apu:[[6,10],[8,12]],adp:[[6,10],[8,12]],pl:[[30,60],[20,40]],sp:[[20,45],[15,30]],dbg:[[8,12],[6,10]],pal:[[10,15],[10,12]],cc:[[10,15],[12,15]],dsu:[[10,15],[8,12]],bex:[[10,15],[10,12]],scm:[[10,15],[12,15]],lpc:[[10,15],[12,15]]};
+const TM=["pl","sp","wst"],isT=id=>TM.includes(id);
 // warm-up drills: [name EN, name FR, dose EN, dose FR, how EN, how FR, regions: g general, u upper push, p upper pull, l lower, b spine-sparing (McGill)]
 // v2026-12-21a: the two easy jogs are chosen in a free workout's warm-up only, never drawn (WU_FREE)
 const WU_FREE=["rno","rnt"];
@@ -3596,7 +3695,7 @@ function blkInfo(){const pf=D().pf,n=wkNo(Date.now()),r0=pf.r0!=null?pf.r0:n,L=b
 function eligible(id,base){
   const pf=D().pf;
   return known(E,id)&&!(pf.no||[]).includes(id)&&!noHere(id)&&(isBW(id)||gearNow().includes(E[id][4]))&&
-    !(pf.back&&AX.includes(id))&&!(pf.noOverhead&&["ms","dsp","ssq","hsq","rdl","cc","oce"].includes(id))&&
+    !(pf.back&&AX.includes(id))&&!(pf.noOverhead&&["ms","dsp","ssq","hsq","rdl","cc","oce","pik"].includes(id))&&
     (pf.lvl!=="beg"||E[id][5]===0||(vmode()==="fix"&&id===base));
 }
 // stand-ins used only when the gym (or today's equipment) has nothing better for that movement:
@@ -4206,7 +4305,7 @@ function rxOf(id){const pr=x=>[...x.slice(1,7)];for(const p of [S.p,S.p==="M"?"F
     for(let o=0;o<sl.length;o++){const pt=sl[o][0],b=P[p][w].ex[o];if(b[0]===id||(PAT[pt]||[]).includes(id)||(PATF[pt]||[]).includes(id))return pr(b)}
     for(const [pt,b] of bonOf(w,p))if(b[0]===id||(PAT[pt]||[]).includes(id))return pr(b)}return[3,10,15,75,2,2.5]}
 function addPanel(){if(!U.add)return`<button class="w addb" onclick="U.add=1;U.addg='';go()">➕ ${t("addB")}</button>`;
-  const c=cur(),k=li(),here=new Set(cx().map((_,i)=>sid(i))),ok=id=>!here.has(id)&&eligible(id,id)&&!(c.back===2&&(SAFE[id]||AX.includes(id)));
+  const c=cur(),k=li(),here=new Set(cx().map((_,i)=>sid(i))),ok=id=>!here.has(id)&&(!c.hm||hmOk(id))&&eligible(id,id)&&!(c.back===2&&(SAFE[id]||AX.includes(id)));
   const slots=Array.from({length:SL[S.p][c.wk].length+bonOf(c.wk).length},(_,o)=>slotOf(c.wk,o)).filter(Boolean);
   const mine=[...new Set(slots.flatMap(([pt,,bid])=>allowed(pt,bid)))].filter(ok);
   const row=id=>`<div class=swr><span>${nm(id)}${bkTag(id)} <span class=mu>· ${EQ[E[id][4]][k]} · +${mmss(addTime(id))}</span>${NEWEX.has(id)?` <span class=xtg>🆕</span>`:""}</span><button class=hb onclick="addEx('${id}')">➕ ${t("addOne")}</button></div>`;
@@ -4215,12 +4314,16 @@ function addPanel(){if(!U.add)return`<button class="w addb" onclick="U.add=1;U.a
   <p class=lb>${t("addAll")}</p><div class=sg>${Object.keys(GN).map(g=>`<button class="${U.addg===g?"on":""}" onclick="U.addg='${g}';go()">${GN[g][k]}</button>`).join("")}</div>${U.addg?(grp.length?grp.map(row).join("")+(grp.some(x=>NEWEX.has(x))?`<p class="mu spw">${t("mOldEx")}</p>`:""):`<p class=mu>${t("addNone")}</p>`):""}
   <button class=hb onclick="U.add=0;go()">${t("cancel")}</button></div>`}
 // an added exercise: 2 sets, its usual rep range; it lives only in today's workout (never in the program or the draw)
-function addEntry(id,q){const rx=rxOf(id),pf=D().pf,c=cur(),e=[id,...rx,q];e[1]=2;if(XR[id])[e[2],e[3]]=XR[id][pf.lvl==="beg"?1:0];if(pf.lvl==="beg")e[5]=Math.min(4,e[5]+1);if(c&&c.back>=1)e[5]=Math.min(4,e[5]+1);return e}
-function addTime(id){return budgetParts([addEntry(id,999)],0,0).total}
-function addEx(id){const c=cur();if(!c||!known(E,id)||!eligible(id,id)||(c.back===2&&(SAFE[id]||AX.includes(id))))return;ensurePl();const pf=D().pf;let q=200;while(c.pl.some(e=>e[7]===q)||c.xt?.["k"+q]||c.xf?.["k"+q]||c.swp?.[q])q++;
+function addEntry(id,q){const rx=rxOf(id),pf=D().pf,c=cur(),e=[id,...rx,q];e[1]=2;if(XR[id])[e[2],e[3]]=XR[id][pf.lvl==="beg"?1:0];if(pf.lvl==="beg")e[5]=Math.min(4,e[5]+1);if(c&&c.back>=1)e[5]=Math.min(4,e[5]+1);if(c?.hm)e[4]=hmRest(c.budget);return e}
+// one calculation for the time shown in the list, the message once added and the time left (Astra, 27/12): the no-equipment
+// mode has its own rests and no station change
+const stationOf=c=>c?.hm?hmRest(c.budget):60;
+const entryTime=e=>budgetParts([e],0,0,undefined,stationOf(cur())).total;
+function addTime(id){return entryTime(addEntry(id,999))}
+function addEx(id){const c=cur();if(!c||!known(E,id)||!eligible(id,id)||(c.hm&&!hmOk(id))||(c.back===2&&(SAFE[id]||AX.includes(id))))return;ensurePl();const pf=D().pf;let q=200;while(c.pl.some(e=>e[7]===q)||c.xt?.["k"+q]||c.xf?.["k"+q]||c.swp?.[q])q++;
   const e=addEntry(id,q);
   cqNote(c,id);const w=startW(id,e,c.wk,c.back);
-  c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(budgetParts([e],0,0).total)))}
+  c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(entryTime(e))))}
 function removeEx(i){const c=cur();if(!c)return;const e=cx()[i];if(!e||cx().length<=1||(e[7]??0)<200||c.ex[i].some(s=>s.ok||s.touchedR||s.touchedW))return;ensurePl();if(c.xr&&xIdx(c.xr).includes(i))xStop();if(c.xt&&c.xt[xkey(i)]&&!c.xt[xkey(i)].ms)delete c.xt[xkey(i)];
   const name=nm(sid(i)),ha=holdOf(c),sets=c.pl.map((_,k)=>c.ex[k]);c.pl.splice(i,1);sets.splice(i,1);c.ex=Object.fromEntries(sets.entries());fixPairs(c.pl);holdFollow(c,ha);save();go();notice(t("removed")(name))}
 // ===== Backup copy: share sheet (Mail, WhatsApp, Notes, Files…) with a .json file, restore from that file, weekly reminder =====
@@ -4299,12 +4402,16 @@ function fld(key,label,ph){const v=D().pf[key];return`<label class=fl><span>${la
 const FOCUS_GROUPS={M:{A:[["ch"],["sh"]],B:[["bk"],["ar"]],C:[["lg"],["sh"]],D:[["bk"],["ch"]],X:[["ch"],["bk"],["lg"]],Y:[["sh"],["bk"],["lg"]],Z:[["ch"],["bk"],["lg"]],U:[["ch"],["bk"]],L:[["lg"]],V:[["sh"],["bk"]],E:[["sh"],["ch"]]},F:{A:[["lg"],["gl"]],B:[["ch","bk","sh"],["co"]],C:[["gl"],["lg"]],D:[["bk"],["ch"]],X:[["lg"],["gl"],["bk"]],Y:[["lg"],["bk"],["gl"]],Z:[["lg"],["gl"],["bk"]]}};
 const OUT_FIRST={M:{B:6}};// slot removed first when time is short (his B's trunk block)
 const KEY_SLOTS={M:{A:[0,1,2],B:[0,1,3,4],C:[0,1,4],D:[0,1,2,3],X:[0,1,2,3],Y:[0,1,2,5],Z:[0,1,2,4,5,6],U:[0,1,2,3],L:[0,1,2,3],V:[0,1,3,5,6],E:[0,1,3,4]},F:{A:[0,1,2],B:[0,1,4],C:[0,1,3],D:[0,1,2],X:[0,1,2],Y:[0,1,2,4],Z:[0,1,2,3]}};
-const BOTH_SIDES=new Set(["czc","sp","dbg","pal","slp","ocr","ulp","ssq","ckb","gkm","qhe","step","bcu","lrr","clr","cyr"]);
+const BOTH_SIDES=new Set(["czc","sp","dbg","pal","slp","ocr","ulp","ssq","ckb","gkm","qhe","step","bcu","lrr","clr","cyr","sls","slb","cfr","scu"]);
+// R1 (Astra, 27/12): seconds per rep of the slow no-equipment exercises, as their instructions say (down + pause + up; per
+// side for BOTH_SIDES). The other exercises keep 3 s per rep: the gym programme and its times do not change
+const TEMPO={pup:4,kpu:4,cpu:4,tsq:7,sls:4,slb:4,cfr:6,prn:5,elb:5,scu:8};
 function setSeconds(e){
-  const seconds=isT(e[0])?e[3]:Math.max(35,3*e[3]);
+  const seconds=isT(e[0])?e[3]:Math.max(35,(TEMPO[e[0]]||3)*e[3]);
   return seconds*(BOTH_SIDES.has(e[0])?2:1);
 }
-function budgetParts(ex,cm,wm,transitions){
+// station: the least time between two exercises (60 s to change machines; none to change in a room: the rest is enough)
+function budgetParts(ex,cm,wm,transitions,station=60){
   let work=0,rest=0,move=0;
   ex.forEach((e,i)=>{
     work+=e[1]*setSeconds(e);
@@ -4313,7 +4420,7 @@ function budgetParts(ex,cm,wm,transitions){
     if(e[8]===1){const p=ex[i+1],k=transitions?.get(e)??(p?.[8]===2?Math.min(e[1],p[1]):e[1]);rest+=k*e[4]+(e[1]-k)*(e[9]||e[4]);return}
     rest+=(e[1]-1)*e[4];
     // Changing stations and recovery after the last set overlap.
-    move+=Math.max(60,e[4]);
+    move+=Math.max(station,e[4]);
   });
   const warm=wm*60,cardio=cm*60;
   return {warm,work,rest,move,cardio,total:warm+work+rest+move+cardio};
@@ -4834,7 +4941,7 @@ function th(){const r=document.documentElement;S.th?r.setAttribute("data-theme",
 function go(){th();CH=[];const ids=["today","plan","lib","prg","hist","set"],f={today,plan,lib,prg,hist,set}[U.tab];
 document.getElementById("v").innerHTML=`<div class=pf><div><button class="${S.p=="M"?"on":""}" onclick="switchProfile('M')">${t("him")}</button><button class="${S.p=="F"?"on":""}" onclick="switchProfile('F')">${t("her")}</button></div><div><button class="${S.lg=="fr"?"on":""}" onclick="S.lg='fr';save();go()">FR</button><button class="${S.lg=="en"?"on":""}" onclick="S.lg='en';save();go()">EN</button></div></div>`+f();
 document.getElementById("nv").innerHTML=ids.map((x,i)=>`<button class="${U.tab==x?"on":""}" onclick="navigate('${x}')">${t("tab")[i]}</button>`).join("");renderRest();hook()}
-const VER="2026-12-21a";
+const VER="2026-12-27a";
 function upd(){if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=/const VER="([^"]+)"/.exec(h);if(!m||m[1]==VER)return;
 if(!S.d.M.cur&&!S.d.F.cur&&!$("action-dialog").open&&U.ed==null&&!U.off&&!U.bd&&!document.querySelector("dialog[open],input:focus,textarea:focus")){location.replace(location.pathname+"?v="+m[1]);return}
 const b=document.getElementById("upb");b.style.display="block";b.textContent=t("upd");b.onclick=()=>location.replace(location.pathname+"?v="+m[1])}).catch(()=>{})}
