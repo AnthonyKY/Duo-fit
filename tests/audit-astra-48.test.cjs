@@ -30,3 +30,9 @@ test('B4: partially completed four-set workout does not automatically advance th
  const h=H(),r=J(h,`(()=>{const ex={pup:[{w:0,r:20},{w:0,r:20}]};D().logs=[{date:Date.now()-864e5,wk:'A',free:1,hm:1,ex,tg:{pup:[4,8,20,1]},nx:{pup:{w:0,r:20,k:'partial',n:4,lo:8,hi:20}}}];return {rung:hmRung('pup',0),next:nextOf('pup',ex.pup,['pup',4,8,20,45,1,0],0).k}})()`);
  assert.equal(r.rung,'pup',JSON.stringify(r));
 });
+// ---- her second audit (NO-GO on 279cc55): C1 and C2, as she wrote them, in a block of their own (same helper names)
+{
+function H(lvl='adv'){const h=harness({now:new Date(2026,11,27,10).getTime()});h.run(`go=()=>{};S.p='M';S.lg='fr';Object.assign(D().pf,{lvl:'${lvl}',time:60,back:false,gear:[],hmg:['s'],no:[],var:'fix',split:'ulu'});D().logs=[];D().cur=null;D().draw={};`);return h}
+test('C1: invalid maximum must not silently restore an unrestricted 13 kg prescription',()=>{const h=H();const r=JSON.parse(h.run(`JSON.stringify((()=>{D().logs=[{date:Date.now()-864e5,wk:'A',free:1,hm:3,ex:{bpr:[{w:12,r:15},{w:12,r:15}]},tg:{bpr:[2,8,15,1]},nx:{bpr:{w:13,r:8,k:'up',n:2,lo:8,hi:15}}}];openHome(25);U.free.rows=[{id:'bpr',n:2}];hmKg('4');hmKg('4 kg');begin(freePlan().wk);return{cap:U.free?.hm?.kg??cur()?.cq?.bpr??null,started:!!cur(),w:cur()?.ex[0][0].w}})())`));assert.ok(!r.started||r.w<=4,JSON.stringify(r))});
+test('C2: bag slow-descent instruction must be reflected in the time budget',()=>{const h=H('beg');const r=JSON.parse(h.run(`JSON.stringify((()=>{openHome(25);hmSet('v',2);hmKg('4');const p=freePlan();const delta=p.ex.filter(e=>BAG.has(e[0])&&sug(e[0],e,p.wk).t.includes('descente en 5 s')).reduce((n,e)=>n+e[1]*e[3]*(BOTH_SIDES.has(e[0])?2:1),0);return {total:p.timing.total,lower:p.timing.total+delta,budget:p.budget*60}})())`));assert.ok(r.lower<=r.budget,JSON.stringify(r))});
+}
