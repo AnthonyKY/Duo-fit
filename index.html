@@ -2805,7 +2805,7 @@ function remainingParts(){const c=cur(),pl=cx(),transitions=new Map();
     if(e[8]===1&&pl[i+1]?.[8]===2){const last=(c.ex[i+1]||[]).findLastIndex(s=>!s.ok);
       transitions.set(r,a.filter((s,j)=>!s.ok&&j<=last).length)}
     return[r]});
-  return budgetParts(fixPairs(remaining),0,0,transitions,c.hm?hmRest(c.budget):60)}
+  return budgetParts(fixPairs(remaining),0,0,transitions,stationOf(c))}
 function remMin(){const c=cur(),pl=cx();
   if(c.snapshot){
     const w=c.wd,worked=Object.values(c.ex).some(a=>a.some(s=>s.ok));
@@ -3199,12 +3199,16 @@ function hmList(v){const L=HM_L[S.p][v].map(id=>D().pf.lvl==="beg"&&["pup","cpu"
     const f=fam.filter(hmOk),alt=f.find(x=>!L.includes(x))||f[0];if(alt)o.push(alt)}return o}
 const hmMiss=rows=>[0,1,2].filter(k=>!rows.some(x=>HM_FAM[k].includes(x.id)));
 // full body first: up to 5 exercises (2 sets each), then the most sets that fit in the time, then the most exercises.
-// At least 3 exercises (push, legs, back) × 2 sets
+// 3 exercises (push, legs, back) × 2 sets at least, unless exclusions leave no such workout within the time
 const hmBetter=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]>b[i];return false};
-function hmBuild(){const f=U.free,L=hmList(f.hm.v);let best=null;
-  for(let k=Math.min(3,L.length);k<=L.length;k++)for(let n=2;n<=4;n++){f.rows=L.slice(0,k).map(id=>({id,n}));if(!f.rows.length)break;
-    const d=freePlan().dur;if((!best||d<=f.hm.min)&&(!best||hmBetter([Math.min(k,5),k*n,k],best.r)))best={k,n,r:[Math.min(k,5),k*n,k]}}
-  f.rows=best?L.slice(0,best.k).map(id=>({id,n:best.n})):[]}
+function hmBuild(){const f=U.free,L=hmList(f.hm.v),min=f.hm.min;let best=null;
+  const put=(ids,n)=>(f.rows=ids.map(id=>({id,n})),f.rows.length>0&&freePlan().dur<=min);
+  const keep=(ids,n)=>{const k=ids.length,r=[Math.min(k,5),k*n,k];if(put(ids,n)&&(!best||hmBetter(r,best.r)))best={rows:f.rows,r}};
+  for(let k=Math.min(3,L.length);k<=L.length;k++)for(let n=2;n<=4;n++)keep(L.slice(0,k),n);
+  // Astra, 27/12 (9d89c0c): with some exercises left out, the first three may be too long for 15 minutes. The time chosen is
+  // never exceeded: each exercise is then taken in turn only if it still fits, a shorter accessory in place of a longer one
+  if(!best){const ids=[];for(const id of L)if(put([...ids,id],2))ids.push(id);for(let n=2;n<=4;n++)keep(ids,n)}
+  f.rows=best?best.rows:[]}
 const hmLast=()=>D().logs.filter(l=>l.hm===1||l.hm===2).at(-1);
 function openHome(min){if(cur())return;const l=hmLast();U.chooser=false;U.hmBack=U.free&&!U.free.hm?U.free:U.draft;
   U.free={rows:[],group:"",hm:{v:l?l.hm%2:0,min:HM_MIN.includes(min)?min:25}};hmBuild();go();scrollTo(0,0)}
@@ -4310,13 +4314,16 @@ function addPanel(){if(!U.add)return`<button class="w addb" onclick="U.add=1;U.a
   <p class=lb>${t("addAll")}</p><div class=sg>${Object.keys(GN).map(g=>`<button class="${U.addg===g?"on":""}" onclick="U.addg='${g}';go()">${GN[g][k]}</button>`).join("")}</div>${U.addg?(grp.length?grp.map(row).join("")+(grp.some(x=>NEWEX.has(x))?`<p class="mu spw">${t("mOldEx")}</p>`:""):`<p class=mu>${t("addNone")}</p>`):""}
   <button class=hb onclick="U.add=0;go()">${t("cancel")}</button></div>`}
 // an added exercise: 2 sets, its usual rep range; it lives only in today's workout (never in the program or the draw)
-function addEntry(id,q){const rx=rxOf(id),pf=D().pf,c=cur(),e=[id,...rx,q];e[1]=2;if(XR[id])[e[2],e[3]]=XR[id][pf.lvl==="beg"?1:0];if(pf.lvl==="beg")e[5]=Math.min(4,e[5]+1);if(c&&c.back>=1)e[5]=Math.min(4,e[5]+1);return e}
-function addTime(id){return budgetParts([addEntry(id,999)],0,0).total}
+function addEntry(id,q){const rx=rxOf(id),pf=D().pf,c=cur(),e=[id,...rx,q];e[1]=2;if(XR[id])[e[2],e[3]]=XR[id][pf.lvl==="beg"?1:0];if(pf.lvl==="beg")e[5]=Math.min(4,e[5]+1);if(c&&c.back>=1)e[5]=Math.min(4,e[5]+1);if(c?.hm)e[4]=hmRest(c.budget);return e}
+// one calculation for the time shown in the list, the message once added and the time left (Astra, 27/12): the no-equipment
+// mode has its own rests and no station change
+const stationOf=c=>c?.hm?hmRest(c.budget):60;
+const entryTime=e=>budgetParts([e],0,0,undefined,stationOf(cur())).total;
+function addTime(id){return entryTime(addEntry(id,999))}
 function addEx(id){const c=cur();if(!c||!known(E,id)||!eligible(id,id)||(c.hm&&!hmOk(id))||(c.back===2&&(SAFE[id]||AX.includes(id))))return;ensurePl();const pf=D().pf;let q=200;while(c.pl.some(e=>e[7]===q)||c.xt?.["k"+q]||c.xf?.["k"+q]||c.swp?.[q])q++;
   const e=addEntry(id,q);
   cqNote(c,id);const w=startW(id,e,c.wk,c.back);
-  if(c.hm)e[4]=hmRest(c.budget);
-  c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(budgetParts([e],0,0).total)))}
+  c.pl.push(e);c.ex[c.pl.length-1]=Array.from({length:e[1]},()=>({w,r:"",ok:0}));U.add=0;save();go();notice(t("added")(nm(id),mmss(entryTime(e))))}
 function removeEx(i){const c=cur();if(!c)return;const e=cx()[i];if(!e||cx().length<=1||(e[7]??0)<200||c.ex[i].some(s=>s.ok||s.touchedR||s.touchedW))return;ensurePl();if(c.xr&&xIdx(c.xr).includes(i))xStop();if(c.xt&&c.xt[xkey(i)]&&!c.xt[xkey(i)].ms)delete c.xt[xkey(i)];
   const name=nm(sid(i)),ha=holdOf(c),sets=c.pl.map((_,k)=>c.ex[k]);c.pl.splice(i,1);sets.splice(i,1);c.ex=Object.fromEntries(sets.entries());fixPairs(c.pl);holdFollow(c,ha);save();go();notice(t("removed")(name))}
 // ===== Backup copy: share sheet (Mail, WhatsApp, Notes, Files…) with a .json file, restore from that file, weekly reminder =====

@@ -83,8 +83,9 @@ node --test tests/audit-astra-46.test.cjs  # Astra's counter-audit of 22/12 (B6-
                                            # autumn, just before / at / after the bound); holiday dates of a week across both clock changes
 node tests/sans-materiel.js                # v2026-12-27a (asked by Anthony on 27/12): "Sans matériel", a quiet full-body workout for any room;
                                            # the programme identical to v2026-12-21a (3 171 cases); 144 workouts built; journey FR/EN, Lui/Elle, 320 px;
-                                           # no beep; v2026-12-21a refuses a backup with these exercises and writes nothing; Astra's audit R1-R4
-node --test tests/audit-astra-47.test.cjs  # Astra's audit of PR #47 (R1-R4, as she wrote them)
+                                           # no beep; v2026-12-21a refuses a backup with these exercises and writes nothing; Astra's audit R1-R4;
+                                          # her second audit: time never exceeded with whole families excluded, one time for ➕ Ajouter
+node --test tests/audit-astra-47.test.cjs  # Astra's audits of PR #47 (R1-R4, then her two reservations and her 12,288-case search)
 node tests/priorite.js                     # v2026-12-18e: "Priorité musculaire" rebuilt after Astra's audit and arbitrations — balanced = v2026-12-18d
                                            # without his base additions (2376 cases); leg curl (A / Haut 2) and machine hip thrust (Bas) only in
                                            # place of 4th main sets or non-arm accessory sets, guard rails kept, exclusions and pins respected;
