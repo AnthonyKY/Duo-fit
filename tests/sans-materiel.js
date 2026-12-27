@@ -52,15 +52,15 @@ const NEW=['pup','kpu','cpu','pik','tsq','sls','wst','slb','cfr','prn','elb','sc
      if(ids.some(id=>!HMX.includes(id)||!isBW(id)||AX.includes(id)))bad.push('matériel ou dos : '+k);
      if(q.unavailable||ids.length<3)bad.push('incomplet : '+k);
      if(!zone(ids,['pu','pm','pb','tr','da'])||!zone(ids,['qu'])||!zone(ids,['tm','la']))bad.push('pas corps entier : '+k);
-     if(min>=25&&ids.length<4)bad.push('trop peu : '+k);if(q.dur>min+1)bad.push('trop long '+q.dur+' : '+k);
-     if(q.ex.some(e=>e[4]!==45||e[1]<2))bad.push('repos/séries : '+k);if(lvl==='beg'&&ids.some(id=>['pup','cpu','pik'].includes(id)))bad.push('trop dur : '+k);
+     if(min>=25&&ids.length<4)bad.push('trop peu : '+k);if(q.dur>min)bad.push('trop long '+q.dur+' : '+k);
+     if(q.ex.some(e=>e[4]!==(min===15?30:45)||e[1]<2))bad.push('repos/séries : '+k);if(lvl==='beg'&&ids.some(id=>['pup','cpu','pik'].includes(id)||E[id][5]>0))bad.push('trop dur : '+k);
      if(q.g!=='march'||q.wu.some(x=>!HM_DR.includes(x)))bad.push('échauffement : '+k);U.free=null}
    // his priorities over the two workouts of 25 minutes: chest, shoulders, triceps, biceps, thighs, back
    S.p='M';Object.assign(D().pf,{lvl:'adv',back:false});const two=[0,1].flatMap(v=>{openHome(25);hmSet('v',v);const a=freePlan().ex.map(e=>e[0]);U.free=null;return a});
    o.miss=[['pm'],['da'],['tr'],['bi'],['qu'],['tm'],['gl']].filter(z=>!zone(two,z)).flat();
    // an exercise excluded by the profile is left out, and a sore shoulder leaves out the pike push-up
    D().pf.no=['pup'];D().pf.noOverhead=true;openHome(40);o.ex=freePlan().ex.map(e=>e[0]);hmSet('v',1);o.ex2=freePlan().ex.map(e=>e[0]);U.free=null;D().pf.no=[];delete D().pf.noOverhead;o.bad=bad;return o});
- ok(tag+`2. ${r.n} séances construites : corps entier (pousser, jambes, dos), aucun matériel, durée tenue (1 min près), repos 45 s, échauffement sur place`,r.n===144&&!r.bad.length,r.bad.slice(0,4).join(' / '));
+ ok(tag+`2. ${r.n} séances construites : corps entier (pousser, jambes, dos), aucun matériel, durée tenue avec le tempo des consignes (jamais au-dessus), repos 45 s (30 s en 15 min), échauffement sur place`,r.n===144&&!r.bad.length,r.bad.slice(0,4).join(' / '));
  ok(tag+'2. Lui, 25 min : sur les deux séances, pecs, épaules, triceps, biceps, cuisses, dos et fessiers ont chacun un exercice principal',!r.miss.length,r.miss.join());
  ok(tag+'2. Exercice exclu du profil et « épaules sensibles » respectés',!r.ex.includes('pup')&&!r.ex2.includes('pik')&&r.ex.length>=3&&r.ex2.length>=3,JSON.stringify([r.ex,r.ex2]));
  ok(tag+'2. Aucune erreur de page',!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
@@ -75,7 +75,7 @@ for(const [lang,prof] of [['fr','M'],['en','F']]){const p=await open({lang,width
  await p.locator('[data-hmm="40"]').click();const s2=await E(p,()=>({min:U.free.hm.min,sets:U.free.rows.reduce((a,x)=>a+x.n,0)}));await p.locator('[data-hmm="15"]').click();const s3=await E(p,()=>U.free.rows.reduce((a,x)=>a+x.n,0));
  await p.locator('[data-hmv="1"]').click();const s4=await E(p,()=>U.free.rows.map(x=>x.id));await p.locator('[data-hmv="0"]').click();await p.locator('[data-hmm="25"]').click();const w1=await wd();
  ok(tag+`3. ${lang} — Écran « ${fr?'Sans matériel':'No equipment'} » : 25 min et séance 1 au départ, 15/40 min changent le volume, séance 2 différente, pas de course, rien ne dépasse à 320 px`,
-   s1.h.includes(fr?'Sans matériel':'No equipment')&&s1.min===25&&s1.v===0&&!s1.run&&s2.min===40&&s2.sets>s3&&s4.join()!==s1.ids.join()&&w0&&w1&&(fr?/Pas de bip/:/No beep/).test(s1.txt),JSON.stringify({s1,s2,s3,s4,w0,w1}));
+   s1.h.includes(fr?'Sans matériel':'No equipment')&&s1.min===25&&s1.v===0&&!s1.run&&s2.min===40&&s2.sets>s3&&s4.join()!==s1.ids.join()&&w0&&w1&&(fr?/Pas de bip ni de vibration/:/No beep or vibration/).test(s1.txt),JSON.stringify({s1,s2,s3,s4,w0,w1}));
  const ch=await E(p,()=>{const a=[];for(const g of Object.keys(GN)){U.free.group=g;go();a.push(...[...document.querySelectorAll('[data-free]')].map(x=>x.dataset.free))}U.free.group='';fwMode('own');const c=[...document.querySelectorAll('[data-fwg]')].map(x=>x.dataset.fwg),dr=[...document.querySelectorAll('[data-fwd]')].map(x=>x.dataset.fwd);fwMode('auto');return{a,c,dr,hx:HMX}});
  ok(tag+`3. ${lang} — Exercices et échauffements proposés à l'ajout : seulement ceux sans matériel`,ch.a.length>3&&ch.a.every(x=>ch.hx.includes(x))&&ch.c.join()==='march'&&!ch.dr.some(x=>['bpa','cer','ipu','fpw','dh','scp','mwk','bsw'].includes(x)),JSON.stringify(ch));
  await p.locator('.returnbtn').click();const dr=await E(p,()=>({free:!!U.free,draft:U.draft?.rows.map(x=>x.id).join()}));
@@ -86,8 +86,8 @@ for(const [lang,prof] of [['fr','M'],['en','F']]){const p=await open({lang,width
  ok(tag+`3. ${lang} — Séance démarrée ; ⇄ Changer et ➕ Ajouter ne proposent que des exercices sans matériel ; la séance libre en préparation est gardée`,c1.hm===1&&c1.free===1&&c1.sw&&c1.add&&c1.draft==='idp'&&c1.h.includes(fr?'Sans matériel':'No equipment'),JSON.stringify(c1));
  // no beep: an audio context that counts its sounds; the same rest in an ordinary workout does beep
  const bp=await E(p,()=>{let n=0;const sv=audioContext;audioContext={state:'running',currentTime:0,destination:{},createOscillator:()=>({frequency:{},connect(){},start(){n++},stop(){}}),createGain:()=>({gain:{},connect(){}})};
-   signalRestEnd();const a=n,h=cur().hm;delete cur().hm;signalRestEnd();const b=n;cur().hm=h;audioContext=sv;return{a,b}});
- ok(tag+`3. ${lang} — Aucun bip en séance sans matériel ; il reste dans les autres séances`,bp.a===0&&bp.b===1,JSON.stringify(bp));
+   let v=0;Object.defineProperty(navigator,'vibrate',{value:()=>{v++;return true},configurable:true});signalRestEnd();const a=n+v,h=cur().hm;delete cur().hm;signalRestEnd();const b=n;cur().hm=h;audioContext=sv;return{a,b,v}});
+ ok(tag+`3. ${lang} — Aucun bip ni vibration en séance sans matériel ; il reste dans les autres séances`,bp.a===0&&bp.b===1&&bp.v===1,JSON.stringify(bp));
  // wall sit: timed with the hold timer; reload in the middle; finish
  await E(p,()=>{addEx('wst');save()});const w=await E(p,()=>{const i=cx().findIndex((_,k)=>sid(k)==='wst');return{i,t:isT('wst'),rest:cx()[i][4],btn:document.getElementById('v').innerHTML.includes(`holdStart(${i},`)}});
  await p.reload();await p.waitForFunction(()=>typeof go==='function');const rl=await E(p,()=>({hm:cur()?.hm,n:cx().length}));
@@ -99,6 +99,39 @@ for(const [lang,prof] of [['fr','M'],['en','F']]){const p=await open({lang,width
  ok(tag+`3. ${lang} — Enregistrée « ${fr?'Sans matériel':'No equipment'} » dans l'historique, comptée dans les séries par muscle ; la prochaine fois : séance 2`,f.hm===1&&f.free===1&&f.h.includes(fr?'Sans matériel':'No equipment')&&/^[1-9]/.test(f.qu.trim())&&f.v===1&&f.sg.every(x=>x===0||x===''),JSON.stringify({...f,h:''}));
  ok(tag+`3. ${lang} — « Reprendre ma dernière séance libre » ne propose pas la séance sans matériel`,f.rep===false);
  ok(tag+`3. ${lang} — Aucune erreur de page`,!p.errs.length,p.errs.join(' | '));await p.ctx.close()}
+
+// ===================================================================== 5. Astra's audit of 091cec6 (27/12): R1 to R4, as journeys
+// R1 — the time of each slow exercise is at least what its instructions say (seconds read in the text, both languages)
+{const p=await open();await E(p,SETUP);const r=await E(p,()=>{const o=[];for(const id in TEMPO)for(const k of [6,7]){const txt=E[id][k].split(/Harder|Plus dur|Too |Trop /)[0],said=[...txt.matchAll(/(\d+) s\b/g)].reduce((a,m)=>a+ +m[1],0);if(!said||TEMPO[id]<said)o.push(id+' '+said+' > '+TEMPO[id])}
+   const miss=HMX.filter(id=>!isT(id)&&!TEMPO[id]&&/\b[234] s\b/.test(E[id][7].split(/Plus dur|Trop /)[0]));openHome(25);const q=freePlan(),t=budgetParts(q.ex,0,q.wm,undefined,45).total;start(q.wk,0);const rem=remMin();return{o,miss,dur:q.dur,t,rem}});
+ ok(tag+'5. R1 — Durée de chaque exercice lent ≥ secondes écrites dans ses consignes (FR et EN) ; temps restant en séance = durée annoncée',!r.o.length&&!r.miss.length&&r.dur<=25&&Math.abs(r.rem*60-r.t)<=61,JSON.stringify(r));await p.ctx.close()}
+// R2 — a beginner never sees a harder push-up, in no menu, with every variety setting; both profiles, both languages
+for(const [lang,prof] of [['fr','M'],['en','F']]){const p=await open({lang});await E(p,SETUP,lang);const bad=[];
+ for(const v of ['fix','bal','max']){await E(p,([prof,v])=>{S.p=prof;const d=D();d.cur=null;U.free=null;Object.assign(d.pf,{lvl:'beg',var:v,no:[],back:false});U.tab='today';go()},[prof,v]);
+  await p.locator('#homebtn').click();const seen=[];
+  for(const g of await p.locator('.freepick .sg button').all()){await g.click();seen.push(...await E(p,()=>[...document.querySelectorAll('[data-free]')].map(x=>x.dataset.free)))}
+  await p.locator('#freeStart').click();await p.waitForTimeout(120);
+  const r=await E(p,()=>{setGuided(false);U.add=1;const a=[];for(const g of Object.keys(GN)){U.addg=g;go();a.push(...[...document.getElementById('v').innerHTML.matchAll(/addEx\('(\w+)'\)/g)].map(m=>m[1]))}U.add=0;const sw=cx().flatMap((_,i)=>swapOptions(i));
+    const n=cx().length;addEx('pik');addEx('cpu');swapTo(0,'cpu');return{a,sw,same:cx().length===n&&!['cpu','pik'].includes(sid(0)),ids:cx().map((_,i)=>sid(i))}});
+  const all=[...seen,...r.a,...r.sw,...r.ids];if(!seen.length||!r.a.length||!r.sw.length||all.some(x=>['cpu','pik'].includes(x))||!r.same)bad.push(v+JSON.stringify(r))}
+ // an advanced lifter still gets them
+ const adv=await E(p,()=>{D().cur=null;D().pf.lvl='adv';openHome(25);const x=hmOk('pik')&&hmOk('cpu');U.free=null;return x});
+ ok(tag+`5. R2 (${lang}, ${prof==='M'?'Lui':'Elle'}) — Débutant : ni pompes serrées ni piquées dans l'éditeur, ➕ Ajouter, ⇄ Changer, ni par appel direct ; variété fixe, équilibrée et maximale`,!bad.length&&adv&&!p.errs.length,bad.join(' / ')+p.errs.join());await p.ctx.close()}
+// R3 — looking at it, changing time and workout, going back, starting, finishing or cancelling: the draws stay as they are
+{const p=await open();const r=await E(p,async()=>{const o={};for(const [k,draw0] of [['vide',{}],['périmé',{C:{sig:'old|x',ids:['lp','le'],bon:[],wu:['bdg'],g:'bike'}}]]){S.p='M';S.lg='fr';const d=D();d.logs=[];d.cur=null;Object.assign(d.pf,{lvl:'adv',time:60,back:false,var:'bal',split:'ulu',no:[]});d.draw=JSON.parse(JSON.stringify(draw0));delete d.pf.r0;
+   const t=()=>JSON.stringify([d.draw,d.pf.r0??null]),a=t(),st=[];openHome(25);st.push(t());for(const m of HM_MIN)hmSet('min',m),st.push(t());hmSet('v',1);st.push(t());fwMode('skip');fwMode('own');fwMode('auto');st.push(t());const wk=freePlan().wk;start(wk,0);st.push(t());swapOptions(0);U.add=1;addPanel();U.add=0;st.push(t());d.cur=null;U.free=null;o[k]=st.every(x=>x===a)?'ok':st.findIndex(x=>x!==a)+' '+st.find(x=>x!==a)}return o});
+ ok(tag+'5. R3 — Tirages du programme (vides ou périmés) et début de bloc inchangés : aperçu, durée, séance, échauffement, démarrage, annulation',r['vide']==='ok'&&r['périmé']==='ok',JSON.stringify(r));await p.ctx.close()}
+// R4 — exclusions: another exercise of the family, never the excluded one; nothing left → said on screen, FR/EN
+for(const lang of ['fr','en']){const p=await open({lang,width:320});await E(p,SETUP,lang);
+ const r=await E(p,()=>{const bad=[],F=[["pup","cpu","kpu","pik"],["tsq","sls","wst"],["elb","prn"]];let n=0;const sets=[...HMX.map(x=>[x]),['pup','kpu'],['pup','cpu','pik'],['elb','tsq'],['pup','tsq','elb'],['cpu','sls','prn']];
+   for(const pr of ['M','F'])for(const lvl of ['beg','adv'])for(const no of sets)for(const m of HM_MIN)for(const v of [0,1]){S.p=pr;D().cur=null;Object.assign(D().pf,{lvl,no,back:false});openHome(m);hmSet('v',v);n++;const ids=U.free.rows.map(x=>x.id),k=[pr,lvl,no,m,v,ids].join('/');
+     if(ids.some(x=>no.includes(x)))bad.push('exclu présent '+k);if(new Set(ids).size!==ids.length)bad.push('doublon '+k);const gone=F.filter(f=>!ids.some(x=>f.includes(x)));if(gone.some(f=>f.some(hmOk)))bad.push('famille manquante '+k);if(!!gone.length!==!!document.querySelector('.hmpart'))bad.push('annonce '+k);if(freePlan().dur>m)bad.push('trop long '+k);U.free=null}
+   S.p='M';Object.assign(D().pf,{lvl:'adv',no:['elb','prn']});openHome(25);const part=document.querySelector('.hmpart')?.textContent||'',ids=U.free.rows.map(x=>x.id),w=document.documentElement.scrollWidth<=document.documentElement.clientWidth;U.free=null;
+   D().pf.no=[...HMX];openHome(25);const none={rows:U.free.rows.length,st:!!document.getElementById('freeStart'),msg:document.querySelector('.hmpart')?.textContent||''};U.free=null;D().pf.no=[];return{n,bad,part,ids,w,none}});
+ const fr=lang==='fr';
+ ok(tag+`5. R4 (${lang}) — ${r.n} exclusions simples ou multiples : pousser, jambes et dos là dès qu'une alternative est permise, sinon « partielle » annoncée ; exercice exclu jamais remis`,r.n>=500&&!r.bad.length,r.bad.slice(0,3).join(' | '));
+ ok(tag+`5. R4 (${lang}) — Plus aucun exercice de dos possible : « ${fr?'Séance partielle : rien pour dos':'Partial workout: nothing for back'} » ; tout exclu : pas de démarrage, dit`,(fr?/Séance partielle : rien pour dos/:/Partial workout: nothing for back/).test(r.part)&&r.ids.length>=3&&r.w&&r.none.rows===0&&!r.none.st&&r.none.msg.length>20,JSON.stringify({p:r.part,i:r.ids,n:r.none}));
+ ok(tag+`5. R4 (${lang}) — Aucune erreur de page`,!p.errs.length,p.errs.join());await p.ctx.close()}
 
 // ===================================================================== 4. load checks, going back
 {const p=await open();await E(p,SETUP);
