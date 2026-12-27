@@ -87,6 +87,7 @@ node tests/sans-materiel.js                # v2026-12-27a (asked by Anthony on 2
                                           # her second audit: time never exceeded with whole families excluded, one time for ➕ Ajouter
 node tests/chambre-variantes.js            # v2026-12-27b: room workout — what is around (16 combinations), harder/easier version from one workout to
                                            # the next, added to the week unless counted, followed in Progress, back to v2026-12-27a
+node --test tests/audit-astra-48.test.cjs  # Astra's audit of PR #48 (B1-B4, as she wrote them; reads v2026-12-27a from git)
 node --test tests/audit-astra-47.test.cjs  # Astra's audits of PR #47 (R1-R4, then her two reservations and her 12,288-case search)
 node tests/priorite.js                     # v2026-12-18e: "Priorité musculaire" rebuilt after Astra's audit and arbitrations — balanced = v2026-12-18d
                                            # without his base additions (2376 cases); leg curl (A / Haut 2) and machine hip thrust (Bas) only in
